@@ -17,7 +17,11 @@ test('every tool has a name and a one-line description', () => {
 test('every tool is listed, in its place, and available', () => {
   // The CSV masker waits for the product owner. Its pages are in previews only.
   const waiting = tools.filter(({ available }) => !available);
-  expect(waiting.map(({ id }) => id)).toEqual(['csv-masker']);
+  expect(waiting.map(({ id }) => id)).toEqual([
+    'timeline-builder',
+    'csv-masker',
+    'sql-translator',
+  ]);
   expect(inPreviews).toEqual(waiting);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',
@@ -65,11 +69,13 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/test-result-reader',
     '/tools/category-cleaner',
     '/tools/file-comparer',
+    '/tools/timeline-builder',
     '/tools/csv-masker',
     '/tools/test-data-maker',
     '/tools/table-diagram',
     '/tools/window-function-builder',
     '/tools/query-checker',
+    '/tools/sql-translator',
     '/tools/definition-of-done',
     '/tools/scope-line',
     '/tools/quality-requirements',

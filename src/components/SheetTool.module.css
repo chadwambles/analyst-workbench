@@ -7,6 +7,15 @@
   min-width: 0;
 }
 
+/* Its parts lie in the page as if this weren't there. */
+.editor {
+  display: contents;
+}
+
+.editor[hidden] {
+  display: none;
+}
+
 .heading {
   font-size: var(--text-heading);
   line-height: var(--text-heading-line);
@@ -50,4 +59,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-3) var(--space-5);
   max-width: var(--read);
+}
+
+/* So that focus can come back to the button in it. */
+.export {
+  display: contents;
 }

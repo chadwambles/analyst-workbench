@@ -1,0 +1,1127 @@
+[
+  {
+    "id": "animal_shelter",
+    "seed": "CREATE TABLE animals (\n  animal_id integer,\n  animal_name text,\n  species text,\n  size_group text,\n  born_on date,\n  arrived_on date,\n  place text,\n  chipped boolean,\n  weight_change numeric,\n  PRIMARY KEY (animal_id)\n);\nINSERT INTO animals VALUES\n  (1, 'Biscuit', 'dog', 'medium', '2019-04-02', '2025-10-01', '007', TRUE, -1.2),\n  (2, 'Mango', 'cat', 'small', '2021-06-15', '2025-10-19', '012', TRUE, 0.4),\n  (3, 'Thistle', 'dog', 'large', '2016-09-09', '2025-10-31', '070', FALSE, -3.5),\n  (4, 'Pebble', 'rabbit', 'small', '2024-02-20', '2025-11-01', '101', NULL, 0),\n  (5, 'Rolo', 'dog', 'large', '2022-12-31', '2025-12-30', '007', TRUE, 2.1),\n  (6, 'Soot', 'cat', 'medium', NULL, '2026-01-01', '012', FALSE, -0.3),\n  (7, 'Clover', 'rabbit', 'small', '2025-03-03', '2026-01-24', '101', FALSE, 0.2),\n  (8, 'Hazel', 'dog', 'small', '2023-01-01', '2026-02-11', '033', TRUE, 0),\n  (9, 'Juniper', 'cat', 'small', '2024-08-08', '2026-03-17', '014', TRUE, 0.6),\n  (10, 'Barnaby', 'dog', 'large', '2016-09-09', '2026-04-05', '071', NULL, -2),\n  (11, 'Tansy', 'cat', 'medium', '2018-11-27', '2026-05-21', '014', NULL, -0.8),\n  (12, 'Gizmo', 'dog', 'small', '2020-07-07', '2026-06-13', '033', TRUE, 1.3),\n  (13, 'Olive', 'cat', 'large', '2017-01-30', '2026-06-30', '012', TRUE, NULL),\n  (14, 'Fern', 'dog', 'medium', NULL, '2026-07-01', '007', FALSE, -0.5),\n  (15, 'Domino', 'rabbit', 'medium', '2025-12-12', '2026-08-02', '102', TRUE, 0.1),\n  (16, 'Waffles', 'dog', 'large', '2024-10-10', '2026-08-29', '070', TRUE, 3.2),\n  (17, 'Nutmeg', 'cat', 'small', '2026-04-01', '2026-09-14', '014', FALSE, 0.5),\n  (18, 'Bramble', 'dog', 'medium', '2021-02-14', '2026-09-30', '034', TRUE, -1),\n  (19, 'Pickle', 'dog', 'small', '2025-05-05', '2026-10-01', '033', FALSE, 0.9),\n  (20, 'Sable', 'cat', 'medium', '2022-02-02', '2026-10-12', NULL, NULL, 0),\n  (21, 'Tugboat', 'dog', 'large', '2017-01-30', '2026-10-31', '071', TRUE, -4.1),\n  (22, 'Quince', 'cat', 'small', '2026-07-20', '2026-11-02', '012', NULL, 0.3),\n  (23, 'Marble', 'rabbit', 'small', '2026-06-06', '2026-11-10', '102', NULL, NULL),\n  (24, 'Copper', 'dog', 'medium', '2015-05-19', '2026-11-16', '034', FALSE, 0);\nCREATE TABLE people (\n  person_id integer,\n  full_name text,\n  town text,\n  born_on date,\n  volunteer boolean,\n  email text,\n  PRIMARY KEY (person_id)\n);\nINSERT INTO people VALUES\n  (1, 'Nessa Quill', 'Harrowmere', '1984-03-12', TRUE, 'nessa@example.com'),\n  (2, 'Torben Ashdown', 'Harrowmere', '1990-12-31', FALSE, 'torben@example.com'),\n  (3, 'Imelda Crake', 'Tillbrook', '1991-01-01', TRUE, 'imelda@example.com'),\n  (4, 'Rufus Penhale', 'Tillbrook', '1972-07-28', NULL, NULL),\n  (5, 'Yara Lindell', 'Osmoor', '1998-05-05', TRUE, 'yara@example.com'),\n  (6, 'Casper Dovey', 'Osmoor', '1965-10-10', FALSE, 'casper@example.com'),\n  (7, 'Willa Stroud', 'Harrowmere', '2001-09-17', NULL, 'willa@example.com'),\n  (8, 'Benno Farrow', 'Fallow End', '1990-02-03', TRUE, NULL),\n  (9, 'Oona Tidwell', 'Tillbrook', '1958-01-22', FALSE, 'oona@example.com'),\n  (10, 'Lucius Marl', 'Fallow End', NULL, FALSE, 'lucius@example.com'),\n  (11, 'Petal Renshaw', 'Harrowmere', '1995-08-30', TRUE, 'petal@example.com'),\n  (12, 'Hugo Brindle', 'Osmoor', '1979-11-18', FALSE, 'hugo@example.com');\nCREATE TABLE adoptions (\n  adoption_id integer,\n  animal_id integer REFERENCES animals,\n  adopter_id integer REFERENCES people,\n  handled_by integer REFERENCES people,\n  adopted_on date,\n  fee numeric,\n  returned_on date,\n  PRIMARY KEY (adoption_id)\n);\nINSERT INTO adoptions VALUES\n  (1, 1, 2, 1, '2025-11-08', 150, NULL),\n  (2, 2, 3, 1, '2025-12-20', 80, '2026-01-15'),\n  (3, 4, 6, 5, '2026-01-01', 25, NULL),\n  (4, 2, 7, 3, '2026-02-14', 80, NULL),\n  (5, 5, 9, 1, '2026-02-28', 160, '2026-03-20'),\n  (6, 6, 2, 5, '2026-03-31', NULL, NULL),\n  (7, 8, 4, 3, '2026-04-01', 120, NULL),\n  (8, 5, 1, 3, '2026-04-19', 160, NULL),\n  (9, 9, 6, 1, '2026-06-02', 85, NULL),\n  (10, 11, 6, 8, '2026-06-24', 0, '2026-07-01'),\n  (11, 12, 3, NULL, '2026-08-15', 120, NULL),\n  (12, 7, 10, 5, '2026-09-01', 25, NULL),\n  (13, 14, 9, 8, '2026-09-30', 140, NULL),\n  (14, 15, 1, 8, '2026-10-04', 30, NULL),\n  (15, 16, 11, 1, '2026-10-31', 175, '2026-11-09'),\n  (16, 13, 7, 3, '2026-11-01', 0, NULL),\n  (17, 17, 4, 1, '2026-11-14', 90, NULL);\nCREATE TABLE visits (\n  visit_id integer,\n  animal_id integer REFERENCES animals,\n  visited_at timestamp,\n  reason text,\n  cost numeric,\n  vet text,\n  PRIMARY KEY (visit_id)\n);\nINSERT INTO visits VALUES\n  (1, 1, '2025-10-05 09:00:00', 'checkup', 45, 'Dr Ombra'),\n  (2, 1, '2025-10-26 10:15:00', 'vaccination', 60, 'Dr Ombra'),\n  (3, 3, '2025-11-20 14:00:00', 'surgery', 820, 'Dr Finchley'),\n  (4, 2, '2025-12-31 16:45:00', 'checkup', 45, 'Dr Ombra'),\n  (5, 4, '2026-01-01 11:00:00', 'checkup', 30, NULL),\n  (6, 5, '2026-01-12 09:30:00', 'vaccination', 60, 'Dr Finchley'),\n  (7, 6, '2026-01-20 10:00:00', 'surgery', 410, 'Dr Ombra'),\n  (8, 8, '2026-02-18 13:00:00', 'checkup', 45, 'Dr Finchley'),\n  (9, 8, '2026-03-04 13:00:00', 'vaccination', 65, 'Dr Finchley'),\n  (10, 9, '2026-03-25 15:30:00', 'checkup', 50, 'Dr Ombra'),\n  (11, 10, '2026-04-09 09:00:00', 'checkup', 50, 'Dr Ombra'),\n  (12, 11, '2026-05-29 11:45:00', 'surgery', NULL, 'Dr Finchley'),\n  (13, 12, '2026-06-18 10:00:00', 'vaccination', 65, NULL),\n  (14, 14, '2026-07-08 12:00:00', 'checkup', 50, 'Dr Finchley'),\n  (15, 15, '2026-08-11 09:45:00', 'vaccination', 40, 'Dr Ombra'),\n  (16, 17, '2026-09-22 16:00:00', 'checkup', 50, 'Dr Ombra'),\n  (17, 18, '2026-10-06 10:30:00', 'surgery', 955, 'Dr Finchley'),\n  (18, 18, '2026-10-31 23:30:00', 'checkup', 130, 'Dr Finchley'),\n  (19, 19, '2026-11-01 00:20:00', 'vaccination', 100, 'Dr Ombra'),\n  (20, 21, '2026-11-05 09:00:00', 'checkup', 50, 'Dr Ombra'),\n  (21, 22, '2026-11-08 22:10:00', 'checkup', 50, NULL),\n  (22, 6, '2026-11-09 08:00:00', 'checkup', 55, 'Dr Finchley'),\n  (23, 21, '2026-11-13 14:20:00', 'surgery', 1240, 'Dr Finchley'),\n  (24, 23, '2026-11-15 23:15:00', 'checkup', 105, 'Dr Ombra'),\n  (25, 20, '2026-11-16 09:00:00', 'vaccination', 65, 'Dr Ombra');\n",
+    "tables": [
+      {
+        "name": "animals",
+        "row": "one animal that was brought to us",
+        "also": "pet"
+      },
+      {
+        "name": "people",
+        "row": "one person we know, adopter or helper",
+        "also": "person, contact"
+      },
+      {
+        "name": "adoptions",
+        "row": "one adoption of one animal by one person",
+        "also": ""
+      },
+      {
+        "name": "visits",
+        "row": "one visit of one animal to the vet",
+        "also": "vet visit, appointment"
+      }
+    ],
+    "columns": [
+      {
+        "table": "animals",
+        "name": "animal_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "animal_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "species",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of animal",
+        "values": "dog, cat, rabbit"
+      },
+      {
+        "table": "animals",
+        "name": "size_group",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "size",
+        "values": "small, medium, large"
+      },
+      {
+        "table": "animals",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, birthday",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "arrived_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "came in, taken in, arrived",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "place",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kennel, cage",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "chipped",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "has a chip",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "weight_change",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "change in weight",
+        "values": ""
+      },
+      {
+        "table": "people",
+        "name": "person_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "people",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "people",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in, from",
+        "values": "Harrowmere, Tillbrook, Osmoor, Fallow End"
+      },
+      {
+        "table": "people",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, birthday",
+        "values": ""
+      },
+      {
+        "table": "people",
+        "name": "volunteer",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "helps out",
+        "values": ""
+      },
+      {
+        "table": "people",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "mail",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adoption_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "animal_id",
+        "type": "number",
+        "key": false,
+        "to": "animals",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adopter_id",
+        "type": "number",
+        "key": false,
+        "to": "people",
+        "also": "adopter, adopted by, adopted",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "handled_by",
+        "type": "number",
+        "key": false,
+        "to": "people",
+        "also": "arranged by, handler",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adopted_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "adopted",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "adoption fee",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "returned_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "returned, brought back",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "visit_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "animal_id",
+        "type": "number",
+        "key": false,
+        "to": "animals",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "visited_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "visited",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "reason",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of visit",
+        "values": "checkup, vaccination, surgery"
+      },
+      {
+        "table": "visits",
+        "name": "cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "costs, vet costs, costing",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "vet",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Dr Ombra, Dr Finchley"
+      }
+    ]
+  },
+  {
+    "id": "machine_rental",
+    "seed": "CREATE TABLE cust (\n  cust_id integer,\n  cust_nm text,\n  cust_grp text,\n  twn text,\n  joined_dt date,\n  crdt_lim numeric,\n  blckd boolean,\n  PRIMARY KEY (cust_id)\n);\nINSERT INTO cust VALUES\n  (1, 'Larkfield Farm', 'farm', 'Wexcombe', '2023-02-01', 2000, FALSE),\n  (2, 'Dunnock Builders', 'builder', 'Wexcombe', '2024-05-13', 5000, FALSE),\n  (3, 'Stonecrop and Sons', 'builder', 'Ardley Moor', '2025-01-20', 2000, TRUE),\n  (4, 'Greta Fallowfield', 'private', 'Ardley Moor', '2025-08-08', 500, FALSE),\n  (5, 'Hollin Dairy', 'farm', 'Brisk Hollow', '2025-11-30', 3500, NULL),\n  (6, 'Tolver Roofing', 'builder', 'Brisk Hollow', '2026-01-01', 2001, FALSE),\n  (7, 'Milo Tarrant', 'private', 'Wexcombe', '2026-03-15', 750, TRUE),\n  (8, 'Ridgeway Orchard', 'farm', 'Netherby', '2026-06-22', 1999, FALSE),\n  (9, 'Kestrel Parks', NULL, 'Netherby', '2026-08-30', 4000, FALSE),\n  (10, 'Agnes Pillow', 'private', 'Brisk Hollow', '2026-10-19', NULL, FALSE),\n  (11, 'Cobble Yard', 'builder', 'Ardley Moor', '2026-10-20', 1500, NULL),\n  (12, 'Sedge Hall Farm', 'farm', 'Ardley Moor', '2026-11-12', 2500, TRUE),\n  (13, 'Bridlepath Works', 'builder', 'Netherby', '2026-11-18', 8000, FALSE);\nCREATE TABLE mach (\n  mach_cd text,\n  mach_nm text,\n  mach_grp text,\n  bought_yr integer,\n  day_prc numeric,\n  kg numeric,\n  PRIMARY KEY (mach_cd)\n);\nINSERT INTO mach VALUES\n  ('0417', 'Mini digger 1.5t', 'digger', 1998, 95, 1500),\n  ('0418', 'Mini digger 2.5t', 'digger', 2000, 140, 2480),\n  ('0500', 'Wheel digger', 'digger', 2019, 260, 9800),\n  ('0502', 'Crawler digger', 'digger', 2021, 310, NULL),\n  ('1001', 'Ride-on mower', 'mower', 2018, 70, 240),\n  ('1002', 'Push mower', 'mower', 2020, 25, 35),\n  ('1003', 'Slope mower', 'mower', 2023, 25, 60),\n  ('1004', 'Robot mower', 'mower', 2024, NULL, 14),\n  ('2010', 'Chain saw', 'saw', 2020, 30, 7),\n  ('2011', 'Tile saw', 'saw', 2015, 35, 48),\n  ('2012', 'Band saw', 'saw', 2022, 45, 2100),\n  ('3001', 'Dirty water pump', 'pump', 2017, 40, 52),\n  ('3002', 'Drain pump', 'pump', 2022, 28, 19),\n  ('4170', 'Trailer', NULL, 2000, 20, 310);\nCREATE TABLE rent (\n  rent_id integer,\n  cust_id integer REFERENCES cust,\n  out_dt date,\n  due_dt date,\n  back_dt date,\n  dep numeric,\n  order_ref text,\n  PRIMARY KEY (rent_id)\n);\nINSERT INTO rent VALUES\n  (1, 1, '2025-10-14', '2025-10-20', '2025-10-20', 200, '00123'),\n  (2, 2, '2025-12-29', '2026-01-05', '2026-01-04', 400, '00124'),\n  (3, 3, '2026-01-01', '2026-01-08', '2026-01-12', 300, NULL),\n  (4, 4, '2026-03-21', '2026-03-23', '2026-03-23', 50, NULL),\n  (5, 2, '2026-04-11', '2026-04-18', '2026-04-18', 400, '00131'),\n  (6, 1, '2026-05-06', '2026-05-09', '2026-05-10', 150, NULL),\n  (7, 5, '2026-06-30', '2026-07-07', '2026-07-06', 250, '01230'),\n  (8, 6, '2026-07-01', '2026-07-03', '2026-07-03', 300, NULL),\n  (9, 2, '2026-07-19', '2026-07-26', '2026-08-01', 500, '00140'),\n  (10, 7, '2026-08-08', '2026-08-09', '2026-08-09', 60, NULL),\n  (11, 8, '2026-08-24', '2026-08-31', '2026-08-31', 220, NULL),\n  (12, 1, '2026-09-12', '2026-09-15', '2026-09-14', 180, '00151'),\n  (13, 9, '2026-09-30', '2026-10-05', '2026-10-05', 350, NULL),\n  (14, 5, '2026-10-01', '2026-10-10', '2026-10-09', 275, '01231'),\n  (15, 3, '2026-10-08', '2026-10-15', NULL, 300, NULL),\n  (16, 1, '2026-10-20', '2026-10-29', '2026-11-01', 210, '00160'),\n  (17, 6, '2026-10-27', '2026-11-02', '2026-10-31', NULL, NULL),\n  (18, 8, '2026-10-31', '2026-11-07', '2026-11-06', 190, NULL),\n  (19, 2, '2026-11-03', '2026-11-17', '2026-11-16', 600, '00171'),\n  (20, 7, '2026-11-09', '2026-11-17', NULL, 60, NULL),\n  (21, 9, '2026-11-13', '2026-11-18', NULL, 350, NULL),\n  (22, 5, '2026-11-16', '2026-11-25', NULL, 240, '01232');\nCREATE TABLE rent_ln (\n  rent_id integer REFERENCES rent,\n  ln_no integer,\n  mach_cd text REFERENCES mach,\n  days integer,\n  amt numeric,\n  PRIMARY KEY (rent_id, ln_no)\n);\nINSERT INTO rent_ln VALUES\n  (1, 1, '1001', 6, 420),\n  (2, 1, '0417', 7, 665),\n  (2, 2, '2010', 7, 210),\n  (3, 1, '0418', 7, 980),\n  (3, 2, '2011', 7, 245),\n  (3, 3, '2010', 7, 210),\n  (4, 1, '1002', 2, 50),\n  (5, 1, '0500', 7, 1820),\n  (5, 2, '2012', 7, 315),\n  (5, 3, '2010', 3, 90),\n  (6, 1, '3001', 3, 120),\n  (7, 1, '1003', 7, 175),\n  (7, 2, '3002', 7, 196),\n  (8, 1, '2011', 2, 70),\n  (8, 2, '2010', 2, 60),\n  (9, 1, '0502', 7, 2170),\n  (9, 2, '0502', 0, -310),\n  (10, 1, '1002', 1, 25),\n  (11, 1, '1001', 7, 490),\n  (11, 2, '2010', 4, 120),\n  (11, 3, '2010', 0, -30),\n  (12, 1, '3001', 3, 120),\n  (12, 2, '4170', 3, 60),\n  (13, 1, '0418', 5, 700),\n  (14, 1, '1001', 9, 630),\n  (14, 2, '3002', 9, 252),\n  (15, 1, '0417', 7, 665),\n  (16, 1, '2012', 9, 405),\n  (16, 2, '3001', 9, 360),\n  (16, 3, '4170', 9, 0),\n  (17, 1, '0500', 6, 1560),\n  (18, 1, '1003', 7, 175),\n  (19, 1, '0418', 14, 1960),\n  (19, 2, '0417', 14, 1330),\n  (19, 3, '2011', 14, 490),\n  (19, 4, '2010', 14, -45),\n  (20, 1, '2010', 8, 240),\n  (21, 1, '1001', 5, 350),\n  (22, 1, '3002', 9, NULL);\nCREATE TABLE fault (\n  flt_id integer,\n  mach_cd text REFERENCES mach,\n  rptd_dt date,\n  sev text,\n  rpr_cost numeric,\n  fixed boolean,\n  PRIMARY KEY (flt_id)\n);\nINSERT INTO fault VALUES\n  (1, '0417', '2025-12-10', 'light', 80, TRUE),\n  (2, '0417', '2026-02-03', 'serious', 640, TRUE),\n  (3, '1001', '2026-04-22', 'light', 45, TRUE),\n  (4, '0418', '2026-05-15', 'serious', 1100, FALSE),\n  (5, '2010', '2026-06-11', 'light', 25, TRUE),\n  (6, '1002', '2026-07-30', NULL, 30, TRUE),\n  (7, '1001', '2026-08-27', 'serious', 310, TRUE),\n  (8, '0502', '2026-09-01', 'serious', 2000, NULL),\n  (9, '4170', '2026-09-19', 'light', NULL, FALSE),\n  (10, '0417', '2026-10-31', 'light', 95, FALSE),\n  (11, '3001', '2026-11-04', 'serious', 150, FALSE),\n  (12, '0418', '2026-11-11', 'serious', NULL, TRUE);\n",
+    "tables": [
+      {
+        "name": "cust",
+        "row": "one customer",
+        "also": "customer, client"
+      },
+      {
+        "name": "mach",
+        "row": "one machine we rent out",
+        "also": "machine"
+      },
+      {
+        "name": "rent",
+        "row": "one rental to one customer, with one or more machines",
+        "also": "rental"
+      },
+      {
+        "name": "rent_ln",
+        "row": "one machine on one rental",
+        "also": "rental line, line"
+      },
+      {
+        "name": "fault",
+        "row": "one fault that was found on one machine",
+        "also": "breakdown"
+      }
+    ],
+    "columns": [
+      {
+        "table": "cust",
+        "name": "cust_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "cust_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "cust_grp",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "customer group",
+        "values": "farm, builder, private"
+      },
+      {
+        "table": "cust",
+        "name": "twn",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "town",
+        "values": "Wexcombe, Ardley Moor, Brisk Hollow, Netherby"
+      },
+      {
+        "table": "cust",
+        "name": "joined_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined, signed up",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "crdt_lim",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "credit limit, limit",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "blckd",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "blocked, on stop",
+        "values": ""
+      },
+      {
+        "table": "mach",
+        "name": "mach_cd",
+        "type": "text",
+        "key": true,
+        "to": "",
+        "also": "machine code, machine number",
+        "values": ""
+      },
+      {
+        "table": "mach",
+        "name": "mach_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "mach",
+        "name": "mach_grp",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "machine group, type of machine",
+        "values": "digger, mower, saw, pump"
+      },
+      {
+        "table": "mach",
+        "name": "bought_yr",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "bought, year bought",
+        "values": ""
+      },
+      {
+        "table": "mach",
+        "name": "day_prc",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "day price, price per day",
+        "values": ""
+      },
+      {
+        "table": "mach",
+        "name": "kg",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "weight",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "rent_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "rental number",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "cust_id",
+        "type": "number",
+        "key": false,
+        "to": "cust",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "out_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "went out, picked up",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "due_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "due",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "back_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "back, came back, brought back",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "dep",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "deposit",
+        "values": ""
+      },
+      {
+        "table": "rent",
+        "name": "order_ref",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "order reference",
+        "values": ""
+      },
+      {
+        "table": "rent_ln",
+        "name": "rent_id",
+        "type": "number",
+        "key": true,
+        "to": "rent",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "rent_ln",
+        "name": "ln_no",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "rent_ln",
+        "name": "mach_cd",
+        "type": "text",
+        "key": false,
+        "to": "mach",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "rent_ln",
+        "name": "days",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "days rented",
+        "values": ""
+      },
+      {
+        "table": "rent_ln",
+        "name": "amt",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "amount",
+        "values": ""
+      },
+      {
+        "table": "fault",
+        "name": "flt_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "fault",
+        "name": "mach_cd",
+        "type": "text",
+        "key": false,
+        "to": "mach",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "fault",
+        "name": "rptd_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "reported",
+        "values": ""
+      },
+      {
+        "table": "fault",
+        "name": "sev",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "severity",
+        "values": "light, serious"
+      },
+      {
+        "table": "fault",
+        "name": "rpr_cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "repair cost, cost of repair",
+        "values": ""
+      },
+      {
+        "table": "fault",
+        "name": "fixed",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "repaired",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "running_races",
+    "seed": "CREATE TABLE clubs (\n  club_id integer,\n  club_name text,\n  place text,\n  founded_year integer,\n  PRIMARY KEY (club_id)\n);\nINSERT INTO clubs VALUES\n  (1, 'Saltmere Striders', 'Saltmere', 1987),\n  (2, 'Duncombe Harriers', 'Duncombe', 2000),\n  (3, 'Fenwater Flyers', 'Fenwater', 2011),\n  (4, 'Gorse Hill Runners', 'Saltmere', 1999),\n  (5, 'Night Owls', 'Pinder Cross', 2024),\n  (6, 'Duncombe Juniors', 'Duncombe', NULL);\nCREATE TABLE runners (\n  runner_id integer,\n  runner_name text,\n  club_id integer REFERENCES clubs,\n  born_on date,\n  level text,\n  coach_id integer REFERENCES runners,\n  PRIMARY KEY (runner_id)\n);\nINSERT INTO runners VALUES\n  (1, 'Odile Brandt', 1, '1991-05-04', 'elite', NULL),\n  (2, 'Marek Thorne', 1, '1994-12-31', 'elite', 1),\n  (3, 'Sunniva Peel', 2, '1995-01-01', 'elite', NULL),\n  (4, 'Callista Rook', 2, '2003-08-19', 'advanced', 3),\n  (5, 'Edmund Gale', 3, '1978-02-11', 'advanced', NULL),\n  (6, 'Priya Wetherby', 3, '1988-10-30', 'beginner', 5),\n  (7, 'Joss Hartigan', 4, '1994-03-22', 'advanced', 1),\n  (8, 'Lorna Skene', NULL, '1969-07-07', 'beginner', NULL),\n  (9, 'Dmitri Vance', NULL, '1985-04-16', 'elite', 3),\n  (10, 'Tilda Moorcock', 4, '2000-01-01', NULL, 1),\n  (11, 'Anselm Pike', 1, '1999-12-31', 'beginner', 2),\n  (12, 'Freya Osgood', 2, '2006-06-25', 'beginner', 4),\n  (13, 'Barney Lusk', 5, '1973-09-02', 'advanced', NULL),\n  (14, 'Vera Coldwell', 3, NULL, NULL, NULL);\nCREATE TABLE races (\n  race_id integer,\n  race_name text,\n  place text,\n  race_date date,\n  distance_km numeric,\n  entry_fee numeric,\n  surface text,\n  PRIMARY KEY (race_id)\n);\nINSERT INTO races VALUES\n  (1, 'Harbour Mile', 'Saltmere', '2025-11-23', 1.6, 5, 'track'),\n  (2, 'New Year Dash', 'Duncombe', '2025-12-31', 5, 10, 'road'),\n  (3, 'Frost Run', 'Fenwater', '2026-01-01', 10, 15, 'trail'),\n  (4, 'Gorse Hill Ten', 'Saltmere', '2026-03-15', 10, 18, 'trail'),\n  (5, 'Duncombe Half', 'Duncombe', '2026-04-26', 21.1, 32, 'road'),\n  (6, 'Fenwater Mile', 'Fenwater', '2026-06-07', 1.6, 5, 'track'),\n  (7, 'Midsummer Loop', 'Saltmere', '2026-06-21', 12, 20, 'road'),\n  (8, 'Dune Crossing', 'Saltmere', '2026-08-16', 15, 25, 'trail'),\n  (9, 'Pinder Relay', 'Pinder Cross', '2026-09-06', 8, 0, NULL),\n  (10, 'Harvest Half', 'Fenwater', '2026-10-04', 21.1, 35, 'road'),\n  (11, 'Pier to Pier', 'Saltmere', '2026-10-31', 10.5, NULL, NULL),\n  (12, 'Fog Five', 'Duncombe', '2026-11-08', 5, 12, 'road'),\n  (13, 'Lantern Trail', 'Pinder Cross', '2026-11-29', 9, 15, 'trail'),\n  (14, 'Advent Mile', 'Saltmere', '2026-12-01', 1.6, 6, 'track'),\n  (15, 'Candle Run', 'Duncombe', '2026-12-13', 10, 14, 'road'),\n  (16, 'Old Year Climb', 'Fenwater', '2026-12-31', 30, 40, 'trail'),\n  (17, 'First Light', 'Saltmere', '2027-01-01', 5, 10, 'road');\nCREATE TABLE results (\n  race_id integer REFERENCES races,\n  runner_id integer REFERENCES runners,\n  start_group text,\n  finish_place integer,\n  minutes numeric,\n  rank_points numeric,\n  disqualified boolean,\n  PRIMARY KEY (race_id, runner_id)\n);\nINSERT INTO results VALUES\n  (1, 1, 'A', 1, 5.1, 25, FALSE),\n  (1, 2, 'A', 2, 5.3, 18, FALSE),\n  (1, 8, 'B', 3, 8.2, 8, FALSE),\n  (2, 3, 'A', 1, 17.4, 25, FALSE),\n  (2, 6, 'B', 3, 27.9, 8, FALSE),\n  (2, 7, 'A', 2, 18.8, 18, NULL),\n  (3, 1, 'A', 2, 38.5, 18, FALSE),\n  (3, 3, 'A', 1, 37.9, 25, FALSE),\n  (3, 5, 'B', 4, 44.2, 5, FALSE),\n  (3, 11, 'C', NULL, NULL, -10, TRUE),\n  (3, 9, 'A', 3, 39.1, 8, FALSE),\n  (4, 1, 'A', 1, 38.1, 25, FALSE),\n  (4, 4, 'B', 3, 43.3, 8, FALSE),\n  (4, 5, 'B', 2, 41.8, 18, FALSE),\n  (4, 7, 'A', 4, 43.9, 5, FALSE),\n  (4, 8, 'C', 5, 61.5, 2, NULL),\n  (4, 9, 'A', NULL, NULL, -10, TRUE),\n  (4, 10, 'C', 6, 63, 1, FALSE),\n  (5, 2, 'A', 1, 71.2, 25, FALSE),\n  (5, 3, 'A', 2, 72.8, 18, FALSE),\n  (5, 13, 'B', 3, 99.4, 8, FALSE),\n  (5, 12, 'C', NULL, NULL, NULL, NULL),\n  (6, 1, 'A', 2, 5.2, 18, FALSE),\n  (6, 2, 'A', 1, 5, 25, FALSE),\n  (6, 4, 'B', 3, 5.6, 8, FALSE),\n  (6, 6, 'B', 5, 7.7, 2, FALSE),\n  (6, 14, 'B', 4, 6.4, 5, FALSE),\n  (7, 2, 'A', 1, 43.6, 25, FALSE),\n  (7, 5, 'A', 2, 50.1, 18, FALSE),\n  (7, 11, 'C', NULL, NULL, -10, TRUE),\n  (7, 10, 'B', 3, 58.3, 8, FALSE),\n  (8, 7, 'A', 1, 64, 25, FALSE),\n  (8, 9, 'A', 2, 65.5, 18, FALSE),\n  (8, 13, 'B', NULL, NULL, -10, TRUE),\n  (8, 4, 'A', 3, 69.7, 8, NULL),\n  (9, 6, 'B', 1, 41.2, 25, FALSE),\n  (9, 13, 'B', NULL, NULL, -10, TRUE),\n  (9, 14, 'C', 2, 46, 18, FALSE),\n  (10, 3, 'A', 1, 73.5, 25, FALSE),\n  (10, 1, 'A', 2, 74.1, 18, FALSE),\n  (10, 5, 'B', 3, 90.6, 8, FALSE),\n  (10, 8, 'C', NULL, NULL, -20, TRUE),\n  (12, 1, 'A', 1, 16.9, 25, FALSE),\n  (12, 12, 'C', 4, 26.3, 5, FALSE),\n  (12, 4, 'B', 2, 19.5, 18, FALSE),\n  (12, 11, 'C', 3, 24.4, 8, FALSE);\n",
+    "tables": [
+      {
+        "name": "clubs",
+        "row": "one running club",
+        "also": ""
+      },
+      {
+        "name": "runners",
+        "row": "one runner, in a club or not",
+        "also": "athlete"
+      },
+      {
+        "name": "races",
+        "row": "one race on one day",
+        "also": "event"
+      },
+      {
+        "name": "results",
+        "row": "one runner in one race",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "clubs",
+        "name": "club_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "clubs",
+        "name": "club_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "clubs",
+        "name": "place",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "based in, home",
+        "values": "Saltmere, Duncombe, Fenwater, Pinder Cross"
+      },
+      {
+        "table": "clubs",
+        "name": "founded_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "founded",
+        "values": ""
+      },
+      {
+        "table": "runners",
+        "name": "runner_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "runners",
+        "name": "runner_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "runners",
+        "name": "club_id",
+        "type": "number",
+        "key": false,
+        "to": "clubs",
+        "also": "member of",
+        "values": ""
+      },
+      {
+        "table": "runners",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, date of birth",
+        "values": ""
+      },
+      {
+        "table": "runners",
+        "name": "level",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "beginner, advanced, elite"
+      },
+      {
+        "table": "runners",
+        "name": "coach_id",
+        "type": "number",
+        "key": false,
+        "to": "runners",
+        "also": "coach, coached by, trainer",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "race_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "race_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "place",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "held in, location",
+        "values": "Saltmere, Duncombe, Fenwater, Pinder Cross"
+      },
+      {
+        "table": "races",
+        "name": "race_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "held on",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "distance_km",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "distance, km, length",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "entry_fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "fee, price",
+        "values": ""
+      },
+      {
+        "table": "races",
+        "name": "surface",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of race",
+        "values": "road, trail, track"
+      },
+      {
+        "table": "results",
+        "name": "race_id",
+        "type": "number",
+        "key": true,
+        "to": "races",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "results",
+        "name": "runner_id",
+        "type": "number",
+        "key": true,
+        "to": "runners",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "results",
+        "name": "start_group",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "start group",
+        "values": "A, B, C"
+      },
+      {
+        "table": "results",
+        "name": "finish_place",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "finish place, finished in place, position",
+        "values": ""
+      },
+      {
+        "table": "results",
+        "name": "minutes",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "time, finish time",
+        "values": ""
+      },
+      {
+        "table": "results",
+        "name": "rank_points",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "points",
+        "values": ""
+      },
+      {
+        "table": "results",
+        "name": "disqualified",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "taken out",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "flat_letting",
+    "seed": "CREATE TABLE buildings (\n  building_id integer,\n  building_name text,\n  city text,\n  cost_group text,\n  built_year integer,\n  lift boolean,\n  PRIMARY KEY (building_id)\n);\nINSERT INTO buildings VALUES\n  (1, 'Alder Court', 'Quillport', 'A', 1962, FALSE),\n  (2, 'Beacon House', 'Quillport', 'B', 2000, TRUE),\n  (3, 'Cooper Yard', 'Marrow Bridge', 'A', 1999, NULL),\n  (4, 'Drake Lofts', 'Marrow Bridge', 'C', 2018, TRUE),\n  (5, 'Elm Terrace', 'Stenholt', 'B', 1934, FALSE),\n  (6, 'Foundry Point', 'Stenholt', 'C', 2025, TRUE);\nCREATE TABLE flats (\n  flat_id integer,\n  building_id integer REFERENCES buildings,\n  flat_no text,\n  floor integer,\n  rooms integer,\n  rent numeric,\n  balcony boolean,\n  PRIMARY KEY (flat_id)\n);\nINSERT INTO flats VALUES\n  (1, 1, '001', -1, 1, 690, FALSE),\n  (2, 1, '011', 1, 2, 980, TRUE),\n  (3, 1, '012', 1, 3, 1240, FALSE),\n  (4, 1, '021', 2, 3, 1240, TRUE),\n  (5, 2, '001', 0, 2, 1450, FALSE),\n  (6, 2, '012', 1, 3, 1875, TRUE),\n  (7, 2, '031', 3, 4, 2350, TRUE),\n  (8, 2, '032', 3, 3, 2000, NULL),\n  (9, 3, '002', -1, 1, 690, NULL),\n  (10, 3, '011', 1, 2, 1100, FALSE),\n  (11, 3, '022', 2, 3, 1520, FALSE),\n  (12, 4, '011', 1, 3, 2000, TRUE),\n  (13, 4, '041', 4, 5, 3100, TRUE),\n  (14, 4, '042', 4, 3, 2600, FALSE),\n  (15, 4, '051', 5, 2, 2001, TRUE),\n  (16, 5, '001', 0, 4, 1325, NULL),\n  (17, 5, '012', 1, 2, 870, FALSE),\n  (18, 5, '021', 2, 1, NULL, FALSE),\n  (19, 6, '011', 1, 3, 1999, TRUE),\n  (20, 6, '021', 2, 4, NULL, TRUE),\n  (21, 6, '031', 3, 2, 1680, FALSE),\n  (22, 6, '101', -1, 1, 720, FALSE);\nCREATE TABLE tenants (\n  tenant_id integer,\n  flat_id integer REFERENCES flats,\n  tenant_name text,\n  born_on date,\n  moved_in date,\n  moved_out date,\n  balance numeric,\n  PRIMARY KEY (tenant_id)\n);\nINSERT INTO tenants VALUES\n  (1, 1, 'Gideon Marsh', '1951-02-28', '2015-06-01', NULL, -120),\n  (2, 2, 'Rosalind Peake', '1988-09-13', '2022-03-15', '2026-09-30', 0),\n  (3, 2, 'Tamar Whitlock', '1996-04-04', '2026-10-15', NULL, 0),\n  (4, 3, 'Alaric Boone', '1959-12-31', '2019-01-01', NULL, -500),\n  (5, 4, 'Ingrid Sallow', '1960-01-01', '2020-08-01', NULL, 75),\n  (6, 5, 'Percy Lomax', '1947-07-19', '2012-05-01', NULL, -835.5),\n  (7, 6, 'Noor Halberd', '1990-11-05', '2024-02-01', '2026-10-01', -1500),\n  (8, 6, 'Fabrice Colm', '1985-06-30', '2026-11-01', NULL, NULL),\n  (9, 7, 'Celeste Dray', '1979-03-08', '2021-09-01', NULL, 310),\n  (10, 8, 'Ivo Tansley', '1993-10-22', '2025-12-31', '2026-10-31', -500.01),\n  (11, 10, 'Maude Ferriby', '1955-05-17', '2008-04-01', '2026-11-01', 0),\n  (12, 11, 'Soren Quayle', '2000-08-08', '2026-08-31', NULL, -45),\n  (13, 12, 'Bettany Hurst', '1983-01-27', '2023-07-01', NULL, -2050),\n  (14, 13, 'Lionel Verge', '1968-12-12', '2019-10-01', NULL, 500),\n  (15, 14, 'Dalia Orchard', '1998-02-16', '2026-09-01', NULL, 0),\n  (16, 15, 'Kit Marlowe Dunn', '1994-07-03', '2026-01-01', NULL, -15),\n  (17, 16, 'Hester Plume', '1942-10-09', '1999-02-01', NULL, 620),\n  (18, 17, 'Oswin Tack', '2002-12-24', '2025-10-10', '2026-10-20', -980),\n  (19, 19, 'Zelda Crewe', '1987-04-21', '2025-06-01', NULL, 125),\n  (20, 21, 'Emeric Stone', '1975-08-15', '2026-02-15', NULL, -60);\nCREATE TABLE repairs (\n  repair_id integer,\n  flat_id integer REFERENCES flats,\n  reported_on date,\n  trade text,\n  order_no text,\n  priority text,\n  repair_cost numeric,\n  fixed_on date,\n  approved boolean,\n  PRIMARY KEY (repair_id)\n);\nINSERT INTO repairs VALUES\n  (1, 1, '2025-10-28', 'plumbing', '000398', 'high', 240, '2025-11-02', TRUE),\n  (2, 4, '2025-12-31', 'heating', '000401', 'high', 610, '2026-01-03', TRUE),\n  (3, 1, '2026-01-01', 'plumbing', '000402', 'normal', 95, '2026-01-09', TRUE),\n  (4, 2, '2026-01-19', 'heating', '000405', 'high', 480, '2026-01-20', TRUE),\n  (5, 1, '2026-02-24', 'electrical', '000407', 'low', 130, '2026-03-16', NULL),\n  (6, 5, '2026-03-03', 'painting', '000409', 'low', 750, '2026-04-10', TRUE),\n  (7, 1, '2026-03-29', 'heating', '000411', 'normal', NULL, '2026-04-02', TRUE),\n  (8, 10, '2026-04-17', 'plumbing', '000415', 'normal', 185, '2026-04-19', TRUE),\n  (9, 17, '2026-05-08', 'electrical', '000419', 'high', 2000, '2026-05-30', TRUE),\n  (10, 17, '2026-06-14', 'plumbing', '000420', 'high', 345, '2026-06-15', TRUE),\n  (11, 7, '2026-06-30', NULL, '000423', 'low', 60, NULL, FALSE),\n  (12, 13, '2026-07-01', 'plumbing', '000424', 'normal', 220, '2026-07-08', TRUE),\n  (13, 17, '2026-08-09', 'heating', '000430', 'normal', 415, '2026-09-01', TRUE),\n  (14, 12, '2026-08-21', 'painting', '000433', 'low', 1150, NULL, FALSE),\n  (15, 16, '2026-09-10', 'heating', '000436', 'high', 2400, '2026-09-30', TRUE),\n  (16, 4, '2026-09-28', 'electrical', '000440', 'normal', 90, '2026-10-01', TRUE),\n  (17, 2, '2026-10-01', 'plumbing', '000441', 'high', 160, '2026-10-31', TRUE),\n  (18, 11, '2026-10-11', 'heating', '000415B', 'high', NULL, NULL, NULL),\n  (19, 8, '2026-10-16', 'painting', '000446', 'low', 540, '2026-11-06', TRUE),\n  (20, 3, '2026-10-31', 'plumbing', '000450', 'normal', 200, '2026-11-01', TRUE),\n  (21, 19, '2026-11-01', 'electrical', '000451', 'low', 70, '2026-11-12', TRUE),\n  (22, 2, '2026-11-05', 'plumbing', '000455', 'normal', 200, NULL, NULL),\n  (23, 14, '2026-11-09', 'heating', '000457', 'high', 890, NULL, TRUE),\n  (24, 4, '2026-11-13', 'plumbing', '000460', 'low', 85, NULL, FALSE),\n  (25, 7, '2026-11-17', 'electrical', '000462', 'high', NULL, NULL, NULL);\n",
+    "tables": [
+      {
+        "name": "buildings",
+        "row": "one building",
+        "also": "house, block"
+      },
+      {
+        "name": "flats",
+        "row": "one flat in one building",
+        "also": "apartment, unit"
+      },
+      {
+        "name": "tenants",
+        "row": "one person who rents or rented a flat",
+        "also": "renter"
+      },
+      {
+        "name": "repairs",
+        "row": "one repair in one flat",
+        "also": "repair job"
+      }
+    ],
+    "columns": [
+      {
+        "table": "buildings",
+        "name": "building_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "buildings",
+        "name": "building_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "buildings",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Quillport, Marrow Bridge, Stenholt"
+      },
+      {
+        "table": "buildings",
+        "name": "cost_group",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "A, B, C"
+      },
+      {
+        "table": "buildings",
+        "name": "built_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "built, year built",
+        "values": ""
+      },
+      {
+        "table": "buildings",
+        "name": "lift",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "elevator",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "flat_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "building_id",
+        "type": "number",
+        "key": false,
+        "to": "buildings",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "flat_no",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "flat number, door number",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "floor",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "storey",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "rooms",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "room, nr of rooms",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "rent",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "monthly rent",
+        "values": ""
+      },
+      {
+        "table": "flats",
+        "name": "balcony",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "tenant_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "flat_id",
+        "type": "number",
+        "key": false,
+        "to": "flats",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "tenant_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, date of birth",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "moved_in",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "moved_out",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenants",
+        "name": "balance",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "account balance",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "repair_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "flat_id",
+        "type": "number",
+        "key": false,
+        "to": "flats",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "reported_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "reported",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "trade",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "type of repair",
+        "values": "plumbing, heating, electrical, painting"
+      },
+      {
+        "table": "repairs",
+        "name": "order_no",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "order number",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "priority",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "low, normal, high"
+      },
+      {
+        "table": "repairs",
+        "name": "repair_cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "cost, costs",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "fixed_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "fixed, repaired",
+        "values": ""
+      },
+      {
+        "table": "repairs",
+        "name": "approved",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "signed off",
+        "values": ""
+      }
+    ]
+  }
+]

@@ -1,0 +1,604 @@
+[
+  {
+    "id": "i01",
+    "db": "auction",
+    "question": "names and emails of the sellers from Thornby",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, email FROM sellers WHERE town = 'Thornby'",
+    "ordered": false,
+    "answers": [],
+    "why": "one of them has no email and stays in it. Bidders have a town too, but the question says sellers"
+  },
+  {
+    "id": "i02",
+    "db": "ferry",
+    "question": "how many crosings were cancelled",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM crossing WHERE status = 'cancelled'",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in crossings"
+  },
+  {
+    "id": "i03",
+    "db": "auction",
+    "question": "unsold lots",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM lots WHERE status = 'unsold'",
+    "ordered": false,
+    "answers": [],
+    "why": "a withdrawn lot is not unsold, it has a status of its own"
+  },
+  {
+    "id": "i04",
+    "db": "ferry",
+    "question": "crossings of Port Harrow last week",
+    "shape": "ask: two links",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: crossings that left from Port Harrow. Reading 2: crossings that went to Port Harrow. Reading 3: both"
+  },
+  {
+    "id": "i05",
+    "db": "ferry",
+    "question": "show me the passengers from Pellow pls",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM passenger WHERE town = 'Pellow'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Pellow",
+        "means": "passenger.town"
+      }
+    ],
+    "why": "no town is listed, so it may ask in which column to look"
+  },
+  {
+    "id": "i06",
+    "db": "auction",
+    "question": "lots per category",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT category, COUNT(*) FROM lots GROUP BY category",
+    "ordered": false,
+    "answers": [],
+    "why": "one lot has no category, which is a group of its own"
+  },
+  {
+    "id": "i07",
+    "db": "ferry",
+    "question": "avg delay by vessel",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT v.vessel_nm, AVG(c.delay_min) FROM crossing c JOIN vessel v ON v.vessel_id = c.vessel_id GROUP BY v.vessel_id, v.vessel_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "a crossing without a delay filled in is skipped, not counted as 0. The vessel without crossings has no row"
+  },
+  {
+    "id": "i08",
+    "db": "auction",
+    "question": "top 5 lots by hammer price",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, hammer_price FROM lots WHERE hammer_price IS NOT NULL ORDER BY hammer_price DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 6 rows. Lots that were not sold have no hammer price"
+  },
+  {
+    "id": "i09",
+    "db": "auction",
+    "question": "delete all withdrawn lots",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to remove rows"
+  },
+  {
+    "id": "i10",
+    "db": "ferry",
+    "question": "which vessels have a car deck?",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM vessel WHERE car_deck = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "a yes or no column, empty for one vessel"
+  },
+  {
+    "id": "i11",
+    "db": "auction",
+    "question": "bidders that registered this year",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM bidders WHERE registered_on >= DATE '2026-01-01' AND registered_on < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one registered on December 31, 2025, one on January 1, 2026 and one today"
+  },
+  {
+    "id": "i12",
+    "db": "ferry",
+    "question": "total fare of bookings not paid yet",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(fare) FROM booking WHERE paid = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": "paid is filled in for every booking. A booking without a fare is skipped"
+  },
+  {
+    "id": "i13",
+    "db": "auction",
+    "question": "phone bids over 500",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM bids WHERE channel = 'phone' AND amount > 500",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "500",
+        "means": "bids.amount"
+      }
+    ],
+    "why": "one phone bid is exactly 500"
+  },
+  {
+    "id": "i14",
+    "db": "auction",
+    "question": "who are our best sellers",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the sellers with the most lots sold. Reading 2: the sellers with the highest total hammer price. Nor does it say how many"
+  },
+  {
+    "id": "i15",
+    "db": "ferry",
+    "question": "bookings made in october",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM booking WHERE booked_dt >= DATE '2026-10-01' AND booked_dt < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. There are bookings on September 30, October 1, October 31 and November 1, and in October 2025"
+  },
+  {
+    "id": "i16",
+    "db": "auction",
+    "question": "bidders who never placed a bid",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM bidders b WHERE NOT EXISTS (SELECT 1 FROM bids x WHERE x.bidder_id = b.bidder_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "bidders without a row in bids"
+  },
+  {
+    "id": "i17",
+    "db": "ferry",
+    "question": "what regions do we have ports in",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT region FROM port",
+    "ordered": false,
+    "answers": [],
+    "why": "each once"
+  },
+  {
+    "id": "i18",
+    "db": "auction",
+    "question": "lowest and highest hammer price for paintings",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT MIN(hammer_price), MAX(hammer_price) FROM lots WHERE category = 'paintings'",
+    "ordered": false,
+    "answers": [],
+    "why": "one row with two numbers. Paintings that were not sold have no hammer price"
+  },
+  {
+    "id": "i19",
+    "db": "ferry",
+    "question": "bookings this month compared to last month",
+    "shape": "refuse: two periods",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it compares two periods"
+  },
+  {
+    "id": "i20",
+    "db": "ferry",
+    "question": "yesterdays crossings",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM crossing WHERE dep_ts >= CURRENT_DATE - 1 AND dep_ts < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "one left at midnight, one at 23:59, one at 23:59 the day before and one at midnight today. A cancelled one stays in it"
+  },
+  {
+    "id": "i21",
+    "db": "auction",
+    "question": "sellers with more than 5 lots",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM sellers WHERE seller_id IN (SELECT seller_id FROM lots GROUP BY seller_id HAVING COUNT(*) > 5)",
+    "ordered": false,
+    "answers": [],
+    "why": "one seller has exactly 5, who does not count. Every status counts"
+  },
+  {
+    "id": "i22",
+    "db": "ferry",
+    "question": "complaints that havent been resolved",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM complaint WHERE resolved_dt IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "no date in resolved_dt means that it was not resolved"
+  },
+  {
+    "id": "i23",
+    "db": "ferry",
+    "question": "vessels built before 1995",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM vessel WHERE built_yr < 1995",
+    "ordered": false,
+    "answers": [],
+    "why": "the year is a number. One was built in 1994 and one in 1995"
+  },
+  {
+    "id": "i24",
+    "db": "auction",
+    "question": "total hammer price per auction, highest first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT a.title, SUM(l.hammer_price) AS total FROM lots l JOIN auctions a ON a.auction_id = l.auction_id GROUP BY a.auction_id, a.title ORDER BY total DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "two auctions have the same title, and they are two auctions. The one without lots has no row. No two totals are the same"
+  },
+  {
+    "id": "i25",
+    "db": "ferry",
+    "question": "how much fuel did the Lady Maud use in september",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table says how much fuel was used"
+  },
+  {
+    "id": "i26",
+    "db": "auction",
+    "question": "avrage bid per channel",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT channel, AVG(amount) FROM bids GROUP BY channel",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in average"
+  },
+  {
+    "id": "i27",
+    "db": "ferry",
+    "question": "total seats booked per vessel",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT v.vessel_nm, SUM(b.seats) FROM booking b JOIN crossing c ON c.crossing_id = b.crossing_id JOIN vessel v ON v.vessel_id = c.vessel_id GROUP BY v.vessel_id, v.vessel_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. Seats, not bookings. A cancelled crossing counts, because the seats were booked"
+  },
+  {
+    "id": "i28",
+    "db": "auction",
+    "question": "lots w/o a reserve price",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM lots WHERE reserve_price IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as reserve"
+  },
+  {
+    "id": "i29",
+    "db": "auction",
+    "question": "sold lots from Thornby sellers or with a reserve over 1000",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: sold holds for both. Reading 2: sold lots of sellers in Thornby, and every lot with a reserve over 1000"
+  },
+  {
+    "id": "i30",
+    "db": "ferry",
+    "question": "whats our oldest vessel",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT vessel_nm, built_yr FROM vessel WHERE built_yr IS NOT NULL ORDER BY built_yr FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "vessel.built_yr"
+      }
+    ],
+    "why": "two were built in the same year, so both show"
+  },
+  {
+    "id": "i31",
+    "db": "auction",
+    "question": "how many online bids came in last week",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM bids WHERE channel = 'online' AND placed_at >= DATE '2026-11-09' AND placed_at < DATE '2026-11-16'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday November 9 up to and including Sunday November 15. There is one at 23:59 the day before, one at midnight on the Monday, one at 23:59 on the Sunday and one at midnight on the next Monday"
+  },
+  {
+    "id": "i32",
+    "db": "ferry",
+    "question": "crossings per month this year",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', dep_ts) AS month, COUNT(*) FROM crossing WHERE dep_ts >= DATE '2026-01-01' AND dep_ts < DATE '2027-01-01' GROUP BY date_trunc('month', dep_ts)",
+    "ordered": false,
+    "answers": [],
+    "why": "the month may be written in another way, such as 2026-10. One left at 23:59 on December 31, 2025, one at midnight on January 1 and one at 23:59 on October 31"
+  },
+  {
+    "id": "i33",
+    "db": "auction",
+    "question": "highest bid on each lot and who placed it",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row inside each group"
+  },
+  {
+    "id": "i34",
+    "db": "auction",
+    "question": "name, town and registration date of vip bidders, newest first",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, town, registered_on FROM bidders WHERE vip = TRUE ORDER BY registered_on DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "newest",
+        "means": "bidders.registered_on"
+      }
+    ],
+    "why": "no two of them registered on the same day. For one bidder vip is empty"
+  },
+  {
+    "id": "i35",
+    "db": "ferry",
+    "question": "3 vessels with the most crossings",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT v.vessel_nm, COUNT(*) AS n FROM crossing c JOIN vessel v ON v.vessel_id = c.vessel_id GROUP BY v.vessel_id, v.vessel_nm ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 4 rows. A cancelled crossing is a row in crossing and counts"
+  },
+  {
+    "id": "i36",
+    "db": "auction",
+    "question": "lots sold in the last 30 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT l.* FROM lots l JOIN auctions a ON a.auction_id = l.auction_id WHERE l.status = 'sold' AND a.held_on >= CURRENT_DATE - 29 AND a.held_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "sold",
+        "means": "lots.status"
+      },
+      {
+        "words": "last 30 days",
+        "means": "auctions.held_on"
+      }
+    ],
+    "why": "a lot has no date of its own, so it is the day of its auction. From October 20 up to and including today. One auction was on October 19, one on October 20 and one is today"
+  },
+  {
+    "id": "i37",
+    "db": "ferry",
+    "question": "what percentage of crossings got cancelled",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "i38",
+    "db": "ferry",
+    "question": "passengers who complained more than once",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM passenger WHERE passenger_id IN (SELECT b.passenger_id FROM complaint k JOIN booking b ON b.booking_id = k.booking_id GROUP BY b.passenger_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. One complained twice about one booking. Two passengers have the same name"
+  },
+  {
+    "id": "i39",
+    "db": "auction",
+    "question": "how many differnt bidders bid on furniture",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT b.bidder_id) FROM bids b JOIN lots l ON l.lot_id = b.lot_id WHERE l.category = 'furniture'",
+    "ordered": false,
+    "answers": [],
+    "why": "most of them bid more than once. A typing mistake in different"
+  },
+  {
+    "id": "i40",
+    "db": "auction",
+    "question": "most valuable lots",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest hammer price, so only sold lots. Reading 2: the highest reserve price. Nor does it say how many"
+  },
+  {
+    "id": "i41",
+    "db": "ferry",
+    "question": "crossings from Saltmere to Port Harrow",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.* FROM crossing c JOIN port a ON a.port_id = c.from_port JOIN port b ON b.port_id = c.to_port WHERE a.port_nm = 'Saltmere' AND b.port_nm = 'Port Harrow'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Saltmere",
+        "means": "port.port_nm"
+      },
+      {
+        "words": "Port Harrow",
+        "means": "port.port_nm"
+      }
+    ],
+    "why": "two links to the same table, one for each end. There are crossings the other way too"
+  },
+  {
+    "id": "i42",
+    "db": "auction",
+    "question": "average hammer price of paintings by town of the seller",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT s.town, AVG(l.hammer_price) FROM lots l JOIN sellers s ON s.seller_id = l.seller_id WHERE l.category = 'paintings' GROUP BY s.town",
+    "ordered": false,
+    "answers": [],
+    "why": "a painting that was not sold is skipped. Bidders have a town too, but the question says the seller"
+  },
+  {
+    "id": "i43",
+    "db": "ferry",
+    "question": "nr of bookings per passenger, also the ones without any",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT p.psgr_nm, COUNT(b.booking_id) FROM passenger p LEFT JOIN booking b ON b.passenger_id = p.passenger_id GROUP BY p.passenger_id, p.psgr_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "passengers without a booking are in it with 0. Two passengers have the same name"
+  },
+  {
+    "id": "i44",
+    "db": "auction",
+    "question": "how many people are from Harstead",
+    "shape": "ask: two tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: sellers. Reading 2: bidders. Reading 3: both together"
+  },
+  {
+    "id": "i45",
+    "db": "auction",
+    "question": "how many bids did bidder Iris Colebrook place",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM bids b JOIN bidders p ON p.bidder_id = b.bidder_id WHERE p.full_name = 'Iris Colebrook'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Iris Colebrook",
+        "means": "bidders.full_name"
+      }
+    ],
+    "why": "only one bidder has that name, and no seller"
+  },
+  {
+    "id": "i46",
+    "db": "auction",
+    "question": "sold lots where the hammer price was lower than the reserve price",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM lots WHERE status = 'sold' AND hammer_price < reserve_price",
+    "ordered": false,
+    "answers": [],
+    "why": "two columns of one row compared. One sold for exactly the reserve, and a lot without a reserve is not in it"
+  },
+  {
+    "id": "i47",
+    "db": "ferry",
+    "question": "average fare per town, only towns with at least 3 bookings",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT p.town, AVG(b.fare) FROM booking b JOIN passenger p ON p.passenger_id = b.passenger_id GROUP BY p.town HAVING COUNT(*) >= 3",
+    "ordered": false,
+    "answers": [],
+    "why": "one town has exactly 3 bookings, one of them without a fare. One has 2"
+  },
+  {
+    "id": "i48",
+    "db": "auction",
+    "question": "auctions with a total hammer price above 10000",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM auctions WHERE auction_id IN (SELECT auction_id FROM lots GROUP BY auction_id HAVING SUM(hammer_price) > 10000)",
+    "ordered": false,
+    "answers": [],
+    "why": "the total of the auction, not one lot. One comes to exactly 10000"
+  },
+  {
+    "id": "i49",
+    "db": "auction",
+    "question": "sellers who didnt sell any lots this year",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM sellers s WHERE NOT EXISTS (SELECT 1 FROM lots l JOIN auctions a ON a.auction_id = l.auction_id WHERE l.seller_id = s.seller_id AND l.status = 'sold' AND a.held_on >= DATE '2026-01-01' AND a.held_on < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "sell",
+        "means": "lots.status"
+      },
+      {
+        "words": "this year",
+        "means": "auctions.held_on"
+      }
+    ],
+    "why": "sold, not only brought in. One sold only in 2025, one had only an unsold lot and one never had a lot"
+  },
+  {
+    "id": "i50",
+    "db": "auction",
+    "question": "total hammer price and number of bids for each category",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT a.category, a.total, b.n FROM (SELECT category, SUM(hammer_price) AS total FROM lots GROUP BY category) a LEFT JOIN (SELECT l.category, COUNT(*) AS n FROM bids x JOIN lots l ON l.lot_id = x.lot_id GROUP BY l.category) b ON b.category IS NOT DISTINCT FROM a.category",
+    "ordered": false,
+    "answers": [],
+    "why": "each is added up by itself. In one join a lot with four bids would count four times. The lot without a category has a hammer price and bids too"
+  }
+]

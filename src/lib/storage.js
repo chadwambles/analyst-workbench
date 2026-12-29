@@ -2,7 +2,7 @@
 // fails. Every call returns a status, so the tool can show a message and keep
 // what is on screen.
 
-function keyFor(toolId) {
+export function keyFor(toolId) {
   if (typeof toolId !== 'string' || !/^[a-z]+(-[a-z]+)*$/.test(toolId)) {
     throw new Error(`Not a tool id: ${toolId}`);
   }
@@ -69,6 +69,27 @@ export function save(toolId, data, { replaceDamaged = false } = {}) {
     return { status: 'ok' };
   } catch (error) {
     return { status: reasonFor(error) };
+  }
+}
+
+// The saved text as it is, or null when there is none.
+export function readText(toolId) {
+  try {
+    return localStorage.getItem(keyFor(toolId));
+  } catch {
+    return null;
+  }
+}
+
+// Puts back what readText gave. For taking back a change to several tools at once.
+export function putBack(toolId, text) {
+  const key = keyFor(toolId);
+  try {
+    if (text === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, text);
+    return true;
+  } catch {
+    return false;
   }
 }
 

@@ -9,13 +9,19 @@
 //   fields: { [part]: shape }, the parts there is one of
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
 //   main: the table that an empty item says it has nothing in. Or the first
+//   usual: the table that a row of a CSV is for, when it doesn't say and could be more
 //   status(item): in words. ready: the words for nothing missing
 //   alsoReady: [words], more of those
 //   partsToPaste(item, table, width): the parts for "Add several at once", in
 //     order, when that is not simply all of them. width: how many columns were pasted
+//   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
+//     when that is not "No rows yet."
 // }
+// A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
+// code block then.
 // shape: one of
-//   { name, limit }           text on one line. isNumber: Excel may see a number
+//   { name, limit }           text on one line. isWhole: import takes only a whole number.
+//                             isNumber: Excel may see a number
 //                             start: what a new one has. An import reads empty as that
 //                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
@@ -24,8 +30,14 @@
 //                             empty: the words for none, when an import can have them
 //                             clears: [part], what was said about the old one, so
 //                             they start again when another is chosen
+//                             isName: files have only its name, when that is enough
+//                             adds: a name that isn't there yet adds a row
+//                             goesToo: the row goes when that other row is deleted
+// isLater: another table has a column with this name too, and its place in the CSV is
+// there.
 // isNew: a part that came later. Work saved before it opens with it empty.
-// name: the column in the CSV, and the label in Markdown. label: what the column is
+// name: the column in the CSV, and the label in Markdown. column: the one in the CSV,
+// when tables share a column that has another label in Markdown. label: what the column is
 // called on the screen, when a pasted heading can be that too.
 //
 // Nothing here changes the work it is given. Functions that edit return a copy.
@@ -147,6 +159,10 @@ export function deleteRows(sheet, item, table, ids) {
     [table]: item[table].filter(({ id }) => !ids.includes(id)),
   };
   for (const { name, part } of partsWithRowOf(sheet, table)) {
+    if (sheet.tables[name].parts[part].goesToo) {
+      next[name] = next[name].filter((row) => !ids.includes(row[part]));
+      continue;
+    }
     next[name] = next[name].map((row) =>
       ids.includes(row[part])
         ? { ...row, ...clearedParts(sheet, name, part), [part]: '' }
@@ -189,6 +205,13 @@ export const holdRow = (sheet, item, table, id) => {
     index,
     row: item[table][index],
     pointers: pointersTo(sheet, item, table, [id]),
+    gone: partsWithRowOf(sheet, table)
+      .filter(({ name, part }) => sheet.tables[name].parts[part].goesToo)
+      .flatMap(({ name, part }) =>
+        item[name].flatMap((row, place) =>
+          row[part] === id ? [{ name, row, index: place }] : [],
+        ),
+      ),
   };
 };
 
@@ -200,16 +223,29 @@ export const withoutPointer = (held, table, id, part) => ({
   ),
 });
 
-export const canRestoreRow = (sheet, item, { table, row }) =>
-  !isFull(sheet, item, table) && !item[table].some(({ id }) => id === row.id);
+export const canRestoreRow = (sheet, item, { table, row, gone = [] }) =>
+  !isFull(sheet, item, table) &&
+  !item[table].some(({ id }) => id === row.id) &&
+  gone.every(
+    ({ name }) =>
+      item[name].length + gone.filter((one) => one.name === name).length <=
+      sheet.tables[name].limit,
+  );
 
 export function restoreRow(sheet, item, held) {
   if (!canRestoreRow(sheet, item, held)) return item;
-  const { table, index, row, pointers } = held;
+  const { table, index, row, pointers, gone = [] } = held;
   const next = {
     ...item,
     [table]: [...item[table].slice(0, index), row, ...item[table].slice(index)],
   };
+  for (const { name, row: one, index: place } of gone) {
+    next[name] = [
+      ...next[name].slice(0, place),
+      one,
+      ...next[name].slice(place),
+    ];
+  }
   // One that has been changed since stays as it is.
   for (const { name, part, id, kept } of pointers) {
     next[name] = next[name].map((one) =>

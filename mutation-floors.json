@@ -1,5 +1,6 @@
 {
   "interview-planner": 95,
+  "back": 94,
   "business-case": 93,
   "experiment-planner": 92,
   "field-mapping": 94,
@@ -14,6 +15,8 @@
   "requirement-checker": 93,
   "release-forecaster": 92,
   "sheet": 93,
+  "sql": 84,
+  "sql-translator": 81,
   "stakeholder-map": 99,
   "story-splitter": 97,
   "status-map": 98,
@@ -53,5 +56,6 @@
   "definition-of-done": 89,
   "scope-line": 92,
   "quality-requirements": 94,
-  "data-lineage": 89
+  "data-lineage": 89,
+  "timeline-builder": 83
 }

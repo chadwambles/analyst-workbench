@@ -10,11 +10,13 @@ const SHAPES = {
     </>
   ),
   more: <path d="M3 8h.01M8 8h.01M13 8h.01" strokeWidth="2.5" />,
+  less: <path d="M3.5 8h9" />,
+  plus: <path d="M8 3.5v9M3.5 8h9" />,
   arrow: <path d="M6 4l4 4-4 4" />,
 };
 
 // A small drawn sign in the color of the text beside it, which always says the same
-// in words. name: check, dot, found, more or arrow. isOpen: turns the arrow down.
+// in words. name: check, dot, found, more, less, plus or arrow. isOpen: turns the arrow down.
 export default function Sign({ name, isOpen = false }) {
   return (
     <svg

@@ -1,0 +1,1051 @@
+[
+  {
+    "id": "clinic",
+    "seed": "CREATE TABLE doctors (\n  doctor_id integer,\n  full_name text,\n  specialty text,\n  floor integer,\n  hired_on date,\n  accepts_new boolean,\n  hourly_rate numeric,\n  PRIMARY KEY (doctor_id)\n);\nINSERT INTO doctors VALUES\n  (1, 'Dario Pemberly', 'Cardiology', 1, '2012-05-14', true, 120),\n  (2, 'Elke Wexcombe', 'Dermatology', 2, '2015-09-01', false, 95),\n  (3, 'Fenn Estrow', 'Pediatrics', 3, '2019-12-31', true, 110),\n  (4, 'Gwen Saltor', 'General', 1, '2020-01-01', true, 80),\n  (5, 'Hale Ashgrove', 'General', 2, '2020-06-15', false, 95),\n  (6, 'Iris Okstad', 'Cardiology', 4, '2022-02-28', true, 150),\n  (7, 'Joss Voss', 'Dermatology', 3, '2023-08-07', true, 100),\n  (8, 'Kira Dunleigh', 'Pediatrics', 2, '2024-11-04', false, 88),\n  (9, 'Lorcan Rendle', 'General', 1, '2025-03-10', true, 120),\n  (10, 'Mabel Zimmel', NULL, 4, '2026-02-02', true, NULL),\n  (11, 'Nils Velling', 'Cardiology', 3, '2026-02-02', false, 150);\nCREATE TABLE patients (\n  patient_id integer,\n  full_name text,\n  city text,\n  birth_date date,\n  registered_on date,\n  smoker boolean,\n  insurance text,\n  doctor_id integer REFERENCES doctors,\n  PRIMARY KEY (patient_id)\n);\nINSERT INTO patients VALUES\n  (1, 'Ulric Birkett', 'Marlow', '1948-03-02', '2023-01-18', false, 'Public', 2),\n  (2, 'Vera Pemberly', 'Fernhill', '1955-12-31', '2023-11-14', true, 'Private', 1),\n  (3, 'Wren Wexcombe', 'Ostby', '1963-07-19', '2024-06-01', false, 'Public', 4),\n  (4, 'Xavi Estrow', NULL, '1979-12-31', '2024-12-18', false, 'None', NULL),\n  (5, 'Yara Saltor', 'Tynwick', '1985-05-05', '2025-05-07', true, 'Private', 5),\n  (6, 'Zeno Ashgrove', 'Marlow', '1989-12-31', '2025-09-14', true, NULL, 3),\n  (7, 'Anouk Okstad', 'Fernhill', '1990-01-01', '2025-12-20', false, 'Public', 6),\n  (8, 'Bram Voss', 'Ostby', '1990-08-14', '2026-01-22', false, 'Public', 4),\n  (9, 'Alba Dunleigh', NULL, '1991-01-01', '2026-03-02', false, 'Private', 2),\n  (10, 'Bodo Rendle', 'Tynwick', '1994-04-21', '2026-03-03', true, 'Public', 1),\n  (11, 'Cleo Zimmel', 'Marlow', '1999-12-31', '2026-03-04', false, 'None', 4),\n  (12, 'Dario Velling', 'Fernhill', '2000-01-01', '2026-05-02', false, 'Private', NULL),\n  (13, 'Elke Umber', 'Ostby', '2004-10-10', '2026-06-21', true, NULL, 5),\n  (14, 'Fenn Corvane', NULL, '2009-02-17', '2026-08-10', false, 'Public', 3),\n  (15, 'Gwen Quist', 'Tynwick', '2015-06-30', '2026-09-19', false, 'Public', 6),\n  (16, 'Hale Yarrod', 'Marlow', '2019-11-18', '2026-10-02', false, 'Private', 4),\n  (17, 'Iris Tarrow', 'Fernhill', '2022-01-09', '2026-10-09', true, 'Public', 2),\n  (18, 'Joss Thackley', 'Ostby', '1972-09-23', '2026-10-13', false, 'None', 1),\n  (19, 'Kira Birkett', NULL, '1990-12-31', '2026-10-21', false, 'Private', 4),\n  (20, 'Lorcan Pemberly', 'Tynwick', NULL, '2026-10-29', false, NULL, NULL),\n  (21, 'Mabel Wexcombe', 'Marlow', '1948-03-02', '2026-11-03', true, 'Public', 5),\n  (22, 'Nils Estrow', 'Fernhill', '1955-12-31', '2026-11-09', false, 'Public', 3),\n  (23, 'Odette Saltor', 'Ostby', '1963-07-19', '2026-11-15', false, 'Private', 6),\n  (24, 'Piers Ashgrove', NULL, '1979-12-31', '2026-11-16', false, 'Public', 4),\n  (25, 'Quinn Okstad', 'Tynwick', '1985-05-05', '2026-11-18', false, 'None', 2),\n  (26, 'Rhea Voss', 'Marlow', '1989-12-31', '2026-11-18', true, 'Private', 1),\n  (27, 'Soren Dunleigh', 'Fernhill', '1990-01-01', '2025-07-06', false, NULL, 4),\n  (28, 'Tilda Rendle', 'Ostby', '1990-08-14', '2026-10-04', false, 'Public', NULL);\nCREATE TABLE appointments (\n  appt_id integer,\n  patient_id integer REFERENCES patients,\n  doctor_id integer REFERENCES doctors,\n  booked_at timestamp,\n  starts_at timestamp,\n  status text,\n  minutes integer,\n  fee numeric,\n  urgent boolean,\n  PRIMARY KEY (appt_id)\n);\nINSERT INTO appointments VALUES\n  (1, 1, 3, '2025-08-25 15:30', '2025-09-24 17:30', 'done', 15, 200, false),\n  (2, 5, 4, '2026-02-28 16:45', '2026-03-23 14:45', 'cancelled', 15, 40, true),\n  (3, 2, 8, '2026-07-02 09:45', '2026-07-31 18:30', 'cancelled', 90, 0, false),\n  (4, 5, 3, '2026-09-23 08:45', '2026-09-30 15:15', 'cancelled', 15, 0, false),\n  (5, 7, 9, '2026-10-16 19:30', '2026-10-24 21:15', 'cancelled', 45, 120, true),\n  (6, 19, 4, '2026-11-06 20:45', '2026-11-06 21:15', NULL, 15, 40, true),\n  (7, 12, 8, '2026-11-04 18:00', '2026-11-17 20:30', 'done', 15, 75, false),\n  (8, 1, 9, '2026-11-07 19:15', '2026-11-22 13:45', 'cancelled', 45, 75, true),\n  (9, 5, 4, '2026-10-22 12:45', '2026-12-08 15:00', 'cancelled', 10, 120, true),\n  (10, 14, 2, '2026-01-14 13:00', '2026-01-22 20:10', 'no show', 20, 200, false),\n  (11, 1, 1, '2026-06-14 08:00', '2026-06-30 12:10', 'done', 15, 0, false),\n  (12, 4, 7, '2026-09-01 09:10', '2026-09-15 19:00', 'cancelled', 10, 75, true),\n  (13, 2, 3, '2026-10-02 17:10', '2026-10-19 10:30', 'no show', 60, 40, false),\n  (14, 6, 1, '2026-10-29 10:30', '2026-11-01 10:10', 'cancelled', 90, 75, false),\n  (15, 9, 8, '2026-10-27 16:45', '2026-11-15 18:00', 'no show', 45, 40, true),\n  (16, 7, 4, '2026-10-09 12:10', '2026-11-19 17:30', 'booked', 30, 75, false),\n  (17, 18, 6, '2026-10-23 10:15', '2026-11-30 16:30', 'booked', 15, 40, false),\n  (18, 18, 2, '2025-10-21 19:00', '2025-10-24 08:00', 'done', 30, 120, false),\n  (19, 17, 3, '2026-05-02 09:10', '2026-05-02 10:30', NULL, 30, 0, true),\n  (20, 5, 4, '2026-08-18 18:15', '2026-08-20 16:45', 'cancelled', 90, 0, false),\n  (21, 1, 2, '2026-09-07 21:30', '2026-10-01 15:45', 'cancelled', 10, 90, false),\n  (22, 12, 1, '2026-10-09 14:15', '2026-10-30 19:45', 'done', 15, 120, false),\n  (23, 3, 6, '2026-10-23 10:45', '2026-11-10 20:15', NULL, 30, 75, false),\n  (24, 1, 6, '2026-11-02 14:45', '2026-11-18 16:00', 'done', 60, NULL, true),\n  (25, 9, 3, '2026-11-11 10:10', '2026-11-23 11:00', 'cancelled', NULL, NULL, false),\n  (26, 2, 8, '2026-10-10 21:15', '2026-12-28 18:10', 'booked', 45, 40, false),\n  (27, 10, 2, '2026-01-19 20:45', '2026-02-11 18:45', 'cancelled', 15, 40, false),\n  (28, 1, 5, '2026-06-12 17:00', '2026-07-01 12:30', 'done', 20, 60, true),\n  (29, 6, 2, '2026-09-18 12:45', '2026-09-29 18:10', 'cancelled', 60, 0, true),\n  (30, 2, 5, '2026-09-17 16:10', '2026-10-20 09:30', 'done', 90, 60, false),\n  (31, 9, 1, '2026-10-31 14:45', '2026-11-02 09:10', 'cancelled', NULL, 0, false),\n  (32, 5, 9, '2026-11-12 09:00', '2026-11-16 16:45', 'done', NULL, 60, false),\n  (33, 1, 7, '2026-10-12 18:00', '2026-11-20 19:10', 'booked', 15, 90, true),\n  (34, 9, 6, '2026-11-04 09:00', '2026-12-01 14:00', 'booked', 30, 120, false),\n  (35, 5, 5, '2025-11-23 08:30', '2025-12-31 09:45', 'cancelled', 15, NULL, false),\n  (36, 2, 3, '2026-05-28 19:15', '2026-06-01 10:15', 'cancelled', NULL, 40, true),\n  (37, 10, 2, '2026-07-17 08:30', '2026-08-30 19:45', 'done', 15, 0, true),\n  (38, 4, 4, '2026-08-24 20:00', '2026-10-02 13:15', 'done', 30, 40, false),\n  (39, 1, 1, '2026-09-16 21:30', '2026-10-31 17:10', 'cancelled', 10, 40, false),\n  (40, 4, 2, '2026-11-06 10:45', '2026-11-14 17:30', 'no show', 10, 90, false),\n  (41, 1, 8, '2026-11-08 09:30', '2026-11-18 17:00', 'cancelled', 15, 90, false),\n  (42, 1, 9, '2026-11-11 21:45', '2026-11-25 10:15', 'booked', 60, 0, false),\n  (43, 14, 2, '2025-08-31 11:00', '2025-09-24 14:15', 'done', 45, 75, false),\n  (44, 7, 8, '2026-02-20 19:30', '2026-03-23 14:00', 'done', NULL, 40, true),\n  (45, 6, 5, '2026-07-27 15:30', '2026-07-31 15:15', 'done', 15, 40, false),\n  (46, 10, 5, '2026-08-17 11:45', '2026-09-30 14:30', 'done', 15, NULL, true),\n  (47, 10, 2, '2026-09-19 12:00', '2026-10-24 08:45', NULL, 20, 120, false),\n  (48, 3, 5, '2026-10-21 20:10', '2026-11-06 19:30', 'cancelled', 90, 40, false),\n  (49, 11, 3, '2026-11-07 14:00', '2026-11-17 12:45', 'done', 30, 75, false),\n  (50, 8, 2, '2026-10-10 20:00', '2026-11-22 15:00', 'booked', 15, 120, false),\n  (51, 8, 5, '2026-10-19 20:15', '2026-12-08 20:45', 'booked', 30, 120, true),\n  (52, 12, 3, '2025-12-10 09:00', '2026-01-22 10:30', 'done', NULL, 120, true),\n  (53, 1, 7, '2026-05-21 10:45', '2026-06-30 17:45', NULL, 20, 0, false),\n  (54, 5, 5, '2026-09-03 15:30', '2026-09-15 19:15', 'done', 15, 90, true),\n  (55, 12, 1, '2026-10-12 18:15', '2026-10-19 19:10', 'no show', 15, 90, false),\n  (56, 2, 4, '2026-09-19 09:30', '2026-11-01 08:00', 'done', 60, 75, true),\n  (57, 9, 1, '2026-10-22 15:10', '2026-11-15 19:45', 'cancelled', 15, 90, false),\n  (58, 2, 5, '2026-11-10 16:10', '2026-11-19 09:45', 'booked', 60, 120, false),\n  (59, 4, 6, '2026-11-16 14:00', '2026-11-30 10:15', 'booked', 45, 60, false),\n  (60, 17, 4, '2025-09-21 15:30', '2025-10-24 19:45', 'no show', 60, 120, false),\n  (61, 4, 3, '2026-04-15 19:00', '2026-05-02 08:15', 'done', 10, 40, true),\n  (62, 1, 3, '2026-07-19 10:10', '2026-08-20 13:00', NULL, NULL, 75, false),\n  (63, 5, 1, '2026-08-27 16:00', '2026-10-01 16:45', 'done', 15, 120, true),\n  (64, 7, 9, '2026-10-29 12:15', '2026-10-30 10:10', 'cancelled', 10, 40, false),\n  (65, 5, 3, '2026-10-02 13:00', '2026-11-10 18:00', 'done', 20, 200, false),\n  (66, 4, 1, '2026-10-31 21:10', '2026-11-18 10:10', 'done', 60, 75, false),\n  (67, 6, 8, '2026-11-05 19:15', '2026-11-23 18:00', 'booked', 30, 120, false),\n  (68, 2, 5, '2026-10-04 13:10', '2026-12-28 18:00', 'booked', 15, 0, true),\n  (69, 10, 5, '2026-01-12 09:15', '2026-02-11 11:00', 'done', 15, 40, false),\n  (70, 1, 7, '2026-05-22 17:15', '2026-07-01 20:15', 'done', 30, 120, false),\n  (71, 4, 8, '2026-08-31 09:45', '2026-09-29 13:45', 'done', NULL, 75, false),\n  (72, 3, 5, '2026-09-11 21:30', '2026-10-20 14:00', 'done', 60, 120, false),\n  (73, 1, 3, '2026-10-10 15:15', '2026-11-02 11:45', 'done', 10, 60, false),\n  (74, 7, 3, '2026-11-02 08:15', '2026-11-16 21:00', 'done', NULL, 0, false),\n  (75, 1, 7, '2026-10-31 20:15', '2026-11-20 17:45', 'booked', 90, 200, false),\n  (76, 19, 1, '2026-10-07 11:00', '2026-12-01 09:45', 'booked', NULL, 40, true),\n  (77, 5, 8, '2025-11-18 11:30', '2025-12-31 12:30', 'done', 10, 120, true),\n  (78, 5, 8, '2026-05-24 10:10', '2026-06-01 10:15', 'done', 10, 40, false),\n  (79, 16, 3, '2026-07-30 17:30', '2026-08-30 09:30', 'done', 30, 75, false),\n  (80, 3, 7, '2026-09-10 18:00', '2026-10-02 14:00', 'no show', 45, 120, true),\n  (81, 1, 2, '2026-09-22 13:00', '2026-10-31 21:00', 'cancelled', 15, 120, false),\n  (82, 7, 9, '2026-10-23 15:15', '2026-11-14 09:10', NULL, 30, 90, false),\n  (83, 2, 6, '2026-10-24 11:15', '2026-11-18 10:30', 'cancelled', 10, 120, false),\n  (84, 19, 4, '2026-10-04 08:10', '2026-11-25 17:45', 'cancelled', 90, 75, false),\n  (85, 1, 4, '2025-09-04 21:15', '2025-09-24 13:30', 'done', 20, 60, false),\n  (86, 8, 3, '2026-02-18 20:30', '2026-03-23 13:10', NULL, 20, NULL, false),\n  (87, 4, 6, '2026-06-26 15:45', '2026-07-31 21:10', NULL, 15, 0, false),\n  (88, 3, 1, '2026-08-16 21:45', '2026-09-30 13:10', NULL, 30, 40, false),\n  (89, 1, 5, '2026-10-01 16:45', '2026-10-24 09:15', 'cancelled', 15, 120, false),\n  (90, 18, 4, '2026-10-04 17:45', '2026-11-06 16:00', 'cancelled', 15, 120, false),\n  (91, 1, 3, '2026-10-21 08:45', '2026-11-17 20:30', 'done', 45, NULL, false),\n  (92, 1, 9, '2026-10-10 16:45', '2026-11-22 09:00', 'booked', 90, 60, true),\n  (93, 1, 1, '2026-10-31 23:59', '2026-11-30 23:45', 'booked', 30, 60, false),\n  (94, 2, 4, '2026-10-01 00:00', '2026-11-01 00:00', 'done', 30, 75, true),\n  (95, 3, 2, '2026-09-30 23:59', '2026-10-31 23:59', 'done', 90, 200, true),\n  (96, 24, 3, '2026-10-20 10:00', '2026-10-27 09:00', 'cancelled', 20, NULL, true),\n  (97, 25, 7, '2026-10-12 10:00', '2026-10-28 09:00', 'cancelled', 20, 40, false),\n  (98, 25, 3, '2026-10-12 11:00', '2026-10-28 10:00', 'cancelled', 20, 40, false),\n  (99, 26, 5, '2026-06-20 11:00', '2026-07-01 00:00', 'no show', 15, 60, false),\n  (100, 26, 5, '2026-09-20 11:00', '2026-09-30 23:59', 'done', 60, 60, false),\n  (102, 3, 4, '2026-03-01 09:00', '2026-03-09 10:00', 'no show', 20, 60, false),\n  (103, 9, 6, '2026-05-01 09:00', '2026-05-29 10:00', 'no show', 15, 40, true),\n  (104, 9, 2, '2026-07-01 09:00', '2026-07-31 23:30', 'no show', 15, 40, false),\n  (101, 27, 10, '2026-08-20 11:00', '2026-08-30 12:00', 'cancelled', 60, 60, false);\nCREATE TABLE prescriptions (\n  rx_id integer,\n  appt_id integer REFERENCES appointments,\n  drug text,\n  doses integer,\n  refills integer,\n  price numeric,\n  PRIMARY KEY (rx_id)\n);\nINSERT INTO prescriptions VALUES\n  (1, 1, 'Dermol', 4, 0, 20),\n  (2, 5, 'Panalix', 6, 1, 41),\n  (3, 7, 'Panalix', 1, 1, 22),\n  (4, 7, 'Cardia', 6, 3, 45),\n  (5, 11, 'Zentrol', 4, 0, 20),\n  (6, 18, 'Panalix', 4, 0, 22),\n  (7, 18, 'Panalix', 4, 2, 8),\n  (8, 18, 'Panalix', 10, 2, 41),\n  (9, 22, 'Cardia', 1, 0, 30),\n  (10, 22, 'Panalix', 3, 2, 41),\n  (11, 30, 'Cardia', 1, 2, 30),\n  (12, 37, 'Panalix', 6, 2, 41),\n  (13, 37, 'Dermol', 3, 0, 20),\n  (14, 38, 'Dermol', 1, 0, 20),\n  (15, 38, 'Cardia', 1, 1, 45),\n  (16, 38, 'Cardia', 6, 5, 45),\n  (17, 43, 'Panalix', 6, 2, 8),\n  (18, 43, 'Cardia', 3, 3, 30),\n  (19, 43, 'Dermol', 10, 0, 20),\n  (20, 45, 'Panalix', 6, 2, 22),\n  (21, 46, 'Zentrol', 3, 5, 20),\n  (22, 49, 'Zentrol', 4, 0, 20),\n  (23, 49, 'Panalix', 4, 0, 22),\n  (24, 49, 'Cardia', 4, 2, 45),\n  (25, 49, 'Cardia', 10, 3, 30),\n  (26, 54, 'Dermol', 10, 3, 20),\n  (27, 54, 'Panalix', 4, 2, 22),\n  (28, 54, 'Dermol', 6, 2, 20),\n  (29, 54, 'Zentrol', 10, 2, 12),\n  (30, 61, 'Dermol', 10, 5, 20),\n  (31, 63, 'Zentrol', 10, 0, 18),\n  (32, 63, 'Cardia', 4, 0, 30),\n  (33, 63, 'Cardia', 4, 2, 45),\n  (34, 65, 'Zentrol', 4, 5, 18),\n  (35, 66, 'Zentrol', 3, 1, 20),\n  (36, 69, 'Dermol', 6, 2, 20),\n  (37, 69, 'Cardia', 2, 0, 45),\n  (38, 69, 'Dermol', 6, 2, 20),\n  (39, 69, 'Panalix', 4, 5, NULL),\n  (40, 70, 'Zentrol', 6, 2, 20),\n  (41, 71, 'Zentrol', 6, 2, 20),\n  (42, 73, 'Zentrol', 4, 2, 18),\n  (43, 73, 'Zentrol', 3, 3, 20),\n  (44, 73, 'Dermol', 3, 2, 20),\n  (45, 74, 'Dermol', 4, 0, 20),\n  (46, 74, 'Zentrol', 1, 0, 12),\n  (47, 74, 'Dermol', 10, 2, 20),\n  (48, 74, 'Dermol', 2, 1, 20),\n  (49, 77, 'Panalix', 2, 3, 41),\n  (50, 77, 'Dermol', 3, 2, 20),\n  (51, 78, 'Panalix', 3, 5, 8),\n  (52, 78, 'Panalix', 10, 2, 22),\n  (53, 78, 'Panalix', 1, 1, 8),\n  (54, 79, 'Cardia', 10, 0, 45),\n  (55, 79, 'Panalix', 3, 1, 22),\n  (56, 79, 'Zentrol', 1, 3, 20),\n  (57, 79, 'Cardia', 4, 2, NULL),\n  (58, 85, 'Panalix', 4, 2, 41),\n  (59, 91, 'Zentrol', 4, 3, 12),\n  (60, 94, 'Zentrol', 4, 0, NULL),\n  (61, 94, 'Cardia', 4, 3, 30),\n  (62, 94, 'Dermol', 3, 0, 20),\n  (63, 94, 'Zentrol', 10, 2, 18),\n  (64, 95, 'Zentrol', 4, 0, 18);",
+    "tables": [
+      {
+        "name": "doctors",
+        "row": "one doctor",
+        "also": "physician, doc"
+      },
+      {
+        "name": "patients",
+        "row": "one patient",
+        "also": "client"
+      },
+      {
+        "name": "appointments",
+        "row": "one appointment",
+        "also": "visit, booking"
+      },
+      {
+        "name": "prescriptions",
+        "row": "one drug prescribed at an appointment",
+        "also": "script"
+      }
+    ],
+    "columns": [
+      {
+        "table": "doctors",
+        "name": "doctor_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "doctors",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "doctor name",
+        "values": ""
+      },
+      {
+        "table": "doctors",
+        "name": "specialty",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "field",
+        "values": "Cardiology, Dermatology, Pediatrics, General"
+      },
+      {
+        "table": "doctors",
+        "name": "floor",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "doctors",
+        "name": "hired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "hired, started",
+        "values": ""
+      },
+      {
+        "table": "doctors",
+        "name": "accepts_new",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "accepting new patients, taking new patients",
+        "values": ""
+      },
+      {
+        "table": "doctors",
+        "name": "hourly_rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rate",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "patient_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "patient name",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "birth_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "registered_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "registered, signed up",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "smoker",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "smokes",
+        "values": ""
+      },
+      {
+        "table": "patients",
+        "name": "insurance",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "cover",
+        "values": "Public, Private, None"
+      },
+      {
+        "table": "patients",
+        "name": "doctor_id",
+        "type": "number",
+        "key": false,
+        "to": "doctors",
+        "also": "family doctor",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "appt_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "patient_id",
+        "type": "number",
+        "key": false,
+        "to": "patients",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "doctor_id",
+        "type": "number",
+        "key": false,
+        "to": "doctors",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "booked_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "booked, made",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "starts_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "starts, started, takes place",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "done, cancelled, no show, booked"
+      },
+      {
+        "table": "appointments",
+        "name": "minutes",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "length, duration",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "charge, income",
+        "values": ""
+      },
+      {
+        "table": "appointments",
+        "name": "urgent",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "prescriptions",
+        "name": "rx_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "prescriptions",
+        "name": "appt_id",
+        "type": "number",
+        "key": false,
+        "to": "appointments",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "prescriptions",
+        "name": "drug",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "medicine",
+        "values": "Zentrol, Cardia, Dermol, Panalix"
+      },
+      {
+        "table": "prescriptions",
+        "name": "doses",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "qty",
+        "values": ""
+      },
+      {
+        "table": "prescriptions",
+        "name": "refills",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "prescriptions",
+        "name": "price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "cost",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "haul",
+    "seed": "CREATE TABLE depot (\n  depot_id integer,\n  depot_nm text,\n  city text,\n  docks integer,\n  opened_year integer,\n  PRIMARY KEY (depot_id)\n);\nINSERT INTO depot VALUES\n  (1, 'Pier Nine', 'Veldhaven', 12, 2004),\n  (2, 'Old Mill', 'Veldhaven', 6, 2011),\n  (3, 'Northgate', 'Brackwater', 8, 2015),\n  (4, 'Sandline', 'Dunmere', 8, 2019),\n  (5, 'Hilltop', 'Orrin Falls', 4, 2025),\n  (6, 'Eastyard', NULL, 10, 2025),\n  (7, 'Lakeside', 'Dunmere', NULL, 2014);\nCREATE TABLE emp (\n  emp_id integer,\n  emp_nm text,\n  job text,\n  mgr_id integer,\n  depot_id integer REFERENCES depot,\n  dt_hired date,\n  dt_left date,\n  salary numeric,\n  PRIMARY KEY (emp_id)\n);\nINSERT INTO emp VALUES\n  (1, 'Joss Voss', 'planner', NULL, 1, '2009-04-01', NULL, 72000),\n  (2, 'Kira Dunleigh', 'planner', 1, 1, '2012-10-15', NULL, 61000),\n  (3, 'Lorcan Rendle', 'driver', 1, 2, '2018-12-31', '2024-03-31', 41000),\n  (4, 'Mabel Zimmel', 'driver', 14, 3, '2019-01-01', NULL, 63000),\n  (5, 'Nils Velling', 'driver', 2, 4, '2019-12-31', NULL, 38000),\n  (6, 'Odette Umber', 'loader', 2, 1, '2020-02-20', NULL, 33000),\n  (7, 'Piers Corvane', 'driver', 2, 3, '2020-12-31', '2026-10-31', 41000),\n  (8, 'Quinn Quist', 'loader', 3, 2, '2021-01-01', NULL, 35000),\n  (9, 'Rhea Yarrod', 'driver', 14, 4, '2021-08-08', NULL, 61500),\n  (10, 'Soren Tarrow', 'driver', 2, 5, '2021-12-31', NULL, 44000),\n  (11, 'Tilda Thackley', NULL, NULL, NULL, '2022-05-05', '2025-05-05', NULL),\n  (12, 'Ulric Birkett', 'driver', 2, 3, '2023-03-03', NULL, 39000),\n  (13, 'Vera Pemberly', 'loader', 3, 4, '2024-07-07', NULL, 33000),\n  (14, 'Wren Wexcombe', 'planner', 14, 1, '2025-01-01', NULL, 58000),\n  (15, 'Xavi Estrow', 'driver', 2, 5, '2025-06-06', NULL, 41000),\n  (16, 'Yara Saltor', 'loader', 2, 2, '2025-12-31', '2026-08-01', 36000),\n  (17, 'Zeno Ashgrove', 'driver', 2, 1, '2026-01-01', NULL, 40500),\n  (18, 'Anouk Okstad', 'driver', 3, 7, '2026-10-05', NULL, 37000);\nCREATE TABLE cust (\n  cust_id integer,\n  cust_nm text,\n  tier text,\n  region text,\n  credit_limit numeric,\n  dt_created date,\n  is_active boolean,\n  PRIMARY KEY (cust_id)\n);\nINSERT INTO cust VALUES\n  (1, 'Amberly Foods', 'gold', 'North', 5000, '2022-10-10', true),\n  (2, 'Bright Tile', 'silver', 'South', 1500, '2023-08-06', true),\n  (3, 'Cobble & Co', 'bronze', 'East', 2000, '2024-06-01', false),\n  (4, 'Drift Marine', 'silver', 'North', 12000, '2024-09-09', true),\n  (5, 'Eldon Print', NULL, 'West', NULL, '2025-02-16', true),\n  (6, 'Fable Toys', 'bronze', NULL, 5000, '2025-07-06', true),\n  (7, 'Gantry Steel', 'gold', 'South', 1999, '2025-10-14', false),\n  (8, 'Hollis Tea', 'gold', 'North', 800, '2025-12-31', true),\n  (9, 'Inkwell Books', 'silver', 'North', 7500, '2026-01-22', true),\n  (10, 'Bright Tile', 'bronze', 'South', 1500.5, '2026-03-13', true),\n  (11, 'Kestrel Bikes', 'silver', 'East', 4999, '2026-05-02', false),\n  (12, 'Lumen Glass', NULL, 'North', 5000, '2026-06-21', true),\n  (13, 'Moss Garden', 'bronze', 'West', 1500, '2026-08-20', true),\n  (14, 'Nettle Farm', 'gold', NULL, 2000, '2026-09-19', true),\n  (15, 'O''Brien Tools', 'gold', 'South', 12000, '2026-10-19', false),\n  (16, 'Pike Audio', 'silver', 'North', NULL, '2026-10-20', true),\n  (17, 'Quarry Stone', 'bronze', 'North', 5000, '2026-10-31', true),\n  (18, 'Rowan Beds', 'silver', 'South', 1999, '2026-11-08', true),\n  (19, 'Juniper Labs', NULL, 'East', 800, '2026-11-13', false),\n  (20, 'Tansy Soap', 'bronze', 'North', 7500, '2026-11-17', true),\n  (21, 'Umber Paint', 'gold', 'West', 1500.5, '2026-11-18', true),\n  (22, 'Vesper Lamps', 'gold', NULL, 4999, '2026-11-17', true);\nCREATE TABLE shipment (\n  ship_id integer,\n  cust_id integer REFERENCES cust,\n  driver_id integer REFERENCES emp,\n  from_depot integer REFERENCES depot,\n  to_depot integer REFERENCES depot,\n  dt_sent date,\n  dt_delivered date,\n  status text,\n  weight_kg numeric,\n  charge numeric,\n  PRIMARY KEY (ship_id)\n);\nINSERT INTO shipment VALUES\n  (1001, 3, 10, 1, 6, '2025-09-14', '2025-09-20', 'returned', 8, 240),\n  (1002, 4, 12, 4, 1, '2026-07-21', '2026-07-22', 'delivered', 5, 60),\n  (1003, 1, 9, 4, 1, '2026-10-18', NULL, 'lost', 12, 240),\n  (1004, 1, 5, 5, 4, '2026-11-17', '2026-11-18', 'returned', 40, 25),\n  (1005, 8, NULL, 6, 5, '2026-05-22', '2026-05-22', 'delivered', 20, 15),\n  (1006, 9, 5, 4, 1, '2026-10-02', '2026-10-03', 'returned', 40, 110),\n  (1007, 7, 9, 2, 4, '2026-11-15', '2026-11-15', 'delivered', 40, 25),\n  (1008, 5, 15, 5, 4, '2026-03-13', '2026-03-19', 'delivered', 8, 40),\n  (1009, 6, 5, 3, 1, '2026-09-30', '2026-10-06', 'delivered', 75.5, 40),\n  (1010, 2, 4, 4, 6, '2026-11-09', '2026-11-09', 'delivered', 75.5, 40),\n  (1011, 13, 5, 3, 1, '2026-01-01', '2026-01-07', 'delivered', 40, 15),\n  (1012, 6, 5, 4, 6, '2026-09-19', '2026-09-22', 'returned', NULL, 40),\n  (1013, 10, 10, 1, 5, '2026-11-01', '2026-11-01', 'delivered', 40, 60),\n  (1014, 1, 4, 2, 6, '2025-12-28', '2025-12-29', 'returned', 8, 25),\n  (1015, 2, 15, 6, 1, '2026-08-31', '2026-09-02', 'delivered', 25, 25),\n  (1016, 4, 9, 5, 5, '2026-10-29', '2026-11-04', 'delivered', 20, 60),\n  (1017, 2, 3, 5, 1, '2025-10-04', '2025-10-07', 'delivered', 40, 25),\n  (1018, 1, 3, 2, 6, '2026-08-10', NULL, 'lost', 20, 60),\n  (1019, 4, 9, 2, 1, '2026-10-19', '2026-10-21', 'delivered', 8, 40),\n  (1020, 12, 10, 3, 1, '2026-11-18', NULL, 'lost', 40, 240),\n  (1021, 12, 5, 1, 2, '2026-06-30', '2026-07-01', 'delivered', 2, 60),\n  (1022, 2, 12, 3, 3, '2026-10-09', '2026-10-10', 'delivered', 12, 110),\n  (1023, 6, 7, 2, 2, '2026-11-16', '2026-11-18', 'delivered', 75.5, 15),\n  (1024, 6, 3, 6, 2, '2026-04-22', NULL, NULL, 5, 60),\n  (1025, 5, 7, 6, 1, '2026-10-01', NULL, 'lost', 20, 25),\n  (1026, 6, 3, 1, 4, '2026-11-13', NULL, 'lost', 20, 240),\n  (1027, 2, NULL, 4, 6, '2026-02-01', NULL, 'lost', NULL, 240),\n  (1028, 5, 9, 1, 4, '2026-09-29', '2026-09-29', 'delivered', 2, 15),\n  (1029, 2, 5, 1, 6, '2026-11-06', NULL, 'lost', 75.5, NULL),\n  (1030, 7, 10, 4, 2, '2025-12-31', '2026-01-02', 'delivered', 5, NULL),\n  (1031, 16, 7, 4, 5, '2026-09-01', '2026-09-01', 'delivered', 2, 110),\n  (1032, 11, 3, 3, 1, '2026-10-31', '2026-11-02', 'returned', 25, 110),\n  (1033, 9, 12, 6, 5, '2025-11-03', NULL, NULL, 20, 25),\n  (1034, 6, 5, 5, 6, '2026-08-30', '2026-08-30', 'delivered', 12, 240),\n  (1035, 5, 15, 5, 4, '2026-10-20', '2026-10-23', 'returned', 40, 25),\n  (1036, 9, NULL, 6, 1, '2025-09-14', '2025-09-17', 'delivered', 2, 110),\n  (1037, 1, 9, 1, 5, '2026-07-21', '2026-07-23', 'returned', 8, 40),\n  (1038, 10, 17, 3, 3, '2026-10-18', '2026-10-26', 'delivered', 8, NULL),\n  (1039, 11, 4, 3, 3, '2026-11-17', '2026-11-18', 'delivered', 20, 25),\n  (1040, 1, 3, 1, 1, '2026-05-22', '2026-05-25', 'delivered', 12, 25),\n  (1041, 3, 3, 3, 5, '2026-10-02', '2026-10-08', 'delivered', 20, 60),\n  (1042, 3, 3, 3, 3, '2026-11-15', '2026-11-18', 'delivered', 2, 40),\n  (1043, 2, 5, 5, 2, '2026-03-13', NULL, 'lost', 5, NULL),\n  (1044, 6, 17, 2, 1, '2026-09-30', NULL, 'sent', 8, 25),\n  (1045, 1, 15, 3, 4, '2026-11-09', NULL, 'lost', 20, 40),\n  (1046, 12, 12, 4, 2, '2026-01-01', NULL, NULL, 20, 110),\n  (1047, 12, 3, 5, 5, '2026-09-19', '2026-09-20', 'returned', 20, 15),\n  (1048, 10, 9, 6, 6, '2026-11-01', NULL, NULL, 25, 40),\n  (1049, 13, 4, 1, 4, '2025-12-28', '2026-01-03', 'returned', 75.5, 40),\n  (1050, 13, NULL, 6, 4, '2026-08-31', NULL, 'sent', 5, NULL),\n  (1051, 6, NULL, 2, 2, '2026-10-29', '2026-10-31', 'delivered', 20, 60),\n  (1052, 16, 5, 1, 4, '2025-10-04', NULL, 'sent', 2, 25),\n  (1053, 8, 12, 2, 2, '2026-08-10', NULL, 'lost', 2, 60),\n  (1054, 8, 17, 4, 2, '2026-10-19', '2026-10-20', 'delivered', 20, 60),\n  (1055, 12, 17, 2, 5, '2026-11-18', '2026-11-18', 'delivered', NULL, 60),\n  (1056, 5, 3, 6, 3, '2026-06-30', '2026-07-06', 'delivered', 2, 25),\n  (1057, 15, 12, 1, 4, '2026-10-09', '2026-10-12', 'delivered', 20, 110),\n  (1058, 1, NULL, 1, 5, '2026-11-16', '2026-11-18', 'delivered', 2, 60),\n  (1059, 1, 7, 1, 2, '2026-04-22', NULL, 'sent', 8, 240),\n  (1060, 4, 9, 5, 6, '2026-10-01', '2026-10-02', 'delivered', 8, 110),\n  (1061, 5, 9, 3, 6, '2026-11-13', NULL, NULL, 20, 40),\n  (1062, 3, 12, 6, 2, '2026-02-01', '2026-02-02', 'delivered', 25, 25),\n  (1063, 1, 3, 6, 3, '2026-09-29', '2026-10-01', 'delivered', 20, 15),\n  (1064, 4, 15, 6, 5, '2026-11-06', '2026-11-06', 'delivered', 75.5, 25),\n  (1065, 6, NULL, 3, 4, '2025-12-31', '2026-01-02', 'delivered', NULL, 25),\n  (1066, 10, NULL, 5, 4, '2026-09-01', '2026-09-09', 'delivered', 25, 110),\n  (1067, 7, 17, 3, 6, '2026-10-31', '2026-11-01', 'delivered', 20, 25),\n  (1068, 1, 12, 5, 6, '2025-11-03', NULL, NULL, 8, NULL),\n  (1069, 6, 5, 1, 1, '2026-08-30', NULL, NULL, 12, 60),\n  (1070, 2, 10, 6, 6, '2026-10-20', '2026-10-22', 'returned', 2, 15),\n  (1071, 10, 10, 1, 4, '2025-09-14', NULL, 'lost', 25, 60),\n  (1072, 11, 5, 2, 3, '2026-07-21', NULL, 'sent', 20, 25),\n  (1073, 1, 10, 5, 1, '2026-10-18', '2026-10-24', 'delivered', 5, NULL),\n  (1074, 2, 4, 3, 2, '2026-11-17', '2026-11-18', 'delivered', 12, 40),\n  (1075, 9, 12, 5, 6, '2026-05-22', '2026-05-24', 'delivered', 8, 15),\n  (1076, 9, 9, 3, 6, '2026-10-02', '2026-10-03', 'delivered', 25, 110),\n  (1077, 9, 4, 1, 1, '2026-11-15', '2026-11-18', 'delivered', 8, NULL),\n  (1078, 6, 12, 2, 6, '2026-03-13', '2026-03-13', 'delivered', 8, 25),\n  (1079, 7, 17, 1, 2, '2026-09-30', '2026-10-08', 'delivered', 75.5, 60),\n  (1080, 3, NULL, 5, 5, '2026-11-09', '2026-11-15', 'delivered', 2, NULL),\n  (1081, 1, 17, 6, 1, '2026-01-01', '2026-01-04', 'delivered', 20, 240),\n  (1082, 3, 10, 3, 3, '2026-09-19', '2026-09-22', 'delivered', 20, 110),\n  (1083, 8, 7, 4, 6, '2026-11-01', '2026-11-01', 'returned', 75.5, 25),\n  (1084, 4, 4, 4, 2, '2025-12-28', '2025-12-30', 'delivered', 5, 40),\n  (1085, 20, 4, 1, 3, '2026-10-31', NULL, 'lost', 21, 90),\n  (1086, 20, 5, 2, 3, '2026-09-30', '2026-10-01', 'returned', 20, 60),\n  (1087, 21, 5, 2, 2, '2026-10-01', NULL, 'lost', 40, 240);\nCREATE TABLE parcel (\n  ship_id integer REFERENCES shipment,\n  parcel_no integer,\n  kind text,\n  weight_kg numeric,\n  declared_value numeric,\n  fragile boolean,\n  PRIMARY KEY (ship_id, parcel_no)\n);\nINSERT INTO parcel VALUES\n  (1001, 1, 'pallet', 1.5, 1200, false),\n  (1003, 1, 'pallet', 1.5, NULL, false),\n  (1004, 1, 'tube', 5, 100, false),\n  (1004, 2, 'box', 5, NULL, false),\n  (1004, 3, 'pallet', 0.5, NULL, false),\n  (1005, 1, 'box', 9, 20, false),\n  (1005, 2, 'box', 0.5, NULL, false),\n  (1005, 3, 'pallet', 2, 0, false),\n  (1005, 4, 'crate', 0.5, 100, false),\n  (1005, 5, NULL, 5, 0, true),\n  (1006, 1, NULL, 5, 1200, false),\n  (1006, 2, 'box', 1.5, NULL, true),\n  (1007, 1, 'tube', 9, 1200, false),\n  (1007, 2, 'crate', 5, NULL, true),\n  (1007, 3, 'pallet', 1, 1200, true),\n  (1007, 4, 'tube', 1, 20, true),\n  (1008, 1, 'crate', 5, 20, true),\n  (1009, 1, 'box', 2, 50, false),\n  (1009, 2, 'tube', 1, NULL, false),\n  (1010, 1, 'box', 5, NULL, false),\n  (1012, 1, 'box', 14, 100, true),\n  (1012, 2, 'box', 9, 50, true),\n  (1012, 3, 'box', 0.5, 0, false),\n  (1012, 4, 'crate', 5, 100, true),\n  (1012, 5, 'pallet', 5, 20, false),\n  (1013, 1, 'tube', 14, 20, true),\n  (1013, 2, 'tube', 14, 50, false),\n  (1014, 1, 'tube', 2, 1200, false),\n  (1014, 2, 'crate', 2, 1200, false),\n  (1014, 3, 'tube', 5, 400, false),\n  (1014, 4, 'crate', 1.5, NULL, true),\n  (1015, 1, 'box', 9, NULL, false),\n  (1016, 1, 'tube', 5, 50, true),\n  (1016, 2, 'tube', 1, NULL, true),\n  (1017, 1, 'crate', 9, 1200, false),\n  (1018, 1, 'crate', 9, 400, true),\n  (1018, 2, 'pallet', 5, 0, false),\n  (1018, 3, 'box', 0.5, 400, false),\n  (1019, 1, 'tube', 9, 400, true),\n  (1019, 2, 'pallet', 0.5, 20, true),\n  (1019, 3, 'crate', 5, 50, true),\n  (1019, 4, 'box', 2, 0, true),\n  (1019, 5, 'crate', 0.5, 0, true),\n  (1021, 1, 'crate', 0.5, NULL, true),\n  (1021, 2, 'tube', 1.5, 400, true),\n  (1021, 3, NULL, 9, NULL, true),\n  (1021, 4, 'tube', 5, NULL, false),\n  (1022, 1, 'crate', 1, 400, true),\n  (1023, 1, 'box', 9, NULL, false),\n  (1023, 2, 'pallet', 5, 20, false),\n  (1024, 1, 'box', 1, 50, true),\n  (1025, 1, 'box', 1, 400, false),\n  (1025, 2, 'crate', 9, 400, false),\n  (1025, 3, 'crate', 0.5, 20, false),\n  (1026, 1, 'box', 9, 50, false),\n  (1026, 2, NULL, 5, NULL, false),\n  (1026, 3, 'crate', 0.5, 400, false),\n  (1026, 4, 'pallet', 5, NULL, true),\n  (1026, 5, 'box', 1.5, NULL, false),\n  (1027, 1, 'pallet', 5, 0, false),\n  (1027, 2, NULL, 1.5, 0, true),\n  (1028, 1, 'tube', 1.5, 400, true),\n  (1028, 2, 'pallet', 5, NULL, false),\n  (1028, 3, 'box', 1, 50, true),\n  (1028, 4, NULL, 9, 20, false),\n  (1030, 1, NULL, 5, 0, false),\n  (1030, 2, 'box', 9, 50, false),\n  (1031, 1, 'box', 1, 400, false),\n  (1032, 1, 'box', 5, 20, false),\n  (1032, 2, 'box', 14, 400, false),\n  (1032, 3, 'box', 2, NULL, true),\n  (1033, 1, 'tube', 1.5, 0, true),\n  (1033, 2, 'tube', 2, NULL, false),\n  (1033, 3, 'box', 1.5, 0, true),\n  (1033, 4, 'box', 0.5, 400, false),\n  (1033, 5, 'pallet', 2, NULL, false),\n  (1034, 1, 'crate', 1, 0, false),\n  (1034, 2, NULL, 5, 400, true),\n  (1035, 1, 'crate', 0.5, 20, false),\n  (1035, 2, 'box', 1, 0, false),\n  (1035, 3, 'pallet', 1.5, 50, false),\n  (1035, 4, 'tube', 1, 50, false),\n  (1036, 1, 'pallet', 14, NULL, true),\n  (1037, 1, NULL, 5, 400, true),\n  (1037, 2, NULL, 14, 400, true),\n  (1039, 1, 'box', 2, 100, false),\n  (1039, 2, NULL, 1.5, 50, false),\n  (1039, 3, 'box', 2, 0, false),\n  (1040, 1, 'crate', 0.5, 0, true),\n  (1040, 2, 'box', 1, 20, false),\n  (1040, 3, 'box', 5, NULL, true),\n  (1040, 4, 'pallet', 5, 0, false),\n  (1040, 5, 'box', 9, 0, false),\n  (1041, 1, 'box', 9, NULL, false),\n  (1041, 2, 'crate', 1.5, 50, false),\n  (1042, 1, 'tube', 14, 0, false),\n  (1042, 2, 'tube', 1, 400, false),\n  (1042, 3, 'tube', 14, 100, true),\n  (1042, 4, 'box', 5, 50, true),\n  (1043, 1, 'box', 1, 50, false),\n  (1044, 1, 'box', 5, 100, true),\n  (1044, 2, 'box', 14, 50, false),\n  (1045, 1, 'box', 9, 50, false),\n  (1046, 1, NULL, 5, 100, false),\n  (1046, 2, 'tube', 2, 20, false),\n  (1046, 3, 'crate', 1.5, 20, true),\n  (1048, 1, 'pallet', 0.5, 100, true),\n  (1048, 2, 'box', 9, 20, true),\n  (1049, 1, 'box', 1, 50, false),\n  (1049, 2, 'tube', 0.5, 50, false),\n  (1049, 3, 'crate', 1.5, 50, true),\n  (1049, 4, 'box', 5, 50, true),\n  (1050, 1, 'box', 5, 1200, true),\n  (1051, 1, 'pallet', 0.5, 50, false),\n  (1051, 2, 'box', 1, 50, false),\n  (1052, 1, 'crate', 1, 400, false),\n  (1053, 1, 'pallet', 1, 100, true),\n  (1053, 2, 'box', 0.5, 0, false),\n  (1053, 3, 'box', 2, 20, false),\n  (1054, 1, 'box', 1, 0, false),\n  (1054, 2, 'crate', 1, 400, false),\n  (1054, 3, 'crate', 5, 20, false),\n  (1054, 4, 'box', 9, 0, false),\n  (1054, 5, 'pallet', 14, NULL, true),\n  (1055, 1, 'box', 5, 50, false),\n  (1055, 2, 'box', 0.5, 50, false),\n  (1057, 1, 'crate', 2, 20, true),\n  (1058, 1, 'pallet', 5, 0, false),\n  (1058, 2, 'box', 2, 1200, false),\n  (1059, 1, NULL, 5, 0, true),\n  (1060, 1, 'box', 1, 100, false),\n  (1060, 2, 'pallet', 0.5, 400, false),\n  (1060, 3, 'crate', 2, 0, false),\n  (1061, 1, 'tube', 14, 0, false),\n  (1061, 2, NULL, 9, NULL, false),\n  (1061, 3, 'box', 0.5, 50, false),\n  (1061, 4, NULL, 1.5, NULL, true),\n  (1061, 5, 'crate', 14, 400, false),\n  (1062, 1, 'box', 0.5, 100, false),\n  (1062, 2, 'box', 9, 400, false),\n  (1063, 1, 'box', 5, 0, false),\n  (1063, 2, 'box', 5, 400, false),\n  (1063, 3, 'box', 14, 1200, false),\n  (1063, 4, 'box', 1, NULL, false),\n  (1064, 1, 'box', 1, 100, false),\n  (1066, 1, NULL, 5, NULL, true),\n  (1067, 1, 'pallet', 1, 100, true),\n  (1067, 2, 'box', 9, 400, false),\n  (1067, 3, 'box', 9, 20, false),\n  (1068, 1, NULL, 14, 1200, false),\n  (1068, 2, 'box', 2, 20, false),\n  (1068, 3, 'box', 9, 400, false),\n  (1068, 4, 'crate', 0.5, 20, false),\n  (1068, 5, 'crate', 5, 0, false),\n  (1069, 1, 'box', 5, 20, false),\n  (1069, 2, 'crate', 2, 400, false),\n  (1070, 1, 'box', 5, 20, false),\n  (1070, 2, 'box', 1.5, 0, false),\n  (1070, 3, NULL, 0.5, 1200, true),\n  (1070, 4, 'box', 5, 1200, false),\n  (1071, 1, 'box', 9, 50, false),\n  (1072, 1, NULL, 9, 1200, false),\n  (1072, 2, NULL, 1.5, 50, false),\n  (1073, 1, 'pallet', 1.5, 1200, false),\n  (1075, 1, 'box', 14, NULL, true),\n  (1075, 2, 'crate', 0.5, 100, false),\n  (1075, 3, 'box', 1, 50, true),\n  (1075, 4, 'box', 1.5, 100, false),\n  (1075, 5, 'tube', 1.5, 50, false),\n  (1076, 1, 'pallet', 1.5, 1200, false),\n  (1076, 2, 'box', 1, 0, false),\n  (1077, 1, 'box', 1, NULL, false),\n  (1077, 2, 'tube', 9, 50, true),\n  (1077, 3, 'box', 9, 50, false),\n  (1077, 4, 'crate', 9, 400, false),\n  (1078, 1, 'box', 1, 1200, true),\n  (1079, 1, NULL, 1, 400, false),\n  (1079, 2, 'pallet', 1.5, 20, true),\n  (1080, 1, 'box', 5, 0, true),\n  (1081, 1, 'tube', 0.5, 1200, false),\n  (1081, 2, 'pallet', 9, 100, false),\n  (1081, 3, 'tube', 14, 1200, false),\n  (1082, 1, 'box', 5, 400, true),\n  (1082, 2, 'pallet', 14, 1200, true),\n  (1082, 3, 'crate', 1, 20, false),\n  (1082, 4, NULL, 5, 0, false),\n  (1082, 5, 'tube', 14, 50, false),\n  (1084, 1, 'tube', 2, NULL, false),\n  (1084, 2, 'crate', 14, 50, false),\n  (1084, 3, NULL, 1, 100, true),\n  (1084, 4, 'box', 14, 0, false),\n  (1085, 1, 'tube', 5, 50, false),\n  (1086, 1, 'box', 9, 20, false),\n  (1086, 2, 'tube', 0.5, 20, true),\n  (1087, 1, NULL, 0.5, 0, false);",
+    "tables": [
+      {
+        "name": "depot",
+        "row": "one depot",
+        "also": ""
+      },
+      {
+        "name": "emp",
+        "row": "one employee",
+        "also": ""
+      },
+      {
+        "name": "cust",
+        "row": "one customer",
+        "also": ""
+      },
+      {
+        "name": "shipment",
+        "row": "one shipment",
+        "also": ""
+      },
+      {
+        "name": "parcel",
+        "row": "one parcel in a shipment",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "depot",
+        "name": "depot_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "depot",
+        "name": "depot_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "depot",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "depot",
+        "name": "docks",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "depot",
+        "name": "opened_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "emp_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "emp_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "job",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "driver, loader, planner"
+      },
+      {
+        "table": "emp",
+        "name": "mgr_id",
+        "type": "number",
+        "key": false,
+        "to": "emp",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "depot_id",
+        "type": "number",
+        "key": false,
+        "to": "depot",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "dt_hired",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "dt_left",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "emp",
+        "name": "salary",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "cust_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "cust_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "tier",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "gold, silver, bronze"
+      },
+      {
+        "table": "cust",
+        "name": "region",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "credit_limit",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "dt_created",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cust",
+        "name": "is_active",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "ship_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "cust_id",
+        "type": "number",
+        "key": false,
+        "to": "cust",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "driver_id",
+        "type": "number",
+        "key": false,
+        "to": "emp",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "from_depot",
+        "type": "number",
+        "key": false,
+        "to": "depot",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "to_depot",
+        "type": "number",
+        "key": false,
+        "to": "depot",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "dt_sent",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "dt_delivered",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "sent, delivered, lost, returned"
+      },
+      {
+        "table": "shipment",
+        "name": "weight_kg",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "shipment",
+        "name": "charge",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "ship_id",
+        "type": "number",
+        "key": true,
+        "to": "shipment",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "parcel_no",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "weight_kg",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "declared_value",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "parcel",
+        "name": "fragile",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "festival",
+    "seed": "CREATE TABLE films (\n  film_id integer,\n  title text,\n  country text,\n  genre text,\n  year integer,\n  runtime integer,\n  premiere boolean,\n  budget numeric,\n  PRIMARY KEY (film_id)\n);\nINSERT INTO films VALUES\n  (1, 'Paper Lanterns', 'France', 'Drama', 2026, 118, true, 2000000),\n  (2, 'The Long Ferry', 'Norway', 'Comedy', 2026, 104, false, 250000),\n  (3, 'Salt and Smoke', 'Chile', 'Short', 2026, 14, false, 3200000),\n  (4, 'Nine Quiet Rooms', 'France', 'Documentary', 2025, 90, true, 90000),\n  (5, 'Glass Orchard', 'Japan', 'Drama', 1998, 141, false, 850000),\n  (6, 'Tin Parade', NULL, 'Short', 2025, 12, false, 1500000),\n  (7, 'Winter Post', 'Norway', NULL, 2020, 96, true, 250000),\n  (8, 'Two Left Shoes', 'Kenya', 'Comedy', 2020, 96, false, 5400000),\n  (9, 'The Last Order', 'France', 'Drama', 2019, 35, false, 40000),\n  (10, 'Harbor Song', 'Norway', 'Drama', 2024, 82, true, NULL),\n  (11, 'Blue Ladder', 'Chile', 'Comedy', 2024, 101, false, 1750000),\n  (12, 'Moth Season', 'France', 'Short', 2025, 22, false, 2000000),\n  (13, 'A Small Level', 'Japan', 'Documentary', 2026, 118, true, 250000),\n  (14, 'Echo Valley', NULL, 'Drama', 2026, 104, false, 3200000),\n  (15, 'Red Kite', 'Norway', 'Short', 2026, 14, false, 90000),\n  (16, 'Dust Letters', 'Kenya', NULL, 2025, 93, true, 850000),\n  (17, 'First Snow', 'France', 'Comedy', 1998, 144, false, 1500000),\n  (18, 'Copper Moon', 'Norway', 'Drama', 2025, 15, false, 250000),\n  (19, 'Night Baker', 'Chile', 'Drama', 2020, 99, true, 5400000),\n  (20, 'Open Water', 'France', 'Comedy', 2020, 99, false, 40000),\n  (21, 'Sister Clay', 'Japan', 'Short', 2019, 38, false, NULL),\n  (22, 'The Group', NULL, 'Documentary', 2024, 85, true, 1750000),\n  (23, 'Wild Barley', 'Norway', 'Drama', 2024, 104, false, 2000000),\n  (24, 'Zero Hour', 'Kenya', 'Short', 2025, 25, false, 250000);\nCREATE TABLE venues (\n  venue_id integer,\n  name text,\n  floor integer,\n  seats integer,\n  city text,\n  PRIMARY KEY (venue_id)\n);\nINSERT INTO venues VALUES\n  (1, 'Grand Hall', 1, 420, 'Marlow'),\n  (2, 'Studio A', 2, 100, 'Marlow'),\n  (3, 'Studio B', 2, 150, 'Marlow'),\n  (4, 'Roof Garden', 5, 200, 'Tynwick'),\n  (5, 'Cellar', 0, 60, 'Tynwick'),\n  (6, 'Annex', 3, NULL, NULL),\n  (7, 'Tent', 1, 201, 'Ostby');\nCREATE TABLE guests (\n  guest_id integer,\n  name text,\n  \"group\" text,\n  level text,\n  country text,\n  joined_on date,\n  PRIMARY KEY (guest_id)\n);\nINSERT INTO guests VALUES\n  (1, 'Bodo Thackley', 'Public', 'Basic', 'France', '2024-06-01'),\n  (2, 'Cleo Birkett', 'Press', 'Basic', 'Norway', '2024-12-18'),\n  (3, 'Dario Pemberly', 'Student', 'Gold', 'Japan', '2024-12-30'),\n  (4, 'Elke Wexcombe', 'Public', NULL, 'Brazil', '2024-12-31'),\n  (5, 'Fenn Estrow', 'Jury', 'Silver', NULL, '2025-07-06'),\n  (6, 'Gwen Saltor', 'Public', 'Basic', 'France', '2025-10-14'),\n  (7, 'Hale Ashgrove', NULL, 'Basic', 'France', '2025-12-30'),\n  (8, 'Iris Okstad', 'Public', 'Gold', 'Norway', '2025-12-31'),\n  (9, 'Joss Voss', 'Press', NULL, 'Japan', '2026-05-02'),\n  (10, 'Kira Dunleigh', 'Student', 'Silver', 'Brazil', '2026-08-10'),\n  (11, 'Lorcan Rendle', 'Public', 'Basic', NULL, '2026-08-30'),\n  (12, 'Mabel Zimmel', 'Jury', 'Basic', 'France', '2026-10-19'),\n  (13, 'Nils Velling', 'Public', 'Gold', 'France', '2026-10-20'),\n  (14, 'Odette Umber', NULL, NULL, 'Norway', '2026-11-08'),\n  (15, 'Piers Corvane', 'Public', 'Silver', 'Japan', '2026-11-18'),\n  (16, 'Quinn Quist', 'Press', 'Basic', 'Brazil', '2024-06-01'),\n  (17, 'Rhea Yarrod', 'Student', 'Basic', NULL, '2024-12-18'),\n  (18, 'Elke Wexcombe', 'Public', 'Gold', 'France', '2024-12-30'),\n  (19, 'Tilda Thackley', 'Jury', NULL, 'France', '2024-12-31'),\n  (20, 'Ulric Birkett', 'Public', 'Silver', 'Norway', '2025-07-06'),\n  (21, 'Vera Pemberly', NULL, 'Basic', 'Japan', '2025-10-14'),\n  (22, 'Wren Wexcombe', 'Public', 'Basic', 'Brazil', '2025-12-30'),\n  (23, 'Xavi Estrow', 'Press', 'Gold', NULL, '2025-12-31'),\n  (24, 'Yara Saltor', 'Student', NULL, 'France', '2026-05-02'),\n  (25, 'Zeno Ashgrove', 'Public', 'Silver', 'France', '2026-08-10'),\n  (26, 'Anouk Okstad', 'Jury', 'Basic', 'Norway', '2026-08-30'),\n  (27, 'Bram Voss', 'Public', 'Basic', 'Japan', '2026-10-19'),\n  (28, 'Alba Dunleigh', NULL, 'Gold', 'Brazil', '2026-10-20'),\n  (29, 'Bodo Rendle', 'Public', NULL, NULL, '2026-11-08'),\n  (30, 'Cleo Zimmel', 'Press', 'Silver', 'France', '2026-11-18');\nCREATE TABLE screenings (\n  screening_id integer,\n  film_id integer REFERENCES films,\n  venue_id integer REFERENCES venues,\n  starts_at timestamp,\n  sold_out boolean,\n  PRIMARY KEY (screening_id)\n);\nINSERT INTO screenings VALUES\n  (1, 3, 1, '2026-10-09 09:30', false),\n  (2, 5, 3, '2026-10-30 12:00', false),\n  (3, 4, 2, '2026-11-01 13:30', false),\n  (4, 1, 2, '2026-11-12 10:15', false),\n  (5, 2, 2, '2026-11-15 21:30', false),\n  (6, 8, 4, '2026-11-17 10:45', true),\n  (7, 3, 6, '2026-11-18 15:15', false),\n  (8, 4, 6, '2026-11-19 20:30', false),\n  (9, 9, 4, '2026-11-21 16:15', true),\n  (10, 3, 1, '2026-11-26 21:00', false),\n  (11, 9, 1, '2026-10-23 16:45', false),\n  (12, 10, 2, '2026-10-31 21:15', true),\n  (13, 3, 4, '2026-11-09 08:10', true),\n  (14, 2, 1, '2026-11-14 09:15', true),\n  (15, 14, 1, '2026-11-16 17:30', true),\n  (16, 19, 3, '2026-11-18 08:00', false),\n  (17, 2, 1, '2026-11-19 10:10', false),\n  (18, 4, 6, '2026-11-20 08:45', true),\n  (19, 1, 6, '2026-11-23 20:10', false),\n  (20, 1, 6, '2026-10-16 08:10', false),\n  (21, 1, 2, '2026-10-31 21:45', true),\n  (22, 1, 4, '2026-11-06 11:00', true),\n  (23, 12, 1, '2026-11-13 21:45', false),\n  (24, 16, 5, '2026-11-16 20:45', false),\n  (25, 3, 6, '2026-11-17 19:15', true),\n  (26, 3, 1, '2026-11-18 13:10', false),\n  (27, 1, 4, '2026-11-19 20:45', false),\n  (28, 12, 3, '2026-11-22 18:10', false),\n  (29, 2, 3, '2026-10-09 14:45', false),\n  (30, 2, 1, '2026-10-30 18:45', false),\n  (31, 7, 5, '2026-11-01 20:10', false),\n  (32, 2, 1, '2026-11-12 15:15', true),\n  (33, 18, 3, '2026-11-15 12:15', false),\n  (34, 10, 1, '2026-11-17 14:00', false),\n  (35, 2, 4, '2026-11-18 12:45', false),\n  (36, 14, 2, '2026-11-19 09:45', true),\n  (37, 2, 1, '2026-11-21 10:15', false),\n  (38, 17, 2, '2026-11-26 08:10', true),\n  (39, 17, 1, '2026-10-23 18:30', false),\n  (40, 7, 1, '2026-10-31 12:15', false),\n  (41, 13, 3, '2026-11-09 09:30', false),\n  (42, 1, 1, '2026-11-14 20:15', true),\n  (43, 6, 1, '2026-11-16 08:45', true),\n  (44, 2, 6, '2026-11-18 21:10', false),\n  (45, 4, 1, '2026-11-19 14:15', false),\n  (46, 7, 1, '2026-11-20 09:00', false),\n  (47, 5, 2, '2026-10-31 23:59', true),\n  (48, 5, 2, '2026-11-18 00:00', false),\n  (49, 11, 4, '2026-11-14 20:00', false),\n  (50, 11, 4, '2026-11-21 20:00', false);\nCREATE TABLE \"order\" (\n  order_id integer,\n  guest_id integer REFERENCES guests,\n  screening_id integer REFERENCES screenings,\n  placed_at timestamp,\n  paid_at timestamp,\n  status text,\n  qty integer,\n  amount numeric,\n  PRIMARY KEY (order_id)\n);\nINSERT INTO \"order\" VALUES\n  (1, 21, 33, '2026-09-19 20:45', '2026-09-19 23:59', 'refunded', 1, NULL),\n  (2, 2, 9, '2026-10-19 19:45', '2026-10-20 09:00', 'paid', 2, 30),\n  (3, NULL, 8, '2026-11-01 15:00', '2026-11-01 23:59', 'refunded', 1, 25),\n  (4, 1, 40, '2026-11-17 12:00', '2026-11-17 23:59', 'paid', 2, 50),\n  (5, 5, 5, '2026-10-16 16:15', '2026-10-18 09:00', 'paid', 2, 24),\n  (6, 4, 26, '2026-10-31 14:15', NULL, 'pending', 6, 72),\n  (7, 4, 12, '2026-11-15 08:45', '2026-11-15 23:59', 'paid', 1, 12),\n  (8, 2, 18, '2026-10-02 13:10', '2026-10-02 23:59', 'refunded', 1, 12),\n  (9, 3, 46, '2026-10-30 12:10', NULL, NULL, 3, 75),\n  (10, 1, 48, '2026-11-10 14:30', NULL, 'pending', 3, 75),\n  (11, 3, 4, '2026-09-30 16:00', NULL, 'pending', 3, 45),\n  (12, 1, 12, '2026-10-24 14:15', NULL, 'pending', 1, 15),\n  (13, 1, 34, '2026-11-04 18:10', '2026-11-04 23:59', 'paid', 6, 90),\n  (14, 16, 48, '2026-11-18 20:10', NULL, NULL, 2, 30),\n  (15, 18, 45, '2026-10-18 17:00', NULL, NULL, 1, 25),\n  (16, 11, 19, '2026-11-01 21:45', '2026-11-03 09:00', 'paid', 4, 60),\n  (17, 17, 27, '2026-11-16 21:15', NULL, 'pending', 3, NULL),\n  (18, 2, 1, '2026-10-09 21:10', NULL, 'pending', 2, 24),\n  (19, 2, 2, '2026-10-31 17:15', NULL, 'pending', 1, 12),\n  (20, 5, 40, '2026-11-13 21:30', '2026-11-13 23:59', 'paid', 1, 15),\n  (21, 15, 28, '2026-10-01 16:10', '2026-10-01 23:59', 'paid', 4, 60),\n  (22, 1, 44, '2026-10-29 14:15', '2026-10-29 23:59', 'paid', 1, 15),\n  (23, 4, 38, '2026-11-08 10:10', NULL, 'pending', 2, 50),\n  (24, NULL, 25, '2026-09-19 18:15', NULL, 'pending', 2, 30),\n  (25, 13, 41, '2026-10-19 13:45', NULL, 'pending', 1, 12),\n  (26, 10, 8, '2026-11-01 19:00', '2026-11-05 09:00', 'paid', 3, 45),\n  (27, 3, 2, '2026-11-17 15:45', '2026-11-18 09:00', 'refunded', 3, 45),\n  (28, 3, 16, '2026-10-16 20:15', NULL, NULL, 1, 25),\n  (29, 1, 27, '2026-10-31 20:10', '2026-11-02 09:00', 'paid', 4, 48),\n  (30, 9, 28, '2026-11-15 14:15', '2026-11-15 23:59', 'paid', 2, 30),\n  (31, 9, 14, '2026-10-02 08:00', '2026-10-02 23:59', 'refunded', 4, NULL),\n  (32, 3, 9, '2026-10-30 21:15', '2026-11-02 09:00', 'paid', 2, 30),\n  (33, 11, 11, '2026-11-10 13:10', NULL, 'pending', 2, 30),\n  (34, 1, 43, '2026-09-30 15:45', '2026-09-30 23:59', 'paid', 2, 24),\n  (35, 6, 5, '2026-10-24 14:45', '2026-10-24 23:59', 'paid', 1, 25),\n  (36, 1, 25, '2026-11-04 10:10', '2026-11-04 23:59', 'paid', 1, 25),\n  (37, 2, 48, '2026-11-18 19:00', '2026-11-18 09:00', 'paid', 2, 30),\n  (38, NULL, 2, '2026-10-18 09:45', '2026-10-18 23:59', 'paid', 2, 24),\n  (39, 1, 25, '2026-11-01 11:15', NULL, 'pending', 4, 60),\n  (40, 1, 37, '2026-11-16 08:15', '2026-11-18 09:00', 'paid', 3, 75),\n  (41, 6, 11, '2026-10-09 19:15', NULL, NULL, 1, NULL),\n  (42, NULL, 8, '2026-10-31 08:15', NULL, 'pending', 2, 24),\n  (43, 7, 15, '2026-11-13 16:45', NULL, NULL, 2, 30),\n  (44, 16, 11, '2026-10-01 16:30', '2026-10-01 23:59', 'paid', 2, 30),\n  (45, 4, 5, '2026-10-29 18:10', '2026-10-29 23:59', 'paid', 1, 25),\n  (46, 14, 37, '2026-11-08 20:15', '2026-11-12 09:00', 'paid', 4, NULL),\n  (47, 8, 9, '2026-09-19 10:30', '2026-09-22 09:00', 'refunded', 6, 150),\n  (48, 12, 18, '2026-10-19 13:45', '2026-10-19 23:59', 'paid', 2, 50),\n  (49, 17, 33, '2026-11-01 18:10', '2026-11-05 09:00', 'paid', 2, 24),\n  (50, 8, 16, '2026-11-17 19:45', NULL, 'pending', 3, 75),\n  (51, 6, 6, '2026-10-16 17:15', '2026-10-16 23:59', 'paid', 2, 30),\n  (52, 1, 4, '2026-10-31 15:00', '2026-11-02 09:00', 'paid', 1, 25),\n  (53, 11, 43, '2026-11-15 17:30', '2026-11-15 23:59', 'paid', 3, 45),\n  (54, 5, 30, '2026-10-02 14:45', NULL, NULL, 1, 15),\n  (55, 10, 5, '2026-10-30 12:00', NULL, NULL, 1, 15),\n  (56, NULL, 40, '2026-11-10 13:00', '2026-11-10 23:59', 'paid', 2, 24),\n  (57, 7, 16, '2026-09-30 13:15', NULL, 'pending', 2, 30),\n  (58, 2, 28, '2026-10-24 20:45', NULL, NULL, 1, NULL),\n  (59, 1, 28, '2026-11-04 13:30', '2026-11-04 23:59', 'paid', 4, 48),\n  (60, 17, 33, '2026-11-18 20:00', NULL, NULL, 3, 75),\n  (61, 2, 31, '2026-10-18 19:45', '2026-10-18 23:59', 'paid', 1, 12),\n  (62, 5, 39, '2026-11-01 11:15', '2026-11-05 09:00', 'paid', 2, 30),\n  (63, 4, 43, '2026-11-16 21:30', NULL, NULL, 4, 48),\n  (64, 6, 1, '2026-10-09 08:00', NULL, 'pending', 1, 25),\n  (65, NULL, 37, '2026-10-31 11:00', '2026-11-02 09:00', 'paid', 4, 48),\n  (66, 13, 35, '2026-11-13 12:00', '2026-11-13 23:59', 'paid', 1, 12),\n  (67, 10, 44, '2026-10-01 09:10', '2026-10-01 23:59', 'paid', 4, NULL),\n  (68, NULL, 45, '2026-10-29 18:10', '2026-10-29 23:59', 'refunded', 1, 15),\n  (69, 6, 12, '2026-11-08 12:30', '2026-11-09 09:00', 'paid', 4, 60),\n  (70, 6, 39, '2026-09-19 21:00', '2026-09-21 09:00', 'paid', 2, 30),\n  (71, 10, 18, '2026-10-19 17:00', '2026-10-19 23:59', 'paid', 2, 30),\n  (72, 5, 39, '2026-11-01 14:15', '2026-11-01 23:59', 'refunded', 2, 50),\n  (73, 9, 36, '2026-11-17 11:00', NULL, 'pending', 3, 75),\n  (74, 7, 28, '2026-10-16 12:15', '2026-10-16 23:59', 'paid', 1, 25),\n  (75, 1, 14, '2026-10-31 09:00', '2026-10-31 23:59', 'paid', 6, 150),\n  (76, 4, 22, '2026-11-15 09:00', '2026-11-15 23:59', 'paid', 1, 12),\n  (77, 12, 45, '2026-10-02 14:00', '2026-10-02 23:59', 'refunded', 6, 72),\n  (78, 9, 11, '2026-10-30 13:15', '2026-10-30 23:59', 'paid', 6, 150),\n  (79, 13, 3, '2026-11-10 18:10', '2026-11-10 23:59', 'refunded', 1, 15),\n  (80, 1, 37, '2026-09-30 14:45', '2026-10-02 09:00', 'paid', 1, 25),\n  (81, 1, 48, '2026-10-24 12:00', NULL, 'pending', 1, 25),\n  (82, 2, 39, '2026-11-04 18:10', NULL, 'pending', 2, 30),\n  (83, 5, 48, '2026-11-18 16:10', '2026-11-18 09:00', 'paid', 1, 12),\n  (84, 3, 39, '2026-10-18 10:30', '2026-10-18 23:59', 'paid', 3, 36),\n  (85, 2, 1, '2026-11-01 20:00', NULL, NULL, 6, 72),\n  (86, 5, 39, '2026-11-16 09:15', '2026-11-17 09:00', 'refunded', 3, 45),\n  (87, 17, 6, '2026-10-09 18:15', NULL, NULL, 1, 25),\n  (88, 1, 33, '2026-10-31 21:10', '2026-10-31 23:59', 'paid', 2, 24),\n  (89, 2, 47, '2026-10-31 23:59', '2026-11-01 00:00', 'paid', 2, 50),\n  (90, 25, 47, '2026-11-01 00:00', '2026-11-01 00:01', 'refunded', 6, 150),\n  (91, 26, 3, '2026-09-30 23:59', '2026-10-01 00:00', 'paid', 1, 15),\n  (92, 2, 4, '2026-10-01 00:00', '2026-10-31 23:59', 'paid', 4, 100);\nCREATE TABLE awards (\n  film_id integer REFERENCES films,\n  category text,\n  rank integer,\n  PRIMARY KEY (film_id, category)\n);\nINSERT INTO awards VALUES\n  (1, 'Best Film', 1),\n  (5, 'Best Film', 2),\n  (9, 'Best Film', 3),\n  (2, 'Best Film', 4),\n  (5, 'Best Script', 1),\n  (1, 'Best Script', 2),\n  (11, 'Best Script', 3),\n  (4, 'Best Script', 4),\n  (2, 'Audience', 1),\n  (7, 'Audience', 2),\n  (8, 'Audience', 2),\n  (5, 'Audience', 4),\n  (12, 'Audience', NULL);\nCREATE TABLE votes (\n  film_id integer REFERENCES films,\n  guest_id integer REFERENCES guests,\n  stars integer,\n  voted_on date,\n  PRIMARY KEY (film_id, guest_id)\n);\nINSERT INTO votes VALUES\n  (3, 18, 2, '2026-10-14'),\n  (14, 5, NULL, '2026-11-07'),\n  (2, 18, 4, '2026-11-18'),\n  (18, 19, 4, '2026-10-21'),\n  (2, 5, 5, '2026-10-10'),\n  (4, 11, 3, '2026-10-06'),\n  (12, 14, 5, '2026-10-08'),\n  (8, 11, 1, '2026-11-10'),\n  (3, 27, 5, '2026-10-24'),\n  (4, 27, 5, '2026-10-06'),\n  (5, 5, 1, '2026-10-22'),\n  (11, 28, NULL, '2026-10-21'),\n  (1, 27, 5, '2026-11-09'),\n  (14, 12, 3, '2026-10-09'),\n  (12, 5, 5, '2026-10-21'),\n  (2, 2, 5, '2026-10-27'),\n  (7, 18, 3, '2026-10-14'),\n  (3, 14, 5, '2026-10-16'),\n  (6, 27, 5, '2026-11-05'),\n  (13, 19, 5, '2026-10-31'),\n  (6, 19, NULL, '2026-11-07'),\n  (5, 14, 5, '2026-10-18'),\n  (9, 4, 3, '2026-11-09'),\n  (8, 8, 4, '2026-11-16'),\n  (7, 27, 5, '2026-11-12'),\n  (2, 14, 5, '2026-11-02'),\n  (7, 14, 5, '2026-10-15'),\n  (8, 28, 4, '2026-11-10'),\n  (4, 9, 2, '2026-10-27'),\n  (10, 18, 3, '2026-11-09'),\n  (9, 12, 1, '2026-10-17'),\n  (15, 11, 2, '2026-10-17'),\n  (3, 9, 2, '2026-11-02'),\n  (1, 19, 4, '2026-11-10'),\n  (6, 8, 1, '2026-11-17'),\n  (15, 8, 5, '2026-11-15'),\n  (1, 1, 1, '2026-11-06'),\n  (8, 2, NULL, '2026-10-24'),\n  (11, 16, 2, '2026-11-13'),\n  (1, 12, 4, '2026-10-09'),\n  (21, 18, 2, '2026-10-24'),\n  (4, 14, 5, '2026-10-27'),\n  (15, 5, 5, '2026-11-16'),\n  (4, 8, 3, '2026-11-18'),\n  (1, 11, 5, '2026-10-11'),\n  (8, 19, 4, '2026-10-13'),\n  (16, 6, 5, '2026-11-07'),\n  (3, 28, 5, '2026-11-17'),\n  (13, 28, 5, '2026-10-17'),\n  (4, 6, 1, '2026-10-06'),\n  (1, 4, 5, '2026-11-05'),\n  (10, 2, 1, '2026-11-12'),\n  (8, 4, 4, '2026-11-11'),\n  (4, 4, 4, '2026-10-14'),\n  (1, 8, 3, '2026-11-11'),\n  (13, 8, 1, '2026-10-29'),\n  (9, 1, 1, '2026-10-05'),\n  (4, 2, 5, '2026-10-25'),\n  (13, 27, 5, '2026-11-02'),\n  (3, 4, NULL, '2026-11-12'),\n  (5, 8, 4, '2026-11-10'),\n  (1, 18, 3, '2026-10-28'),\n  (20, 6, 2, '2026-10-28'),\n  (16, 18, 2, '2026-10-27'),\n  (16, 16, 1, '2026-10-12'),\n  (2, 4, 2, '2026-11-06'),\n  (7, 2, 3, '2026-11-17'),\n  (8, 12, 2, '2026-11-07'),\n  (8, 9, 4, '2026-10-19'),\n  (9, 18, 3, '2026-10-30'),\n  (8, 14, 5, '2026-11-05'),\n  (12, 9, 5, '2026-11-11'),\n  (5, 27, 5, '2026-10-17'),\n  (14, 27, 5, '2026-11-05'),\n  (4, 28, 3, '2026-11-08'),\n  (20, 4, 4, '2026-11-06'),\n  (4, 5, 2, '2026-10-14'),\n  (7, 28, 5, '2026-10-20'),\n  (14, 16, 4, '2026-10-12'),\n  (1, 6, 2, '2026-11-02'),\n  (1, 5, 4, '2026-11-11'),\n  (11, 9, 1, '2026-10-13'),\n  (21, 14, 5, '2026-10-25'),\n  (20, 18, 3, '2026-10-26'),\n  (13, 14, 5, '2026-10-30'),\n  (12, 8, 1, '2026-11-04'),\n  (13, 4, 1, '2026-10-06'),\n  (17, 8, 5, '2026-10-05'),\n  (8, 16, 4, '2026-11-16'),\n  (1, 2, 2, '2026-10-25'),\n  (3, 12, 4, '2026-11-17'),\n  (4, 16, 4, '2026-11-15'),\n  (9, 11, 2, '2026-11-11'),\n  (1, 28, 4, '2026-11-04'),\n  (15, 9, 3, '2026-11-07'),\n  (11, 14, 5, '2026-10-26'),\n  (3, 19, 3, '2026-10-26'),\n  (14, 28, 2, '2026-10-14'),\n  (17, 1, 2, '2026-10-09'),\n  (7, 19, 2, '2026-10-15'),\n  (9, 9, 1, '2026-10-27'),\n  (6, 9, 5, '2026-11-13'),\n  (1, 14, 5, '2026-11-17');",
+    "tables": [
+      {
+        "name": "films",
+        "row": "one film in the program",
+        "also": "movie, picture"
+      },
+      {
+        "name": "venues",
+        "row": "one place where films are shown",
+        "also": "cinema"
+      },
+      {
+        "name": "guests",
+        "row": "one guest of the festival",
+        "also": "visitor"
+      },
+      {
+        "name": "screenings",
+        "row": "one time a film is shown",
+        "also": "showing"
+      },
+      {
+        "name": "order",
+        "row": "one ticket order for one screening",
+        "also": ""
+      },
+      {
+        "name": "awards",
+        "row": "one film in one award category",
+        "also": "prize"
+      },
+      {
+        "name": "votes",
+        "row": "one vote of a guest for a film",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "films",
+        "name": "film_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "film name",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "genre",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Drama, Comedy, Short, Documentary"
+      },
+      {
+        "table": "films",
+        "name": "year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "made",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "runtime",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "length",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "premiere",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "films",
+        "name": "budget",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "venues",
+        "name": "venue_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "venues",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "venue name",
+        "values": ""
+      },
+      {
+        "table": "venues",
+        "name": "floor",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "venues",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "capacity",
+        "values": ""
+      },
+      {
+        "table": "venues",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "guests",
+        "name": "guest_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "guests",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "guest name",
+        "values": ""
+      },
+      {
+        "table": "guests",
+        "name": "group",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Press, Jury, Public, Student"
+      },
+      {
+        "table": "guests",
+        "name": "level",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Gold, Silver, Basic"
+      },
+      {
+        "table": "guests",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "guests",
+        "name": "joined_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined",
+        "values": ""
+      },
+      {
+        "table": "screenings",
+        "name": "screening_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "screenings",
+        "name": "film_id",
+        "type": "number",
+        "key": false,
+        "to": "films",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "screenings",
+        "name": "venue_id",
+        "type": "number",
+        "key": false,
+        "to": "venues",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "screenings",
+        "name": "starts_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "starts, shown",
+        "values": ""
+      },
+      {
+        "table": "screenings",
+        "name": "sold_out",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "order_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "guest_id",
+        "type": "number",
+        "key": false,
+        "to": "guests",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "screening_id",
+        "type": "number",
+        "key": false,
+        "to": "screenings",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "placed_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "placed, ordered",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "paid_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "paid, pending, refunded"
+      },
+      {
+        "table": "order",
+        "name": "qty",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "tickets",
+        "values": ""
+      },
+      {
+        "table": "order",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "revenue, spent",
+        "values": ""
+      },
+      {
+        "table": "awards",
+        "name": "film_id",
+        "type": "number",
+        "key": true,
+        "to": "films",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "awards",
+        "name": "category",
+        "type": "text",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": "Best Film, Best Script, Audience"
+      },
+      {
+        "table": "awards",
+        "name": "rank",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "votes",
+        "name": "film_id",
+        "type": "number",
+        "key": true,
+        "to": "films",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "votes",
+        "name": "guest_id",
+        "type": "number",
+        "key": true,
+        "to": "guests",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "votes",
+        "name": "stars",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rating, score",
+        "values": ""
+      },
+      {
+        "table": "votes",
+        "name": "voted_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "voted",
+        "values": ""
+      }
+    ]
+  }
+]

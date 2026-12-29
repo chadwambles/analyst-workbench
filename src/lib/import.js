@@ -213,7 +213,7 @@ export function withoutMark(cells) {
 }
 
 export const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
-const isFence = (line) => /^\s*(```|~~~)/.test(line);
+export const isFence = (line) => /^\s*(```|~~~)/.test(line);
 
 // AI agents put the work in a code block, with other text around it.
 export function insideCodeBlocks(lines) {

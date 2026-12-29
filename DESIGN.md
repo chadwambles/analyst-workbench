@@ -20,12 +20,12 @@ Define these once in `src/styles/tokens.css` as CSS custom properties. Never wri
 | `--ink` | `#22231f` | The visitor's words, headings, buttons, links |
 | `--ink-3` | `#62635b` | Everything else the site says: labels, hints, prompts, statuses, counts |
 | `--ink-on-accent` | `#ffffff` | Text on the filled button and on the `Toast` |
-| `--accent` | `#1c6b48` | The filled button, the focus ring, the chosen step in a diagram |
+| `--accent` | `#1c6b48` | The filled button, the focus ring, the chosen step in a diagram, the edge of the place where a dragged file lands |
 | `--accent-strong` | `#124a31` | Hover on the filled button |
 | `--warn-ink` | `#9c3a12` | Something is wrong |
 
 - A tool at rest has two text colors, `--ink` and `--ink-3`. The filled button adds one, and something wrong adds one. Never more than four.
-- **One filled button at a time:** the next step in the `NextBar`, the first button of an `EmptyState`, or the one that goes on in the `ImportPanel`.
+- **One filled button at a time:** the next step in the `NextBar`, the first button of an `EmptyState`, or the one that goes on in the `ImportPanel` or `RestorePanel`.
 - `--warn-ink` is for wrong: a number that can't be read, a finding without a reason, too much planned, a must-have that is missed. Not filled in yet is `--ink-3`.
 - Links are `--ink` and underlined. `--accent` is never a text color.
 - Text reaches 4.5 to 1, and `--field-line` and the focus ring 3 to 1, on all four backgrounds. `--line` is never the only sign of something to press.
@@ -88,7 +88,7 @@ No shadows, gradients or cards. A fill or a border needs a reason from the color
 1. "Analyst Workbench", a link home. 16px, 600.
 2. `FindTool`.
 3. The name of the tool in 600, and a button "All tools". It puts the `ToolList` in place of the items, and then says "Back to your logs". Choosing a tool, or leaving, puts the items back.
-4. "Your logs" with the count, "New", and a `Menu` with "Import logs", "Download backup" and "Restore backup". The full words of "New" for a screen reader are "New log".
+4. "Your logs" with the count, "New", and a `Menu` with "Import logs", "Download backup", "Restore backup", "Pin to the home page" and "Back up everything", see The pin. The full words of "New" for a screen reader are "New log".
 5. The `ItemList`. Only this part scrolls. The open item is in view when the page opens.
 6. At the foot, always in view, 13px: links to "Guides", "Templates" and "Made by Chad Wambles" (the About page), and "Your work stays on this device" in `--ink-3`.
 
@@ -103,25 +103,114 @@ No shadows, gradients or cards. A fill or a border needs a reason from the color
 | Under 700px | One column. The sidebar is a page of its own and comes first. Pressing an item opens its page. The line above the title has "Back to your logs" on the left, and "Export" and the menu on the right. That button and the phone's own back button both return |
 
 - Under 1100px, a page that belongs to no tool, and a guide, shows "All tools" on the line above its title, and that opens the sidebar the same way. A tool without items shows parts 1 to 3 on top, the `EmptyState`, and part 6 at the end.
-- The privacy line is on every screen: at the foot of the sidebar, in the `NextBar` when the sidebar is not beside the page, on the line above the title where a page has no `NextBar`, and in the introduction of the home page.
+- The privacy line is on every screen: at the foot of the sidebar, in the `NextBar` when the sidebar is not beside the page, on the line above the title where a page has no `NextBar`, and at the top of the home page.
 - The page itself never scrolls sideways. Rows of the visitor's work never do either, see Rows. A result table, a diagram, a map and code scroll inside their own box.
 - Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds. A row may be a grid. What is in it may not.
 - What appears never moves what the visitor is typing in or pressing. It waits until a press is over (`useAfterPress`).
 
 ### The home page
 
-A line with "Analyst Workbench" on the left and "Guides", "Templates" and "Made by Chad Wambles" on the right. Under it, at most 1080px wide and in the middle:
+A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templates" on the right. The links are the same with and without work. Under it, at most 1080px wide and in the middle, one of two tops, then the groups, then at the very end, 32px lower, "Made by Chad Wambles" as a 13px link.
+
+**First visit,** and whenever nothing is pinned and nothing opened still exists:
 
 1. The heading, the two sentences on what this is, then in 600 "Your work stays on this device. There is no account and nothing is uploaded.", and in 13px how many tools are ready. `FindTool`, 320px wide, sits to the right of this from 900px up, and under it below that.
-2. The seven groups on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+2. The groups.
 
-- The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard.
+**With work,** the introduction steps back, so the visitor's titles are what stands out:
+
+1. `FindTool` on the left, at most 480px wide. Under it, in 13px `--ink-3`, "Your work stays on this device. There is no account and nothing is uploaded." The heading, the two sentences and the number of tools are not there. "Analyst Workbench" in the first line is the `h1`, and looks the same.
+2. 24px lower, two columns with 32px between them, at least 120px tall together, so the groups don't come up so far that more tools are in view:
+   - "Your work", a 16px heading, with the plain link "All your work" at the end of its line. Under it a `WorkList` with up to 5 items, the last opened first.
+   - "Pinned", a 16px heading, 240px wide, with up to 8 tools under each other in the order they were pinned: the name in 400, `--press` tall, `--ground` on hover.
+   - Without pins, "Your work" is as wide as the page. With only pins, "Pinned" is, and has "All your work" at the end of its line.
+3. The groups.
+
+**The groups:** seven on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+
+- The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard. With work, Tab goes from the field to "All your work", the items, the pins, and then the groups.
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
-- While something is typed in `FindTool`, the matching tools of all groups take the place of part 2.
+- While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- Under 700px: the line on top wraps, then part 1, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 21 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all seven groups are in that screen, also when every title takes two lines.
+- What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
+- Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 
 The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
+
+### The page "Your work"
+
+At `/your-work`, a page as Guides is, at most `--read` wide, with the sidebar beside it.
+
+| State | What shows |
+|---|---|
+| With work | "Your work" at 22px. "12 things in 5 tools. Press one to open it. You change and delete it in its tool." Two plain buttons, "Download a backup of everything" and "Restore from a backup". In 13px `--ink-3`: "The file holds everything you typed, so keep it where you keep your other work. It also has what a tool keeps from a file that you opened, such as the names in a column. It doesn't have the file itself, the samples, or the list of what you opened last. After a restore, everything is in this list, and on the home page once you open it." Then for each tool a 16px heading with its name and a `WorkList`, the last changed first. The tools are in the order of the sidebar. At the end `TellMissing`. No button is filled |
+| Nothing saved | An `EmptyState`: "Bring your work with you", then "Nothing is saved yet. Once you have work, this page lists it from every tool, and gives you one backup file of all of it. Do you have such a file from another computer? Restore it here. It is read in this browser and never uploaded." The filled button is "Restore from a backup", the plain one "See all tools", which goes home. Then `TellMissing` |
+| A file was chosen | The `RestorePanel` takes the place of the page |
+| Restored | The page again, with what was added in its place in the list, and a `Toast`: "Added 12 things." with "Undo". After Undo the page is as it was before |
+| Work in a tool can't be read | A `Notice` above the title, which doesn't take the focus: "The saved work of the story map can't be read, so it isn't in the backup. You can download its old file in the tool." with "Open the story map". For more tools, one `Notice` that names them all, with a button for each. The tool isn't in the list or the counts. When there is no other work, the page is as with nothing saved, and starts with "There is nothing else to back up." in place of "Nothing is saved yet." |
+| The browser blocks storage | As with nothing saved, with a `Notice`: "This browser is blocking storage, so nothing can be saved or restored here." |
+
+What goes wrong with a file is a `Notice` above the title with "Close". It takes the focus, and the page under it stays as it was:
+
+| File | Words |
+|---|---|
+| Not a backup, or broken | "This isn't a backup of Analyst Workbench. Nothing has changed." |
+| A tool's own backup | "This is a backup of one tool, the risk log. Open that tool and choose "Restore backup". Nothing has changed." with "Open the risk log" before "Close". When the tool can't be told: "This is a backup of one tool. Open that tool and choose "Restore backup". Nothing has changed." |
+| Over the limit | "That file is over the limit of 60 MB. Nothing has changed." |
+| Can't be opened | "That file could not be read. Nothing has changed." |
+| From a newer version | "This backup is from a newer version of the site. Refresh the page and try again. Nothing has changed." |
+
+Under 700px it is the same in one column. When something was changed is at the end of the row at both widths.
+
+### The pin
+
+"Pin to the home page" and "Back up everything" are the last two choices in the `Menu` above a tool's items, under what is there today. No button is added to any screen.
+
+- "Pin to the home page" says "Unpin from the home page" once it is pinned. The `Toast` says "Pinned to the home page." or "Unpinned from the home page.", without a button.
+- With 8 pins, a ninth gives a `Notice` with "Close": "You have 8 pinned tools. Unpin one first." The choice is never hidden or unavailable.
+- When it can't be saved: "The pin could not be saved." in a `Notice` with "Close".
+- "Back up everything" has a 13px line under it, "Your work from every tool, in one file", and goes to the page "Your work". It downloads nothing by itself.
+- A tool with samples in it has neither, because samples are never in the backup.
+
+### A file over the page
+
+While a file is dragged over a tool, the `DropLayer` lies over the page. Nothing says so before that. It takes no press and no focus, moves nothing, and goes when the file leaves the window, is dropped, or Escape is pressed. It is not read out, because nobody drags with a screen reader and the button "Import stories" does the same.
+
+| Part | At rest | With the file over it |
+|---|---|---|
+| The whole window | A 1px `--field-line` edge, 4px inside the window, with `--radius-panel` | A 2px `--accent` edge |
+| Its words, in a box in the middle of the page on `--panel` with a `--field-line` edge and `--radius-panel` | "Drop it to import stories" in 400 | The same in 600 |
+| A box that opens a data file, covered by a box of the same place and size, 8px larger on all sides, on `--panel` with `--radius-item` | A 1px `--field-line` edge, its words in 400 | A 2px `--accent` edge, its words in 600 |
+
+- In most tools there is one place, the window, so it always has the file over it. The words use the tool's own word.
+- The CSV inspector, CSV masker, category cleaner and backlog health check have a second place, their `OpenCsv`, while that box is on the page: "Drop it to open the file". The file comparer has two: "Drop it to open the old file" and "Drop it to open the new file". Only the place under the file has the `--accent` edge. A data box lies over the words of the window, where they meet.
+- With more than one file, where the browser says so in time, the only words are "Drop one file at a time", and no place gets the `--accent` edge.
+- A link, a picture from a page or a piece of text shows no layer.
+- After the drop: the preview of the `ImportPanel`, or the file is read as after the button. With a preview open, the new one takes its place.
+- Under 1100px the words are in the middle of the window, at most as wide as the window less `--page` on both sides, and wrap.
+
+What is refused is a `Notice` with "Close", as for any other file, and what was on the page stays:
+
+| Dropped | Words |
+|---|---|
+| More than one | "Drop one file at a time. Nothing was added." |
+| A folder | "That is a folder. Drop one CSV file. Nothing was added." |
+| Something else than a CSV or text | "That isn't a CSV file. Nothing was added." |
+| The tool's backup | "That is a backup. To restore it, choose "Restore backup" in the menu above your stories. Nothing has changed." In a tool without items: "That is a backup. To restore it, choose "Restore backup" on this page. Nothing has changed." |
+| A backup that this tool can't read | "This tool can't read that backup. It may be of another tool. Nothing has changed." |
+| A backup of everything | "That is a backup of everything. You can restore it on the page "Your work". Nothing has changed." with "Go to your work" before "Close" |
+| Over the limit | The words the button gives today. For something else than a CSV or text: "That file is over the limit of 60 MB. Nothing was added." |
+
+### A part that didn't load
+
+A `Notice` where the part would be, or alone on the page, with the sidebar, when the whole page didn't load. It doesn't take the focus.
+
+| When | Words and button |
+|---|---|
+| The visitor's work is on the page and saved | "Your work is saved. This part didn't load. Refresh the page to try again." with "Refresh the page" |
+| No work of the visitor is on the page | "This part didn't load. Refresh the page to try again." with "Refresh the page" |
+| Saving failed. The page with the work stays, and the part that was asked for is not shown | "Your work could not be saved, so copy or download it first. This part didn't load. Refresh the page after that to try again." without a button, because refreshing would lose the work |
 
 ## Rows
 
@@ -204,17 +293,23 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Workspace` | Places the page, the `NextBar` and the `Toast`, and under 700px switches between the list and the page. The focus follows, as now. The first screen has no bar |
 | `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
 | `ToolList` | The seven groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
-| `FindTool` | "Find a tool", with a `--field-line` border and `--radius-item`, `--press` tall. While typing, the tools with every typed word in their name or description take the place of what is under it, in the sidebar and on the home page: name in 600, description in 13px `--ink-3`, names first. It never lies over the work. Enter opens the first. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. Without a match: "No tools match. Try another word, such as story." |
+| `FindTool` | A field with a `--field-line` border and `--radius-item`, `--press` tall. In the sidebar its prompt is "Find a tool". On the home page it has a label above it in 14px, 600, "What do you need to do?", and the prompt "compare two versions of a file". While typing, up to 5 tools take the place of what is under it, the best first: name in 600, description in 13px `--ink-3`. No tool stands out from the others, and nothing says that one is right. One that is not ready is plain text with "Coming soon" after its description. While only common words are typed, such as "I need", nothing changes yet. It never lies over the work. Enter opens the first, and does nothing when that one is not ready. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. On the home page its answers line up with the rest of the page, with the hover `--ground`, and the message is in 14px `--ink`. **When nothing fits:** "No tool fits those words. Try others, or look through the list.", under it `TellMissing`, and 24px lower what was there before, so there is a list to look through |
+| `WorkList` | New. Items of the visitor from any tool, on the home page and on "Your work". Each is a link as wide as the list, 8px above and below the words, `--ground` on hover, the focus ring 2px inside. The title is cut after two lines. **With the tool:** the title in 600, and under it in 13px `--ink-3` the name of the tool and when it was opened, 16px between them. **Without it,** under the heading of a tool: the title in 400, and when it was changed at the end of the line in 13px `--ink-3`. When is "Today", "Yesterday", "March 14", or "March 14, 2026" for another year. No line between rows |
+| `TellMissing` | New. The link "Tell me what's missing" in 600, `--press` tall, which opens in a new tab. Under it in 13px `--ink-3`, and read out with it: "Opens GitHub. You need an account there, and everyone can read what you write, so leave out anything from your work." Without internet that line starts with "This needs the internet, and there is none right now." On "Your work", at the end of About, and where `FindTool` finds nothing |
+| `DropLayer` | New. See A file over the page |
 | `NextBar` | New. It replaces `Callout` and `CountBar`. Sticks to the bottom of the page on `--panel` with a `--line` on top, at least 52px tall. Left: a hollow dot, the one sentence from the tool's `nextStep`, at most 80ch wide and never cut, and its button, filled. When nothing is missing: a check and the item's status, and no button. Right: the counts in 13px `--ink-3` and "Read the guide". It grows upward, so nothing on the page moves, and says how tall it is in `--foot`, for the `Toast` and for what gets the focus. Section label "What is missing", without `aria-live`. **Under 1100px** two lines: the next step, then the privacy line, the counts and the guide. **Under 700px** the button is under the sentence, and the counts are the last line of the page instead |
 | `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts |
+| `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
+| `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
+| `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
 
 ### Buttons and menus
 
 | Component | Notes |
 |---|---|
 | `Button` | Two kinds. **Filled:** `--accent`, hover `--accent-strong`. **Plain:** 600 text without a fill, 10px at the sides, hover and open `--ground`, or `--line` where it already lies on `--ground`. At the edge of the page its words line up with the text. `--radius-item`, `--press` tall. Not available: `--ink-3`, with a line beside it that says what is missing. One that goes to another page is a real link that looks the same. One that repeats on every line of a result, such as "Copy query", is 13px, 400, `--ink-3`, and `--ink` on hover and focus. |
-| `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader |
-| Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them. What copies or saves one result stays beside that result |
+| `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader. A menu to choose one of several has a check before the one that is on, with `aria-pressed`, and its button shows the chosen words and an arrow down. A `--line` can set the last choices apart. A list taller than 320px scrolls |
+| Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them, such as the three downloads of the timeline builder. What copies or saves one result stays beside that result |
 | Item menu | Three dots beside "Export", named "More for this log": "Duplicate log", "Delete log" |
 | `FileButton` | A plain `Button` or a choice in a `Menu` that asks for a file and hands over its text. Can refuse files over a size |
 
@@ -228,7 +323,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once" |
 | `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
@@ -257,7 +352,24 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | `SaveNotice` | The `Notice` for work that could not be saved or read, or that changed in another tab. Same wording on every tool |
 | `Toast` | A bar in the middle of the page, 16px above the `NextBar`: `--ink`, text `--ink-on-accent`, `--radius-panel`, its button underlined. It goes away after 8 seconds, and waits while the pointer or focus is on it. "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing |
 | `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading |
+| `RestorePanel` | New. Looks and takes the focus as the preview of the `ImportPanel`. The heading "Restore from a backup". "12 things can be added. 3 are here already." In 13px `--ink-3`: "This backup is from March 14, 2027. Nothing you have is changed or replaced." Then "Add 12 things", filled, "Choose another file" and "Cancel". Then "Cannot be added", with the reason in `--warn-ink`, and "Can be added", a line for each tool: "5 will be added, 2 are here already", and under it, when it is so, "2 of these are here in another version. You will have both." Pinned tools are the last line of each, and the ones that don't fit are named. A tool where nothing is new is under a third heading, "Here already": "2 are here already". See the words below |
 | `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls |
+
+What the `RestorePanel` says in other cases:
+
+| When | Words |
+|---|---|
+| All of it is here | "Everything in this backup is here already." Only "Choose another file" and "Cancel", and no button is filled |
+| Only pins are new | The filled button is "Add 3 pins", or "Add 1 pin" |
+| Nothing can be added | "Nothing here can be added." Then the reasons. No filled button |
+| The backup is empty | "There is nothing in this backup." |
+| A tool this site doesn't have, by its id | "This site doesn't have this tool, so it is left out." |
+| An item that can't be read, as "Risk log: Office move", or "Risk log: number 3 in the file" without a title | "This one can't be read, so it is left out." |
+| Work of a tool from a newer version | "This was made by a newer version of the site, so it is left out." |
+| Work here that can't be read | "What is saved here can't be read, so nothing is added to it. Open this tool, download its old file and start again there. Then restore this backup once more." |
+| Pins that don't fit, as "Pinned tools: Story map and KPI cards" | "You can pin 8 tools, so these don't fit." |
+| No room, after the press | A `Notice` above the heading: "This browser has no room for all of it. Nothing was added." The preview stays |
+| Storage is blocked, after the press | A `Notice` above the heading: "This browser is blocking storage. Nothing was added." The preview stays |
 
 ### Parts in a tool's own folder
 
@@ -277,7 +389,265 @@ They sit in a `ResultBox`, and use hairlines and space, no fills.
 
 ### Pages
 
-Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+
+## The timeline builder
+
+The screen is for typing events with their dates and seeing whether time adds up. Someone notices first their own events on the timeline, second the table to type in, third the one next step at the bottom.
+
+**On the paper is what someone else gets to see. Under the paper is what the site says.** The drawing, its axis, eras, lanes and legend are on the paper, in the colors of the theme, and are in the picture and the web page. "12 titles don't fit", "not to scale" and "Not on the timeline" are under it, in `--ink-3`, and are in no download but the web page, which has the first two.
+
+### The editor
+
+The title, "The timeline", "The events", "The lanes", "The eras", the `AgentInstructions` row. Without any event "The timeline" isn't there. It comes with the first row, at its full height, so nothing moves when a date is typed.
+
+**The heading line:** "The timeline", 16px, with the arrow that folds it. At the end of the line, plain buttons, from left to right:
+
+| Button | Notes |
+|---|---|
+| Go to today | Only when today is on the timeline and out of view. It is the first, so nothing else moves when it comes. Under 700px it is at the end of the line of "The timeline", and the others are on the next line |
+| Minus and plus | Drawn signs, `--press` square, named "Zoom out" and "Zoom in". At the end of the zoom that one is not available |
+| Fit | Named "Fit to screen". These three show only in a layout with zoom, and only when something is drawn |
+| The layout, such as "Horizontal" | A `Menu` with a check at the one that is on, and a 13px line under each |
+| Look | A `Menu`: the six themes, each with a sample of 36 by 20px on its paper with one bar, and under a line "Show today" with a check when it is on |
+
+| Layout | Line under it in the menu |
+|---|---|
+| Horizontal | Left to right, to scale |
+| Vertical | Top to bottom, with all details |
+| Swimlane | A row for each lane, to scale |
+| Zigzag | Left and right in turns |
+| Storyline | A chapter for each era |
+| Spine | One column, like a page in a book |
+
+**The stage** is `clamp(400px, 50vh, 560px)` tall, and `min(65vh, 560px)` under 700px. **Its height never changes,** not with the layout, the legend or a line under it, because the table is under it and someone is typing there. From top to bottom:
+
+1. The paper: a `--line` border and `--radius-item`. The drawing scrolls in it, both ways if needed. It takes the room that 2 and 3 leave.
+2. The legend, on the paper with the line of the theme above it: for each lane with a color a 12px box with its fill and edge, and the name in 13px. 7px above and below, 16px between them. It wraps, and scrolls when it is taller than 76px, or 64px under 700px.
+3. What the site says, 13px `--ink-3`, at least 32px tall also when it is empty. On one line with 24px between them, under 700px under each other:
+
+| When | Words |
+|---|---|
+| Titles are hidden | "12 titles don't fit. Zoom in, or use Vertical." With one: "1 title doesn't fit. Zoom in, or use Vertical." |
+| Not to scale | "In order of time, not to scale." |
+| Horizontal under 700px, with a shortened stretch | "Long stretches are shortened where the line is dashed." |
+| Events that can't be drawn | "Not on the timeline: Hire someone, Paint the walls", one line, cut with "...", underlined. It is a `Menu` with every one of them. Choosing one goes to its start in the table |
+
+- With events but no date yet, the paper has one line in its middle, in the quiet color: "Your timeline shows here once an event has a date. A year is enough."
+- "Put in order by date" is the third button under the events, only when they aren't in order.
+- "Download picture", "Download web page" and "Download slides" are in the "Export" `Menu` under the two that are always there. Without anything drawn they are left out.
+- Columns of the events: "Event" (text), "Start", "End" and "Lane" in the line. "Detail", "Color" and "Keep it because" wait. Empty, "Color" says "Same as its lane". Lanes: name, "One thing at a time", color. Eras: name, start, end, color. Colors are words in a dropdown.
+- **A date with two readings:** under the row, from its second column on, "Which day is 3/4/2027?" in 13px `--ink-3`, then "March 4, 2027" and "April 3, 2027", plain. For an end: "Which day does it end, 3/4/2027?". It comes when the visitor has left the field, and waits until a press is over. A press writes the date in the field and puts the focus there. Under 700px the question has a line of its own with the answers under it, and it shows on the closed row too. While the cursor is only in the field, the answers stay. The row also has the "!".
+
+### Marks, bars and text
+
+Everything is a soft fill, an edge in the full color, and text in the text color of the theme. So yellow can be yellow, and the text is as readable on every color.
+
+| What | How |
+|---|---|
+| One day | A circle of 12px, edge 2.5px |
+| A start and an end | A bar with 4px corners, edge 1.5px, at least 12px long |
+| Only a year or a month, without an end | The same bar over the whole stretch, filled with the paper, its edge dashed |
+| Title | `--text-body`, 600. Without one: "No title" in the quiet color, 400 |
+| Dates, lane, words on the axis, names of eras | `--text-small`, 400. Dates and lane in the quiet color |
+| Detail | `--text-body`, 400, all of it |
+| Hover | The title is underlined |
+| Focus | A 2px ring in the text color of the theme, 2px outside the mark or bar, and the title underlined |
+| Pressed, with its details open | The same ring and underline, for as long as the box is open |
+| Today | A 2px line in the text color, behind the events and in front of the eras. "Today" in 600 |
+
+- The drawing carries `data-own`, because it is made of the visitor's words.
+- What can be pressed is the mark or bar with its title, at least 24px tall. Under 700px it is the whole event, at least 44px. Marks that lie over each other are all reached by keyboard and by zooming in.
+- **By keyboard:** the paper is one Tab stop, with the keys of R11. The next Tab goes to one event: the last one that had the focus, or the first in view. There the arrow keys go to the event before or after it in time, Home and End to the first and last, and Enter opens it. The next Tab leaves the drawing, so nobody tabs through 300 events. An event that gets the focus scrolls into view, clear of the axis and the lane names.
+- With `forced-colors` every mark keeps its edge, and the ring is `Highlight`.
+
+### The six layouts
+
+At 1280px the paper is 952px wide. Every size here is before zooming, and zooming never changes the size of text or marks.
+
+**Horizontal, from 700px**
+
+| Part | Size |
+|---|---|
+| Axis | 28px at the top, on the paper with a line under it. It stays while the drawing scrolls down. Words 5px right of their mark, and a 1px mark in the line color down the whole drawing |
+| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year, and with marks for days the first in each month. One within 58px of "Today" has no words, and the next one gets its year |
+| Eras | Under the axis. A strip of 22px with the name in it, 8px from its start, 4px under it. Ones that overlap get a strip under each other. From each strip down, the band color of the theme lies behind the events. Two bands over each other look the same as one. A name longer than its strip goes on past it, and counts as part of it when strips are placed. The name stays in view while its era is |
+| The line | 2px in the quiet color, in the middle of what is left, as wide as the paper |
+| Marks and bars | 12px tall in three rows: on the line, 16px above it and 16px under it. The first row that is free, with events that only have a year or a month placed last. When none is free, the third |
+| Titles | In rows of 24px above and below the line, at least 3 and at most 8 on each side, as many as fit in the paper. Text starts 8px right of a 1px line that goes up or down from the start of its event, or ends 8px left of it when that is where the room is |
+| A long title | It wraps at 120, 176, 232 or 296px, at most two lines, or three at 296px. What still doesn't fit has no title |
+| Space | 24px left and right of the first and last day. 16px at least between two titles in a row |
+
+A title is placed only where it crosses no other title, no line of another title, and not the line of today. The order in which titles are placed is tried in a few ways, such as from the end, from the start and the shortest first, and the one that shows the most is kept. The 22 events of the mock-up show 14 titles at once, and 21 at 8px for a day.
+
+**Swimlane, from 700px.** The axis and eras as above. The names of the lanes are in a column of 144px on the left, 600, wrapped, on the paper. It stays while the drawing scrolls to the right, and in a tall lane its name stays in view. Bars are 28px tall, with 4px between the rows in a lane and 8px above the first and under the last. A lane is at least 44px tall, with a 1px line under it. The title is in its bar when it fits with 8px on both sides, and stays in view with the bar. If not, it is 8px to the right, or to the left when there is no room there or today would cross it, on one line up to 200px and then at the widths above. Every title shows, so a lane gets as many rows as it needs. "No lane" comes last. Without any lane there is no column.
+
+**Vertical.** A 2px line in the line color. From 700px the date is on its left in 140px, two dates under each other, and on its right the title, the lane and the detail, at most 600px wide. 16px between events. An event that isn't one day has a bar of 12px wide and 24 to 44px tall.
+
+**Zigzag, from 700px.** The line is in the middle. The date, title, lane and detail of the first event are on its left, the next on its right, at most 340px wide, 24px from the line with a 12px dash to the mark. The words start on the left on both sides, and the block sits against the line. Each mark is at least 40px under the one before, and 16px under the words on its own side. An era's name is on the line.
+
+**Storyline.** A chapter for each era: its name at 16px, 600, with its dates under it, in a column of 224px on the left with a 2px line in its color. Its events are on the right, at most 620px wide: a mark, the title, the date and lane on one line, the detail. 20px between events, and a 1px line between chapters. An event belongs to the era that started last before it. When the longer of two eras goes on after the other, its name shows again. Events outside every era have an empty column beside them.
+
+**Spine.** One column of at most 560px in the middle: a mark with the date and the lane, the title at 22px, the detail at 16px on 24px. 40px between events.
+
+**Eras where time runs down,** but not in the storyline: the name on its own line before the first event in it, in 13px on its soft color, 3px above and below. In vertical a 2px line in its color also runs along the left edge as far as the era goes. Ones that overlap are 8px beside each other. Today is a line across, with "Today" in front.
+
+**Under 700px,** text is `--text-body`, so 16px, and there is 12px on both sides.
+
+| Layout | What it becomes |
+|---|---|
+| Horizontal | Vertical without lane and detail, which are in the box of a press. The room between two events follows the time between them, up to 120px more than they need. Where that is reached the line is dashed, 5px on and 5px off. Zoom makes the distances larger |
+| Swimlane | For each lane its name, then its events under each other with the date above the title, 12px between them. A line between lanes. Not to scale, and without zoom |
+| Vertical, zigzag | One column: the line on the left, the date above the title. The same for both |
+| Storyline | The name of the era above its events |
+| Spine | The same, as wide as the screen |
+
+**One event, or all on one day:** a day is never wider than 40px, so they are in the middle of the paper. **300 events:** at 1280px about 37 titles fit in horizontal, and the other events keep their mark.
+
+### The details of an event
+
+- **Horizontal and swimlane:** a box over the paper on `--panel` with a `--field-line` edge and `--radius-panel`, 320px wide, 16px inside, 8px from the top of the paper. It is on the side where it doesn't cover the mark or its title. When both sides are free, it is on the one away from the mark. It lies over the axis and the names of the lanes, and menus lie over it. The title in 600, the dates, then in 13px `--ink-3` "Took 3 days", "Lane: IT", "Era: Getting ready", then the detail, and "Go to its row" and "Close", plain. It is at most as tall as the paper less 16px. A long text scrolls inside, and the two buttons stay in view under it.
+- Under 700px it is as wide as the paper less 8px on both sides, at most half its height less 8px, at the top or the bottom, on the half where the event isn't. An event in the middle scrolls out from under it.
+- It takes the focus. Escape and "Close" give it back to the event. A press on another event shows that one. Tab goes on to its buttons.
+- "Go to its row" closes it and puts the cursor in the title of the event in the table. The press itself doesn't move the page, or nobody would see the details.
+- **The other layouts** have the details in view. There a press on an event goes to its row at once, and its name for a screen reader says so.
+
+### Colors of a timeline
+
+Only for this tool, in `src/styles/tokens.css`. The page around the paper stays in the colors of the site. In a theme `*` stands for `paper`, `band`, `line`, `text`, `quiet`, `event` and `soft`. `event` is the edge and `soft` the fill of an event without a color, and of an era without one.
+
+| Theme | Tokens | paper | band | line | text | quiet | event | soft |
+|---|---|---|---|---|---|---|---|---|
+| Sage | `--timeline-sage-*` | `#fbfcf9` | `#f1f4ec` | `#d5dbcd` | `#22231f` | `#62635b` | `#2f6b4a` | `#dcebdf` |
+| Ocean | `--timeline-ocean-*` | `#f8fbfd` | `#eaf2f7` | `#cbdae3` | `#15262f` | `#4c616d` | `#1a6480` | `#d3e8f0` |
+| Plum | `--timeline-plum-*` | `#fcf9fc` | `#f4ecf4` | `#e0d0e0` | `#2b1d2c` | `#6a5769` | `#7b3f7a` | `#efdcee` |
+| Ember | `--timeline-ember-*` | `#fdfaf6` | `#f7eee3` | `#e5d5c2` | `#2e2118` | `#6b5949` | `#9a4a1c` | `#f7dfcd` |
+| Slate | `--timeline-slate-*` | `#f9fafb` | `#eef0f3` | `#d5d9df` | `#1d2229` | `#565e69` | `#46566b` | `#dde3ec` |
+| Night | `--timeline-night-*` | `#1a1f27` | `#242b35` | `#3b4552` | `#eef1f5` | `#adb6c2` | `#8fb8de` | `#2b4560` |
+
+Each color has an edge and, as `--timeline-green-soft`, a fill. On the dark paper of Night they are `--timeline-night-green` and `--timeline-night-green-soft`.
+
+| Color | Token | Edge | Soft | Edge in Night | Soft in Night |
+|---|---|---|---|---|---|
+| Green | `--timeline-green` | `#2e7340` | `#d7eedb` | `#7cc98c` | `#234a2d` |
+| Blue | `--timeline-blue` | `#2563a8` | `#d6e6f8` | `#82b5f0` | `#21436b` |
+| Purple | `--timeline-purple` | `#6b4bab` | `#e6defa` | `#b9a1f0` | `#43346e` |
+| Red | `--timeline-red` | `#b3323c` | `#fadcde` | `#f0959b` | `#682b31` |
+| Orange | `--timeline-orange` | `#b04a0a` | `#fde0c8` | `#f2a56b` | `#663a17` |
+| Yellow | `--timeline-yellow` | `#806000` | `#faeca8` | `#e3c34e` | `#544510` |
+| Brown | `--timeline-brown` | `#74503a` | `#ecdfd5` | `#cfaa90` | `#523c2e` |
+| Gray | `--timeline-gray` | `#5c6066` | `#e4e6e9` | `#b3b9c2` | `#444b55` |
+
+- Text is always the text color of the theme, also on a color. The lowest is 7.77 to 1, for gray in Night. The quiet color is only on the paper and the band, and its lowest is 5.46 to 1, in Sage.
+- An edge has at least 4.35 to 1 against the paper, the band and its own fill. The lowest is orange.
+- The line color is never the only sign of anything.
+- The paper has its own text colors, so the rule of four text colors is for the page around it. In Sage they are those of the site.
+
+### Downloads
+
+Each of the three takes the place of the page and its bar, as the `ImportPanel` does: a 22px heading that takes the focus, parts at most `--read` wide with 24px between them, then one filled button and "Cancel". Escape does the same as "Cancel", which goes back to the "Export" button. After a download the page comes back.
+
+| Page | What is on it |
+|---|---|
+| Download a picture | "What is in it" with two choices, each with a 13px line: "What is on screen", with "Horizontal, the part that you see now.", and "The whole timeline", with "At the zoom you have now.", or "From the first event to the last." in a layout without zoom, and ", as on a computer" with it on a phone. The first says how many events are outside it. Both say their size, "1,920 by 740 pixels". Under them the picture itself, at most 480px wide with a `--line` edge, and "The title is on top. Reasons, what was found and 3 events without a date are not in it." Then "Download picture". When it is too long, the line of R15 is in `--warn-ink` under that choice, in place of the picture, and the button is not available |
+| Download a web page | What it is, then two 16px headings. "In the file": "The title "Office move", 22 events with their dates and details, 5 lanes, 3 eras and the colors." "Not in the file": "3 events without a date, "Keep it because", what was found, your other timelines, and your name." In 13px: "Anyone you give the file to can read all of it. Read the details once more before you send it." Then "Download web page" |
+| Download slides | "A zip with 21 pictures of 1080 by 1350 pixels: a cover, and one for each event with a date, in order of time." In 13px, what is on them and what isn't. When some don't fit, "2 slides won't be made" at 16px, and for each its line in `--warn-ink` with the checkbox "Leave the detail off this slide". Nothing moves when it is checked: the line says "The detail of ... is left off." in `--ink-3`, and the heading "Every slide will be made". With two or more, "Leave the detail off all of them", plain, until all are. While they are made, Escape does the same as "Stop". Then "Download 21 slides", with the number that will be made |
+
+- **While slides are made,** the buttons make way for "Making slide 8 of 21" and "Stop", which gets the focus. A screen reader hears it at the start, at every tenth and at the end. "Stop" brings the buttons back with "Stopped. Nothing was downloaded." beside them.
+- **The picture** is the paper with the title at 22px above it and 24px around it, drawn at least 1,920px wide.
+- **A slide** is the paper with 96px on all sides. A 28px mark, the dates at 36px in the quiet color, the title at 72px, 600, the detail at 40px, and the lane at the foot at 32px. The title goes down to 40px, the rest to 28px, the detail first. The cover has the title at 96px, down to 56px, the first and last date and the number of events.
+
+**The web page** has the title at 22px, the same controls with "Show today" in place of "Look" and a dropdown of the device for the layout, and the paper with its legend and the lines under it, without "Not on the timeline". The paper is as tall as the window allows, at least 400px. It uses the values above, and the font of the device, so it measures the text again when it opens. There is no table, so the box has only "Close", and in the layouts with the details in view events are plain text. "Show today" is left out when today is outside the dates. On paper, and without scripts, it is a list on white: the dates at 160px, then the title, lane and detail, with a 3px line in the color of the event before each and the eras as headings on their color.
+
+## The SQL translator
+
+What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.
+
+### Starting one
+
+| Where | What shows |
+|---|---|
+| Empty state | "I have SQL", filled, and "I have a question", plain. Then the samples, import and restore, as in every tool |
+| Sidebar | "New", named "New translation", is a `Menu` with two choices: "I have SQL", with "Read what it does in plain words" under it, and "I have a question", with "Get the SQL" |
+| After either | The page of that direction, with the title ready to type over. The list shows no direction, because the status says it |
+
+### The two sides
+
+| Room for the page | Sides |
+|---|---|
+| 900px and up, so also in a window of 1280px | Two, 32px between them. From SQL: 9 parts query, 11 parts words. The query stays in view, 16px from the top, while the words scroll. From words: two equal sides, and neither stays |
+| Less | One column, in the order of the tables below, 24px between the parts |
+
+A side is there from the start, with a line in `--ink-3` while it is empty, so nothing moves when it fills.
+
+### From SQL
+
+| Part | How it looks |
+|---|---|
+| "The query" | `QueryBox` with its line numbers, 13px `--ink-3`, in a 36px column that scrolls along and isn't read out. As tall as its lines, from 12 to 28, or from 6 to 12 under 700px, and never taller than the window less the `NextBar`. Under it "It stays in this browser, and is never run.", then "Database", 200px wide |
+| "In plain words" | A `ResultBox`. Each thing it says is a line of 14px `--ink`, with its lines at the end, such as "Lines 4 to 5", as a 13px `Button`. 12px between them |
+| 1. "In one sentence" | A 13px `--ink-3` label, the sentence, and under it the one that starts with "One row is", without a label of its own |
+| 2. "Step by step" | A 13px label and a numbered list, its numbers 13px `--ink-3`. The steps of a query inside a step are under it without numbers, 16px in, with a `--line` on their left. With more than 12 steps in all they start folded, as "Its 4 steps" with an arrow, but not where a part can't be explained. Deeper than two levels they are always folded |
+| 3. "Easy to miss" | A 13px label and a list without marks. The line about the query checker is the note of the `ResultBox` |
+
+**Pressing "Lines 4 to 5"** puts a `--pick` band behind those lines, with their numbers in `--ink`, 600, and scrolls the box to them. The button is on `--pick` with `aria-pressed`, and its name is "Show lines 4 to 5 in the query". One press is marked at a time. The same press again, or a change to the query, takes it away. Text is never selected and the box doesn't get the focus, because that opens the keyboard of a phone.
+
+- With the box in view, the focus stays on the button, and "Lines 4 to 5 are marked in the query." is read out.
+- With the box out of view, as on a phone, the page goes to it. "Back to where you were", a plain button, takes the place of the line under the box and gets the focus. It goes back to the button that was pressed, and then the line is there again. The band stays.
+- "Go to line 4" in the `NextBar` marks the line too, but puts the cursor at its start, because that is a line to change.
+
+| State | What shows |
+|---|---|
+| No query | The example in the box. On the right: "Paste a query, and read here what it does." |
+| A quote, comment or parenthesis stays open | The number of its line in `--warn-ink`, 600. On the right only "Nothing can be explained until the quote on line 4 is closed." in `--ink-3` |
+| Not SQL | On the right: "Nothing can be explained, because this doesn't look like SQL." |
+| A part that can't be explained | In its place among the steps: the part in 13px code, and under it the "!" and "I can't explain this part." in `--warn-ink`. Where the sentence or "One row is" would be, one line in `--ink-3`: "The one sentence is left out, because line 7 could change it." |
+| A change without WHERE | First of all, above every label: the "!" and "This deletes every row of orders." in `--warn-ink`, 600, with its line. Not on a fill. It is there once for each such statement |
+| Several statements | Each has "Statement 2 of 3" as a 14px, 600 heading that folds, and under it its sentence, always in view. The first starts open, and one with a part that can't be explained. After 20, "Show 20 more" |
+| Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
+| Too long | The line of the query checker, in `--warn-ink` under the box |
+
+### From words
+
+| Part | How it looks |
+|---|---|
+| "Question" | A `TextField` at the top over both sides, at most `--read` wide, with "Database", 200px, at the end of its line, or under it in one column. So one word can be changed without scrolling |
+| "How I read it", left | A `ResultBox` with a line for each part, a `--line` between them: the visitor's words, 34 percent wide, then what they became. An arrow means that it can be changed: a dropdown that shows its chosen words, first the tool's own reading, last "None of these". Without another reading it is plain text, without an arrow. A reason is in 13px `--ink-3` under it: "You call it that", "From March 1, 2027", "You chose this". At the end "Not needed: show me, the" in 13px `--ink-3` |
+| "What I decided for you", left | A 14px, 600 heading and a sentence on each line, `--ink`, without marks. Not there when nothing was decided |
+| "The SQL", right | A 16px heading that doesn't fold, "Copy SQL" on its line, and a `CodeBox` with line numbers. Under it, in 13px `--ink-3`, "Try it on a small part first. It was written from rules, and never run." and, where it holds, "This tool never tried its SQL on MySQL." |
+| "Explain this SQL", right | One closed line, 14px, 600, with an arrow. It opens to the words of "In plain words", with the lines marked in the SQL above it |
+| "A prompt for your own AI", right | The same kind of line. It opens to the line about names and values, "Copy a prompt for your own AI", plain, and the whole prompt, wrapped and as tall as it is, never in a box that scrolls. So nobody copies what they couldn't see. There with a question and a table |
+| "Your tables", under both sides | One line with the names of the tables, and an arrow. It starts open when the tables are missing or wrong as the translation opens, and otherwise folded. It never folds by itself. A "Go to" opens it |
+
+Without a question or a table with a column, "How I read it" and "The SQL" aren't there, and "Your tables" is right under the question.
+
+**"Your tables", open:** the hint "List the tables that the answer is in, or paste CREATE TABLE under "Add several at once". A few words are enough. Don't paste rows of data.", then two `SheetTable`s with 14px, 600 headings:
+
+| Table | Columns |
+|---|---|
+| "Tables" | Table, One row is, Also called |
+| "Columns", there once there is a table | Table (dropdown), Column, Type, Key, Links to, and with `below` Also called and Values it can have. From 1440px all of them fit. In less room "Values it can have" is a quiet line under the row. "Links to" doesn't apply to a date, a time or a yes or no, and "Values it can have" only to text and other. In stacked rows the column is first, and the quiet line has the table and the type |
+
+- Both "Add several at once" boxes take `CREATE TABLE`, and fill in both tables. The first takes a list of tables too, the second a list of columns, which go to the last table. Undo takes back all of it.
+- A new column starts with the table of the one above it.
+- A key of several columns is in a 13px `--ink-3` line under the columns: "order_lines has a key of two columns, order_id and line. They are unique only together. One of them alone can repeat."
+
+| State | What shows |
+|---|---|
+| It asks something | Above the list, one question at a time, on `--ground` with a 2px `--field-line` on its left, as a `Notice` that isn't an alert: the question, then its choices and "None of these" as plain buttons that wrap. In the list that part says "Asked above", and a later one "Asked next", in `--ink-3`. After an answer the focus goes to the next question, or else to that part in the list, which is a dropdown with the same choices |
+| A word isn't understood | In its line the "!" and "I don't know this word." in `--warn-ink`. After "None of these" the dropdown is there too, to choose again. A word that needs a choice the tool can't offer says "Say this another way." |
+| "Your tables" isn't right | "How I read it" has one line in `--ink-3`: "Nothing is read until "Your tables" is right." |
+| Too much | In its line the "!" and "The tool can't do this yet." in `--warn-ink`. On the right, under "The SQL", why, and what else it can't do. The prompt starts open. "Go to the prompt" in the `NextBar` is the filled button, and puts the focus on the plain "Copy a prompt for your own AI" |
+| No SQL for another reason | Under "The SQL" one line in `--ink-3`: "The SQL comes when every word is clear.", or why there is none. No box, and "Copy SQL" isn't available |
+| Typing the question | At the first letter the SQL goes and "Copy SQL" isn't available. The box keeps its height. When typing rests for 400ms, everything follows at once |
+| Typing in "Your tables" | What is above changes too. The page scrolls by the same amount, so the field stays where it is |
+
+### Keyboard and a phone
+
+- Tab goes as the page reads, the left side first: query, "Database", then the words with their lines. From words: question, "Database", "How I read it", "The SQL", "Your tables".
+- Enter in the question goes to "Database". In the query it is a new line, and Tab leaves the box.
+- At 390px a "Lines 4 to 5" stays at the end of its line and is 44px tall. The parts of a question stay in two columns. Code scrolls in its own box, with its numbers in place.
+- With `forced-colors` the marked lines have an edge.
 
 ## Icon and share image
 

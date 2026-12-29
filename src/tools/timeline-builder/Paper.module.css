@@ -1,0 +1,243 @@
+/* The drawing. The downloaded web page has the same styles. Its colors are those of the
+   theme, see Theme.module.css. */
+/* A grid, so that what stays in view starts at the top, over each other. */
+.canvas {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-content: start;
+  overflow: clip;
+  /* Each letter as wide as it was measured, in any size. */
+  text-rendering: geometricPrecision;
+}
+
+.canvas > *,
+.canvas .event > *,
+.lanes > *,
+.axis > * {
+  position: absolute;
+}
+
+.canvas > .event {
+  position: static;
+}
+
+.event {
+  cursor: pointer;
+}
+
+.text,
+.word {
+  overflow-wrap: normal;
+  text-align: left;
+  white-space: pre;
+}
+
+.title,
+.now {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.text.text,
+.word {
+  font-size: var(--text-body);
+}
+
+.quiet.quiet {
+  color: var(--t-quiet);
+  font-size: var(--text-small);
+}
+
+.small.small {
+  font-size: var(--text-small);
+}
+
+.heading.heading {
+  font-size: var(--text-heading);
+  font-weight: 600;
+}
+
+.big.big {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.page.page {
+  font-size: var(--text-heading);
+}
+
+.pale.pale {
+  color: var(--t-quiet);
+  font-weight: 400;
+}
+
+.band {
+  background: var(--t-band);
+}
+
+.rule {
+  background: var(--t-line);
+}
+
+.line {
+  background: var(--t-quiet);
+}
+
+.stem {
+  background: var(--t-quiet);
+  opacity: 0.5;
+}
+
+.today {
+  background: var(--t-text);
+}
+
+.dashed {
+  background: var(--t-paper)
+    linear-gradient(var(--t-quiet) 50%, var(--t-paper) 0) 0 0 / 2px 10px;
+}
+
+.strip {
+  padding-left: 8px;
+  background: var(--fill);
+  border-radius: 4px;
+}
+
+.edge {
+  background: var(--edge);
+}
+
+/* It stays in view while what it is the name of is. */
+.canvas .stick {
+  position: sticky;
+  width: max-content;
+}
+
+.strip > .stick {
+  padding-block: 2px;
+}
+
+.mark {
+  margin: 0;
+  padding: 0;
+  background: var(--fill);
+  border: 1.5px solid var(--edge);
+  border-radius: 4px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* At least 24px tall to press. */
+.mark::before {
+  position: absolute;
+  inset: -7px 0;
+  content: '';
+}
+
+.mark > .stick {
+  margin-left: 6.5px;
+}
+
+.dot {
+  border-width: 2.5px;
+  border-radius: 50%;
+}
+
+.dot::before {
+  inset: -9px;
+}
+
+.vague {
+  background: var(--t-paper);
+  border-style: dashed;
+}
+
+.mark:focus-visible,
+.on .mark {
+  z-index: 1;
+  outline: 2px solid var(--t-text);
+  outline-offset: 2px;
+}
+
+.event:hover .title,
+.event:hover .big,
+.on .title,
+.on .big,
+.event:focus-within .title,
+.event:focus-within .big {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.canvas > .lanes,
+.canvas > .axis {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1;
+}
+
+.canvas > .corner {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  grid-area: 1 / 1;
+}
+
+.corner,
+.cover {
+  background: var(--t-paper);
+  border-bottom: 1px solid var(--t-line);
+  pointer-events: none;
+}
+
+.lanes {
+  z-index: 3;
+  left: 0;
+  pointer-events: none;
+}
+
+.lane {
+  background: var(--t-paper);
+  border-right: 1px solid var(--t-line);
+  border-bottom: 1px solid var(--t-line);
+}
+
+.lane > .stick {
+  margin: 12px 0 0 12px;
+}
+
+.axis {
+  z-index: 4;
+  background: var(--t-paper);
+  border-bottom: 1px solid var(--t-line);
+}
+
+.axis > .now {
+  padding: 0 6px;
+  background: var(--t-paper);
+  transform: translateX(-50%);
+}
+
+.word {
+  z-index: 1;
+  padding-right: 8px;
+  background: var(--t-paper);
+}
+
+@media (forced-colors: active) {
+  .mark:focus-visible,
+  .on .mark {
+    outline-color: Highlight;
+  }
+
+  .rule,
+  .line,
+  .stem,
+  .today,
+  .edge {
+    background: CanvasText;
+  }
+}

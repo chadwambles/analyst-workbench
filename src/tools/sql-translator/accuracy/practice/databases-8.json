@@ -1,0 +1,631 @@
+[
+  {
+    "id": "hiring",
+    "seed": "CREATE TABLE candidates (\n  candidate_id integer,\n  full_name text,\n  city text,\n  profession text,\n  years_experience numeric,\n  registered_on date,\n  open_to_remote boolean,\n  phone text,\n  PRIMARY KEY (candidate_id)\n);\nINSERT INTO candidates VALUES\n  (1, 'Nell Harbury', 'Brackwell', 'nurse', 17, '2026-07-30', false, '0700 555 0101'),\n  (2, 'Otto Brisling', 'Osterby', 'welder', 10, '2025-04-18', true, '0700 555 0102'),\n  (3, 'Petronel Vane', 'Tarnside', 'accountant', 6, '2026-09-30', true, '0700 555 0103'),\n  (4, 'Rafe Undercliff', 'Lowmere', 'developer', 16, '2024-07-07', true, '0700 555 0104'),\n  (5, 'Sunniva Holt', 'Lowmere', 'nurse', 11, '2025-10-01', false, NULL),\n  (6, 'Tancred Moyle', 'Brackwell', 'welder', 13, '2025-02-12', true, '0700 555 0106'),\n  (7, 'Ursel Kipling', 'Osterby', 'accountant', 19, '2026-10-01', false, '0700 555 0107'),\n  (8, 'Vaughan Setter', 'Tarnside', 'developer', 18, '2024-12-27', true, '0700 555 0108'),\n  (9, 'Winifred Alder', 'Tarnside', 'welder', NULL, '2024-06-14', false, '0700 555 0109'),\n  (10, 'Yorick Plum', 'Lowmere', 'accountant', 18, '2024-02-27', true, '0700 555 0110'),\n  (11, 'Zelda Marchbank', NULL, 'developer', 16, '2025-11-25', true, '0700 555 0111'),\n  (12, 'Aldous Crimp', 'Osterby', 'nurse', 2, '2026-10-31', true, '0700 555 0112'),\n  (13, 'Birgit Sallow', 'Osterby', 'welder', 0, '2025-04-02', false, '0700 555 0113'),\n  (14, 'Corin Hexter', 'Tarnside', 'accountant', 10, '2025-06-11', false, NULL),\n  (15, 'Dorrit Lanyon', 'Lowmere', 'developer', 14, '2026-11-01', true, '0700 555 0115'),\n  (16, 'Evander Stook', 'Brackwell', 'nurse', 16, '2024-12-10', false, '0700 555 0116'),\n  (17, 'Nell Harbury', 'Brackwell', 'accountant', 6, '2025-05-28', false, '0700 555 0117'),\n  (18, 'Fabian Roke', 'Osterby', NULL, 20, '2025-09-29', true, '0700 555 0118'),\n  (19, 'Gudrun Peel', 'Tarnside', 'nurse', 2, '2026-10-14', false, '0700 555 0119'),\n  (20, 'Hamish Orrin', 'Lowmere', 'welder', 18, '2025-11-01', false, '0700 555 0120'),\n  (21, 'Ilse Quarmby', 'Lowmere', 'accountant', 2, '2025-02-12', false, '0700 555 0121'),\n  (22, 'Jarvis Toll', 'Brackwell', 'developer', 14, '2025-10-20', true, '0700 555 0122'),\n  (23, 'Katya Wren', 'Osterby', 'nurse', 7, '2025-10-08', false, NULL),\n  (24, 'Lowell Finch', 'Tarnside', 'welder', 5, '2024-08-21', NULL, '0700 555 0124'),\n  (25, 'Maren Ost', 'Tarnside', 'developer', 3, '2024-12-12', false, '0700 555 0125'),\n  (26, 'Niall Burdock', 'Lowmere', 'nurse', 2, '2026-10-22', false, '0700 555 0126'),\n  (27, 'Odette Crane', 'Brackwell', 'welder', 8, '2025-08-02', true, '0700 555 0127'),\n  (28, 'Percy Lunt', 'Osterby', 'accountant', 19, '2025-04-18', true, '0700 555 0128');\nCREATE TABLE clients (\n  client_id integer,\n  company_name text,\n  sector text,\n  head_office text,\n  PRIMARY KEY (client_id)\n);\nINSERT INTO clients VALUES\n  (1, 'Alder and Moss Care', 'healthcare', 'Lowmere'),\n  (2, 'Bright Beam Builders', 'construction', 'Tarnside'),\n  (3, 'Copperline Finance', 'finance', 'Osterby'),\n  (4, 'Drift Software', 'software', 'Brackwell'),\n  (5, 'Elmhurst Clinics', 'healthcare', 'Lowmere'),\n  (6, 'Foundry Lane', 'construction', 'Tarnside'),\n  (7, 'Goldfinch Ledger', 'finance', 'Osterby'),\n  (8, 'Humming Code', 'software', NULL),\n  (9, 'Ivory Ward', 'healthcare', 'Lowmere'),\n  (10, 'Jetty Works', 'construction', 'Tarnside'),\n  (11, 'Kindling Labs', 'software', 'Osterby'),\n  (12, 'Lantern Trust', 'finance', 'Brackwell');\nCREATE TABLE consultants (\n  consultant_id integer,\n  full_name text,\n  team text,\n  hired_on date,\n  PRIMARY KEY (consultant_id)\n);\nINSERT INTO consultants VALUES\n  (1, 'Agnes Thorley', 'north', '2016-05-02'),\n  (2, 'Basil Kerrow', 'south', '2019-12-31'),\n  (3, 'Clemency Dray', 'north', '2020-01-01'),\n  (4, 'Duncan Ashlar', 'north', '2019-12-30'),\n  (5, 'Elspeth Royle', 'south', '2022-08-15'),\n  (6, 'Fergus Tidy', NULL, '2018-03-12'),\n  (7, 'Greer Solway', 'north', '2024-02-05'),\n  (8, 'Hal Pomfret', 'south', '2026-09-14');\nCREATE TABLE vacancies (\n  vacancy_id integer,\n  client_id integer REFERENCES clients,\n  consultant_id integer REFERENCES consultants,\n  title text,\n  contract text,\n  salary numeric,\n  opened_on date,\n  closed_on date,\n  status text,\n  PRIMARY KEY (vacancy_id)\n);\nINSERT INTO vacancies VALUES\n  (1, 1, 1, 'Ward nurse', 'permanent', 35010, '2026-07-26', NULL, 'open'),\n  (2, 2, 6, 'Pipe welder', 'temporary', 35020, '2025-05-05', '2025-07-01', 'filled'),\n  (3, 3, NULL, 'Auditor', 'permanent', 52030, '2025-06-10', '2025-08-27', 'withdrawn'),\n  (4, 4, NULL, 'Web developer', 'freelance', 91000, '2025-12-08', '2025-12-23', 'filled'),\n  (5, 5, 7, 'Night nurse', 'permanent', NULL, '2026-06-02', NULL, 'open'),\n  (6, 6, 5, 'Crane operator', 'permanent', 40060, '2026-07-26', '2026-08-24', 'filled'),\n  (7, 7, 3, 'Junior accountant', 'temporary', 44070, '2025-05-19', NULL, 'open'),\n  (8, 8, 1, 'Data developer', 'permanent', 77080, '2025-08-22', NULL, 'open'),\n  (9, 9, 6, 'Care planner', 'freelance', 40090, '2025-07-10', '2025-09-23', 'filled'),\n  (10, 10, 4, 'Site welder', 'permanent', 44100, '2025-10-10', NULL, 'open'),\n  (11, 1, 2, 'Night nurse', 'permanent', 49110, '2026-04-16', '2026-05-29', 'filled'),\n  (12, 2, NULL, 'Crane operator', 'temporary', 49120, '2026-05-19', NULL, 'open'),\n  (13, 3, 5, 'Junior accountant', 'permanent', 54130, '2026-03-21', '2026-05-25', 'filled'),\n  (14, 4, 3, 'Data developer', 'freelance', 88500, '2025-10-31', NULL, 'open'),\n  (15, 5, 1, 'Care planner', 'permanent', 50150, '2026-08-28', NULL, 'open'),\n  (16, 6, 6, 'Site welder', 'permanent', 33160, '2026-02-28', '2026-04-29', 'filled'),\n  (17, 1, NULL, 'Night nurse', 'temporary', 43170, '2025-11-30', '2026-02-07', 'withdrawn'),\n  (18, 8, 2, 'Release tester', 'permanent', 90000, '2025-06-10', '2025-08-01', 'filled'),\n  (19, 9, 7, 'Ward nurse', 'freelance', 48190, '2026-09-24', NULL, 'open'),\n  (20, 3, NULL, 'Payroll clerk', 'permanent', 61200, '2025-06-30', '2025-08-02', NULL),\n  (21, 1, 3, 'Care planner', 'permanent', 42210, '2026-07-21', NULL, 'open'),\n  (22, 2, 1, 'Site welder', 'temporary', 52220, '2025-05-19', NULL, 'open'),\n  (23, 7, 6, 'Payroll clerk', 'permanent', 71230, '2026-03-23', '2026-05-06', 'filled'),\n  (24, 4, NULL, 'Release tester', 'freelance', 75240, '2026-01-19', '2026-02-15', 'withdrawn'),\n  (25, 5, 2, 'Ward nurse', 'permanent', 52250, '2025-11-07', '2026-01-14', 'filled'),\n  (26, 8, 7, 'Data developer', 'permanent', 89000, '2026-07-28', NULL, 'open'),\n  (27, 3, 5, 'Auditor', 'temporary', 71270, '2026-07-30', '2026-08-24', 'filled'),\n  (28, 8, NULL, 'Web developer', 'permanent', 89000, '2026-08-29', NULL, 'open'),\n  (29, 1, 1, 'Night nurse', 'freelance', 37290, '2025-11-21', NULL, 'open'),\n  (30, 6, 6, 'Crane operator', 'permanent', 49300, '2026-03-24', '2026-04-12', 'filled'),\n  (31, 11, 4, 'Web developer', 'permanent', 59310, '2026-03-19', '2026-04-24', 'withdrawn'),\n  (32, 4, 2, 'Data developer', 'temporary', 73320, '2026-07-24', '2026-09-03', 'filled'),\n  (33, 9, 7, 'Care planner', 'permanent', 41330, '2026-08-28', NULL, 'open'),\n  (34, 7, 5, 'Junior accountant', 'freelance', 50340, '2026-04-10', '2026-04-30', 'filled'),\n  (35, 2, 3, 'Pipe welder', 'permanent', 51350, '2025-12-18', NULL, 'open'),\n  (36, 10, NULL, 'Crane operator', 'permanent', 32360, '2025-06-28', NULL, 'open'),\n  (37, 3, 6, 'Junior accountant', 'temporary', 67370, '2025-11-28', '2026-01-07', 'filled'),\n  (38, 8, 4, 'Data developer', 'permanent', 55380, '2026-02-16', '2026-05-06', 'withdrawn'),\n  (39, 5, 2, 'Care planner', 'freelance', 45390, '2026-03-20', '2026-06-05', 'filled'),\n  (40, 4, 7, 'Web developer', 'permanent', 63400, '2025-09-12', NULL, 'open'),\n  (41, 1, 5, 'Night nurse', 'permanent', 45410, '2025-12-18', '2026-02-04', 'filled'),\n  (42, 6, 3, 'Crane operator', 'temporary', 50420, '2026-08-15', NULL, 'open');\nCREATE TABLE applications (\n  application_id integer,\n  candidate_id integer REFERENCES candidates,\n  vacancy_id integer REFERENCES vacancies,\n  applied_on date,\n  stage text,\n  PRIMARY KEY (application_id)\n);\nINSERT INTO applications VALUES\n  (1, 24, 38, '2026-03-15', 'new'),\n  (2, 9, 39, '2026-04-19', 'rejected'),\n  (3, 7, 40, '2026-10-30', 'rejected'),\n  (4, 2, 8, '2025-11-19', 'shortlisted'),\n  (5, 16, 15, '2026-09-13', 'hired'),\n  (6, 10, 32, '2026-08-11', 'new'),\n  (7, 22, 25, '2025-11-19', 'rejected'),\n  (8, 28, 29, '2026-02-05', 'shortlisted'),\n  (9, 23, 27, '2026-08-15', 'rejected'),\n  (10, 4, 4, '2025-12-12', 'rejected'),\n  (11, 24, 2, '2025-06-18', 'new'),\n  (12, 18, 41, '2025-12-22', 'rejected'),\n  (13, 11, 4, '2025-12-21', 'hired'),\n  (14, 23, 39, '2026-04-19', 'rejected'),\n  (15, 9, 37, '2025-12-01', 'shortlisted'),\n  (16, 2, 11, '2026-05-22', 'hired'),\n  (17, 28, 15, '2026-10-23', 'shortlisted'),\n  (18, 25, 31, '2026-04-11', 'new'),\n  (19, 25, 5, '2026-07-28', 'new'),\n  (20, 10, 19, '2026-11-16', 'rejected'),\n  (21, 9, 11, '2026-05-01', 'shortlisted'),\n  (22, 5, 37, '2025-12-11', 'rejected'),\n  (23, 10, 22, '2026-11-01', NULL),\n  (24, 5, 5, '2026-08-15', 'hired'),\n  (25, 19, 12, '2026-10-22', 'rejected'),\n  (26, 15, 12, '2026-11-15', 'new'),\n  (27, 4, 7, '2025-06-19', 'shortlisted'),\n  (28, 19, 22, '2026-10-14', 'rejected'),\n  (29, 2, 5, '2026-08-19', 'new'),\n  (30, 10, 36, '2026-08-15', 'rejected'),\n  (31, 11, 40, '2025-11-27', 'hired'),\n  (32, 23, 11, '2026-05-22', 'shortlisted'),\n  (33, 10, 2, '2025-07-01', 'shortlisted'),\n  (34, 3, 36, '2026-10-22', 'hired'),\n  (35, 25, 8, '2026-04-12', 'rejected'),\n  (36, 14, 38, '2026-04-13', 'rejected'),\n  (37, 20, 28, '2026-10-23', 'rejected'),\n  (38, 22, 31, '2026-03-25', 'new'),\n  (39, 3, 19, '2026-11-09', 'shortlisted'),\n  (40, 15, 40, '2026-11-03', 'hired'),\n  (41, 11, 22, '2026-01-10', 'new'),\n  (42, 25, 14, '2026-08-09', 'rejected'),\n  (43, 21, 18, '2025-06-22', 'rejected'),\n  (44, 10, 20, '2025-07-11', 'new'),\n  (45, 1, 15, '2026-11-14', 'hired'),\n  (46, 11, 30, '2026-03-25', 'new'),\n  (47, 22, 28, '2026-09-15', 'rejected'),\n  (48, 25, 36, '2026-01-07', 'new'),\n  (49, 4, 18, '2025-06-14', 'rejected'),\n  (50, 9, 2, '2025-05-21', 'shortlisted'),\n  (51, 8, 39, '2026-03-25', 'rejected'),\n  (52, 16, 18, '2025-07-13', 'shortlisted'),\n  (53, 7, 42, '2026-10-12', 'rejected'),\n  (54, 9, 1, '2026-10-05', 'hired'),\n  (55, 8, 4, '2025-12-21', 'new'),\n  (56, 1, 42, '2026-09-27', 'new'),\n  (57, 28, 16, '2026-04-02', 'shortlisted'),\n  (58, 17, 30, '2026-03-30', 'rejected'),\n  (59, 4, 24, '2026-02-12', 'rejected'),\n  (60, 3, 22, '2026-10-15', 'rejected'),\n  (61, 28, 39, '2026-04-09', 'shortlisted'),\n  (62, 7, 29, '2026-10-09', 'shortlisted'),\n  (63, 8, 12, '2026-09-26', 'hired'),\n  (64, 5, 34, '2026-04-11', 'hired'),\n  (65, 16, 12, '2026-08-09', 'rejected'),\n  (66, 19, 26, '2026-11-15', 'shortlisted'),\n  (67, 25, 39, '2026-04-03', 'shortlisted'),\n  (68, 18, 42, '2026-08-31', 'rejected'),\n  (69, 17, 15, '2026-10-06', 'new'),\n  (70, 18, 5, '2026-09-30', 'rejected'),\n  (71, 2, 20, '2025-07-04', 'rejected'),\n  (72, 14, 5, '2026-11-16', 'shortlisted'),\n  (73, 5, 41, '2026-01-23', 'rejected'),\n  (74, 16, 20, '2025-07-16', 'new'),\n  (75, 14, 37, '2025-12-17', 'hired'),\n  (76, 2, 13, '2026-05-05', 'rejected'),\n  (77, 17, 23, '2026-04-15', 'rejected'),\n  (78, 23, 1, '2026-07-30', 'new'),\n  (79, 24, 8, '2026-01-19', 'rejected'),\n  (80, 21, 16, '2026-03-17', 'shortlisted'),\n  (81, 16, 11, '2026-04-23', 'rejected'),\n  (82, 20, 26, '2026-10-04', 'rejected'),\n  (83, 25, 32, '2026-08-12', 'rejected'),\n  (84, 16, 6, '2026-08-07', 'new'),\n  (85, 4, 32, '2026-07-24', 'rejected'),\n  (86, 24, 21, '2026-09-04', 'shortlisted'),\n  (87, 16, 32, '2026-08-09', 'hired'),\n  (88, 18, 1, '2026-09-02', 'hired'),\n  (89, 18, 38, '2026-04-20', 'shortlisted'),\n  (90, 4, 37, '2026-01-01', 'new'),\n  (91, 28, 6, '2026-08-04', 'shortlisted'),\n  (92, 16, 23, '2026-04-19', 'rejected'),\n  (93, 24, 30, '2026-04-06', 'shortlisted'),\n  (94, 10, 27, '2026-08-11', 'rejected'),\n  (95, 28, 13, '2026-04-22', 'rejected'),\n  (96, 5, 36, '2026-01-27', 'shortlisted'),\n  (97, 22, 26, '2026-11-05', 'hired'),\n  (98, 4, 9, '2025-08-25', 'shortlisted'),\n  (99, 26, 28, '2026-11-01', 'rejected'),\n  (100, 11, 42, '2026-09-01', 'shortlisted'),\n  (101, 21, 1, '2026-08-03', 'shortlisted'),\n  (102, 22, 27, '2026-08-11', 'new'),\n  (103, 20, 11, '2026-05-08', 'hired'),\n  (104, 20, 41, '2025-12-25', 'rejected'),\n  (105, 22, 35, '2026-02-26', 'rejected'),\n  (106, 1, 7, '2026-10-19', 'shortlisted'),\n  (107, 2, 7, '2026-10-20', 'shortlisted'),\n  (108, 4, 22, '2026-11-18', 'shortlisted'),\n  (109, 5, 22, '2026-10-31', 'rejected'),\n  (110, 8, 7, '2025-12-31', 'new'),\n  (111, 9, 7, '2026-01-01', 'new'),\n  (112, 17, 22, '2026-10-31', 'shortlisted'),\n  (113, 17, 7, '2026-03-31', 'rejected'),\n  (114, 27, 1, '2026-10-19', 'new');\nCREATE TABLE interviews (\n  interview_id integer,\n  application_id integer REFERENCES applications,\n  held_at timestamp,\n  kind text,\n  score numeric,\n  PRIMARY KEY (interview_id)\n);\nINSERT INTO interviews VALUES\n  (1, 2, '2026-04-24 08:30:00', 'phone', 7),\n  (2, 3, '2026-11-01 15:45:00', 'phone', 3),\n  (3, 4, '2025-11-27 14:00:00', 'video', 3),\n  (4, 5, '2026-09-22 16:45:00', 'on site', 6),\n  (5, 5, '2026-09-28 12:15:00', 'video', 8),\n  (6, 7, '2025-11-26 10:00:00', 'phone', 5),\n  (7, 9, '2026-08-20 09:30:00', 'phone', 8),\n  (8, 13, '2025-12-26 12:45:00', 'on site', 4),\n  (9, 13, '2026-01-02 11:15:00', 'video', 10),\n  (10, 16, '2026-05-29 09:15:00', 'on site', 5),\n  (11, 16, '2026-06-07 16:45:00', 'phone', 9),\n  (12, 21, '2026-05-03 13:00:00', 'phone', 7),\n  (13, 22, '2025-12-18 11:00:00', 'video', 2),\n  (14, 27, '2025-06-27 09:15:00', 'on site', 3),\n  (15, 28, '2026-10-20 12:00:00', 'phone', 7),\n  (16, 32, '2026-05-30 16:00:00', 'video', 8),\n  (17, 33, '2025-07-03 17:45:00', 'phone', 2),\n  (18, 34, '2026-10-29 12:00:00', 'phone', 2),\n  (19, 34, '2026-11-05 10:15:00', 'phone', 5),\n  (20, 35, '2026-04-21 10:30:00', 'phone', 9),\n  (21, 36, '2026-04-22 16:30:00', 'phone', 8),\n  (22, 37, '2026-10-26 10:15:00', 'on site', 7),\n  (23, 39, '2026-11-15 10:30:00', 'phone', 9),\n  (24, 40, '2026-11-09 08:15:00', 'video', 6),\n  (25, 40, '2026-11-13 08:30:00', 'phone', 8),\n  (26, 43, '2025-06-27 12:15:00', 'on site', 7),\n  (27, 47, '2026-09-18 16:15:00', 'phone', 10),\n  (28, 49, '2025-06-18 14:45:00', 'phone', 7),\n  (29, 50, '2025-05-29 12:45:00', 'phone', 4),\n  (30, 51, '2026-03-27 09:30:00', 'on site', 7),\n  (31, 53, '2026-10-16 10:30:00', 'video', 5),\n  (32, 54, '2026-10-12 13:00:00', 'on site', 3),\n  (33, 54, '2026-10-19 12:30:00', 'video', 10),\n  (34, 57, '2026-04-04 09:15:00', 'on site', 3),\n  (35, 58, '2026-04-02 15:15:00', 'video', 5),\n  (36, 59, '2026-02-16 09:15:00', 'video', 9),\n  (37, 60, '2026-10-17 12:45:00', 'on site', NULL),\n  (38, 61, '2026-04-13 10:00:00', 'on site', 5),\n  (39, 62, '2026-10-12 09:45:00', 'phone', 10),\n  (40, 63, '2026-10-05 14:00:00', 'video', 7),\n  (41, 63, '2026-10-09 12:00:00', 'video', 3),\n  (42, 64, '2026-04-17 17:45:00', 'video', 4),\n  (43, 64, '2026-04-23 13:15:00', 'video', 4),\n  (44, 65, '2026-08-12 09:00:00', 'on site', 2),\n  (45, 67, '2026-04-06 11:15:00', 'video', 3),\n  (46, 71, '2025-07-08 10:00:00', 'phone', 4),\n  (47, 73, '2026-01-27 17:00:00', 'phone', 2),\n  (48, 75, '2025-12-22 08:45:00', 'on site', 6),\n  (49, 75, '2025-12-29 14:15:00', 'video', 3),\n  (50, 76, '2026-05-07 15:00:00', 'phone', 10),\n  (51, 77, '2026-04-22 17:00:00', 'video', 9),\n  (52, 79, '2026-01-25 11:30:00', 'phone', 6),\n  (53, 80, '2026-03-23 14:45:00', 'phone', 3),\n  (54, 81, '2026-05-01 16:00:00', 'on site', 5),\n  (55, 82, '2026-10-09 17:30:00', 'video', 5),\n  (56, 83, '2026-08-18 16:15:00', 'video', 8),\n  (57, 85, '2026-07-29 11:30:00', 'video', 9),\n  (58, 86, '2026-09-08 12:45:00', 'video', NULL),\n  (59, 87, '2026-08-16 13:00:00', 'video', 6),\n  (60, 87, '2026-08-25 13:30:00', 'phone', 6),\n  (61, 88, '2026-09-06 17:00:00', 'on site', 4),\n  (62, 88, '2026-09-11 10:30:00', 'phone', 9),\n  (63, 89, '2026-04-26 13:00:00', 'phone', 8),\n  (64, 91, '2026-08-10 17:45:00', 'phone', 9),\n  (65, 92, '2026-04-25 09:30:00', 'on site', 9),\n  (66, 93, '2026-04-10 13:45:00', 'phone', 9),\n  (67, 95, '2026-05-01 10:30:00', 'phone', 2),\n  (68, 96, '2026-02-04 15:00:00', 'video', 7),\n  (69, 97, '2026-11-12 13:30:00', 'on site', NULL),\n  (70, 98, '2025-08-29 17:15:00', 'phone', 8),\n  (71, 99, '2026-11-06 08:30:00', 'phone', 9),\n  (72, 100, '2026-09-09 11:45:00', 'phone', 10),\n  (73, 101, '2026-08-12 11:30:00', 'on site', 6),\n  (74, 103, '2026-05-16 12:00:00', 'video', 4),\n  (75, 103, '2026-05-19 09:30:00', 'on site', 5),\n  (76, 104, '2025-12-28 17:45:00', 'on site', 7),\n  (77, 105, '2026-03-06 15:15:00', 'video', 6),\n  (78, 106, '2026-10-25 17:15:00', 'video', 9),\n  (79, 4, '2026-10-31 23:59:00', 'phone', 7),\n  (80, 8, '2026-11-01 00:00:00', 'video', 4),\n  (81, 15, '2026-09-30 23:59:00', 'on site', 6),\n  (82, 21, '2026-11-08 23:59:00', 'video', 5),\n  (83, 27, '2026-11-09 00:00:00', 'video', 8),\n  (84, 32, '2026-11-15 23:59:00', 'video', 9),\n  (85, 33, '2026-11-16 09:00:00', 'video', 3),\n  (86, 4, '2026-11-12 10:30:00', 'phone', 8),\n  (87, 50, '2026-11-16 23:59:00', 'phone', 6),\n  (88, 8, '2026-11-17 00:00:00', 'on site', 7),\n  (89, 15, '2026-11-17 23:59:00', 'video', NULL),\n  (90, 21, '2026-11-18 09:00:00', 'phone', 5),\n  (91, 27, '2026-10-06 11:00:00', 'video', 6),\n  (92, 27, '2026-10-13 14:00:00', 'on site', 9),\n  (93, 33, '2026-11-15 11:00:00', 'video', 6),\n  (94, 52, '2026-11-10 15:00:00', 'video', 7);\n",
+    "tables": [
+      {
+        "name": "candidates",
+        "row": "one person looking for work",
+        "also": "applicant, job seeker"
+      },
+      {
+        "name": "clients",
+        "row": "one company we recruit for",
+        "also": "company, employer"
+      },
+      {
+        "name": "consultants",
+        "row": "one of our own recruiters",
+        "also": "recruiter"
+      },
+      {
+        "name": "vacancies",
+        "row": "one job to fill",
+        "also": "job, position, opening"
+      },
+      {
+        "name": "applications",
+        "row": "one candidate applying for one vacancy",
+        "also": ""
+      },
+      {
+        "name": "interviews",
+        "row": "one interview for an application",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "candidates",
+        "name": "candidate_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "candidates",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, candidate name",
+        "values": ""
+      },
+      {
+        "table": "candidates",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in, living in, from",
+        "values": "Brackwell, Lowmere, Tarnside, Osterby"
+      },
+      {
+        "table": "candidates",
+        "name": "profession",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "occupation, trade",
+        "values": "nurse, welder, accountant, developer"
+      },
+      {
+        "table": "candidates",
+        "name": "years_experience",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "experience, years of experience",
+        "values": ""
+      },
+      {
+        "table": "candidates",
+        "name": "registered_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "registered, signed up",
+        "values": ""
+      },
+      {
+        "table": "candidates",
+        "name": "open_to_remote",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "remote, remote work",
+        "values": ""
+      },
+      {
+        "table": "candidates",
+        "name": "phone",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "phone number, telephone",
+        "values": ""
+      },
+      {
+        "table": "clients",
+        "name": "client_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "clients",
+        "name": "company_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, client name",
+        "values": ""
+      },
+      {
+        "table": "clients",
+        "name": "sector",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "industry",
+        "values": "healthcare, construction, finance, software"
+      },
+      {
+        "table": "clients",
+        "name": "head_office",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "based in",
+        "values": "Brackwell, Lowmere, Tarnside, Osterby"
+      },
+      {
+        "table": "consultants",
+        "name": "consultant_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "consultants",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, consultant name",
+        "values": ""
+      },
+      {
+        "table": "consultants",
+        "name": "team",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "north, south"
+      },
+      {
+        "table": "consultants",
+        "name": "hired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "hired, joined us",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "vacancy_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "client_id",
+        "type": "number",
+        "key": false,
+        "to": "clients",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "consultant_id",
+        "type": "number",
+        "key": false,
+        "to": "consultants",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "job title",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "contract",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "contract type",
+        "values": "permanent, temporary, freelance"
+      },
+      {
+        "table": "vacancies",
+        "name": "salary",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "pay, paid, yearly salary",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "opened_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "opened, posted",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "closed_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "closed",
+        "values": ""
+      },
+      {
+        "table": "vacancies",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "open, filled, withdrawn"
+      },
+      {
+        "table": "applications",
+        "name": "application_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "applications",
+        "name": "candidate_id",
+        "type": "number",
+        "key": false,
+        "to": "candidates",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "applications",
+        "name": "vacancy_id",
+        "type": "number",
+        "key": false,
+        "to": "vacancies",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "applications",
+        "name": "applied_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "applied, application date",
+        "values": ""
+      },
+      {
+        "table": "applications",
+        "name": "stage",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "new, shortlisted, rejected, hired"
+      },
+      {
+        "table": "interviews",
+        "name": "interview_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "interviews",
+        "name": "application_id",
+        "type": "number",
+        "key": false,
+        "to": "applications",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "interviews",
+        "name": "held_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "held, interview date",
+        "values": ""
+      },
+      {
+        "table": "interviews",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "type of interview",
+        "values": "phone, video, on site"
+      },
+      {
+        "table": "interviews",
+        "name": "score",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rating, mark",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "dig",
+    "seed": "CREATE TABLE site (\n  site_id integer,\n  site_nm text,\n  county text,\n  opened_dt date,\n  closed_dt date,\n  PRIMARY KEY (site_id)\n);\nINSERT INTO site VALUES\n  (1, 'Cobble Fen', 'Marrow', '2024-04-08', NULL),\n  (2, 'Harl Barrow', 'Tense', '2023-05-15', '2025-09-30'),\n  (3, 'Priory Dip', 'Marrow', '2025-03-03', NULL),\n  (4, 'Gannet Point', 'Skerrow', '2025-06-02', '2026-10-09'),\n  (5, 'Old Kiln Field', 'Tense', '2024-09-02', NULL),\n  (6, 'Withy Ford', NULL, '2026-04-13', NULL),\n  (7, 'Saltern Row', 'Skerrow', '2026-11-02', NULL);\nCREATE TABLE trench (\n  trench_id integer,\n  site_id integer REFERENCES site,\n  label text,\n  depth_m numeric,\n  PRIMARY KEY (trench_id)\n);\nINSERT INTO trench VALUES\n  (1, 1, 'T1', 1.2),\n  (2, 1, 'T2', 1.5),\n  (3, 1, 'T3', 2.4),\n  (4, 1, 'T4', 3),\n  (5, 2, 'T1', 0.9),\n  (6, 2, 'T2', 1.8),\n  (7, 3, 'T1', 3.1),\n  (8, 3, 'T2', 2.2),\n  (9, 3, 'T3', 1.4),\n  (10, 4, 'T1', 0.7),\n  (11, 4, 'T2', 2.9),\n  (12, 5, 'T1', 3.6),\n  (13, 5, 'T2', 1.5),\n  (14, 5, 'T3', 2),\n  (15, 6, 'T1', 1.1),\n  (16, 6, 'T2', 4.2),\n  (17, 7, 'T1', NULL),\n  (18, 1, 'T5', 0.4),\n  (19, 3, 'T4', 3);\nCREATE TABLE digger (\n  digger_id integer,\n  dggr_nm text,\n  volunteer boolean,\n  joined_dt date,\n  day_rate numeric,\n  PRIMARY KEY (digger_id)\n);\nINSERT INTO digger VALUES\n  (1, 'Ada Fenn', false, '2023-04-01', 140),\n  (2, 'Boris Hathaway', false, '2023-04-01', 155),\n  (3, 'Celeste Umber', true, '2024-05-06', NULL),\n  (4, 'Dov Marsden', true, '2024-07-01', NULL),\n  (5, 'Enid Sparrow', false, '2024-02-12', 140),\n  (6, 'Fitch Oram', NULL, '2025-03-10', 120),\n  (7, 'Ada Fenn', true, '2025-05-05', NULL),\n  (8, 'Gwil Tarrant', true, '2025-06-16', NULL),\n  (9, 'Hedda Moss', false, '2025-08-04', 130),\n  (10, 'Imre Colt', true, '2026-03-02', NULL),\n  (11, 'Junia Pask', true, '2026-04-20', NULL),\n  (12, 'Kit Larwood', false, '2026-11-09', 125);\nCREATE TABLE artefact (\n  artefact_id integer,\n  trench_id integer REFERENCES trench,\n  digger_id integer REFERENCES digger,\n  material text,\n  dt_found date,\n  weight_g numeric,\n  broken boolean,\n  period text,\n  PRIMARY KEY (artefact_id)\n);\nINSERT INTO artefact VALUES\n  (1, 11, 1, 'bone', '2025-07-23', 171, false, 'medieval'),\n  (2, 2, 6, 'bone', '2025-09-02', 343, false, NULL),\n  (3, 13, 2, 'bone', '2026-01-20', 207, false, 'iron age'),\n  (4, 12, 8, 'metal', '2026-03-09', 148, false, 'medieval'),\n  (5, 2, 2, 'pottery', '2026-09-07', 115, false, 'medieval'),\n  (6, 15, 7, 'pottery', '2026-10-27', 256, false, 'iron age'),\n  (7, 1, 9, 'glass', '2026-04-09', 84, true, NULL),\n  (8, 3, 1, 'pottery', '2026-01-31', 247, false, 'roman'),\n  (9, 15, 2, 'metal', '2026-07-10', 146, false, 'medieval'),\n  (10, 18, 5, 'glass', '2025-07-07', 79, true, NULL),\n  (11, 1, 1, 'pottery', '2024-07-29', 228, false, NULL),\n  (12, 5, 2, 'pottery', '2025-06-03', 374, true, 'roman'),\n  (13, 19, 9, 'pottery', '2025-09-14', 317, true, 'roman'),\n  (14, 12, 7, 'stone', '2026-01-10', 548, false, 'medieval'),\n  (15, 11, 1, 'pottery', '2026-07-02', 430, false, 'medieval'),\n  (16, 19, 5, 'pottery', '2025-10-02', 467, false, 'iron age'),\n  (17, 12, 2, 'glass', '2026-11-13', 29, true, 'iron age'),\n  (18, 7, 7, 'stone', '2025-06-15', 66, true, 'roman'),\n  (19, 8, 4, 'bone', '2025-10-29', NULL, false, NULL),\n  (20, 5, 1, 'metal', '2025-02-27', 159, true, 'medieval'),\n  (21, 14, 3, 'stone', '2026-02-09', 336, false, NULL),\n  (22, 4, 2, 'bone', '2024-08-27', 63, true, 'roman'),\n  (23, 5, 4, 'metal', '2024-09-21', 178, false, 'roman'),\n  (24, 4, 2, 'bone', '2026-10-18', 147, false, 'roman'),\n  (25, 12, 8, 'stone', '2026-05-05', 735, true, 'iron age'),\n  (26, 2, 2, 'metal', '2026-11-16', 222, true, 'roman'),\n  (27, 18, 5, 'stone', '2026-06-20', 358, true, NULL),\n  (28, 2, 3, 'pottery', '2025-05-24', 73, false, 'roman'),\n  (29, 11, 6, 'pottery', '2026-07-01', 473, false, 'roman'),\n  (30, 14, 1, 'glass', '2025-04-10', 25, false, NULL),\n  (31, 1, 8, 'bone', '2025-12-04', 366, false, 'roman'),\n  (32, 14, 9, 'pottery', '2025-08-28', 94, false, 'iron age'),\n  (33, 2, 2, 'stone', '2025-12-22', 792, true, NULL),\n  (34, 14, 1, 'pottery', '2025-01-29', NULL, false, 'medieval'),\n  (35, 1, 2, 'stone', '2024-11-22', 109, false, 'roman'),\n  (36, 1, 1, 'pottery', '2024-07-31', 264, false, 'roman'),\n  (37, 5, 9, 'stone', '2025-09-29', 463, true, 'roman'),\n  (38, 15, 4, 'pottery', '2026-05-25', 458, false, 'roman'),\n  (39, 3, 6, 'metal', '2025-05-11', 191, NULL, NULL),\n  (40, 2, 2, 'stone', '2024-12-20', 468, true, 'roman'),\n  (41, 8, 5, 'stone', '2026-03-10', 749, true, 'roman'),\n  (42, 3, 1, 'pottery', '2024-11-14', 299, true, 'iron age'),\n  (43, 5, 1, 'stone', '2024-10-19', NULL, false, 'roman'),\n  (44, 16, 6, 'pottery', '2026-06-28', 331, false, 'roman'),\n  (45, 11, 9, 'bone', '2025-09-25', 86, false, 'roman'),\n  (46, 1, 3, 'pottery', '2025-05-18', 297, false, 'roman'),\n  (47, 15, 4, 'glass', '2026-05-13', 18, false, 'roman'),\n  (48, 12, 1, 'stone', '2026-11-12', 578, false, 'medieval'),\n  (49, 8, 1, 'stone', '2026-10-29', 328, false, 'roman'),\n  (50, 1, 2, 'glass', '2024-07-01', 87, true, 'roman'),\n  (51, 19, 8, 'stone', '2025-09-25', 446, true, 'medieval'),\n  (52, 6, 5, 'stone', '2025-02-16', 844, true, 'iron age'),\n  (53, 4, 1, 'glass', '2026-09-27', 61, true, NULL),\n  (54, 1, 2, 'stone', '2026-03-22', 612, true, 'roman'),\n  (55, 1, 8, 'metal', '2026-03-31', 238, true, 'roman'),\n  (56, 2, 5, 'metal', '2025-07-19', 196, NULL, 'medieval'),\n  (57, 8, 1, 'stone', '2025-07-26', 425, false, 'iron age'),\n  (58, 1, 3, 'pottery', '2024-06-20', 169, false, 'medieval'),\n  (59, 8, 1, 'stone', '2026-10-01', 656, false, 'iron age'),\n  (60, 16, 1, 'bone', '2026-04-18', 53, false, 'iron age'),\n  (61, 6, 5, 'bone', '2024-12-30', 399, true, 'roman'),\n  (62, 1, 2, 'stone', '2026-11-10', 313, false, 'roman'),\n  (63, 11, 2, 'glass', '2026-09-24', 81, true, 'roman'),\n  (64, 12, 2, 'bone', '2025-05-03', 175, false, NULL),\n  (65, 1, 2, 'bone', '2024-09-06', 39, true, 'roman'),\n  (66, 11, 7, 'metal', '2025-10-31', 202, false, 'roman'),\n  (67, 4, 5, 'metal', '2025-04-20', 324, true, 'iron age'),\n  (68, 16, 6, 'metal', '2026-07-31', 212, true, NULL),\n  (69, 11, 8, 'stone', '2026-03-23', 530, true, 'medieval'),\n  (70, 3, 5, 'metal', '2025-04-19', 245, true, 'iron age'),\n  (71, 8, 2, 'pottery', '2025-05-25', 383, false, 'roman'),\n  (72, 12, 1, 'bone', '2024-11-29', 114, false, 'iron age'),\n  (73, 1, 3, 'pottery', '2026-09-22', 378, true, 'roman'),\n  (74, 4, 2, 'glass', '2026-03-14', 61, true, NULL),\n  (75, 5, 1, 'bone', '2024-07-20', 404, false, 'iron age'),\n  (76, 10, 2, 'stone', '2026-08-09', 745, true, 'roman'),\n  (77, 19, 2, 'pottery', '2025-10-11', 467, false, 'roman'),\n  (78, 1, 3, 'bone', '2025-09-03', 181, NULL, NULL),\n  (79, 12, 8, 'bone', '2025-12-23', 145, false, 'medieval'),\n  (80, 5, 7, 'pottery', '2025-06-13', 33, false, NULL),\n  (81, 6, 5, 'pottery', '2025-09-20', 357, false, 'iron age'),\n  (82, 5, 7, 'pottery', '2025-05-11', 281, false, 'iron age'),\n  (83, 3, 4, 'pottery', '2025-03-13', 405, true, 'roman'),\n  (84, 19, 3, 'pottery', '2026-07-25', 202, false, 'iron age'),\n  (85, 1, 6, 'bone', '2026-06-25', 243, false, 'medieval'),\n  (86, 12, 6, 'metal', '2026-10-10', NULL, false, 'iron age'),\n  (87, 19, 4, 'metal', '2025-09-22', 139, false, NULL),\n  (88, 3, 6, 'stone', '2026-09-22', 799, true, 'iron age'),\n  (89, 8, 7, 'bone', '2026-09-25', NULL, NULL, NULL),\n  (90, 11, 4, 'stone', '2025-06-15', 282, true, 'roman'),\n  (91, 3, 9, 'pottery', '2026-08-07', 399, false, NULL),\n  (92, 16, 1, 'bone', '2026-08-01', 244, false, 'iron age'),\n  (93, 5, 9, 'pottery', '2025-08-16', 73, true, 'roman'),\n  (94, 12, 2, 'glass', '2026-05-30', 37, false, NULL),\n  (95, 7, 9, 'metal', '2025-10-02', 172, true, 'roman'),\n  (96, 6, 5, 'pottery', '2025-06-01', 404, false, 'roman'),\n  (97, 5, 5, 'pottery', '2024-06-20', 327, false, 'roman'),\n  (98, 4, 7, 'metal', '2026-03-22', 287, false, 'roman'),\n  (99, 2, 8, 'pottery', '2025-10-09', 342, true, 'iron age'),\n  (100, 11, 5, 'pottery', '2025-12-15', 304, false, 'roman'),\n  (101, 1, 4, 'stone', '2026-06-30', 250, false, 'roman'),\n  (102, 3, 10, 'bone', '2026-07-01', 251, true, 'medieval'),\n  (103, 12, 2, 'stone', '2026-08-31', 640, false, NULL),\n  (104, 13, 5, 'pottery', '2026-09-01', 75, true, 'roman'),\n  (105, 2, 1, 'stone', '2026-05-12', 1450, false, 'iron age'),\n  (106, 7, 7, 'stone', '2026-02-10', 1320, false, 'roman'),\n  (107, 11, 9, 'metal', '2026-06-18', 1210, false, 'medieval'),\n  (108, 16, 6, 'stone', '2026-07-22', 1105, false, NULL),\n  (109, 5, 2, 'stone', '2024-08-08', 980, true, 'iron age'),\n  (110, 14, 3, 'pottery', '2025-10-10', 980, true, 'roman'),\n  (111, 1, 1, 'glass', '2026-09-30', 12, true, 'roman');\nCREATE TABLE lab_test (\n  test_id integer,\n  artefact_id integer REFERENCES artefact,\n  method text,\n  cost numeric,\n  ts_done timestamp,\n  PRIMARY KEY (test_id)\n);\nINSERT INTO lab_test VALUES\n  (1, 55, 'residue', 290, '2026-04-24 15:45:00'),\n  (2, 94, 'residue', 410, '2026-06-06 17:00:00'),\n  (3, 57, 'x-ray', 90, '2025-09-09 10:30:00'),\n  (4, 78, 'x-ray', 120, '2025-10-26 09:15:00'),\n  (5, 73, 'x-ray', 40, '2026-11-09 12:15:00'),\n  (6, 4, 'carbon dating', 600, '2026-04-12 09:00:00'),\n  (7, 4, 'carbon dating', 450, '2026-04-21 14:00:00'),\n  (8, 110, 'residue', 160, '2025-10-19 16:30:00'),\n  (9, 42, 'x-ray', 130, '2025-01-10 08:45:00'),\n  (10, 9, 'x-ray', 60, '2026-07-23 15:15:00'),\n  (11, 88, 'x-ray', 120, '2026-10-07 15:15:00'),\n  (12, 34, 'carbon dating', 380, '2025-03-01 10:30:00'),\n  (13, 30, 'carbon dating', 500, '2025-05-02 10:30:00'),\n  (14, 74, 'x-ray', 120, '2026-04-05 12:00:00'),\n  (15, 58, 'x-ray', NULL, '2024-07-06 12:45:00'),\n  (16, 75, 'residue', 260, '2024-08-08 08:30:00'),\n  (17, 37, 'carbon dating', 520, '2025-10-21 16:30:00'),\n  (18, 89, 'residue', 190, '2026-11-03 14:00:00'),\n  (19, 100, 'residue', 400, '2026-01-16 12:00:00'),\n  (20, 32, 'x-ray', 40, '2025-09-03 13:45:00'),\n  (21, 17, 'x-ray', 90, NULL),\n  (22, 84, 'x-ray', 40, '2026-09-14 11:30:00'),\n  (23, 92, 'x-ray', 50, '2026-09-12 17:00:00'),\n  (24, 39, 'carbon dating', 610, '2025-07-03 14:30:00'),\n  (25, 83, 'x-ray', 130, '2025-05-11 12:45:00'),\n  (26, 5, 'x-ray', 80, '2026-10-01 10:15:00'),\n  (27, 86, 'residue', NULL, '2026-10-16 17:30:00'),\n  (28, 9, 'residue', 200, '2026-07-21 12:45:00'),\n  (29, 92, 'carbon dating', 390, '2026-08-07 14:15:00'),\n  (30, 52, 'residue', 340, '2025-03-18 14:45:00'),\n  (31, 37, 'residue', 340, '2025-10-17 08:30:00'),\n  (32, 95, 'x-ray', 100, '2025-10-17 16:45:00'),\n  (33, 66, 'residue', 170, '2025-11-26 09:30:00'),\n  (34, 25, 'x-ray', 60, '2026-06-07 14:45:00'),\n  (35, 107, 'x-ray', 50, '2026-07-26 17:00:00'),\n  (36, 103, 'x-ray', 100, '2026-10-09 17:15:00'),\n  (37, 85, 'x-ray', 110, '2026-07-13 14:15:00'),\n  (38, 9, 'carbon dating', 590, '2026-08-10 14:15:00'),\n  (39, 87, 'carbon dating', 500, '2025-11-03 11:45:00'),\n  (40, 89, 'x-ray', 50, '2026-11-04 16:45:00'),\n  (41, 39, 'x-ray', 100, '2025-06-24 16:45:00'),\n  (42, 90, 'x-ray', 110, '2025-06-22 17:30:00'),\n  (43, 26, 'x-ray', NULL, NULL),\n  (44, 81, 'x-ray', 40, '2025-09-25 15:15:00'),\n  (45, 28, 'residue', 270, '2025-06-03 09:00:00'),\n  (46, 3, 'x-ray', 70, '2026-02-16 17:15:00'),\n  (47, 61, 'x-ray', 60, '2025-02-28 10:15:00'),\n  (48, 18, 'x-ray', 140, '2025-08-14 13:45:00'),\n  (49, 104, 'carbon dating', 400, '2026-06-02 10:00:00'),\n  (50, 105, 'carbon dating', 410, '2026-03-31 23:59:00'),\n  (51, 89, 'carbon dating', 560, '2025-12-31 23:59:00'),\n  (52, 110, 'carbon dating', 530, '2026-01-01 00:00:00'),\n  (53, 109, 'x-ray', 90, '2026-11-13 11:00:00'),\n  (54, 109, 'x-ray', 95, '2026-11-13 11:00:00'),\n  (55, 111, 'residue', 210, '2026-11-16 15:30:00'),\n  (56, 106, 'x-ray', 80, '2026-11-14 09:15:00'),\n  (57, 103, 'residue', 260, '2026-11-17 16:45:00'),\n  (58, 107, 'x-ray', 70, '2026-11-13 11:00:00'),\n  (59, 102, 'residue', 240, NULL),\n  (60, 108, 'x-ray', 85, '2026-09-10 09:30:00');\n",
+    "tables": [
+      {
+        "name": "site",
+        "row": "a place where we dig",
+        "also": ""
+      },
+      {
+        "name": "trench",
+        "row": "a trench on a site",
+        "also": ""
+      },
+      {
+        "name": "digger",
+        "row": "somebody who digs",
+        "also": ""
+      },
+      {
+        "name": "artefact",
+        "row": "a thing that was dug up",
+        "also": "find, object"
+      },
+      {
+        "name": "lab_test",
+        "row": "a test of an artefact in the lab",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "site",
+        "name": "site_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "site",
+        "name": "site_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "site name, name",
+        "values": ""
+      },
+      {
+        "table": "site",
+        "name": "county",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "site",
+        "name": "opened_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "opened",
+        "values": ""
+      },
+      {
+        "table": "site",
+        "name": "closed_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "closed",
+        "values": ""
+      },
+      {
+        "table": "trench",
+        "name": "trench_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "trench",
+        "name": "site_id",
+        "type": "number",
+        "key": false,
+        "to": "site",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "trench",
+        "name": "label",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "trench",
+        "name": "depth_m",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "depth, deep",
+        "values": ""
+      },
+      {
+        "table": "digger",
+        "name": "digger_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "digger",
+        "name": "dggr_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "digger name, name",
+        "values": ""
+      },
+      {
+        "table": "digger",
+        "name": "volunteer",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "digger",
+        "name": "joined_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "digger",
+        "name": "day_rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "artefact_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "find id",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "trench_id",
+        "type": "number",
+        "key": false,
+        "to": "trench",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "digger_id",
+        "type": "number",
+        "key": false,
+        "to": "digger",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "material",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "pottery, bone, metal, glass, stone"
+      },
+      {
+        "table": "artefact",
+        "name": "dt_found",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "found",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "weight_g",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "weight, grams",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "broken",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "artefact",
+        "name": "period",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "roman, medieval, iron age"
+      },
+      {
+        "table": "lab_test",
+        "name": "test_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lab_test",
+        "name": "artefact_id",
+        "type": "number",
+        "key": false,
+        "to": "artefact",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lab_test",
+        "name": "method",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lab_test",
+        "name": "cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "lab cost",
+        "values": ""
+      },
+      {
+        "table": "lab_test",
+        "name": "ts_done",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "done",
+        "values": ""
+      }
+    ]
+  }
+]

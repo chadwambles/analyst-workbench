@@ -9,6 +9,25 @@ export function unfoldAround(field) {
     ?.click();
 }
 
+// Goes to a button of a tool, or to a folded section, by its data-place. It opens.
+export function goToPlace(page, place) {
+  const button = page.querySelector(`[data-place="${CSS.escape(place)}"]`);
+  unfoldAround(button);
+  if (button.matches('[data-fold][aria-expanded="false"]')) button.click();
+  button.focus();
+  showWhole(button);
+}
+
+// Puts the cursor at the start of a line of a field with several, and scrolls to it.
+export function goToLine(field, line) {
+  const before = field.value.split('\n').slice(0, line - 1);
+  const place = before.reduce((sum, { length }) => sum + length + 1, 0);
+  field.setSelectionRange(place, place);
+  const height = parseFloat(getComputedStyle(field).lineHeight);
+  field.scrollTop = Math.max(0, (line - 3) * height);
+  field.scrollLeft = 0;
+}
+
 // Puts the cursor in a field of the page. fieldId: the id of the row or the item, and
 // the part. What the field waits in unfolds first: its row, or its section.
 export function goToField(page, fieldId) {

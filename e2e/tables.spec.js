@@ -50,6 +50,9 @@ for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
       let seen = 0;
       for (let at = 0; at < count; at += 1) {
         await items(page).nth(at).click();
+        // A part of the page can be folded.
+        const folded = page.locator('main [data-fold][aria-expanded="false"]');
+        while ((await folded.count()) > 0) await folded.first().click();
         seen += await page.getByRole('main').getByRole('table').count();
         expect(await hidden(page), `item ${at + 1}`).toEqual([]);
       }

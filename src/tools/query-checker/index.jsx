@@ -1,8 +1,23 @@
+import QueryBox from '../../components/QueryBox.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import Found from './Found.jsx';
 import { counts, nextStep, sheet } from './logic.js';
-import QueryBox from './QueryBox.jsx';
 import skill from './SKILL.md?raw';
+
+const EXAMPLE = `SELECT city, COUNT(*)
+FROM customers
+WHERE joined_on BETWEEN '2027-05-01' AND '2027-05-31'
+GROUP BY city`;
+
+// R7.
+const Query = (props) => (
+  <QueryBox
+    {...props}
+    example={EXAMPLE}
+    advice="Check one query at a time."
+    hasReasons
+  />
+);
 
 const VIEW = {
   name: 'Query checker',
@@ -23,7 +38,7 @@ const VIEW = {
   counts,
   parts: { database: { label: 'Database' } },
   layout: [
-    { Show: QueryBox },
+    { Show: Query },
     { heading: 'The database', rows: [['database']] },
     { Show: Found },
   ],

@@ -1,0 +1,611 @@
+[
+  {
+    "id": "f01",
+    "db": "agency",
+    "question": "company and city of all vip clients",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT company, city FROM clients WHERE vip = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "one vip client has no city and stays in it"
+  },
+  {
+    "id": "f02",
+    "db": "trees",
+    "question": "all trees planted before 1990",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM tree WHERE dt_planted < DATE '1990-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was planted on the last day of 1989, one on the first of 1990"
+  },
+  {
+    "id": "f03",
+    "db": "agency",
+    "question": "hw many open jobs do we have",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM jobs WHERE status = 'open'",
+    "ordered": false,
+    "answers": [],
+    "why": "the status open, not in progress"
+  },
+  {
+    "id": "f04",
+    "db": "agency",
+    "question": "jobs of last week",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: ordered last week. Reading 2: due last week. Reading 3: delivered last week"
+  },
+  {
+    "id": "f05",
+    "db": "trees",
+    "question": "number of trees per district",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.district, COUNT(*) FROM tree t JOIN street s ON s.street_id = t.street_id GROUP BY s.district",
+    "ordered": false,
+    "answers": [],
+    "why": "some streets have no tree, but each district has one"
+  },
+  {
+    "id": "f06",
+    "db": "agency",
+    "question": "avg word count of jobs into japanese",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(word_count) FROM jobs WHERE target_language = 'Japanese'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "japanese",
+        "means": "jobs.target_language"
+      }
+    ],
+    "why": "the language of the job, not of the translator"
+  },
+  {
+    "id": "f07",
+    "db": "agency",
+    "question": "invoices not paid yet",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE paid_on IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "no pay date"
+  },
+  {
+    "id": "f08",
+    "db": "trees",
+    "question": "top 4 species with the most trees",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT p.common_nm, COUNT(*) AS n FROM tree t JOIN species p ON p.species_id = t.species_id GROUP BY p.species_id, p.common_nm ORDER BY n DESC FETCH FIRST 4 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut"
+  },
+  {
+    "id": "f09",
+    "db": "agency",
+    "question": "invoices sent last month over 800",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE sent_on >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND sent_on < date_trunc('month', CURRENT_DATE) AND amount > 800",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "over 800",
+        "means": "invoices.amount"
+      }
+    ],
+    "why": "one is exactly 800, one was sent on the last day of October"
+  },
+  {
+    "id": "f10",
+    "db": "agency",
+    "question": "who are our top translators",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most jobs. Reading 2: the most words translated. Reading 3: the highest total price"
+  },
+  {
+    "id": "f11",
+    "db": "agency",
+    "question": "nr of jobs per client, also the clients with 0",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT c.company, COUNT(j.job_id) FROM clients c LEFT JOIN jobs j ON j.client_id = c.client_id GROUP BY c.client_id, c.company",
+    "ordered": false,
+    "answers": [],
+    "why": "clients without a job are in it"
+  },
+  {
+    "id": "f12",
+    "db": "trees",
+    "question": "protected trees that are sick or dead",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM tree WHERE protected = TRUE AND state IN ('sick', 'dead')",
+    "ordered": false,
+    "answers": [],
+    "why": "protected comes before both, so it holds for both"
+  },
+  {
+    "id": "f13",
+    "db": "agency",
+    "question": "total price of done jobs per translator, highest first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT t.full_name, SUM(j.price) AS n FROM jobs j JOIN translators t ON t.translator_id = j.translator_id WHERE j.status = 'done' GROUP BY t.translator_id, t.full_name ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "every done job has a translator"
+  },
+  {
+    "id": "f14",
+    "db": "trees",
+    "question": "what did pruning cost us in total this year",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(cost) FROM work_order WHERE kind = 'pruning' AND ts_done >= date_trunc('year', CURRENT_DATE) AND ts_done < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was done at 23:59 on December 31, 2025, and one is not done yet"
+  },
+  {
+    "id": "f15",
+    "db": "agency",
+    "question": "clients that never had a complaint",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM clients c WHERE NOT EXISTS (SELECT 1 FROM complaints x JOIN jobs j ON j.job_id = x.job_id WHERE j.client_id = c.client_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. Clients without a job belong in it"
+  },
+  {
+    "id": "f16",
+    "db": "agency",
+    "question": "revenue per client",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the price of the jobs. Reading 2: the amount of the invoices"
+  },
+  {
+    "id": "f17",
+    "db": "agency",
+    "question": "active translatrs with a word rate under 0.12",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM translators WHERE active = TRUE AND rate_per_word < 0.12",
+    "ordered": false,
+    "answers": [],
+    "why": "one is exactly 0.12, one has no rate"
+  },
+  {
+    "id": "f18",
+    "db": "trees",
+    "question": "trees without an inspection in the last 90 days",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM tree t WHERE NOT EXISTS (SELECT 1 FROM inspection i WHERE i.tree_id = t.tree_id AND i.insp_dt >= CURRENT_DATE - 89 AND i.insp_dt < CURRENT_DATE + 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "trees that were never inspected belong in it. One was inspected 90 days ago"
+  },
+  {
+    "id": "f19",
+    "db": "agency",
+    "question": "job id, company and price of the 5 most expensive jobs",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT j.job_id, c.company, j.price FROM jobs j JOIN clients c ON c.client_id = j.client_id WHERE j.price IS NOT NULL ORDER BY j.price DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "expensive",
+        "means": "jobs.price"
+      }
+    ],
+    "why": "jobs without a price are not at the top"
+  },
+  {
+    "id": "f20",
+    "db": "trees",
+    "question": "sick trees or trees taller than 15 m that are protected",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: protected holds for both. Reading 2: only for the tall ones"
+  },
+  {
+    "id": "f21",
+    "db": "agency",
+    "question": "clients who placed more than 4 jobs this year",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM clients WHERE client_id IN (SELECT client_id FROM jobs WHERE ordered_at >= date_trunc('year', CURRENT_DATE) AND ordered_at < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' GROUP BY client_id HAVING COUNT(*) > 4)",
+    "ordered": false,
+    "answers": [],
+    "why": "four itself does not count, and jobs of last year do not either"
+  },
+  {
+    "id": "f22",
+    "db": "agency",
+    "question": "in progress jobs due this week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs WHERE status = 'in progress' AND due_on >= date_trunc('week', CURRENT_DATE) AND due_on < date_trunc('week', CURRENT_DATE) + INTERVAL '7 days'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday to Sunday. One is due on the Sunday before, one on the Monday after"
+  },
+  {
+    "id": "f23",
+    "db": "trees",
+    "question": "which evergreen species do we have no trees of",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM species p WHERE p.evergreen = TRUE AND NOT EXISTS (SELECT 1 FROM tree t WHERE t.species_id = p.species_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "one species without trees is not evergreen"
+  },
+  {
+    "id": "f24",
+    "db": "trees",
+    "question": "average height of Linden trees",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT AVG(t.hgt_m) FROM tree t JOIN species p ON p.species_id = t.species_id WHERE p.common_nm = 'Linden'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Linden",
+        "means": "species.common_nm"
+      },
+      {
+        "words": "height",
+        "means": "tree.hgt_m"
+      }
+    ],
+    "why": "the height of the trees, not the most the species can reach"
+  },
+  {
+    "id": "f25",
+    "db": "agency",
+    "question": "phone nr of all clients in Castrel",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table has a phone number"
+  },
+  {
+    "id": "f26",
+    "db": "agency",
+    "question": "invoice amount sent per month this year",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', sent_on) AS month, SUM(amount) FROM invoices WHERE sent_on >= date_trunc('year', CURRENT_DATE) AND sent_on < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' GROUP BY date_trunc('month', sent_on)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "amount",
+        "means": "invoices.amount"
+      }
+    ],
+    "why": "the month may be written in another way, such as 2026-10"
+  },
+  {
+    "id": "f27",
+    "db": "agency",
+    "question": "industries with more than 2 vip clients and how many",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT industry, COUNT(*) FROM clients WHERE vip = TRUE GROUP BY industry HAVING COUNT(*) > 2",
+    "ordered": false,
+    "answers": [],
+    "why": "only the vip clients are counted. One has exactly two"
+  },
+  {
+    "id": "f28",
+    "db": "trees",
+    "question": "tree_id and height of the 5 tallest trees",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT tree_id, hgt_m FROM tree WHERE hgt_m IS NOT NULL ORDER BY hgt_m DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "tallest",
+        "means": "tree.hgt_m"
+      }
+    ],
+    "why": "a tie at the cut, and some trees have no height"
+  },
+  {
+    "id": "f29",
+    "db": "agency",
+    "question": "total words per target languge",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT target_language, SUM(word_count) FROM jobs GROUP BY target_language",
+    "ordered": false,
+    "answers": [],
+    "why": "jobs without a word count are skipped"
+  },
+  {
+    "id": "f30",
+    "db": "trees",
+    "question": "latest inspection of each tree",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the whole inspection that came last for a tree. Reading 2: only its date"
+  },
+  {
+    "id": "f31",
+    "db": "trees",
+    "question": "streets in Northgate that have a dead tree",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM street s WHERE s.district = 'Northgate' AND EXISTS (SELECT 1 FROM tree t WHERE t.street_id = s.street_id AND t.state = 'dead')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Northgate",
+        "means": "street.district"
+      }
+    ],
+    "why": "a street with two dead trees shows once"
+  },
+  {
+    "id": "f32",
+    "db": "agency",
+    "question": "highest and lowest price of jobs for medical clients",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT MAX(j.price), MIN(j.price) FROM jobs j JOIN clients c ON c.client_id = j.client_id WHERE c.industry = 'medical'",
+    "ordered": false,
+    "answers": [],
+    "why": "one row with two numbers"
+  },
+  {
+    "id": "f33",
+    "db": "trees",
+    "question": "inspections by Orrin Vash last week with a score below 5",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM inspection WHERE inspector = 'Orrin Vash' AND insp_dt >= date_trunc('week', CURRENT_DATE) - INTERVAL '7 days' AND insp_dt < date_trunc('week', CURRENT_DATE) AND score < 5",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Orrin Vash",
+        "means": "inspection.inspector"
+      }
+    ],
+    "why": "Monday November 9 to Sunday November 15. One is exactly 5, one has no score"
+  },
+  {
+    "id": "f34",
+    "db": "agency",
+    "question": "avg severity of complaints per client",
+    "shape": "ask: not a number",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "severity is a word: low, medium or high. Reading 1: turn the words into numbers and average those. Reading 2: count the complaints of each severity"
+  },
+  {
+    "id": "f35",
+    "db": "agency",
+    "question": "translators who never had a job for a vip client",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM translators t WHERE NOT EXISTS (SELECT 1 FROM jobs j JOIN clients c ON c.client_id = j.client_id WHERE j.translator_id = t.translator_id AND c.vip = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "translators without any job belong in it"
+  },
+  {
+    "id": "f36",
+    "db": "trees",
+    "question": "work cost by crew, only crews above 2000 in total",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT crew, SUM(cost) FROM work_order GROUP BY crew HAVING SUM(cost) > 2000",
+    "ordered": false,
+    "answers": [],
+    "why": "the total of the crew, not one work order"
+  },
+  {
+    "id": "f37",
+    "db": "agency",
+    "question": "how many complaints arent resolved yet, per severity",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT severity, COUNT(*) FROM complaints WHERE resolved = FALSE GROUP BY severity",
+    "ordered": false,
+    "answers": [],
+    "why": "one has no severity"
+  },
+  {
+    "id": "f38",
+    "db": "trees",
+    "question": "total work cost per district",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.district, SUM(w.cost) FROM work_order w JOIN tree t ON t.tree_id = w.tree_id JOIN street s ON s.street_id = t.street_id GROUP BY s.district",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. Work without a cost is skipped"
+  },
+  {
+    "id": "f39",
+    "db": "trees",
+    "question": "cumulative work cost by month this year",
+    "shape": "refuse: running total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "f40",
+    "db": "agency",
+    "question": "clients that ordered a job in september but none in october",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM clients c WHERE EXISTS (SELECT 1 FROM jobs j WHERE j.client_id = c.client_id AND j.ordered_at >= DATE '2026-09-01' AND j.ordered_at < DATE '2026-10-01') AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.client_id = c.client_id AND j.ordered_at >= DATE '2026-10-01' AND j.ordered_at < DATE '2026-11-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "one ordered at 23:59 on September 30, one at 23:59 on October 31"
+  },
+  {
+    "id": "f41",
+    "db": "trees",
+    "question": "avg inspection score by species name, protected trees only",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.common_nm, AVG(i.score) FROM inspection i JOIN tree t ON t.tree_id = i.tree_id JOIN species p ON p.species_id = t.species_id WHERE t.protected = TRUE GROUP BY p.species_id, p.common_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "three tables. Inspections without a score are skipped"
+  },
+  {
+    "id": "f42",
+    "db": "trees",
+    "question": "what districts are there",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT district FROM street",
+    "ordered": false,
+    "answers": [],
+    "why": "each once"
+  },
+  {
+    "id": "f43",
+    "db": "agency",
+    "question": "jobs ordered in the last 30 days that have no translator",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs WHERE ordered_at >= CURRENT_DATE - 29 AND ordered_at < CURRENT_DATE + 1 AND translator_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 29 days before it. One was ordered 30 days ago, one today"
+  },
+  {
+    "id": "f44",
+    "db": "agency",
+    "question": "total job price by complaint severity",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a job with two complaints counts twice. Reading 1: each job once for a severity. Reading 2: once for each complaint"
+  },
+  {
+    "id": "f45",
+    "db": "trees",
+    "question": "6 most recent inspections",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM inspection WHERE insp_dt IS NOT NULL ORDER BY insp_dt DESC FETCH FIRST 6 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "recent",
+        "means": "inspection.insp_dt"
+      }
+    ],
+    "why": "a tie at the cut"
+  },
+  {
+    "id": "f46",
+    "db": "agency",
+    "question": "pls give me company, target language and price of everything ordered in october 2026, most expensive first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.company, j.target_language, j.price FROM jobs j JOIN clients c ON c.client_id = j.client_id WHERE j.ordered_at >= DATE '2026-10-01' AND j.ordered_at < DATE '2026-11-01' ORDER BY j.price DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "expensive",
+        "means": "jobs.price"
+      }
+    ],
+    "why": "a long one. One was ordered at 23:59 on the last day"
+  },
+  {
+    "id": "f47",
+    "db": "trees",
+    "question": "streets with only healthy trees",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM street s WHERE EXISTS (SELECT 1 FROM tree t WHERE t.street_id = s.street_id) AND NOT EXISTS (SELECT 1 FROM tree t WHERE t.street_id = s.street_id AND t.state IS DISTINCT FROM 'healthy')",
+    "ordered": false,
+    "answers": [],
+    "why": "streets without a tree are not in it"
+  },
+  {
+    "id": "f48",
+    "db": "agency",
+    "question": "jobs delivered after the due date",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs WHERE delivered_on > due_on",
+    "ordered": false,
+    "answers": [],
+    "why": "two dates of the same job. Some were delivered on the day itself"
+  },
+  {
+    "id": "f49",
+    "db": "trees",
+    "question": "what percent of the trees is protected",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "f50",
+    "db": "trees",
+    "question": "how many different species grow in Harrowhill",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT t.species_id) FROM tree t JOIN street s ON s.street_id = t.street_id WHERE s.district = 'Harrowhill'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Harrowhill",
+        "means": "street.district"
+      }
+    ],
+    "why": "species, not trees"
+  }
+]

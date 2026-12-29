@@ -37,8 +37,12 @@ export default defineConfig([
   },
   {
     // Part of it runs in the page.
-    files: ['scripts/count-screen.js'],
+    files: ['scripts/count-screen.js', 'scripts/offline/{worker,remover}.js'],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['scripts/offline/worker.js'],
+    languageOptions: { globals: { __SITE__: 'readonly' } },
   },
   prettier,
 ]);

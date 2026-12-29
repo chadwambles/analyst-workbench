@@ -39,6 +39,15 @@ test('a criterion needs a test that passed', () => {
   expect(criteriaWithoutTest(words, tests)).toEqual([]);
 });
 
+test('a criterion waits for a step that is not ticked, and not for one that is', () => {
+  const words =
+    '### Import (step 9.1)\n\n- **AC-1** a\n\n### Use (step 9.10)\n\n- **AC-2** b\n';
+  const plan = (first, last) => `| 9.1${first} | a |\n| 9.10${last} | b |\n`;
+  expect(criteriaWithoutTest(words, [], plan('', ' ✅'))).toEqual(['AC-2']);
+  expect(criteriaWithoutTest(words, [], plan(' ✅', ''))).toEqual(['AC-1']);
+  expect(() => criteriaWithoutTest(words, [], '')).toThrow('no step 9.1');
+});
+
 test('the score counts what no test runs, and rounds down', () => {
   const mutants = (...statuses) => statuses.map((status) => ({ status }));
   const files = {

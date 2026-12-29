@@ -228,8 +228,13 @@ export async function unfoldRows(page, stops) {
   });
 }
 
+// What the menu above the visitor's items ends with in every tool.
+const FOR_ALL_WORK = ['Pin to the home page', 'Back up everything'];
+
 // Opens a menu by keyboard, goes through its choices with the arrow keys and closes it.
-export async function expectMenu(page, name, choices) {
+export async function expectMenu(page, name, own) {
+  const isOfItems = own.at(-1) === 'Restore backup';
+  const choices = isOfItems ? [...own, ...FOR_ALL_WORK] : own;
   const button = page.getByRole('button', { name, exact: true });
   await button.focus();
   await page.keyboard.press('Enter');

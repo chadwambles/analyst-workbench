@@ -52,6 +52,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'prioritization-scorer',
         'business-case',
         'outcome-roadmap',
+        'timeline-builder',
         'release-forecaster',
         'risk-log',
         'go-no-go',
@@ -82,6 +83,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'table-diagram',
         'window-function-builder',
         'query-checker',
+        'sql-translator',
       ],
     ],
     [

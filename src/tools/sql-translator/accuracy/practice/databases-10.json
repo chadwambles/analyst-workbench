@@ -1,0 +1,957 @@
+[
+  {
+    "id": "invoicing",
+    "seed": "CREATE TABLE employees (\n  employee_id integer,\n  full_name text,\n  team text,\n  hired_on date,\n  left_on date,\n  PRIMARY KEY (employee_id)\n);\nINSERT INTO employees VALUES\n  (1, 'Ottilie Brandvold', 'sales', '2017-03-01', NULL),\n  (2, 'Farouk Lindgren', 'sales', '2019-12-31', NULL),\n  (3, 'Beatrix Osei', 'sales', '2020-01-01', NULL),\n  (4, 'Tomasz Wickery', 'sales', '2021-06-14', NULL),\n  (5, 'Ines Calloway', 'sales', '2018-09-03', '2026-02-27'),\n  (6, 'Hugo Marchetti', 'support', '2016-05-09', NULL),\n  (7, 'Yara Pendleton', 'support', '2023-10-02', '2025-08-29'),\n  (8, 'Leif Donnelly', 'finance', '2019-04-15', NULL),\n  (9, 'Amina Rask', 'sales', '2015-11-02', NULL);\nCREATE TABLE customers (\n  customer_id integer,\n  company_name text,\n  country text,\n  segment text,\n  email text,\n  signed_up_on date,\n  manager_id integer REFERENCES employees,\n  PRIMARY KEY (customer_id)\n);\nINSERT INTO customers VALUES\n  (1, 'Brightwater Ltd', 'Ireland', 'small', 'office1@example.com', '2024-02-12', 1),\n  (2, 'Halden Paper', 'Norway', 'large', 'office2@example.com', '2023-05-03', 1),\n  (3, 'Kortrijk Tiles', 'Belgium', 'medium', 'office3@example.com', '2024-12-31', 2),\n  (4, 'Azul Ceramics', 'Portugal', 'small', NULL, '2025-01-01', 3),\n  (5, 'Nordlys Print', 'Norway', 'medium', 'office5@example.com', '2025-03-17', 1),\n  (6, 'Tulla Brothers', 'Ireland', 'large', 'office6@example.com', '2023-11-20', 2),\n  (7, 'Danube Optics', 'Austria', 'large', 'office7@example.com', '2024-06-06', 4),\n  (8, 'Mechelen Chairs', 'Belgium', 'small', 'office8@example.com', '2025-07-22', 1),\n  (9, 'Serra Cork', 'Portugal', 'medium', 'office9@example.com', '2025-12-31', NULL),\n  (10, 'Brightwater Ltd', 'Belgium', 'large', 'office10@example.com', '2024-09-09', 2),\n  (11, 'Fjell Outdoor', 'Norway', 'small', 'office11@example.com', '2026-01-01', 3),\n  (12, 'Graz Lighting', 'Austria', 'medium', 'office12@example.com', '2025-10-10', 1),\n  (13, 'Liffey Boats', 'Ireland', 'medium', NULL, '2025-05-28', 5),\n  (14, 'Porto Linen', 'Portugal', 'large', 'office14@example.com', '2023-08-14', 2),\n  (15, 'Oslo Kites', 'Norway', NULL, 'office15@example.com', '2026-03-02', 1),\n  (16, 'Alpine Doors', 'Austria', 'small', 'office16@example.com', '2026-04-19', 3),\n  (17, 'Ghent Bicycles', 'Belgium', 'medium', 'office17@example.com', '2024-04-04', 4),\n  (18, 'Quill and Crane', NULL, 'small', 'office18@example.com', '2026-06-30', 2),\n  (19, 'Shannon Glass', 'Ireland', 'small', 'office19@example.com', '2026-08-11', NULL),\n  (20, 'Tagus Maps', 'Portugal', 'small', NULL, '2026-09-24', 1),\n  (21, 'Vesle Bakeware', 'Norway', 'medium', 'office21@example.com', '2026-10-31', 3),\n  (22, 'Linz Pumps', 'Austria', 'large', 'office22@example.com', '2025-11-18', 2),\n  (23, 'Namur Labels', 'Belgium', 'small', 'office23@example.com', '2026-11-02', 4),\n  (24, 'Donegal Wool', 'Ireland', 'medium', 'office24@example.com', '2025-02-20', NULL),\n  (25, 'Evora Stone', 'Portugal', NULL, 'office25@example.com', '2026-11-17', 1);\nCREATE TABLE plans (\n  plan_id integer,\n  plan_name text,\n  monthly_price numeric,\n  PRIMARY KEY (plan_id)\n);\nINSERT INTO plans VALUES\n  (1, 'Starter', 19),\n  (2, 'Team', 49),\n  (3, 'Business', 99),\n  (4, 'Business Plus', 149),\n  (5, 'Archive', 99),\n  (6, 'Partner', 249);\nCREATE TABLE subscriptions (\n  subscription_id integer,\n  customer_id integer REFERENCES customers,\n  plan_id integer REFERENCES plans,\n  started_on date,\n  cancelled_on date,\n  seats integer,\n  PRIMARY KEY (subscription_id)\n);\nINSERT INTO subscriptions VALUES\n  (1, 1, 2, '2024-02-20', '2025-12-31', 2),\n  (2, 2, 3, '2023-05-09', NULL, 55),\n  (3, 2, 6, '2023-07-21', '2026-01-01', 55),\n  (4, 3, 4, '2025-01-10', NULL, 6),\n  (5, 4, 2, '2025-01-12', '2026-05-31', 5),\n  (6, 5, 4, '2025-03-25', NULL, NULL),\n  (7, 6, 4, '2023-12-03', NULL, 10),\n  (8, 6, 6, '2024-01-20', '2025-09-15', 20),\n  (9, 7, 4, '2024-06-17', NULL, 15),\n  (10, 7, 6, '2024-08-20', NULL, 35),\n  (11, 7, 6, '2024-10-24', '2026-10-31', 15),\n  (12, 8, 4, '2025-08-10', NULL, 8),\n  (13, 9, 2, '2026-01-02', NULL, 7),\n  (14, 10, 4, '2024-09-23', '2026-11-18', 20),\n  (15, 10, 3, '2024-11-16', NULL, 25),\n  (16, 11, 2, '2026-01-09', NULL, 12),\n  (17, 12, 1, '2025-10-20', NULL, 8),\n  (18, 13, 4, '2025-06-09', NULL, 4),\n  (19, 14, 1, '2023-08-18', '2026-08-03', 55),\n  (20, 14, 2, '2023-10-27', NULL, 10),\n  (21, 16, 1, '2026-04-20', NULL, 1),\n  (22, 17, 3, '2024-04-07', NULL, 12),\n  (23, 18, 3, '2026-07-06', NULL, 3),\n  (24, 19, 2, '2026-08-31', NULL, 2),\n  (25, 20, 3, '2026-10-03', NULL, 7),\n  (26, 21, 3, '2026-11-09', NULL, 2),\n  (27, 22, 3, '2025-11-20', NULL, 45),\n  (28, 24, 1, '2025-03-02', NULL, 6),\n  (29, 2, 5, '2023-05-20', '2024-05-20', 10);\nCREATE TABLE invoices (\n  invoice_id integer,\n  customer_id integer REFERENCES customers,\n  issued_on date,\n  due_on date,\n  amount numeric,\n  status text,\n  PRIMARY KEY (invoice_id)\n);\nINSERT INTO invoices VALUES\n  (1, 14, '2025-09-28', '2025-10-28', 1200, 'paid'),\n  (2, 4, '2025-10-09', '2025-10-23', 450, 'paid'),\n  (3, 6, '2025-10-20', '2025-11-19', 1880, 'overdue'),\n  (4, 4, '2025-10-20', '2025-11-03', 669, 'paid'),\n  (5, 4, '2025-10-22', '2025-11-21', 890, 'overdue'),\n  (6, 7, '2025-10-23', '2025-11-22', 2240, 'paid'),\n  (7, 8, '2025-10-26', '2025-11-25', 300, 'paid'),\n  (8, 4, '2025-11-05', '2025-12-05', 750, 'paid'),\n  (9, 13, '2025-11-26', '2025-12-26', 139, 'paid'),\n  (10, 24, '2025-11-27', '2025-12-11', 510, 'paid'),\n  (11, 4, '2025-12-28', '2026-01-27', 190, 'paid'),\n  (12, 2, '2025-12-31', '2026-01-30', 1500, 'paid'),\n  (13, 7, '2026-01-01', '2026-01-31', 2300, 'paid'),\n  (14, 13, '2026-01-06', '2026-01-20', 770, 'paid'),\n  (15, 11, '2026-01-08', '2026-02-07', 795, 'paid'),\n  (16, 4, '2026-01-20', '2026-02-19', 255, 'paid'),\n  (17, 4, '2026-01-28', '2026-02-27', 199, 'overdue'),\n  (18, 6, '2026-02-22', '2026-03-24', 3285, 'paid'),\n  (19, 2, '2026-03-13', '2026-04-12', 3360, 'paid'),\n  (20, 2, '2026-03-21', '2026-04-04', 849, 'overdue'),\n  (21, 10, '2026-03-30', '2026-04-29', 3249, 'paid'),\n  (22, 1, '2026-04-30', '2026-05-14', 389, 'paid'),\n  (23, 24, '2026-05-01', '2026-05-31', 665, 'paid'),\n  (24, 16, '2026-05-02', '2026-05-16', 569, 'overdue'),\n  (25, 16, '2026-05-11', '2026-05-25', 530, 'paid'),\n  (26, 3, '2026-05-13', '2026-06-12', 119, 'paid'),\n  (27, 13, '2026-05-14', '2026-06-13', 120, 'paid'),\n  (28, 6, '2026-05-21', '2026-06-20', 1449, 'overdue'),\n  (29, 14, '2026-05-22', '2026-06-21', 1845, 'overdue'),\n  (30, 4, '2026-06-03', '2026-07-03', 455, 'paid'),\n  (31, 3, '2026-06-30', '2026-07-30', 640, 'paid'),\n  (32, 6, '2026-07-01', '2026-07-31', 1000, 'paid'),\n  (33, 18, '2026-07-02', '2026-08-01', 269, 'overdue'),\n  (34, 18, '2026-07-03', '2026-07-17', 195, 'paid'),\n  (35, 4, '2026-07-05', '2026-07-19', 790, 'overdue'),\n  (36, 4, '2026-07-13', '2026-08-12', 430, 'paid'),\n  (37, 18, '2026-07-14', '2026-08-13', 880, 'paid'),\n  (38, 18, '2026-07-15', '2026-08-14', 770, 'paid'),\n  (39, 18, '2026-07-29', '2026-08-12', 119, 'overdue'),\n  (40, 18, '2026-07-30', '2026-08-13', 739, 'overdue'),\n  (41, 6, '2026-08-15', '2026-09-14', 2365, 'paid'),\n  (42, 19, '2026-08-16', '2026-09-15', 305, 'paid'),\n  (43, 22, '2026-08-19', '2026-09-18', 3445, 'paid'),\n  (44, 6, '2026-08-20', '2026-09-19', 1440, 'paid'),\n  (45, 18, '2026-08-20', '2026-09-19', 209, 'paid'),\n  (46, 19, '2026-08-23', '2026-09-22', 339, 'paid'),\n  (47, 17, '2026-08-29', '2026-09-28', 1193, 'paid'),\n  (48, 5, '2026-08-31', '2026-09-14', 349, 'paid'),\n  (49, 17, '2026-09-02', '2026-09-16', 270, 'overdue'),\n  (50, 22, '2026-09-07', '2026-09-21', 2369, 'paid'),\n  (51, 12, '2026-09-07', '2026-09-21', 640, 'paid'),\n  (52, 4, '2026-09-12', '2026-10-12', 575, 'paid'),\n  (53, 8, '2026-09-15', '2026-09-29', 170, 'paid'),\n  (54, 10, '2026-09-16', '2026-09-30', 2809, 'overdue'),\n  (55, 5, '2026-09-20', '2026-10-20', 325, 'paid'),\n  (56, 16, '2026-09-25', '2026-10-25', 625, 'paid'),\n  (57, 20, '2026-09-27', '2026-10-11', 160, 'paid'),\n  (58, 20, '2026-09-28', '2026-10-28', 279, 'paid'),\n  (59, 10, '2026-09-30', '2026-10-30', 500, 'paid'),\n  (60, 20, '2026-09-30', '2026-10-30', 325, 'overdue'),\n  (61, 14, '2026-10-01', '2026-10-31', 4100, 'paid'),\n  (62, 18, '2026-10-05', '2026-11-04', 445, 'paid'),\n  (63, 9, '2026-10-07', '2026-11-06', 689, 'overdue'),\n  (64, 20, '2026-10-07', '2026-11-06', 855, 'overdue'),\n  (65, 20, '2026-10-12', '2026-10-26', 419, 'overdue'),\n  (66, 24, '2026-10-12', '2026-10-26', 320, 'paid'),\n  (67, 17, '2026-10-12', '2026-11-11', 95, 'paid'),\n  (68, 20, '2026-10-12', '2026-11-11', 750, 'paid'),\n  (69, 14, '2026-10-15', '2026-11-14', 525, 'paid'),\n  (70, 4, '2026-10-15', '2026-10-29', 779, 'paid'),\n  (71, 20, '2026-10-20', '2026-11-19', 220, 'paid'),\n  (72, 9, '2026-10-26', '2026-11-25', 1870, NULL),\n  (73, 17, '2026-10-29', '2026-11-28', 1001, 'open'),\n  (74, 5, '2026-10-31', '2026-11-30', 990, 'open'),\n  (75, 2, '2026-11-01', '2026-11-15', 1250, 'overdue'),\n  (76, 23, '2026-11-04', '2026-12-04', 310, 'open'),\n  (77, 21, '2026-11-05', '2026-12-05', 420, 'open'),\n  (78, 8, '2026-11-08', '2026-11-22', 180, 'open'),\n  (79, 12, '2026-11-09', '2026-11-23', 760, 'open'),\n  (80, 13, '2026-11-11', '2026-11-25', 499, 'open'),\n  (81, 1, '2026-11-15', '2026-11-29', 1010, 'open'),\n  (82, 22, '2026-11-16', '2026-11-30', 3300, 'open'),\n  (83, 6, '2026-11-18', '2026-12-18', 2750, 'open');\nCREATE TABLE payments (\n  payment_id integer,\n  invoice_id integer REFERENCES invoices,\n  paid_at timestamp,\n  amount numeric,\n  method text,\n  PRIMARY KEY (payment_id)\n);\nINSERT INTO payments VALUES\n  (1, 1, '2025-10-19 17:05:00', 1200, 'bank transfer'),\n  (2, 2, '2025-10-23 08:52:00', 450, 'direct debit'),\n  (3, 5, '2025-10-28 11:05:00', 50, 'card'),\n  (4, 4, '2025-11-01 17:52:00', 669, 'bank transfer'),\n  (5, 8, '2025-11-10 13:20:00', 375, 'bank transfer'),\n  (6, 7, '2025-11-25 10:05:00', 300, 'card'),\n  (7, 6, '2025-11-25 11:20:00', 2240, 'bank transfer'),\n  (8, 10, '2025-12-02 16:52:00', 255, 'bank transfer'),\n  (9, 8, '2025-12-03 15:52:00', 375, 'bank transfer'),\n  (10, 9, '2025-12-17 08:41:00', 139, 'bank transfer'),\n  (11, 10, '2025-12-19 09:41:00', 255, 'bank transfer'),\n  (12, 11, '2026-01-18 13:41:00', 190, 'direct debit'),\n  (13, 16, '2026-01-25 16:05:00', 127, 'bank transfer'),\n  (14, 14, '2026-01-28 13:41:00', 770, 'bank transfer'),\n  (15, 13, '2026-01-29 13:20:00', 2300, 'card'),\n  (16, 12, '2026-02-02 13:20:00', 1500, 'bank transfer'),\n  (17, 15, '2026-02-03 16:05:00', 795, 'direct debit'),\n  (18, 16, '2026-02-15 18:52:00', 128, 'direct debit'),\n  (19, 18, '2026-03-24 12:20:00', 3285, 'card'),\n  (20, 19, '2026-04-12 17:05:00', 3360, 'bank transfer'),\n  (21, 21, '2026-04-27 11:05:00', 3249, 'bank transfer'),\n  (22, 22, '2026-05-05 12:52:00', 194, 'direct debit'),\n  (23, 22, '2026-05-14 15:52:00', 195, 'bank transfer'),\n  (24, 23, '2026-05-27 09:52:00', 665, 'bank transfer'),\n  (25, 29, '2026-05-28 08:52:00', 50, 'bank transfer'),\n  (26, 25, '2026-05-28 17:52:00', 530, 'direct debit'),\n  (27, 30, '2026-06-08 10:05:00', 227, 'bank transfer'),\n  (28, 27, '2026-06-13 17:52:00', 120, 'direct debit'),\n  (29, 26, '2026-06-15 16:05:00', 119, 'bank transfer'),\n  (30, 30, '2026-07-03 13:41:00', 228, 'direct debit'),\n  (31, 32, '2026-07-06 15:05:00', 500, 'bank transfer'),\n  (32, 33, '2026-07-08 10:05:00', 50, 'bank transfer'),\n  (33, 34, '2026-07-08 12:05:00', 97, 'direct debit'),\n  (34, 34, '2026-07-08 15:52:00', 98, 'bank transfer'),\n  (35, 35, '2026-07-11 17:05:00', 50, 'direct debit'),\n  (36, 31, '2026-07-26 15:41:00', 640, 'bank transfer'),\n  (37, 32, '2026-07-29 09:52:00', 500, 'card'),\n  (38, 38, '2026-08-10 15:05:00', 770, 'bank transfer'),\n  (39, 36, '2026-08-15 18:05:00', 430, 'card'),\n  (40, 37, '2026-08-21 15:05:00', 880, 'card'),\n  (41, 44, '2026-08-25 12:41:00', 720, 'card'),\n  (42, 46, '2026-08-28 17:41:00', 169, 'bank transfer'),\n  (43, 47, '2026-09-03 16:52:00', 596, 'bank transfer'),\n  (44, 41, '2026-09-05 14:41:00', 2365, 'direct debit'),\n  (45, 42, '2026-09-06 14:05:00', 305, 'direct debit'),\n  (46, 48, '2026-09-10 12:41:00', 349, 'bank transfer'),\n  (47, 44, '2026-09-10 12:52:00', 720, 'direct debit'),\n  (48, 46, '2026-09-13 18:20:00', 170, 'card'),\n  (49, 51, '2026-09-17 09:05:00', 640, 'bank transfer'),\n  (50, 50, '2026-09-17 13:52:00', 2369, 'direct debit'),\n  (51, 45, '2026-09-17 14:05:00', 209, 'card'),\n  (52, 43, '2026-09-18 17:20:00', 3445, 'card'),\n  (53, 54, '2026-09-22 14:20:00', 50, 'direct debit'),\n  (54, 47, '2026-09-30 23:59:00', 597, 'card'),\n  (55, 53, '2026-10-07 17:52:00', 170, 'card'),\n  (56, 57, '2026-10-11 08:52:00', 160, 'card'),\n  (57, 52, '2026-10-12 12:52:00', 575, 'bank transfer'),\n  (58, 66, '2026-10-17 12:52:00', 160, 'bank transfer'),\n  (59, 68, '2026-10-17 13:05:00', 375, 'bank transfer'),\n  (60, 55, '2026-10-18 17:20:00', 325, 'bank transfer'),\n  (61, 58, '2026-10-19 15:05:00', 279, 'direct debit'),\n  (62, 69, '2026-10-20 18:41:00', 262, 'direct debit'),\n  (63, 56, '2026-10-21 16:41:00', 625, 'bank transfer'),\n  (64, 66, '2026-10-22 18:05:00', 160, 'bank transfer'),\n  (65, 70, '2026-10-27 13:52:00', 779, 'bank transfer'),\n  (66, 61, '2026-10-31 23:59:00', 4100, 'card'),\n  (67, 62, '2026-11-01 00:00:00', 445, 'card'),\n  (68, 75, '2026-11-07 09:41:00', 50, 'bank transfer'),\n  (69, 59, '2026-11-07 12:05:00', 500, 'direct debit'),\n  (70, 67, '2026-11-11 08:20:00', 95, 'card'),\n  (71, 77, '2026-11-11 09:20:00', 50, 'card'),\n  (72, 68, '2026-11-11 18:41:00', 375, 'card'),\n  (73, 69, '2026-11-14 13:41:00', 263, 'direct debit'),\n  (74, 79, '2026-11-15 11:05:00', 50, 'bank transfer'),\n  (75, 80, '2026-11-17 13:41:00', 50, 'direct debit'),\n  (76, 71, '2026-11-17 15:20:00', 220, 'direct debit');\n",
+    "tables": [
+      {
+        "name": "employees",
+        "row": "one person who works here",
+        "also": "staff, colleague, account manager"
+      },
+      {
+        "name": "customers",
+        "row": "one company that buys from us",
+        "also": "client, account"
+      },
+      {
+        "name": "plans",
+        "row": "one plan a customer can subscribe to",
+        "also": "package"
+      },
+      {
+        "name": "subscriptions",
+        "row": "one plan taken by one customer",
+        "also": ""
+      },
+      {
+        "name": "invoices",
+        "row": "one invoice to one customer",
+        "also": "bill"
+      },
+      {
+        "name": "payments",
+        "row": "one payment for one invoice. An invoice can be paid in parts",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "employees",
+        "name": "employee_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "employees",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, employee name",
+        "values": ""
+      },
+      {
+        "table": "employees",
+        "name": "team",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "department",
+        "values": "sales, support, finance"
+      },
+      {
+        "table": "employees",
+        "name": "hired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "hired, started here",
+        "values": ""
+      },
+      {
+        "table": "employees",
+        "name": "left_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "left",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "customer_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "company_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, customer name, company",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "from, based in",
+        "values": "Norway, Belgium, Portugal, Ireland, Austria"
+      },
+      {
+        "table": "customers",
+        "name": "segment",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "size",
+        "values": "small, medium, large"
+      },
+      {
+        "table": "customers",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "email address, mail",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "signed_up_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "signed up, joined, customer since",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "manager_id",
+        "type": "number",
+        "key": false,
+        "to": "employees",
+        "also": "account manager",
+        "values": ""
+      },
+      {
+        "table": "plans",
+        "name": "plan_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "plans",
+        "name": "plan_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "plans",
+        "name": "monthly_price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "price",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "subscription_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "customer_id",
+        "type": "number",
+        "key": false,
+        "to": "customers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "plan_id",
+        "type": "number",
+        "key": false,
+        "to": "plans",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "started_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "started, start date",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "cancelled_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "cancelled, ended, end date",
+        "values": ""
+      },
+      {
+        "table": "subscriptions",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "users, licences",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "invoice_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "invoice number",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "customer_id",
+        "type": "number",
+        "key": false,
+        "to": "customers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "issued_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "issued, sent, invoice date, invoiced on",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "due_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "due, due date",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "invoiced, invoice amount, invoice total",
+        "values": ""
+      },
+      {
+        "table": "invoices",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "state",
+        "values": "open, paid, overdue"
+      },
+      {
+        "table": "payments",
+        "name": "payment_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "invoice_id",
+        "type": "number",
+        "key": false,
+        "to": "invoices",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "paid_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "came in, payment date",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "received, payment amount",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "method",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "payment method, how it was paid",
+        "values": "card, bank transfer, direct debit"
+      }
+    ]
+  },
+  {
+    "id": "bees",
+    "seed": "CREATE TABLE beekeepers (\n  keeper_id integer,\n  full_name text,\n  village text,\n  phone text,\n  member_since date,\n  PRIMARY KEY (keeper_id)\n);\nINSERT INTO beekeepers VALUES\n  (1, 'Wilhelmina Tarn', 'Nether Caddon', '555-0110', '2016-04-02'),\n  (2, 'Jorah Pickles', 'Upper Caddon', '555-0111', '2019-05-11'),\n  (3, 'Sunniva Holt', 'Marrowdale', NULL, '2021-03-28'),\n  (4, 'Edric Fenwold', 'Nether Caddon', '555-0113', '2022-07-15'),\n  (5, 'Pilar Ashdown', 'Skelby', '555-0114', '2020-09-01'),\n  (6, 'Jorah Pickles', 'Skelby', '555-0115', '2023-02-19'),\n  (7, 'Tobiah Lunn', NULL, NULL, '2024-06-08'),\n  (8, 'Maren Cobb', 'Marrowdale', '555-0117', '2026-05-30');\nCREATE TABLE sites (\n  site_id integer,\n  site_name text,\n  landscape text,\n  altitude_m integer,\n  PRIMARY KEY (site_id)\n);\nINSERT INTO sites VALUES\n  (1, 'Foxglove Bank', 'meadow', 120),\n  (2, 'Harrier Moor', 'heath', 640),\n  (3, 'Old Cider Orchard', 'orchard', 85),\n  (4, 'Beck Wood', 'woodland', 300),\n  (5, 'Tansy Field', 'meadow', 210),\n  (6, 'Ravens Edge', 'heath', 640),\n  (7, 'Pippin Row', 'orchard', 301),\n  (8, 'Quarry Copse', 'woodland', NULL),\n  (9, 'Long Hollow', 'woodland', 415);\nCREATE TABLE hives (\n  hive_id integer,\n  hive_code text,\n  site_id integer REFERENCES sites,\n  keeper_id integer REFERENCES beekeepers,\n  hive_type text,\n  queen_year integer,\n  installed_on date,\n  active boolean,\n  PRIMARY KEY (hive_id)\n);\nINSERT INTO hives VALUES\n  (1, 'H-01', 1, 1, 'Top-bar', 2024, '2021-03-31', true),\n  (2, 'H-02', 1, 1, 'Top-bar', 2021, '2021-06-04', true),\n  (3, 'H-03', 2, 2, 'Warre', 2026, '2021-08-27', false),\n  (4, 'H-04', 2, 3, 'Langstroth', 2021, '2021-11-29', true),\n  (5, 'H-05', 3, 1, 'Langstroth', 2024, '2022-03-05', NULL),\n  (6, 'H-06', 3, 4, 'Langstroth', 2022, '2022-04-25', true),\n  (7, 'H-07', 4, 5, 'Top-bar', NULL, '2022-06-26', true),\n  (8, 'H-08', 4, 1, 'Warre', 2021, '2022-11-04', true),\n  (9, 'H-09', 5, 2, 'Top-bar', 2022, '2022-12-08', true),\n  (10, 'H-10', 5, 3, 'Langstroth', 2021, '2023-03-22', false),\n  (11, 'H-11', 6, 5, NULL, 2021, '2023-06-07', true),\n  (12, 'H-12', 6, 6, 'Warre', 2021, '2023-09-17', true),\n  (13, 'H-13', 7, 1, 'Top-bar', 2026, '2023-10-24', true),\n  (14, 'H-14', 7, 4, 'Warre', 2023, '2024-01-07', true),\n  (15, 'H-15', 1, 5, 'Langstroth', 2026, '2024-04-05', true),\n  (16, 'H-16', 2, 2, 'Top-bar', 2025, '2024-07-10', true),\n  (17, 'H-17', 3, 3, 'Langstroth', 2026, '2024-10-21', true),\n  (18, 'H-18', 4, 6, 'Langstroth', 2026, '2024-12-08', true),\n  (19, 'H-19', 8, 5, 'Langstroth', 2021, '2025-04-09', false),\n  (20, 'H-20', 5, 1, 'Warre', 2022, '2025-05-19', true),\n  (21, 'H-21', 6, 4, 'Langstroth', 2026, '2025-08-27', true),\n  (22, 'H-22', 3, 5, 'Warre', 2022, '2025-10-28', true),\n  (23, 'H-23', 9, 7, 'Warre', 2023, '2026-02-18', false),\n  (24, 'H-24', 1, 2, 'Langstroth', 2021, '2026-04-16', true);\nCREATE TABLE inspections (\n  inspection_id integer,\n  hive_id integer REFERENCES hives,\n  inspected_on date,\n  mites integer,\n  temperament text,\n  queen_seen boolean,\n  PRIMARY KEY (inspection_id)\n);\nINSERT INTO inspections VALUES\n  (1, 3, '2025-04-16', NULL, 'nervous', true),\n  (2, 16, '2025-04-16', 8, 'nervous', true),\n  (3, 18, '2025-04-20', 3, 'nervous', false),\n  (4, 12, '2025-04-24', 14, 'calm', false),\n  (5, 3, '2025-04-30', 2, 'nervous', false),\n  (6, 2, '2025-05-06', 8, 'calm', false),\n  (7, 18, '2025-05-06', 10, 'calm', true),\n  (8, 16, '2025-05-13', 14, 'aggressive', true),\n  (9, 10, '2025-05-22', 16, 'nervous', true),\n  (10, 16, '2025-06-06', 14, 'nervous', true),\n  (11, 20, '2025-06-07', 0, 'aggressive', false),\n  (12, 20, '2025-06-17', NULL, 'calm', true),\n  (13, 17, '2025-06-25', 9, 'calm', true),\n  (14, 12, '2025-06-29', 0, 'calm', true),\n  (15, 7, '2025-06-30', 15, 'calm', true),\n  (16, 1, '2025-07-01', 8, 'calm', false),\n  (17, 8, '2025-07-14', 8, 'calm', false),\n  (18, 10, '2025-07-28', 16, 'nervous', false),\n  (19, 13, '2025-07-28', 9, 'calm', false),\n  (20, 15, '2025-07-28', NULL, 'calm', false),\n  (21, 9, '2025-08-25', 11, 'calm', true),\n  (22, 12, '2025-08-26', 16, 'nervous', false),\n  (23, 2, '2025-09-05', 16, 'calm', true),\n  (24, 21, '2025-09-05', 16, 'nervous', false),\n  (25, 21, '2025-09-05', NULL, 'aggressive', false),\n  (26, 21, '2025-09-05', 4, 'aggressive', false),\n  (27, 3, '2025-09-14', 9, 'calm', false),\n  (28, 6, '2025-09-15', 9, 'calm', true),\n  (29, 9, '2025-09-16', 4, 'calm', true),\n  (30, 6, '2025-09-21', 2, 'nervous', true),\n  (31, 12, '2025-09-23', 15, 'calm', false),\n  (32, 11, '2025-09-30', 5, 'aggressive', false),\n  (33, 18, '2025-09-30', 6, 'aggressive', false),\n  (34, 4, '2025-10-07', NULL, 'calm', true),\n  (35, 14, '2025-10-16', 15, 'aggressive', true),\n  (36, 11, '2025-10-30', 10, 'aggressive', true),\n  (37, 17, '2025-10-30', 6, 'calm', true),\n  (38, 22, '2025-11-06', 9, 'calm', true),\n  (39, 22, '2025-11-06', 15, 'calm', false),\n  (40, 22, '2025-11-06', 15, 'calm', true),\n  (41, 10, '2025-11-10', 2, 'nervous', true),\n  (42, 5, '2025-11-12', 1, 'calm', true),\n  (43, 10, '2025-12-06', 2, 'aggressive', true),\n  (44, 13, '2025-12-20', 0, 'calm', true),\n  (45, 21, '2025-12-21', 7, 'calm', true),\n  (46, 9, '2025-12-29', 5, 'calm', true),\n  (47, 2, '2026-01-01', 12, 'calm', false),\n  (48, 7, '2026-01-01', 8, 'calm', true),\n  (49, 3, '2026-01-04', 6, 'aggressive', false),\n  (50, 2, '2026-01-10', 9, 'calm', true),\n  (51, 2, '2026-01-17', 10, 'calm', true),\n  (52, 14, '2026-01-18', 2, 'calm', true),\n  (53, 8, '2026-01-21', 9, 'nervous', true),\n  (54, 8, '2026-02-02', 1, 'calm', true),\n  (55, 4, '2026-02-14', 15, 'aggressive', true),\n  (56, 6, '2026-02-15', 9, 'aggressive', true),\n  (57, 15, '2026-02-15', NULL, 'aggressive', false),\n  (58, 14, '2026-02-27', 7, 'calm', true),\n  (59, 4, '2026-03-27', 9, 'calm', false),\n  (60, 13, '2026-04-01', 0, 'aggressive', true),\n  (61, 12, '2026-04-04', 15, 'calm', false),\n  (62, 24, '2026-04-25', 2, 'aggressive', false),\n  (63, 24, '2026-04-25', 12, 'calm', true),\n  (64, 15, '2026-05-03', 6, 'calm', true),\n  (65, 3, '2026-05-06', 11, 'nervous', true),\n  (66, 16, '2026-05-24', 1, 'aggressive', true),\n  (67, 1, '2026-06-06', 16, 'aggressive', true),\n  (68, 7, '2026-06-06', 8, 'calm', true),\n  (69, 9, '2026-06-15', 13, 'aggressive', false),\n  (70, 18, '2026-06-21', 6, 'calm', true),\n  (71, 9, '2026-06-30', 2, 'aggressive', true),\n  (72, 5, '2026-07-09', 1, 'calm', true),\n  (73, 17, '2026-07-15', 11, 'calm', true),\n  (74, 8, '2026-07-19', 6, 'nervous', true),\n  (75, 15, '2026-08-03', 8, 'nervous', true),\n  (76, 17, '2026-08-04', 4, 'calm', true),\n  (77, 22, '2026-08-11', 2, 'calm', true),\n  (78, 4, '2026-08-28', 5, 'calm', false),\n  (79, 5, '2026-09-05', 10, 'calm', true),\n  (80, 5, '2026-09-10', 13, 'calm', false),\n  (81, 20, '2026-10-07', 3, 'nervous', true),\n  (82, 13, '2026-10-09', 1, 'aggressive', true),\n  (83, 16, '2026-10-09', 13, 'calm', true),\n  (84, 1, '2026-10-19', 2, 'calm', true),\n  (85, 14, '2026-10-19', 11, 'nervous', true),\n  (86, 2, '2026-10-20', 7, 'aggressive', true),\n  (87, 12, '2026-10-20', 7, 'nervous', true),\n  (88, 7, '2026-10-31', 12, 'calm', true),\n  (89, 8, '2026-11-01', 10, 'nervous', false),\n  (90, 10, '2026-11-05', 14, 'nervous', true),\n  (91, 9, '2026-11-12', 11, 'calm', true),\n  (92, 6, '2026-11-16', 9, 'nervous', true),\n  (93, 3, '2026-11-17', 10, 'nervous', true),\n  (94, 4, '2026-11-17', 15, 'calm', false),\n  (95, 1, '2026-11-17', 14, 'calm', true),\n  (96, 5, '2026-11-18', 11, 'aggressive', true);\nCREATE TABLE harvests (\n  harvest_id integer,\n  hive_id integer REFERENCES hives,\n  harvested_on date,\n  kilos numeric,\n  honey_type text,\n  moisture numeric,\n  PRIMARY KEY (harvest_id)\n);\nINSERT INTO harvests VALUES\n  (1, 18, '2025-06-04', 21, 'acacia', NULL),\n  (2, 10, '2025-06-10', 11.5, 'acacia', 18.3),\n  (3, 10, '2025-06-13', 27.5, 'clover', 16.2),\n  (4, 20, '2025-06-20', 26.5, 'acacia', 19.4),\n  (5, 17, '2025-06-25', 27.5, 'clover', 19.7),\n  (6, 20, '2025-06-28', 5, 'acacia', 19.8),\n  (7, 5, '2025-07-07', 8.5, 'clover', 16.3),\n  (8, 8, '2025-07-10', 30, 'acacia', 20),\n  (9, 1, '2025-07-12', 21, 'clover', 20.2),\n  (10, 3, '2025-07-21', 19, 'heather', 16.6),\n  (11, 2, '2025-07-25', 17, 'clover', 19.2),\n  (12, 2, '2025-07-31', 11, NULL, 18.1),\n  (13, 1, '2025-08-01', 7, 'clover', 17),\n  (14, 2, '2025-08-24', 23.5, 'clover', 17.6),\n  (15, 5, '2025-08-28', 5.5, 'acacia', 17.6),\n  (16, 6, '2025-09-11', 43.5, 'acacia', 18.7),\n  (17, 7, '2025-09-16', 17, 'acacia', 18.3),\n  (18, 3, '2025-12-31', 6, 'heather', 17.5),\n  (19, 16, '2026-01-01', 7.5, 'heather', 18),\n  (20, 7, '2026-05-24', 24, 'lime', 16.7),\n  (21, 13, '2026-05-26', 24, 'acacia', 20.3),\n  (22, 5, '2026-05-29', 27.5, 'acacia', 16.1),\n  (23, 2, '2026-06-06', 6, 'lime', NULL),\n  (24, 10, '2026-06-10', 6, 'lime', 19),\n  (25, 20, '2026-06-12', 15, 'lime', NULL),\n  (26, 22, '2026-06-14', 7.5, 'acacia', 17.9),\n  (27, 21, '2026-06-16', 13, 'heather', 19.8),\n  (28, 22, '2026-06-20', 24.5, 'acacia', 18.5),\n  (29, 9, '2026-06-24', 8, 'clover', 16.8),\n  (30, 13, '2026-06-30', 25.5, 'clover', 18.6),\n  (31, 9, '2026-07-02', 17, 'lime', 18.7),\n  (32, 9, '2026-07-12', 22.5, 'clover', 18.2),\n  (33, 16, '2026-07-21', 28.5, 'heather', 19.4),\n  (34, 4, '2026-08-03', 11, 'heather', 18.4),\n  (35, 24, '2026-08-06', 13, 'lime', 17.7),\n  (36, 13, '2026-08-07', 6.5, 'acacia', 19.8),\n  (37, 10, '2026-08-11', 18.5, 'clover', 16.8),\n  (38, 15, '2026-08-11', 14.5, 'clover', 18.5),\n  (39, 15, '2026-08-12', 27, 'clover', 17.7),\n  (40, 9, '2026-08-22', 28.5, 'clover', 16.6),\n  (41, 7, '2026-08-23', 8, 'lime', 17.8),\n  (42, 3, '2026-08-27', 10, 'heather', 16.9),\n  (43, 20, '2026-08-27', 17, 'clover', 16.8),\n  (44, 12, '2026-08-29', 20, 'heather', 19.7),\n  (45, 16, '2026-08-29', 12, 'heather', 17.1),\n  (46, 14, '2026-08-30', 23, 'acacia', 18.4),\n  (47, 4, '2026-08-31', 20, 'heather', 17.9),\n  (48, 12, '2026-09-04', 20.5, 'heather', 18.8),\n  (49, 7, '2026-09-06', 30, 'lime', 17.9),\n  (50, 22, '2026-09-16', 16, 'clover', 17.1),\n  (51, 6, '2026-09-19', 20.5, 'acacia', 16.8),\n  (52, 16, '2026-09-19', 15.5, 'heather', 19.3);\n",
+    "tables": [
+      {
+        "name": "beekeepers",
+        "row": "one person who keeps bees with us",
+        "also": "keeper, member"
+      },
+      {
+        "name": "sites",
+        "row": "one place where hives stand",
+        "also": "location, apiary"
+      },
+      {
+        "name": "hives",
+        "row": "one hive with one colony",
+        "also": "colony, beehive"
+      },
+      {
+        "name": "inspections",
+        "row": "one check of one hive on one day",
+        "also": "check, visit"
+      },
+      {
+        "name": "harvests",
+        "row": "honey taken from one hive on one day",
+        "also": "yield"
+      }
+    ],
+    "columns": [
+      {
+        "table": "beekeepers",
+        "name": "keeper_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "beekeepers",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, keeper name",
+        "values": ""
+      },
+      {
+        "table": "beekeepers",
+        "name": "village",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "from, lives in",
+        "values": "Nether Caddon, Upper Caddon, Marrowdale, Skelby"
+      },
+      {
+        "table": "beekeepers",
+        "name": "phone",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "phone number, tel",
+        "values": ""
+      },
+      {
+        "table": "beekeepers",
+        "name": "member_since",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined",
+        "values": ""
+      },
+      {
+        "table": "sites",
+        "name": "site_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sites",
+        "name": "site_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "sites",
+        "name": "landscape",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "surroundings",
+        "values": "meadow, heath, orchard, woodland"
+      },
+      {
+        "table": "sites",
+        "name": "altitude_m",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "altitude, height, meters",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "hive_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "hive_code",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "code, name",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "site_id",
+        "type": "number",
+        "key": false,
+        "to": "sites",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "keeper_id",
+        "type": "number",
+        "key": false,
+        "to": "beekeepers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "hive_type",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "type, kind",
+        "values": "Langstroth, Warre, Top-bar"
+      },
+      {
+        "table": "hives",
+        "name": "queen_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "queen from, year of the queen",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "installed_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "installed, set up, installation date",
+        "values": ""
+      },
+      {
+        "table": "hives",
+        "name": "active",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "in use",
+        "values": ""
+      },
+      {
+        "table": "inspections",
+        "name": "inspection_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "inspections",
+        "name": "hive_id",
+        "type": "number",
+        "key": false,
+        "to": "hives",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "inspections",
+        "name": "inspected_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "inspected, checked, inspection date",
+        "values": ""
+      },
+      {
+        "table": "inspections",
+        "name": "mites",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "mite count, varroa",
+        "values": ""
+      },
+      {
+        "table": "inspections",
+        "name": "temperament",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "mood",
+        "values": "calm, nervous, aggressive"
+      },
+      {
+        "table": "inspections",
+        "name": "queen_seen",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "saw the queen",
+        "values": ""
+      },
+      {
+        "table": "harvests",
+        "name": "harvest_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "harvests",
+        "name": "hive_id",
+        "type": "number",
+        "key": false,
+        "to": "hives",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "harvests",
+        "name": "harvested_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "harvested, harvest date",
+        "values": ""
+      },
+      {
+        "table": "harvests",
+        "name": "kilos",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "honey, kg, weight",
+        "values": ""
+      },
+      {
+        "table": "harvests",
+        "name": "honey_type",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of honey, flavor",
+        "values": "clover, heather, lime, acacia"
+      },
+      {
+        "table": "harvests",
+        "name": "moisture",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "water content",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "podcast",
+    "seed": "CREATE TABLE person (\n  person_id integer,\n  nm text,\n  city text,\n  freelance boolean,\n  PRIMARY KEY (person_id)\n);\nINSERT INTO person VALUES\n  (1, 'Odalys Brandt', 'Dunmarrow', false),\n  (2, 'Cormac Ivery', 'Port Lisle', true),\n  (3, 'Thandi Roscoe', 'Dunmarrow', true),\n  (4, 'Emil Vanterpool', 'Kelder', true),\n  (5, 'Junia Salt', 'Avenmouth Cross', false),\n  (6, 'Rasmus Okell', 'Port Lisle', false),\n  (7, 'Nadia Frome', 'Kelder', true),\n  (8, 'Philo Garnett', 'Dunmarrow', NULL);\nCREATE TABLE show (\n  show_id integer,\n  title text,\n  genre text,\n  launch_dt date,\n  host_id integer REFERENCES person,\n  producer_id integer REFERENCES person,\n  PRIMARY KEY (show_id)\n);\nINSERT INTO show VALUES\n  (1, 'Bones and Ballads', 'history', '2021-02-01', 1, 5),\n  (2, 'The Quiet Atom', 'science', '2022-12-31', 2, 1),\n  (3, 'Marlowe', 'crime', '2022-09-14', 3, 5),\n  (4, 'Laugh Lines', 'comedy', '2023-01-01', 4, 6),\n  (5, 'Ink and Iron', 'history', '2024-01-01', 1, 6),\n  (6, 'Cold Harbor Files', 'crime', '2023-12-31', 7, 8),\n  (7, 'Small Planets', 'science', '2025-06-10', 5, NULL),\n  (8, 'Vanished Towns', 'history', '2020-10-05', 6, 1),\n  (9, 'Second Helpings', NULL, '2026-08-20', 2, 8),\n  (10, 'Night Desk', 'crime', '2026-11-10', 3, 5);\nCREATE TABLE ep (\n  ep_id integer,\n  show_id integer REFERENCES show,\n  title text,\n  pub_ts timestamp,\n  len_min integer,\n  dl integer,\n  explicit boolean,\n  PRIMARY KEY (ep_id)\n);\nINSERT INTO ep VALUES\n  (1, 3, 'Letters Home', '2025-08-04 17:00:00', 58, 6400, false),\n  (2, 2, 'Sleepwalkers', '2025-08-14 07:00:00', 83, 12000, true),\n  (3, 1, 'Salt Roads', '2025-08-27 07:00:00', 80, 5650, true),\n  (4, 7, 'Tin Whistle', '2025-09-09 07:00:00', 86, 8150, false),\n  (5, 5, 'A Late Reply', '2025-09-16 07:00:00', 82, 2650, false),\n  (6, 4, 'Green Glass', '2025-09-18 06:00:00', 17, 7350, true),\n  (7, 2, 'Half Light', '2025-10-26 06:00:00', 84, 3100, false),\n  (8, 4, 'Half Light', '2025-10-31 06:00:00', 69, 8450, true),\n  (9, 5, 'Green Glass', '2025-11-09 06:00:00', 33, 3100, true),\n  (10, 8, 'Undertow', '2025-11-15 07:00:00', 56, 9250, true),\n  (11, 6, 'Undertow', '2025-11-20 07:00:00', 68, 6200, false),\n  (12, 8, 'Paper Moon', '2025-11-23 17:00:00', 57, 1350, false),\n  (13, 3, 'The Lantern', '2025-11-24 06:00:00', 77, 1950, false),\n  (14, 8, 'Paper Moon', '2025-11-27 07:00:00', 44, 9000, false),\n  (15, 8, 'Nine Doors', '2025-11-28 17:00:00', 81, 9850, false),\n  (16, 3, 'The Lantern', '2025-12-01 17:00:00', 17, 6400, true),\n  (17, 5, 'Undertow', '2025-12-03 17:00:00', 93, 3650, true),\n  (18, 3, 'The Lantern', '2025-12-10 17:00:00', 41, 6750, false),\n  (19, 3, 'Stone Fruit', '2025-12-15 17:00:00', 55, 7350, true),\n  (20, 7, 'Paper Moon', '2025-12-17 07:00:00', 69, 9250, false),\n  (21, 4, 'Half Light', '2025-12-26 06:00:00', 35, 7500, true),\n  (22, 1, 'The Visitor', '2025-12-31 23:59:00', 82, 2700, false),\n  (23, 2, 'Salt Roads', '2026-01-01 00:00:00', 66, 3500, false),\n  (24, 1, 'Sleepwalkers', '2026-01-07 17:00:00', 38, 5300, false),\n  (25, 1, 'The Lantern', '2026-01-14 07:00:00', 47, 4500, false),\n  (26, 6, 'Broken Compass', '2026-02-08 07:00:00', 77, 11350, false),\n  (27, 5, 'Sleepwalkers', '2026-02-12 06:00:00', 26, 8950, false),\n  (28, 4, 'The Long Way', '2026-03-07 17:00:00', 57, 10550, true),\n  (29, 7, 'Tin Whistle', '2026-03-15 06:00:00', 94, 7250, false),\n  (30, 3, 'The Visitor', '2026-03-21 06:00:00', 93, 6100, true),\n  (31, 7, 'Green Glass', '2026-04-01 17:00:00', 77, 2700, true),\n  (32, 3, 'Undertow', '2026-04-08 07:00:00', 45, 4450, false),\n  (33, 1, 'Half Light', '2026-04-14 07:00:00', 53, 6900, false),\n  (34, 1, 'The Long Way', '2026-04-28 17:00:00', 33, 4100, false),\n  (35, 4, 'The Lantern', '2026-05-05 17:00:00', 31, 1150, false),\n  (36, 2, 'Paper Moon', '2026-05-09 07:00:00', 32, 950, false),\n  (37, 6, 'Tin Whistle', '2026-05-18 17:00:00', 90, 8950, false),\n  (38, 6, 'Half Light', '2026-05-19 06:00:00', 66, 4000, false),\n  (39, 8, 'Stone Fruit', '2026-05-22 17:00:00', 19, 3850, false),\n  (40, 5, 'Salt Roads', '2026-05-26 06:00:00', 75, 8300, false),\n  (41, 1, 'The Long Way', '2026-06-13 17:00:00', 29, 2650, true),\n  (42, 6, 'Undertow', '2026-06-26 07:00:00', 70, 3800, false),\n  (43, 6, 'False Bottom', '2026-07-01 17:00:00', 53, 1950, false),\n  (44, 3, 'Sleepwalkers', '2026-07-13 07:00:00', 88, 3200, false),\n  (45, 2, 'Salt Roads', '2026-07-15 06:00:00', 59, 9250, false),\n  (46, 4, 'Stone Fruit', '2026-07-17 06:00:00', 18, 4600, false),\n  (47, 2, 'A Late Reply', '2026-07-17 17:00:00', 55, 7050, false),\n  (48, 5, 'Paper Moon', '2026-08-05 07:00:00', 95, 7800, true),\n  (49, 1, 'Green Glass', '2026-08-06 06:00:00', 66, 6350, false),\n  (50, 2, 'The Lantern', '2026-08-10 06:00:00', 41, 3850, false),\n  (51, 2, 'Half Light', '2026-08-15 07:00:00', 27, 1850, false),\n  (52, 1, 'The Long Way', '2026-08-20 06:00:00', 65, 9100, true),\n  (53, 9, 'Paper Moon', '2026-08-21 17:00:00', 76, 5350, false),\n  (54, 9, 'Letters Home', '2026-08-28 07:00:00', 68, 1050, true),\n  (55, 2, 'False Bottom', '2026-08-30 06:00:00', 45, 8450, false),\n  (56, 9, 'Green Glass', '2026-09-04 17:00:00', 58, 11400, false),\n  (57, 3, 'The Long Way', '2026-09-13 07:00:00', 89, 700, false),\n  (58, 1, 'Sleepwalkers', '2026-09-20 07:00:00', 85, 11700, false),\n  (59, 4, 'Tin Whistle', '2026-09-26 06:00:00', 92, 1400, false),\n  (60, 3, 'Undertow', '2026-09-30 23:59:00', 86, 10600, false),\n  (61, 3, 'Half Light', '2026-10-01 00:00:00', 70, 3550, true),\n  (62, 4, 'Sleepwalkers', '2026-10-12 06:00:00', 60, 4800, false),\n  (63, 5, 'Broken Compass', '2026-10-18 23:59:00', 68, 11500, false),\n  (64, 6, 'A Late Reply', '2026-10-19 00:00:00', NULL, 4850, false),\n  (65, 1, 'Salt Roads', '2026-11-02 06:00:00', 61, 6500, false),\n  (66, 7, 'A Late Reply', '2026-11-04 06:00:00', 79, 9750, false),\n  (67, 2, 'Paper Moon', '2026-11-17 23:59:00', 44, NULL, true),\n  (68, 3, 'Stone Fruit', '2026-11-18 00:00:00', 38, 900, false),\n  (69, 4, 'The Long Way', '2026-11-18 06:00:00', 52, 650, false);\nCREATE TABLE sponsor (\n  sponsor_id integer,\n  nm text,\n  industry text,\n  PRIMARY KEY (sponsor_id)\n);\nINSERT INTO sponsor VALUES\n  (1, 'Kestrel Socks', 'clothing'),\n  (2, 'Bramley Oats', 'food'),\n  (3, 'Northlight Lamps', 'home'),\n  (4, 'Marlowe', 'travel'),\n  (5, 'Pocket Ledger', 'software'),\n  (6, 'Tumble Tea', 'food'),\n  (7, 'Corvid Coffee', 'food'),\n  (8, 'Hollow Drum', NULL),\n  (9, 'Willow Mattress', 'home'),\n  (10, 'Sprig Kitchens', 'home');\nCREATE TABLE spot (\n  spot_id integer,\n  ep_id integer REFERENCES ep,\n  sponsor_id integer REFERENCES sponsor,\n  fee numeric,\n  pos text,\n  paid boolean,\n  booked_dt date,\n  PRIMARY KEY (spot_id)\n);\nINSERT INTO spot VALUES\n  (1, 3, 3, 425, 'post', true, '2025-08-20'),\n  (2, 5, 3, 450, 'pre', true, '2025-08-22'),\n  (3, 6, 3, 600, 'mid', true, '2025-09-03'),\n  (4, 6, 4, 300, 'post', true, '2025-08-31'),\n  (5, 6, 8, 375, 'pre', true, '2025-07-30'),\n  (6, 8, 8, 375, 'pre', true, '2025-09-17'),\n  (7, 8, 2, 275, 'pre', true, '2025-10-25'),\n  (8, 8, 7, NULL, 'post', true, '2025-10-12'),\n  (9, 9, 1, 225, 'mid', true, '2025-09-24'),\n  (10, 9, 7, 125, 'pre', true, '2025-10-12'),\n  (11, 10, 7, 225, 'mid', false, '2025-09-17'),\n  (12, 10, 6, 125, 'mid', true, '2025-10-11'),\n  (13, 10, 6, 75, 'mid', true, '2025-11-03'),\n  (14, 11, 7, 425, 'mid', true, '2025-09-23'),\n  (15, 11, 2, 600, 'post', true, '2025-09-26'),\n  (16, 11, 7, 100, 'mid', true, '2025-10-04'),\n  (17, 12, 6, 125, 'mid', true, '2025-09-30'),\n  (18, 15, 2, 125, 'pre', true, '2025-11-05'),\n  (19, 15, 8, 575, 'mid', true, '2025-11-18'),\n  (20, 16, 5, 150, 'mid', true, '2025-11-23'),\n  (21, 18, 7, 325, 'pre', true, '2025-11-28'),\n  (22, 19, 7, 325, 'pre', true, '2025-11-04'),\n  (23, 21, 4, 500, 'pre', true, '2025-11-03'),\n  (24, 21, 5, 75, 'mid', true, '2025-12-03'),\n  (25, 22, 4, 200, 'mid', true, '2025-12-10'),\n  (26, 22, 4, 550, 'post', true, '2025-12-01'),\n  (27, 22, 4, 600, 'pre', true, '2025-12-20'),\n  (28, 24, 5, 275, 'pre', true, '2025-12-13'),\n  (29, 24, 7, 225, 'post', true, '2025-12-11'),\n  (30, 25, 6, 550, 'mid', true, '2025-11-23'),\n  (31, 25, 5, 250, 'mid', true, '2025-12-24'),\n  (32, 25, 6, 450, 'post', true, '2025-12-10'),\n  (33, 26, 5, 200, 'mid', false, '2025-12-11'),\n  (34, 27, 6, 525, 'post', true, '2026-02-07'),\n  (35, 28, 2, 100, 'mid', true, '2026-01-15'),\n  (36, 28, 5, 100, 'post', true, '2026-03-02'),\n  (37, 32, 6, 350, 'pre', false, '2026-02-25'),\n  (38, 32, 2, 500, 'pre', true, '2026-03-31'),\n  (39, 34, 8, 925, 'pre', true, '2026-04-07'),\n  (40, 34, 6, 250, 'pre', true, '2026-03-15'),\n  (41, 35, 3, 500, 'post', true, '2026-04-09'),\n  (42, 35, 3, 250, 'post', true, '2026-03-22'),\n  (43, 35, 1, 125, 'mid', true, '2026-03-20'),\n  (44, 36, 6, 100, 'pre', true, '2026-04-05'),\n  (45, 36, 3, 400, 'mid', false, '2026-03-25'),\n  (46, 37, 5, 75, 'mid', true, '2026-04-29'),\n  (47, 37, 2, 400, 'mid', true, '2026-04-18'),\n  (48, 38, 2, 425, 'mid', true, '2026-05-01'),\n  (49, 38, 6, 225, 'mid', true, '2026-04-29'),\n  (50, 39, 4, 475, 'post', false, '2026-04-08'),\n  (51, 39, 7, 500, 'mid', true, '2026-04-16'),\n  (52, 40, 8, 525, 'post', false, '2026-04-16'),\n  (53, 40, 8, 100, 'mid', true, '2026-04-29'),\n  (54, 40, 1, 550, 'pre', true, '2026-04-10'),\n  (55, 41, 3, 425, 'pre', true, '2026-05-27'),\n  (56, 41, 2, 300, 'post', true, '2026-05-28'),\n  (57, 41, 5, 400, 'mid', true, '2026-05-14'),\n  (58, 42, 6, 400, 'post', true, '2026-05-06'),\n  (59, 42, 1, 325, 'mid', true, '2026-05-13'),\n  (60, 42, 5, 100, 'mid', true, '2026-05-01'),\n  (61, 46, 6, 400, 'mid', true, '2026-06-19'),\n  (62, 46, 8, 250, 'post', true, '2026-07-06'),\n  (63, 48, 2, 150, 'post', true, '2026-07-08'),\n  (64, 48, 6, 275, 'mid', true, '2026-06-25'),\n  (65, 50, 1, 525, 'pre', false, '2026-08-01'),\n  (66, 51, 2, 125, 'mid', true, '2026-08-02'),\n  (67, 51, 3, 400, 'mid', true, '2026-07-13'),\n  (68, 52, 2, 75, 'mid', true, '2026-06-30'),\n  (69, 52, 1, 600, 'mid', true, '2026-07-11'),\n  (70, 53, 1, 550, 'pre', false, '2026-06-27'),\n  (71, 53, 2, 150, 'mid', true, '2026-08-16'),\n  (72, 54, 7, 525, 'mid', false, '2026-08-16'),\n  (73, 55, 2, 175, 'mid', true, '2026-07-05'),\n  (74, 55, 1, 400, 'mid', false, '2026-08-06'),\n  (75, 55, 5, 550, 'pre', true, '2026-08-17'),\n  (76, 56, 2, 200, 'post', true, '2026-08-25'),\n  (77, 57, 6, 250, 'pre', true, '2026-08-09'),\n  (78, 59, 3, 550, 'post', true, '2026-07-29'),\n  (79, 59, 6, 275, 'mid', false, '2026-09-10'),\n  (80, 60, 1, 125, 'mid', false, '2026-08-22'),\n  (81, 60, 2, 600, 'pre', false, '2026-08-24'),\n  (82, 62, 4, 600, 'mid', false, '2026-10-01'),\n  (83, 62, 8, 600, 'post', true, '2026-09-04'),\n  (84, 62, 6, 300, 'post', false, '2026-08-19'),\n  (85, 63, 8, 600, 'mid', false, '2026-09-09'),\n  (86, 63, 7, 75, 'mid', false, '2026-09-04'),\n  (87, 67, 2, 525, 'pre', false, '2026-10-11'),\n  (88, 67, 4, 75, 'pre', false, '2026-09-21'),\n  (89, 69, 1, 175, 'post', true, '2026-10-09'),\n  (90, 69, 7, 475, 'mid', false, '2026-10-29'),\n  (91, 69, 7, 375, 'mid', false, '2026-10-20'),\n  (92, 5, 9, 400, 'pre', true, '2025-12-31'),\n  (93, 20, 8, 350, 'post', true, '2026-01-01');\nCREATE TABLE review (\n  review_id integer,\n  show_id integer REFERENCES show,\n  stars integer,\n  posted_dt date,\n  country text,\n  txt text,\n  PRIMARY KEY (review_id)\n);\nINSERT INTO review VALUES\n  (1, 1, 5, '2026-10-23', 'Kenya', NULL),\n  (2, 1, 3, '2026-10-03', 'New Zealand', 'Sound is uneven'),\n  (3, 1, 5, '2025-12-29', 'New Zealand', 'A bit slow'),\n  (4, 1, 5, '2025-12-01', 'Ireland', 'Great voices'),\n  (5, 1, 5, '2026-04-10', 'New Zealand', NULL),\n  (6, 1, 2, '2026-01-29', 'Canada', 'Too many ads'),\n  (7, 1, 4, '2026-10-10', 'Kenya', NULL),\n  (8, 2, 1, '2025-12-14', 'Ireland', 'Too many ads'),\n  (9, 2, 5, '2025-12-21', 'Ireland', 'Sound is uneven'),\n  (10, 2, 5, '2026-08-24', 'Kenya', 'A bit slow'),\n  (11, 2, 4, '2026-02-17', 'Canada', 'Sound is uneven'),\n  (12, 2, 1, '2026-08-22', 'Canada', 'Too many ads'),\n  (13, 3, 3, '2026-02-28', 'Canada', NULL),\n  (14, 3, 1, '2026-07-31', 'New Zealand', NULL),\n  (15, 3, 5, '2026-04-30', 'Canada', 'Great voices'),\n  (16, 3, 1, '2025-10-06', 'Canada', NULL),\n  (17, 3, 2, '2026-02-27', 'Canada', 'Great voices'),\n  (18, 3, 5, '2026-10-16', 'New Zealand', 'Too many ads'),\n  (19, 3, 4, '2026-04-24', 'Canada', NULL),\n  (20, 3, 3, '2025-10-13', 'Canada', NULL),\n  (21, 4, 1, '2025-10-02', 'Kenya', NULL),\n  (22, 4, 4, '2025-11-28', 'New Zealand', 'Sound is uneven'),\n  (23, 4, 1, '2026-09-22', 'Canada', 'Too many ads'),\n  (24, 4, 1, '2026-10-06', 'New Zealand', NULL),\n  (25, 5, 3, '2026-03-24', 'Canada', 'Too many ads'),\n  (26, 5, 3, '2026-08-29', 'New Zealand', 'Great voices'),\n  (27, 5, 4, '2026-10-07', 'Ireland', 'Lovely stories'),\n  (28, 6, 2, '2026-03-02', 'Ireland', NULL),\n  (29, 6, 5, '2025-10-23', 'Ireland', 'Too many ads'),\n  (30, 6, 5, '2026-10-30', 'Kenya', 'Lovely stories'),\n  (31, 6, 1, '2026-08-23', 'Ireland', NULL),\n  (32, 6, 5, '2026-06-02', 'Canada', 'Could not stop listening'),\n  (33, 6, 5, '2026-05-10', 'Kenya', NULL),\n  (34, 8, 2, '2026-02-16', 'New Zealand', NULL),\n  (35, 8, 4, '2025-10-26', 'Ireland', 'Sound is uneven'),\n  (36, 8, 3, '2026-04-15', 'Canada', 'Great voices'),\n  (37, 8, 5, '2026-04-15', 'Canada', 'Too many ads'),\n  (38, 8, 3, '2026-03-16', 'New Zealand', 'Lovely stories'),\n  (39, 3, 5, '2026-10-01', 'Canada', 'Best one yet'),\n  (40, 1, 5, '2026-10-31', 'Canada', NULL),\n  (41, 1, 5, '2026-09-30', 'Canada', 'Great voices'),\n  (42, 6, 5, '2026-11-01', 'Canada', 'A bit slow'),\n  (43, 2, 5, '2026-10-14', 'Kenya', 'Lovely stories'),\n  (44, 2, 4, '2026-10-15', 'Canada', NULL);\n",
+    "tables": [
+      {
+        "name": "person",
+        "row": "",
+        "also": ""
+      },
+      {
+        "name": "show",
+        "row": "a podcast we make",
+        "also": "podcast"
+      },
+      {
+        "name": "ep",
+        "row": "one episode",
+        "also": "episode"
+      },
+      {
+        "name": "sponsor",
+        "row": "",
+        "also": "advertiser"
+      },
+      {
+        "name": "spot",
+        "row": "an ad in an episode",
+        "also": "ad"
+      },
+      {
+        "name": "review",
+        "row": "",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "person",
+        "name": "person_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "person",
+        "name": "nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "person",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "person",
+        "name": "freelance",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "freelancer",
+        "values": ""
+      },
+      {
+        "table": "show",
+        "name": "show_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "show",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "show",
+        "name": "genre",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "history, science, crime, comedy"
+      },
+      {
+        "table": "show",
+        "name": "launch_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "launched",
+        "values": ""
+      },
+      {
+        "table": "show",
+        "name": "host_id",
+        "type": "number",
+        "key": false,
+        "to": "person",
+        "also": "host, hosted by",
+        "values": ""
+      },
+      {
+        "table": "show",
+        "name": "producer_id",
+        "type": "number",
+        "key": false,
+        "to": "person",
+        "also": "producer, produced by",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "ep_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "show_id",
+        "type": "number",
+        "key": false,
+        "to": "show",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "pub_ts",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "published, came out",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "len_min",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "length, minutes",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "dl",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "downloads, downloaded",
+        "values": ""
+      },
+      {
+        "table": "ep",
+        "name": "explicit",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sponsor",
+        "name": "sponsor_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sponsor",
+        "name": "nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "sponsor",
+        "name": "industry",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "spot_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "ep_id",
+        "type": "number",
+        "key": false,
+        "to": "ep",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "sponsor_id",
+        "type": "number",
+        "key": false,
+        "to": "sponsor",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "pos",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "position",
+        "values": "pre, mid, post"
+      },
+      {
+        "table": "spot",
+        "name": "paid",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "spot",
+        "name": "booked_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "booked",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "review_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "show_id",
+        "type": "number",
+        "key": false,
+        "to": "show",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "stars",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "posted_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "posted",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "review",
+        "name": "txt",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "text",
+        "values": ""
+      }
+    ]
+  }
+]

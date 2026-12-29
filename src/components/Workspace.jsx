@@ -9,14 +9,29 @@ import {
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigationType } from 'react-router';
 import { focusPage } from '../lib/focusPage.js';
-import { toolPath, tools } from '../tools/registry.js';
+import { withOpened } from '../lib/back/home.js';
+import { changeHome } from '../lib/useHome.js';
+import { toolAt, toolPath, tools } from '../tools/registry.js';
 import Button from './Button.jsx';
 import { Counts } from './NextBar.jsx';
+import Notice from './Notice.jsx';
+import { useShell } from './shellState.js';
 import Sidebar, { Foot } from './Sidebar.jsx';
 import styles from './Workspace.module.css';
 
 const ONE_COLUMN = '(max-width: 699.98px)';
 const NO_SIDEBAR = '(max-width: 1099.98px)';
+// How long an item is on the page before it counts as opened.
+const OPENED_AFTER = 400;
+
+function countOpened(waiting) {
+  if (!waiting.current) return;
+  const { tool, item } = waiting.current;
+  waiting.current = null;
+  const at = new Date().toISOString();
+  changeHome((home) => withOpened(home, tool, item, at));
+}
+
 function useMedia(query) {
   const listen = useCallback(
     (call) => {
@@ -40,7 +55,7 @@ function useMedia(query) {
 // editorRef: on everything between the notice and the bar. pageRef: on the <main>.
 export default function Workspace({
   title,
-  notice,
+  notice: own,
   items,
   itemsLabel,
   heading,
@@ -54,6 +69,24 @@ export default function Workspace({
   onBack,
   backLabel,
 }) {
+  const { note, closeNote } = useShell();
+  const notice = note?.isProblem ? (
+    <>
+      <Notice key={note.id} takeFocus message={note.message}>
+        {note.link && (
+          <Button variant="quiet" to={note.link.to} onClick={closeNote}>
+            {note.link.words}
+          </Button>
+        )}
+        <Button variant="quiet" onClick={closeNote}>
+          Close
+        </Button>
+      </Notice>
+      {own}
+    </>
+  ) : (
+    own
+  );
   const isPhone = useMedia(ONE_COLUMN);
   const isNarrow = useMedia(NO_SIDEBAR);
   const { pathname } = useLocation();
@@ -62,6 +95,30 @@ export default function Workspace({
     `${pathname}/`.startsWith(`${toolPath(one)}/`),
   );
   const isPlain = tool ? pathname === `${toolPath(tool)}/guide` : !items;
+
+  // The item on the page, for "Your work" on the home page. Not a sample, and not the
+  // import, which has no title.
+  const ownTool = toolAt(pathname)?.id;
+  const isShown = ownTool && heading && (!isPhone || editorOpen);
+  const shown = isShown ? items?.props.selectedId : undefined;
+  const waiting = useRef(null);
+  useEffect(() => {
+    // One that was there for a moment, on the way to another or to the list, was not
+    // opened by anyone.
+    waiting.current = shown ? { tool: ownTool, item: shown } : null;
+    if (!shown) return undefined;
+    const timer = setTimeout(() => countOpened(waiting), OPENED_AFTER);
+    return () => clearTimeout(timer);
+  }, [ownTool, shown]);
+  // Who leaves sooner has opened it too.
+  useEffect(() => {
+    const leave = () => countOpened(waiting);
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  }, []);
 
   const sidebarRef = useRef(null);
   const itemsRef = useRef(null);

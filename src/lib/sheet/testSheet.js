@@ -70,3 +70,38 @@ export const notes = {
   ready: 'Ready',
   status: ({ lines }) => (lines.length > 0 ? 'Ready' : 'Add a line'),
 };
+
+// One whose main table is a code block in Markdown.
+export const recipes = {
+  key: 'recipes',
+  item: 'recipe',
+  items: 'recipes',
+  untitled: 'Untitled recipe',
+  column: 'recipe',
+  example: 'Soup',
+  main: 'steps',
+  fields: { cook: { name: 'cook', limit: 20 } },
+  tables: {
+    steps: {
+      item: 'step',
+      items: 'steps',
+      limit: 9,
+      code: {
+        language: 'cook',
+        toText: (steps) => steps.map(({ text }) => text).join('\n'),
+        toRows: (text) => text.split('\n').map((line) => ({ text: line })),
+      },
+      parts: {
+        text: { name: 'step', limit: 50 },
+        minutes: { name: 'minutes', limit: 3, isNumber: true, isWhole: true },
+      },
+    },
+  },
+  nothing: {
+    words: 'Nothing to cook yet.',
+    when: ({ steps, cook }) => steps.length === 0 && !cook,
+  },
+  worked: { isOnlyInCsv: true, fields: { long: () => 'very' } },
+  ready: 'Ready',
+  status: ({ steps }) => (steps.length > 0 ? 'Ready' : 'Add a step'),
+};

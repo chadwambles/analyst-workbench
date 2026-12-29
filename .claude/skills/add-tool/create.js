@@ -377,6 +377,11 @@ export default function Guide() {
   );
 }
 `,
+    [`${folder}/saved.js`]: `import { savedSheet } from '../../lib/sheet/saved.js';
+import { sheet } from './logic.js';
+
+export default savedSheet(sheet);
+`,
     [`${folder}/resources.js`]: `import guide from './guide.md?raw';
 // TO WRITE: make template.xlsx, and use this line in place of the empty address.
 // Inline, because Vercel gives a separate file its own name on download.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from './Button.jsx';
+import { useDropPlace } from './dropPlaces.js';
 import FileButton from './FileButton.jsx';
 import ResultBox from './ResultBox.jsx';
 import { inTurns } from '../lib/inTurns.js';
@@ -15,6 +16,7 @@ import { MOST_BYTES, PROBLEMS } from '../lib/readCsv.js';
 // yields how many rows were read, and returns { problem } or the result.
 // keep(name, result): puts it in the tool. onKept(isHere, name, result): after
 // that. isHere: the focus is still here, so it can go on to the next part.
+// dropWords: what is said over the box while a file is dragged over the page.
 // opened: what to say about a file that was opened before. children: more in the box.
 export default function OpenCsv({
   heading = 'The file',
@@ -25,6 +27,7 @@ export default function OpenCsv({
   onKept,
   sayFailed,
   opened,
+  dropWords = 'Drop it to open the file',
   children,
 }) {
   const [rows, setRows] = useState(null);
@@ -42,6 +45,13 @@ export default function OpenCsv({
       reading.current = null;
     };
   }, []);
+
+  useDropPlace({
+    words: dropWords,
+    take: read,
+    limit: MOST_BYTES,
+    box: boxRef,
+  });
 
   // The button that was pressed is gone, so the focus goes to the one instead.
   const isReading = rows !== null;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { load, save } from './storage.js';
+import { load, putBack, readText, save } from './storage.js';
 
 const TOOL = 'user-story-writer';
 const KEY = 'aw:user-story-writer:v1';
@@ -13,6 +13,7 @@ beforeEach(() => {
   storage = {
     getItem: (key) => (saved.has(key) ? saved.get(key) : null),
     setItem: (key, text) => saved.set(key, text),
+    removeItem: (key) => saved.delete(key),
   };
   vi.stubGlobal('localStorage', storage);
 });
@@ -149,5 +150,26 @@ describe('damaged work', () => {
     const result = save(TOOL, { n: 1 }, { replaceDamaged: true });
     expect(result).toEqual({ status: 'ok' });
     expect(load(TOOL).data).toEqual({ n: 1 });
+  });
+});
+
+describe('putting back what was there', () => {
+  test('the text comes back as it was, also none at all', () => {
+    expect(readText(TOOL)).toBe(null);
+    save(TOOL, { stories: [1] });
+    const text = readText(TOOL);
+    expect(text).toBe('{"stories":[1]}');
+    save(TOOL, { stories: [] });
+    expect(putBack(TOOL, text)).toBe(true);
+    expect(load(TOOL)).toEqual({ status: 'ok', data: { stories: [1] } });
+    expect(putBack(TOOL, null)).toBe(true);
+    expect(load(TOOL)).toEqual({ status: 'empty' });
+  });
+
+  test('says so when the browser does not allow it', () => {
+    blockStorage();
+    expect(readText(TOOL)).toBe(null);
+    expect(putBack(TOOL, 'x')).toBe(false);
+    expect(putBack(TOOL, null)).toBe(false);
   });
 });

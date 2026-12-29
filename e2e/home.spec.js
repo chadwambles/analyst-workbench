@@ -22,7 +22,7 @@ test('home page says what the site is and that work stays private', async ({
   ).toBeVisible();
   await expect(
     main.getByText(
-      `${NAMES.length} tools are ready to use, and ${SOON.length} is coming soon.`,
+      `${NAMES.length} tools are ready to use, and ${SOON.length} ${SOON.length === 1 ? 'is' : 'are'} coming soon.`,
     ),
   ).toBeVisible();
 });

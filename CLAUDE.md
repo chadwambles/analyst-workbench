@@ -35,9 +35,12 @@ src/
     App.jsx       Every route
     meta.js       Every page's title and description
     pages.js      The links to Guides and Templates
+    offline.js    Asks the browser to keep a copy of the site. The switch is in vite.config.js
+    page.js, NotLoaded.jsx   A page that is loaded when it is opened, and what shows when that fails
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
+    QueryBox.jsx, CodeLines.jsx     A field for a query with line numbers, and lines of a query to read
     Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
     NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
@@ -47,13 +50,18 @@ src/
     drawing.js, picture.js                        Diagrams, and saving one as a picture
     questionWords.js                              Leading words, for the interview planner and the survey checker
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
+    dropped.js                                    What a dragged file is, and what to say about it
     useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
-    findTools.js, cutText.js                      Finding a tool by its words, and cutting text to its limit
+    cutText.js                                    Cutting text to its limit
+    back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
+    sql/                                          Reading SQL: its pieces, its statements and its lines. For the query checker and the SQL translator
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the sidebar
     resources.js  The guides and templates listed on their pages
+    saved.js      Finds how each tool describes its saved work
+    needs.js      The words people use for what each tool does
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
@@ -68,6 +76,7 @@ src/
       sample.json     The invented samples. Sample.jsx opens the tool with them
       template.*      The blank template to download
       SKILL.md        What people copy or download for their own agent
+      saved.js        What it saves, for the backup of everything and "Your work"
       resources.js    The tool's guide and template, for the Guides and Templates pages
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
@@ -77,10 +86,13 @@ e2e/              One Playwright file per tool, and one for each shared part of 
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
+                  offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
+                  criteria.js finds the criteria in a spec, for the tests and the milestone report
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer, breaker, spec-tester and ui-designer agents, and the /add-tool skill
+.claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer and
+                  privacy-checker agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
 docs/             The picture in README.md, and mutation-tests.md
@@ -101,7 +113,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 
 - **Tools are independent.** A tool never imports from another tool's folder and never reads another tool's saved data. Shared code lives in `components/` or `lib/`.
 - **Import and agent instructions are shared.** The parts every tool uses live in `src/lib/` and `src/components/`: `import.js`, `zip.js`, `ImportPanel` and `AgentInstructions`. Only the tool's columns, its text format and its `SKILL.md` live in the tool's folder.
-- **Import only ever adds.** It never changes or replaces work already there. A tool imports only its own format. Import is not a way to pass work between tools.
+- **Import only ever adds.** It never changes or replaces work already there. A tool imports only its own format, with one exception: the timeline builder also reads one timeline exported from Chronos, and says what it left out. Import is not a way to pass work between tools.
 - **Nothing leaves the browser.** No fetch to outside hosts, no analytics, no remote fonts, no error reporting service. Fonts come from `@fontsource` packages.
 - **Storage goes through `lib/storage.js`.** Key format `aw:<tool-id>:v1`. Every read and write is wrapped so a failure shows a message and never loses what is on screen.
 - **Colors, fonts, radii and spacing come from tokens.** No raw hex values or pixel radii in components.
@@ -124,7 +136,8 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - Before stopping at the end of a milestone, run `npm run check` and the full browser test suite for the whole site. Take screenshots at 1280px and 390px and compare them with `DESIGN.md`. Go through the done checklist. Fix anything that fails and run it all again.
 - From milestone 14 on, once milestone 13 has made these:
   - For a new tool, `spec-tester` writes the tests first. Watch them fail, then write the code.
-  - After the last build step of a milestone, run `breaker`, then `reviewer`, each with a fresh context. `reviewer` still reads every step too.
+  - At the end of a milestone, after its last build step, run `breaker`, `first-timer`, `privacy-checker` and then `reviewer`, in that order and each with a fresh context. `first-timer` takes the place of the fresh reader. `reviewer` still reads every step too.
+  - `privacy-checker` runs only when something masks, exports a web page, makes a backup, works offline, links out or copies a prompt.
   - Run quick checks after each step, and the full run at the end. A milestone is finished when `npm run milestone` passes in this session. Paste its report in the final message.
 - Update `STATUS.md` in the last commit of every milestone. Keep it under 40 lines.
 - Then stop and give the product owner: the Vercel preview link, the number of tests passed and failed, any acceptance criterion without a test, a short list of things to test by hand, every choice made, and anything unfinished. Only report a test as passed if it ran in this session. Never merge to `main` until the product owner says so.

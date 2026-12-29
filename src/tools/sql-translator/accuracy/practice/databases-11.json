@@ -1,0 +1,856 @@
+[
+  {
+    "id": "pottery",
+    "seed": "CREATE TABLE designs (\n  design_id integer,\n  design_name text,\n  category text,\n  designer text,\n  price numeric,\n  launched_on date,\n  retired boolean,\n  PRIMARY KEY (design_id)\n);\nINSERT INTO designs VALUES\n  (1, 'Harbour Mug', 'mug', 'Wren Aldous', 18, '2022-03-01', FALSE),\n  (2, 'Speckled Mug', 'mug', 'Wren Aldous', 22, '2024-05-10', FALSE),\n  (3, 'Moss Bowl', 'bowl', 'Ilya Penrose', 35, '2023-01-15', FALSE),\n  (4, 'Tall Reed Vase', 'vase', 'Ilya Penrose', 80, '2025-09-01', FALSE),\n  (5, 'Squat Vase', 'vase', 'Dagny Thorsell', 60, '2021-11-20', TRUE),\n  (6, 'Supper Plate', 'plate', 'Dagny Thorsell', 28, '2022-08-08', FALSE),\n  (7, 'Side Plate', 'plate', 'Wren Aldous', 22, '2022-08-08', FALSE),\n  (8, 'Nesting Bowl', 'bowl', 'Dagny Thorsell', 40, '2026-02-02', FALSE),\n  (9, 'Espresso Mug', 'mug', 'Ilya Penrose', 14, '2026-10-05', FALSE),\n  (10, 'Ramen Bowl', 'bowl', NULL, 42, '2025-12-31', FALSE),\n  (11, 'Bud Vase', 'vase', 'Wren Aldous', 25, '2020-06-06', TRUE),\n  (12, 'Fish Platter', 'plate', 'Ilya Penrose', NULL, '2026-11-10', FALSE),\n  (13, 'Travel Mug', 'mug', 'Wren Aldous', 20, '2026-08-01', FALSE),\n  (14, 'Salad Bowl', 'bowl', 'Ilya Penrose', 48, '2026-07-31', TRUE);\nCREATE TABLE batches (\n  batch_id integer,\n  design_id integer REFERENCES designs,\n  fired_on date,\n  made integer,\n  broken integer,\n  kiln text,\n  PRIMARY KEY (batch_id)\n);\nINSERT INTO batches VALUES\n  (1, 1, '2025-10-10', 23, 0, 'big'),\n  (2, 4, '2025-11-28', 11, 1, 'small'),\n  (3, 2, '2025-12-31', 23, 3, 'big'),\n  (4, 7, '2026-01-01', 38, 1, 'big'),\n  (5, 8, '2026-02-10', 26, 2, 'small'),\n  (6, 2, '2026-03-15', 27, 2, 'big'),\n  (7, 1, '2026-04-20', 18, 0, 'big'),\n  (8, 2, '2026-05-18', 19, 0, 'small'),\n  (9, 6, '2026-06-22', 40, NULL, 'big'),\n  (10, 6, '2026-07-06', 27, 5, 'big'),\n  (11, 13, '2026-08-03', 38, 2, 'small'),\n  (12, 8, '2026-08-24', 12, 0, 'big'),\n  (13, 6, '2026-09-07', 38, 2, 'big'),\n  (14, 1, '2026-09-28', 15, 3, 'small'),\n  (15, 10, '2026-09-30', 32, 3, 'big'),\n  (16, 4, '2026-10-01', 11, 0, 'big'),\n  (17, 8, '2026-10-07', 31, 1, 'small'),\n  (18, 8, '2026-10-15', 17, 0, 'big'),\n  (19, 1, '2026-10-22', 37, 5, 'small'),\n  (20, 1, '2026-10-31', 22, 1, 'small'),\n  (21, 9, '2026-11-01', 37, 0, 'big'),\n  (22, 3, '2026-11-05', 13, 3, 'big'),\n  (23, 4, '2026-11-12', 25, 5, 'small'),\n  (24, 3, '2026-11-17', 31, 5, 'big');\nCREATE TABLE buyers (\n  buyer_id integer,\n  buyer_name text,\n  city text,\n  buyer_type text,\n  email text,\n  PRIMARY KEY (buyer_id)\n);\nINSERT INTO buyers VALUES\n  (1, 'Cafe Tolland', 'Stavering', 'restaurant', 'cafe@example.com'),\n  (2, 'Marsh and Daughters', 'Stavering', 'shop', 'marsh@example.com'),\n  (3, 'Petra Halloway', 'Dunmere', 'private', 'petra@example.com'),\n  (4, 'The Copper Ladle', 'Dunmere', 'restaurant', NULL),\n  (5, 'Osric Vane', 'Stavering', 'private', 'osric@example.com'),\n  (6, 'Bistro Lune', 'Eastwick Bay', 'restaurant', 'lune@example.com'),\n  (7, 'Gift Corner', 'Eastwick Bay', 'shop', 'corner@example.com'),\n  (8, 'Tamsin Okoro', 'Dunmere', 'private', NULL),\n  (9, 'Noodle House Ren', 'Stavering', 'restaurant', 'ren@example.com'),\n  (10, 'Fennimore Home', 'Stavering', NULL, 'home@example.com'),\n  (11, 'Lucan Birch', 'Pellow', 'private', 'lucan@example.com'),\n  (12, 'Petra Halloway', 'Pellow', 'private', 'petra2@example.com'),\n  (13, 'Old Mill Interiors', 'Pellow', 'shop', 'mill@example.com');\nCREATE TABLE sales (\n  sale_id integer,\n  buyer_id integer REFERENCES buyers,\n  sold_on date,\n  channel text,\n  shipping numeric,\n  PRIMARY KEY (sale_id)\n);\nINSERT INTO sales VALUES\n  (1, 2, '2025-09-14', 'fair', NULL),\n  (2, 1, '2025-10-02', 'studio', 0),\n  (3, 7, '2025-11-18', 'online', 14),\n  (4, 3, '2025-12-31', 'online', 9.5),\n  (5, 3, '2026-01-01', 'online', 8),\n  (6, 1, '2026-01-22', 'online', 12),\n  (7, 5, '2026-02-14', 'fair', NULL),\n  (8, 2, '2026-03-09', 'studio', 0),\n  (9, 8, '2026-04-18', 'fair', NULL),\n  (10, 4, '2026-04-30', 'studio', 0),\n  (11, 11, '2026-05-31', 'online', 7.5),\n  (12, 6, '2026-06-01', 'online', 16),\n  (13, 7, '2026-06-20', 'fair', NULL),\n  (14, 1, '2026-06-30', 'online', 12),\n  (15, 2, '2026-07-01', 'studio', 5),\n  (16, 5, '2026-07-12', 'online', 8),\n  (17, 6, '2026-07-25', 'online', 18),\n  (18, 3, '2026-08-05', 'fair', NULL),\n  (19, 1, '2026-08-15', 'studio', 0),\n  (20, 7, '2026-08-29', 'online', 14),\n  (21, 4, '2026-09-03', 'studio', 6),\n  (22, 2, '2026-09-12', 'fair', NULL),\n  (23, 8, '2026-09-13', 'fair', NULL),\n  (24, 10, '2026-09-21', 'online', 11),\n  (25, 5, '2026-09-30', 'online', 8),\n  (26, 1, '2026-10-01', 'online', 12),\n  (27, 6, '2026-10-04', 'studio', 0),\n  (28, 3, '2026-10-11', 'online', 9),\n  (29, 2, '2026-10-19', 'online', 15),\n  (30, 9, '2026-10-24', 'online', 10),\n  (31, 7, '2026-10-31', 'online', 14),\n  (32, 4, '2026-11-01', 'studio', 0),\n  (33, 5, '2026-11-08', 'online', 8),\n  (34, 10, '2026-11-09', 'studio', 0),\n  (35, 3, '2026-11-12', 'online', 9),\n  (36, 6, '2026-11-15', 'online', 17),\n  (37, 1, '2026-11-16', 'studio', 0),\n  (38, 9, '2026-11-18', 'online', 10);\nCREATE TABLE sale_lines (\n  sale_id integer REFERENCES sales,\n  line_no integer,\n  design_id integer REFERENCES designs,\n  qty integer,\n  line_total numeric,\n  PRIMARY KEY (sale_id, line_no)\n);\nINSERT INTO sale_lines VALUES\n  (1, 1, 3, 5, 175),\n  (1, 2, 5, 7, 420),\n  (2, 1, 11, 2, 45),\n  (3, 1, 1, 4, 64.8),\n  (3, 2, 1, 6, 108),\n  (3, 3, 6, 1, 28),\n  (4, 1, 2, 8, 158.4),\n  (4, 2, 2, 1, 22),\n  (5, 1, 7, 7, 154),\n  (5, 2, 1, 3, 48.6),\n  (6, 1, 4, 3, 240),\n  (6, 2, 4, 7, 560),\n  (7, 1, 5, 5, 300),\n  (8, 1, 8, 5, 200),\n  (9, 1, 6, 4, 112),\n  (9, 2, 6, 1, 28),\n  (10, 1, 5, 3, 180),\n  (10, 2, 5, 7, 420),\n  (11, 1, 8, 5, 200),\n  (12, 1, 3, 4, 140),\n  (12, 2, 7, 2, 39.6),\n  (12, 3, 1, 3, 54),\n  (13, 1, 4, 3, 240),\n  (13, 2, 4, 3, 240),\n  (14, 1, 6, 1, 28),\n  (15, 1, 5, 2, 120),\n  (15, 2, 5, 2, 120),\n  (16, 1, 4, 1, 80),\n  (16, 2, 4, 8, 640),\n  (17, 1, 6, 8, 224),\n  (17, 2, 3, 2, 70),\n  (18, 1, 8, 5, 200),\n  (19, 1, 6, 8, 224),\n  (19, 2, 11, 4, 100),\n  (20, 1, 11, 7, 157.5),\n  (20, 2, 11, 3, 67.5),\n  (21, 1, 7, 7, 154),\n  (22, 1, 3, 2, 70),\n  (22, 2, 13, 8, 160),\n  (23, 1, 2, 7, 154),\n  (23, 2, 2, 6, 118.8),\n  (24, 1, 4, 3, 240),\n  (24, 2, 6, 8, 224),\n  (24, 3, 1, 5, 90),\n  (25, 1, 7, 7, 154),\n  (26, 1, 11, 4, 100),\n  (27, 1, 8, 2, 80),\n  (27, 2, 8, 1, 40),\n  (27, 3, 8, 7, 280),\n  (28, 1, 1, 4, 72),\n  (28, 2, 3, 2, 63),\n  (29, 1, 7, 3, 66),\n  (29, 2, 7, 7, 138.6),\n  (30, 1, 2, 3, 59.4),\n  (30, 2, 5, 6, 324),\n  (30, 3, 2, 1, 19.8),\n  (31, 1, 1, 8, 144),\n  (31, 2, 1, 2, 36),\n  (32, 1, 6, 8, 224),\n  (32, 2, 2, 3, 66),\n  (33, 1, 6, 1, 28),\n  (33, 2, 1, 1, 18),\n  (35, 1, 3, 6, 210),\n  (36, 1, 6, 7, 196),\n  (36, 2, 6, 6, 168),\n  (36, 3, 9, 8, 112),\n  (37, 1, 11, 3, 75),\n  (37, 2, 11, 8, 200),\n  (38, 1, 7, 1, 22),\n  (38, 2, 7, 5, 99),\n  (38, 3, 1, 7, 126);\n",
+    "tables": [
+      {
+        "name": "designs",
+        "row": "one design that we make in series",
+        "also": "product, item"
+      },
+      {
+        "name": "batches",
+        "row": "one kiln load of one design",
+        "also": "kiln load, firing"
+      },
+      {
+        "name": "buyers",
+        "row": "one person or company that bought from us or asked for the price list",
+        "also": "customer, client"
+      },
+      {
+        "name": "sales",
+        "row": "one sale to one buyer, with one or more lines",
+        "also": "order, purchase"
+      },
+      {
+        "name": "sale_lines",
+        "row": "one design in one sale",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "designs",
+        "name": "design_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "designs",
+        "name": "design_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, product name",
+        "values": ""
+      },
+      {
+        "table": "designs",
+        "name": "category",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "type, kind",
+        "values": "mug, bowl, vase, plate"
+      },
+      {
+        "table": "designs",
+        "name": "designer",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "designed by",
+        "values": ""
+      },
+      {
+        "table": "designs",
+        "name": "price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "list price, cost, costs",
+        "values": ""
+      },
+      {
+        "table": "designs",
+        "name": "launched_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "launched, introduced",
+        "values": ""
+      },
+      {
+        "table": "designs",
+        "name": "retired",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "discontinued",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "batch_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "design_id",
+        "type": "number",
+        "key": false,
+        "to": "designs",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "fired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "fired",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "made",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "pieces made, produced",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "broken",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "breakage, broken pieces",
+        "values": ""
+      },
+      {
+        "table": "batches",
+        "name": "kiln",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "oven",
+        "values": "big, small"
+      },
+      {
+        "table": "buyers",
+        "name": "buyer_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "buyers",
+        "name": "buyer_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "buyers",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "from, town",
+        "values": "Stavering, Dunmere, Eastwick Bay, Pellow"
+      },
+      {
+        "table": "buyers",
+        "name": "buyer_type",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of buyer",
+        "values": "shop, private, restaurant"
+      },
+      {
+        "table": "buyers",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "email address, mail",
+        "values": ""
+      },
+      {
+        "table": "sales",
+        "name": "sale_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "sale number",
+        "values": ""
+      },
+      {
+        "table": "sales",
+        "name": "buyer_id",
+        "type": "number",
+        "key": false,
+        "to": "buyers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sales",
+        "name": "sold_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "sold, sale date, bought, ordered",
+        "values": ""
+      },
+      {
+        "table": "sales",
+        "name": "channel",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "sold through",
+        "values": "fair, online, studio"
+      },
+      {
+        "table": "sales",
+        "name": "shipping",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "shipping cost, postage",
+        "values": ""
+      },
+      {
+        "table": "sale_lines",
+        "name": "sale_id",
+        "type": "number",
+        "key": true,
+        "to": "sales",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sale_lines",
+        "name": "line_no",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sale_lines",
+        "name": "design_id",
+        "type": "number",
+        "key": false,
+        "to": "designs",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sale_lines",
+        "name": "qty",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "quantity, pieces, pieces sold",
+        "values": ""
+      },
+      {
+        "table": "sale_lines",
+        "name": "line_total",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "revenue, turnover",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "boat_trips",
+    "seed": "CREATE TABLE boats (\n  boat_id integer,\n  boat_name text,\n  harbor text,\n  seats integer,\n  built_year integer,\n  in_service boolean,\n  PRIMARY KEY (boat_id)\n);\nINSERT INTO boats VALUES\n  (1, 'Grey Heron', 'Kelpmouth', 24, 2004, TRUE),\n  (2, 'Little Tern', 'Kelpmouth', 12, 2016, TRUE),\n  (3, 'Storm Petrel', 'Skarvik', 36, 2010, TRUE),\n  (4, 'Sandpiper', 'Skarvik', 20, 1998, TRUE),\n  (5, 'Old Gannet', 'Port Ellery', 30, 1987, FALSE),\n  (6, 'Kittiwake', 'Port Ellery', 36, 2021, TRUE),\n  (7, 'Dunlin', 'Port Ellery', 8, NULL, FALSE),\n  (8, 'Black Guillemot', 'Kelpmouth', 21, 2009, TRUE);\nCREATE TABLE guides (\n  guide_id integer,\n  guide_name text,\n  home_town text,\n  hired_on date,\n  day_rate numeric,\n  german boolean,\n  PRIMARY KEY (guide_id)\n);\nINSERT INTO guides VALUES\n  (1, 'Solveig Marn', 'Skarvik', '2019-04-01', 180, TRUE),\n  (2, 'Jory Tresk', 'Kelpmouth', '2022-05-16', 150, FALSE),\n  (3, 'Anneke Bohl', 'Port Ellery', '2022-12-31', 165, TRUE),\n  (4, 'Callum Reeve', 'Kelpmouth', '2023-01-01', 140, FALSE),\n  (5, 'Isolde Farr', 'Skarvik', '2024-06-10', 155, TRUE),\n  (6, 'Perrin Lowe', 'Port Ellery', '2025-03-03', 148, TRUE),\n  (7, 'Mina Stroud', 'Skarvik', '2026-10-12', NULL, FALSE);\nCREATE TABLE trips (\n  trip_id integer,\n  boat_id integer REFERENCES boats,\n  guide_id integer REFERENCES guides,\n  departs_at timestamp,\n  route text,\n  ticket_price numeric,\n  status text,\n  PRIMARY KEY (trip_id)\n);\nINSERT INTO trips VALUES\n  (1, 1, 1, '2025-08-10 10:00:00', 'island', 40, 'sailed'),\n  (2, 3, 2, '2025-09-21 18:30:00', 'sunset', 45, 'sailed'),\n  (3, 4, 1, '2025-12-31 13:00:00', 'whale', 70, 'called off'),\n  (4, 3, 3, '2026-01-01 12:00:00', 'whale', 70, 'called off'),\n  (5, 1, 2, '2026-03-28 09:00:00', 'island', 40, 'sailed'),\n  (6, 2, 4, '2026-04-19 10:00:00', 'wreck', 55, 'sailed'),\n  (7, 4, 3, '2026-05-02 18:00:00', 'sunset', 45, 'sailed'),\n  (8, 3, 1, '2026-05-23 09:30:00', 'whale', 75, 'sailed'),\n  (9, 8, 5, '2026-06-06 10:00:00', 'island', 42, 'sailed'),\n  (10, 6, 2, '2026-06-20 19:00:00', 'sunset', 48, 'sailed'),\n  (11, 3, 1, '2026-07-04 09:00:00', 'whale', 75, 'sailed'),\n  (12, 2, 4, '2026-07-11 10:00:00', 'wreck', 60, 'sailed'),\n  (13, 1, NULL, '2026-07-25 18:45:00', 'sunset', 48, 'called off'),\n  (14, 6, 3, '2026-08-08 09:00:00', 'whale', 78, 'sailed'),\n  (15, 4, 5, '2026-08-15 10:30:00', 'island', 42, 'sailed'),\n  (16, 8, 2, '2026-08-29 19:00:00', 'sunset', 48, 'sailed'),\n  (17, 2, 4, '2026-09-05 10:00:00', 'wreck', 60, 'sailed'),\n  (18, 3, 5, '2026-09-12 18:30:00', 'sunset', 50, 'sailed'),\n  (19, 6, 1, '2026-09-19 09:00:00', 'whale', 78, 'called off'),\n  (20, 1, 2, '2026-09-30 23:30:00', 'sunset', 50, 'sailed'),\n  (21, 1, 2, '2026-10-01 00:15:00', 'sunset', 50, 'sailed'),\n  (22, 2, 4, '2026-10-10 10:00:00', 'wreck', 61, 'sailed'),\n  (23, 3, 3, '2026-10-17 09:00:00', 'whale', 80, 'sailed'),\n  (24, 4, 5, '2026-10-24 10:00:00', 'island', 44, NULL),\n  (25, 3, 1, '2026-10-31 17:00:00', 'sunset', 50, 'called off'),\n  (26, 3, 3, '2026-11-07 10:00:00', 'island', 44, 'sailed'),\n  (27, 6, 1, '2026-11-14 09:00:00', 'whale', 80, 'sailed'),\n  (28, 4, 5, '2026-11-18 14:00:00', 'island', 44, 'planned'),\n  (29, 1, 2, '2026-11-19 09:00:00', 'island', 44, 'planned'),\n  (30, 3, NULL, '2026-11-19 11:00:00', 'whale', 80, 'planned'),\n  (31, 2, 4, '2026-11-19 15:00:00', 'wreck', 61, 'planned'),\n  (32, 2, 4, '2026-11-20 10:00:00', 'wreck', 61, 'planned'),\n  (33, 6, NULL, '2026-11-22 23:00:00', 'sunset', 50, 'planned'),\n  (34, 6, 1, '2026-11-23 00:30:00', 'sunset', 50, 'planned'),\n  (35, 3, 5, '2026-11-26 09:00:00', 'whale', 80, 'planned'),\n  (36, 1, 2, '2026-11-29 16:00:00', 'sunset', 45, 'planned'),\n  (37, 4, NULL, '2026-11-30 10:00:00', 'island', 44, 'planned'),\n  (38, 6, 1, '2026-12-12 09:00:00', 'whale', 85, 'planned');\nCREATE TABLE bookings (\n  booking_id integer,\n  trip_id integer REFERENCES trips,\n  guest_name text,\n  booked_on date,\n  people integer,\n  channel text,\n  amount numeric,\n  paid boolean,\n  cancelled_on date,\n  PRIMARY KEY (booking_id)\n);\nINSERT INTO bookings VALUES\n  (1, 1, 'Cosimo Hale', '2025-07-01', 6, 'phone', 240, TRUE, NULL),\n  (2, 1, 'Delphine Oort', '2025-07-14', 2, 'phone', 80, TRUE, NULL),\n  (3, 1, 'Aldric Moss', '2025-07-15', 5, 'agency', 200, TRUE, NULL),\n  (4, 1, 'Bettina Crane', '2025-07-19', 5, 'website', 200, TRUE, NULL),\n  (5, 2, 'Henrik Vole', '2025-08-25', 2, 'agency', 90, TRUE, '2025-08-26'),\n  (6, 2, 'Greta Holm', '2025-08-27', 4, 'website', 180, TRUE, '2025-08-31'),\n  (7, 2, 'Edda Lark', '2025-08-31', 2, 'website', 90, TRUE, NULL),\n  (8, 2, 'Fabian Quist', '2025-09-06', 5, 'website', 225, TRUE, NULL),\n  (9, 3, 'Klara Dune', '2025-11-22', 4, 'website', 280, TRUE, '2025-11-28'),\n  (10, 3, 'Imke Sorrel', '2025-11-25', 6, 'website', 420, TRUE, NULL),\n  (11, 4, 'Maeve Stroud', '2025-12-09', 1, 'website', 70, TRUE, '2025-12-10'),\n  (12, 3, 'Jasper Nye', '2025-12-18', 4, 'website', 280, TRUE, '2025-12-18'),\n  (13, 3, 'Ludo Finch', '2025-12-25', 4, 'agency', 280, TRUE, '2025-12-31'),\n  (14, 6, 'Pascal Reed', '2026-03-16', 2, 'agency', 110, FALSE, NULL),\n  (15, 7, 'Nils Tarn', '2026-03-31', 1, 'agency', 45, TRUE, NULL),\n  (16, 7, 'Jasper Nye', '2026-04-01', 4, 'phone', 180, TRUE, NULL),\n  (17, 6, 'Nils Tarn', '2026-04-14', 3, 'website', 165, TRUE, '2026-04-23'),\n  (18, 6, 'Orla Beck', '2026-04-14', 6, 'website', 330, TRUE, NULL),\n  (19, 8, 'Jasper Nye', '2026-04-17', 4, 'website', 300, TRUE, NULL),\n  (20, 7, 'Jasper Nye', '2026-04-25', 2, 'website', 90, TRUE, NULL),\n  (21, 9, 'Maeve Stroud', '2026-05-11', 5, 'phone', 210, TRUE, NULL),\n  (22, 10, 'Imke Sorrel', '2026-05-14', 5, 'phone', 240, TRUE, NULL),\n  (23, 9, 'Klara Dune', '2026-05-20', 2, 'agency', 84, TRUE, '2026-05-22'),\n  (24, 10, 'Cosimo Hale', '2026-05-21', 1, 'phone', 48, FALSE, '2026-05-26'),\n  (25, 9, 'Aldric Moss', '2026-05-24', 1, 'website', 42, TRUE, NULL),\n  (26, 11, 'Fabian Quist', '2026-06-04', 1, 'website', 75, FALSE, '2026-06-04'),\n  (27, 9, 'Fabian Quist', '2026-06-05', 2, 'phone', 84, FALSE, NULL),\n  (28, 11, 'Nils Tarn', '2026-06-18', 2, 'website', 150, TRUE, NULL),\n  (29, 11, 'Henrik Vole', '2026-06-21', 6, 'phone', 450, TRUE, NULL),\n  (30, 11, 'Fabian Quist', '2026-06-22', 6, 'phone', 450, TRUE, NULL),\n  (31, 13, 'Aldric Moss', '2026-07-02', 1, 'phone', 48, TRUE, '2026-07-05'),\n  (32, 13, 'Ludo Finch', '2026-07-07', 1, 'agency', 48, TRUE, '2026-07-09'),\n  (33, 14, 'Greta Holm', '2026-07-09', 6, 'website', 468, FALSE, NULL),\n  (34, 13, 'Imke Sorrel', '2026-07-18', 2, 'phone', 96, TRUE, '2026-07-25'),\n  (35, 15, 'Imke Sorrel', '2026-07-19', 2, 'agency', 84, TRUE, NULL),\n  (36, 13, 'Fabian Quist', '2026-07-23', 6, 'website', 288, TRUE, NULL),\n  (37, 14, 'Cosimo Hale', '2026-07-23', 3, 'website', 234, TRUE, NULL),\n  (38, 15, 'Jasper Nye', '2026-08-08', 5, 'website', 210, TRUE, NULL),\n  (39, 16, 'Ludo Finch', '2026-08-08', 3, 'phone', 144, FALSE, NULL),\n  (40, 17, 'Klara Dune', '2026-08-09', 2, 'agency', 120, TRUE, NULL),\n  (41, 17, 'Aldric Moss', '2026-08-11', 3, 'website', 180, FALSE, '2026-08-12'),\n  (42, 17, 'Aldric Moss', '2026-08-20', 4, 'agency', 240, TRUE, NULL),\n  (43, 18, 'Edda Lark', '2026-08-20', 2, 'website', 100, TRUE, '2026-08-20'),\n  (44, 19, 'Ludo Finch', '2026-08-28', 3, 'website', 234, TRUE, NULL),\n  (45, 21, 'Jasper Nye', '2026-08-31', 3, 'phone', 150, TRUE, NULL),\n  (46, 19, 'Nils Tarn', '2026-09-02', 5, 'agency', 390, TRUE, '2026-09-09'),\n  (47, 18, 'Bettina Crane', '2026-09-05', 1, 'website', 50, TRUE, NULL),\n  (48, 20, 'Aldric Moss', '2026-09-09', 3, 'website', 150, TRUE, NULL),\n  (49, 23, 'Imke Sorrel', '2026-09-10', 4, 'phone', 320, TRUE, NULL),\n  (50, 22, 'Aldric Moss', '2026-09-13', 3, 'website', 183, TRUE, NULL),\n  (51, 19, 'Ludo Finch', '2026-09-16', 1, 'agency', 78, TRUE, NULL),\n  (52, 25, 'Ludo Finch', '2026-09-22', 2, 'phone', 100, FALSE, '2026-09-30'),\n  (53, 22, 'Cosimo Hale', '2026-09-24', 5, 'phone', 305, TRUE, NULL),\n  (54, 23, 'Aldric Moss', '2026-09-26', 4, 'agency', 320, FALSE, '2026-10-04'),\n  (55, 21, 'Edda Lark', '2026-09-28', 5, 'website', 250, TRUE, NULL),\n  (56, 26, 'Klara Dune', '2026-09-28', 2, 'phone', 88, FALSE, '2026-10-01'),\n  (57, 23, 'Greta Holm', '2026-10-01', 5, 'website', 400, TRUE, NULL),\n  (58, 22, 'Fabian Quist', '2026-10-02', 4, 'phone', 244, TRUE, NULL),\n  (59, 26, 'Jasper Nye', '2026-10-06', 2, 'website', 88, TRUE, '2026-10-14'),\n  (60, 26, 'Jasper Nye', '2026-10-12', 1, 'website', 44, TRUE, NULL),\n  (61, 28, 'Edda Lark', '2026-10-12', 2, 'agency', 88, FALSE, NULL),\n  (62, 29, 'Ludo Finch', '2026-10-12', 5, 'agency', 220, TRUE, NULL),\n  (63, 25, 'Maeve Stroud', '2026-10-13', 6, 'agency', 300, TRUE, NULL),\n  (64, 27, 'Edda Lark', '2026-10-13', 1, 'website', 80, FALSE, '2026-10-13'),\n  (65, 30, 'Imke Sorrel', '2026-10-14', 3, 'phone', 240, TRUE, NULL),\n  (66, 27, 'Greta Holm', '2026-10-14', 2, 'agency', 160, TRUE, '2026-10-31'),\n  (67, 34, 'Imke Sorrel', '2026-10-15', 1, 'phone', 50, FALSE, NULL),\n  (68, 31, 'Orla Beck', '2026-10-15', 3, 'agency', 183, FALSE, NULL),\n  (69, 27, 'Imke Sorrel', '2026-10-18', 5, 'agency', 400, TRUE, NULL),\n  (70, 35, 'Greta Holm', '2026-10-20', 5, 'website', 400, TRUE, NULL),\n  (71, 26, 'Edda Lark', '2026-10-25', 6, 'website', 264, TRUE, NULL),\n  (72, 34, 'Fabian Quist', '2026-10-25', 4, 'website', 200, TRUE, NULL),\n  (73, 38, 'Ludo Finch', '2026-10-25', 2, 'phone', 170, TRUE, NULL),\n  (74, 26, 'Jasper Nye', '2026-10-29', 3, 'website', 132, FALSE, NULL),\n  (75, 30, 'Ludo Finch', '2026-10-29', 5, 'phone', 400, TRUE, NULL),\n  (76, 35, 'Klara Dune', '2026-10-29', 3, 'phone', 240, FALSE, '2026-11-05'),\n  (77, 34, 'Klara Dune', '2026-10-30', 2, 'agency', 100, TRUE, NULL),\n  (78, 34, 'Imke Sorrel', '2026-10-30', 4, 'phone', 200, FALSE, '2026-11-01'),\n  (79, 31, 'Aldric Moss', '2026-11-02', 3, 'agency', 183, TRUE, NULL),\n  (80, 38, 'Greta Holm', '2026-11-02', 5, 'website', 425, TRUE, NULL),\n  (81, 34, 'Cosimo Hale', '2026-11-04', 4, 'phone', 200, TRUE, NULL),\n  (82, 29, 'Aldric Moss', '2026-11-07', 5, 'agency', 220, FALSE, NULL),\n  (83, 36, 'Klara Dune', '2026-11-07', 3, 'agency', 135, TRUE, NULL),\n  (84, 38, 'Bettina Crane', '2026-11-07', 4, 'agency', 340, TRUE, NULL),\n  (85, 38, 'Maeve Stroud', '2026-11-08', 2, 'website', 170, TRUE, NULL),\n  (86, 32, 'Klara Dune', '2026-11-11', 6, 'website', 366, TRUE, NULL),\n  (87, 35, 'Delphine Oort', '2026-11-12', 5, 'agency', 400, TRUE, NULL),\n  (88, 29, 'Henrik Vole', '2026-11-15', 3, 'website', 132, TRUE, NULL),\n  (89, 30, 'Maeve Stroud', '2026-11-15', 2, 'website', 160, TRUE, NULL),\n  (90, 31, 'Cosimo Hale', '2026-11-15', 2, 'website', 122, FALSE, '2026-11-18'),\n  (91, 35, 'Nils Tarn', '2026-11-16', 1, 'website', 80, TRUE, NULL),\n  (92, 29, 'Rosa Thicket', '2026-11-17', 2, 'phone', 88, FALSE, NULL),\n  (93, 30, 'Edda Lark', '2026-11-17', 4, 'website', 320, TRUE, NULL),\n  (94, 28, 'Quentin Ash', '2026-11-18', 2, 'phone', 88, TRUE, NULL);\n",
+    "tables": [
+      {
+        "name": "boats",
+        "row": "one boat",
+        "also": "ship, vessel"
+      },
+      {
+        "name": "guides",
+        "row": "one guide who works on board",
+        "also": "skipper, tour guide"
+      },
+      {
+        "name": "trips",
+        "row": "one departure of one boat",
+        "also": "tour, departure"
+      },
+      {
+        "name": "bookings",
+        "row": "one booking by one guest for one trip",
+        "also": "reservation"
+      }
+    ],
+    "columns": [
+      {
+        "table": "boats",
+        "name": "boat_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "boats",
+        "name": "boat_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "boats",
+        "name": "harbor",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "port, based in, home port",
+        "values": "Kelpmouth, Skarvik, Port Ellery"
+      },
+      {
+        "table": "boats",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "places, capacity",
+        "values": ""
+      },
+      {
+        "table": "boats",
+        "name": "built_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "built, year built",
+        "values": ""
+      },
+      {
+        "table": "boats",
+        "name": "in_service",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "in use",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "guide_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "guide_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "home_town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "hired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "hired, started",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "day_rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rate, pay per day",
+        "values": ""
+      },
+      {
+        "table": "guides",
+        "name": "german",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "speaks German, German speaking",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "trip_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "trip number",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "boat_id",
+        "type": "number",
+        "key": false,
+        "to": "boats",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "guide_id",
+        "type": "number",
+        "key": false,
+        "to": "guides",
+        "also": "led by, led",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "departs_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "departs, leaves, leaving, departure time",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "route",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of trip",
+        "values": "island, wreck, sunset, whale"
+      },
+      {
+        "table": "trips",
+        "name": "ticket_price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "price, ticket",
+        "values": ""
+      },
+      {
+        "table": "trips",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "planned, sailed, called off"
+      },
+      {
+        "table": "bookings",
+        "name": "booking_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "trip_id",
+        "type": "number",
+        "key": false,
+        "to": "trips",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "guest_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "guest, name",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "booked_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "booked, made",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "people",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "persons, party size",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "channel",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "booked through",
+        "values": "website, phone, agency"
+      },
+      {
+        "table": "bookings",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "booking amount, booking value",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "paid",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "cancelled_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "cancelled",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "translations",
+    "seed": "CREATE TABLE client (\n  client_id integer,\n  nm text,\n  sector text,\n  country text,\n  since_dt date,\n  PRIMARY KEY (client_id)\n);\nINSERT INTO client VALUES\n  (1, 'Brackenfell Pharma', 'medical', 'Denmark', '2021-02-01'),\n  (2, 'Oxbow Legal', 'legal', 'Austria', '2023-12-31'),\n  (3, 'Tidewater Turbines', 'technical', 'Denmark', '2022-07-15'),\n  (4, 'Lindqvist and Shaw', 'legal', 'Poland', '2024-01-01'),\n  (5, 'Peppergrass Foods', 'marketing', 'Spain', '2024-08-20'),\n  (6, 'Halcyon Clinics', 'medical', 'Austria', '2025-04-11'),\n  (7, 'Verity Notaries', 'legal', 'Spain', '2025-10-30'),\n  (8, 'Mossgate Machines', 'technical', NULL, '2023-03-08'),\n  (9, 'Fable Street Books', 'marketing', 'Denmark', '2026-01-19'),\n  (10, 'Copperline Tools', 'technical', 'Poland', '2026-11-02'),\n  (11, 'Arden Dental', 'medical', 'Poland', '2024-11-05');\nCREATE TABLE transl (\n  transl_id integer,\n  nm text,\n  city text,\n  native text,\n  rate numeric,\n  staff boolean,\n  PRIMARY KEY (transl_id)\n);\nINSERT INTO transl VALUES\n  (1, 'Maro Quillfeather', 'Tarnholm', 'German', 0.14, TRUE),\n  (2, 'Saskia Dovemark', 'Tarnholm', 'Dutch', 0.12, TRUE),\n  (3, 'Bastian Kroll', 'Velden Quay', 'German', 0.11, FALSE),\n  (4, 'Lena Wojtasik', 'Osterby', 'Polish', 0.09, FALSE),\n  (5, 'Rafael Montero Pine', 'Osterby', 'Spanish', 0.1, TRUE),\n  (6, 'Hester Vandeloo', 'Velden Quay', 'Dutch', 0.13, FALSE),\n  (7, 'Emlyn Carrow', 'Tarnholm', 'English', 0.15, TRUE),\n  (8, 'Zofia Hawthorn', 'Osterby', 'Polish', NULL, FALSE),\n  (9, 'Tobin Marsh', 'Velden Quay', 'English', 0.11, TRUE);\nCREATE TABLE job (\n  job_id integer,\n  client_id integer REFERENCES client,\n  transl_id integer REFERENCES transl,\n  rev_id integer REFERENCES transl,\n  ttl text,\n  src text,\n  tgt text,\n  wc integer,\n  fee numeric,\n  in_dt date,\n  due_dt date,\n  done_dt date,\n  rush boolean,\n  PRIMARY KEY (job_id)\n);\nINSERT INTO job VALUES\n  (1, 1, 2, 1, 'Device manual', 'English', 'Dutch', 4800, 768, '2025-08-12', '2025-09-04', '2025-09-04', FALSE),\n  (2, 2, 4, 6, 'Terms of sale', 'English', 'Polish', 1000, 180, '2025-09-30', '2025-10-13', '2025-10-12', TRUE),\n  (3, 3, 2, 7, 'Spare parts list', 'English', 'Dutch', 5800, 1044, '2025-10-20', '2025-10-31', '2025-10-29', FALSE),\n  (4, 4, 3, 1, 'Lease contract', 'English', 'German', 1200, 168, '2025-11-11', '2025-11-19', '2025-11-18', TRUE),\n  (5, 5, 7, 1, 'Press release', 'Dutch', 'English', 5300, 742, '2025-12-03', '2025-12-08', '2025-12-07', FALSE),\n  (6, 6, 9, 6, 'Device manual', 'German', 'English', 4100, 656, '2026-01-08', '2026-01-24', '2026-01-26', FALSE),\n  (7, 8, 9, 7, 'Spare parts list', 'Dutch', 'English', 4000, 640, '2026-01-27', '2026-02-16', '2026-02-18', FALSE),\n  (8, 7, 5, NULL, 'Court filing', 'English', 'Spanish', 900, 260, '2026-02-02', '2026-02-06', '2026-02-06', TRUE),\n  (9, 1, 5, 1, 'Device manual', 'German', 'Spanish', 3300, 594, '2026-02-16', '2026-03-10', '2026-03-07', FALSE),\n  (10, 2, 4, 7, 'Court filing', 'Dutch', 'Polish', 2000, 360, '2026-03-05', '2026-03-21', '2026-03-20', FALSE),\n  (11, 3, 3, 1, 'Pump manual', 'Dutch', 'German', 4100, 820, '2026-03-24', '2026-04-07', '2026-04-07', FALSE),\n  (12, 4, 1, NULL, 'Terms of sale', 'English', 'German', 5500, 880, '2026-04-09', '2026-04-18', '2026-04-15', FALSE),\n  (13, 5, 1, 7, 'Web shop texts', 'English', 'German', 5200, 1040, '2026-04-28', '2026-05-07', '2026-05-04', TRUE),\n  (14, 6, 2, 1, 'Device manual', 'English', 'Dutch', 1500, 270, '2026-05-13', '2026-05-28', '2026-05-28', FALSE),\n  (15, 1, 3, 2, 'Trial report', 'English', 'German', 300, 42, '2026-05-29', '2026-06-12', '2026-06-16', FALSE),\n  (16, 1, 5, 6, 'Device manual', 'Dutch', 'Spanish', 400, 56, '2026-06-11', '2026-06-28', '2026-06-28', TRUE),\n  (17, 2, 4, NULL, 'Court filing', 'German', 'Polish', 2600, 468, '2026-06-25', '2026-07-16', '2026-07-18', FALSE),\n  (18, 3, 7, 1, 'Pump manual', 'German', 'English', 6000, 960, '2026-07-02', '2026-07-12', '2026-07-16', FALSE),\n  (19, 4, 3, 2, 'Lease contract', 'Dutch', 'German', 600, 96, '2026-07-14', '2026-07-23', '2026-07-23', FALSE),\n  (20, 5, 1, 6, 'Press release', 'English', 'German', 300, 60, '2026-07-28', '2026-08-18', '2026-08-17', FALSE),\n  (21, 6, 4, 7, 'Device manual', 'English', 'Polish', 5000, 900, '2026-08-06', '2026-08-20', '2026-08-17', TRUE),\n  (22, 8, 3, 6, 'Safety sheet', 'Dutch', 'German', 500, 70, '2026-08-19', '2026-09-07', '2026-09-07', FALSE),\n  (23, 1, 1, 7, 'Device manual', 'English', 'German', 2100, 336, '2026-08-31', '2026-09-24', '2026-09-24', FALSE),\n  (24, 2, 1, 2, 'Lease contract', 'English', 'German', 600, 96, '2026-09-04', '2026-09-11', '2026-09-11', TRUE),\n  (25, 7, 7, 2, 'Lease contract', 'German', 'English', 700, 190, '2026-09-08', '2026-09-11', '2026-09-14', TRUE),\n  (26, 3, 4, 7, 'Safety sheet', 'Dutch', 'Polish', 1800, 288, '2026-09-10', '2026-09-19', '2026-09-16', FALSE),\n  (27, 4, 4, 7, 'Terms of sale', 'German', 'Polish', 1900, 304, '2026-09-17', '2026-10-09', '2026-10-07', FALSE),\n  (28, 6, 7, NULL, 'Trial report', 'Dutch', 'English', 800, 200, '2026-09-20', '2026-10-02', '2026-10-01', FALSE),\n  (29, 5, 4, 1, 'Press release', 'English', 'Polish', 5200, 1040, '2026-09-24', '2026-10-05', '2026-10-04', FALSE),\n  (30, 9, 7, 1, 'Spring brochure', 'German', 'English', 6000, 1080, '2026-09-30', '2026-11-16', NULL, FALSE),\n  (31, 9, 6, 7, 'Novel sample', 'English', 'Dutch', 12000, NULL, '2026-10-01', '2026-11-22', NULL, FALSE),\n  (32, 6, 5, NULL, 'Device manual', 'English', 'Spanish', 3000, 420, '2026-10-05', '2026-10-21', '2026-10-19', FALSE),\n  (33, 1, 3, 2, 'Trial report', 'English', 'German', 500, 80, '2026-10-08', '2026-10-24', '2026-10-26', FALSE),\n  (34, 1, 7, NULL, 'Device manual', 'Dutch', 'English', 3200, 512, '2026-10-13', '2026-11-02', '2026-11-06', FALSE),\n  (35, 1, 3, 1, 'Device manual', 'English', 'German', 12000, 2160, '2026-10-15', '2026-10-30', '2026-10-31', TRUE),\n  (36, 1, 4, NULL, 'Trial report', 'English', 'Polish', 1000, 210, '2026-10-20', '2026-11-01', '2026-11-01', TRUE),\n  (37, 2, 9, 2, 'Terms of sale', 'Dutch', 'English', 4200, 840, '2026-10-21', '2026-10-27', '2026-10-29', FALSE),\n  (38, 3, 5, 6, 'Spare parts list', 'Dutch', 'Spanish', 1200, 192, '2026-10-27', '2026-11-05', '2026-11-07', FALSE),\n  (39, 3, 3, NULL, 'Pump manual', 'English', 'German', 2500, 450, '2026-10-31', '2026-11-15', NULL, FALSE),\n  (40, 4, 4, 1, 'Terms of sale', 'German', 'Polish', 500, 90, '2026-11-03', '2026-11-22', NULL, FALSE),\n  (41, 4, 7, 1, 'Lease contract', 'German', 'English', 3200, 576, '2026-11-04', '2026-11-20', NULL, TRUE),\n  (42, 5, 9, 7, 'Web shop texts', 'German', 'English', 5600, 1008, '2026-11-06', '2026-11-30', NULL, FALSE),\n  (43, 6, 3, NULL, 'Device manual', 'English', 'German', NULL, NULL, '2026-11-10', '2026-11-23', NULL, TRUE),\n  (44, 6, 5, 1, 'Device manual', 'English', 'Spanish', 5600, 896, '2026-11-11', '2026-12-06', NULL, FALSE);\nCREATE TABLE cmplnt (\n  cmplnt_id integer,\n  job_id integer REFERENCES job,\n  filed_dt date,\n  sev text,\n  solved_dt date,\n  PRIMARY KEY (cmplnt_id)\n);\nINSERT INTO cmplnt VALUES\n  (1, 2, '2025-12-31', 'minor', '2026-01-12'),\n  (2, 5, '2026-01-14', 'major', '2026-02-01'),\n  (3, 7, '2026-03-10', 'minor', '2026-03-12'),\n  (4, 7, '2026-03-15', 'critical', '2026-04-02'),\n  (5, 13, '2026-06-02', 'critical', NULL),\n  (6, 18, '2026-08-30', 'minor', '2026-09-01'),\n  (7, 20, '2026-09-02', 'critical', '2026-09-18'),\n  (8, 21, '2026-09-15', 'major', '2026-09-30'),\n  (9, 21, '2026-09-20', 'minor', '2026-10-01'),\n  (10, 21, '2026-10-12', 'minor', NULL),\n  (11, 26, '2026-11-04', 'major', NULL),\n  (12, 29, '2026-11-05', 'minor', '2026-11-10'),\n  (13, 32, '2026-11-12', 'critical', NULL),\n  (14, 33, '2026-11-18', 'major', NULL),\n  (15, 28, '2026-10-28', NULL, NULL);\n",
+    "tables": [
+      {
+        "name": "client",
+        "row": "one company that sends us texts",
+        "also": "customer"
+      },
+      {
+        "name": "transl",
+        "row": "one translator, on the payroll or not",
+        "also": "translator"
+      },
+      {
+        "name": "job",
+        "row": "one text to translate for one client",
+        "also": "assignment, project"
+      },
+      {
+        "name": "cmplnt",
+        "row": "one complaint about one job",
+        "also": "complaint"
+      }
+    ],
+    "columns": [
+      {
+        "table": "client",
+        "name": "client_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "client",
+        "name": "nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "client",
+        "name": "sector",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "industry",
+        "values": "legal, medical, technical, marketing"
+      },
+      {
+        "table": "client",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "based in",
+        "values": "Denmark, Austria, Poland, Spain"
+      },
+      {
+        "table": "client",
+        "name": "since_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "client since, joined",
+        "values": ""
+      },
+      {
+        "table": "transl",
+        "name": "transl_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "transl",
+        "name": "nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "transl",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in",
+        "values": ""
+      },
+      {
+        "table": "transl",
+        "name": "native",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "native language, mother tongue",
+        "values": "English, German, Dutch, Polish, Spanish"
+      },
+      {
+        "table": "transl",
+        "name": "rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rate per word, charges",
+        "values": ""
+      },
+      {
+        "table": "transl",
+        "name": "staff",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "in-house, on the payroll",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "job_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "job number",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "client_id",
+        "type": "number",
+        "key": false,
+        "to": "client",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "transl_id",
+        "type": "number",
+        "key": false,
+        "to": "transl",
+        "also": "translated by, translator",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "rev_id",
+        "type": "number",
+        "key": false,
+        "to": "transl",
+        "also": "reviewer, reviewed by, reviewed",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "ttl",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "title",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "src",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "source language, from",
+        "values": "English, German, Dutch"
+      },
+      {
+        "table": "job",
+        "name": "tgt",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "target language, into",
+        "values": "English, German, Dutch, Polish, Spanish"
+      },
+      {
+        "table": "job",
+        "name": "wc",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "words, word count",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "in_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "received, came in",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "due_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "due, deadline",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "done_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "finished, delivered, done",
+        "values": ""
+      },
+      {
+        "table": "job",
+        "name": "rush",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "urgent",
+        "values": ""
+      },
+      {
+        "table": "cmplnt",
+        "name": "cmplnt_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cmplnt",
+        "name": "job_id",
+        "type": "number",
+        "key": false,
+        "to": "job",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cmplnt",
+        "name": "filed_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "filed",
+        "values": ""
+      },
+      {
+        "table": "cmplnt",
+        "name": "sev",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "severity",
+        "values": "minor, major, critical"
+      },
+      {
+        "table": "cmplnt",
+        "name": "solved_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "solved",
+        "values": ""
+      }
+    ]
+  }
+]

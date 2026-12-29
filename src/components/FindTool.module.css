@@ -2,6 +2,12 @@
   display: block;
 }
 
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
 .field {
   width: 100%;
   min-height: var(--press);
@@ -46,6 +52,22 @@ a.match:hover {
   font-weight: 600;
 }
 
+.under {
+  margin-top: var(--space-1);
+}
+
+/* What was there before stays under it. */
+.missing {
+  margin-bottom: var(--space-5);
+  padding-inline: var(--space-3);
+}
+
+.soon .name {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.under,
 .about,
 .none {
   color: var(--ink-3);
@@ -55,6 +77,31 @@ a.match:hover {
 
 .none:not(:empty) {
   padding: var(--space-2) var(--space-3);
+}
+
+/* On a white page, in line with what is around it. */
+.onPage .under ~ .list,
+.onPage .under ~ .none:not(:empty) {
+  margin-top: var(--space-4);
+}
+
+.onPage .match {
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.onPage a.match:hover {
+  background: var(--ground);
+}
+
+.onPage .none:not(:empty) {
+  padding-inline: 0;
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.onPage .missing {
+  padding-inline: 0;
 }
 
 /* Read out, but not shown. */

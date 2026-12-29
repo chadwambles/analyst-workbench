@@ -1,7 +1,7 @@
 // Finds the traps in a query. Rules R8 and R9 in specs/query-checker.md.
 import { isFilled } from '../../lib/sheet/work.js';
-import { toText } from './lines.js';
-import { readQuery } from './read.js';
+import { toText } from '../../lib/sql/lines.js';
+import { readQuery } from '../../lib/sql/read.js';
 import { CLOSED, NOT_SQL, openTrap, orderOf, trapFor } from './traps.js';
 
 const isWord = (piece, ...words) =>

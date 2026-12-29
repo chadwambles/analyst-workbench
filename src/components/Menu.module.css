@@ -11,6 +11,12 @@
   padding: 0;
 }
 
+.menu .choosing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .list {
   position: absolute;
   z-index: 5;
@@ -25,6 +31,14 @@
   border: 1px solid var(--field-line);
   border-radius: var(--radius-panel);
   list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.apart {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
 }
 
 .right {
@@ -47,6 +61,19 @@
   border-radius: var(--radius-item);
   text-align: left;
   cursor: pointer;
+}
+
+.toggle {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.check {
+  flex: none;
+  width: 16px;
+  height: 20px;
+  display: flex;
+  align-items: center;
 }
 
 .choice:hover,

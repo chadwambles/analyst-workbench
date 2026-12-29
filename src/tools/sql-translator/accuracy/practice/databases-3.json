@@ -1,0 +1,1133 @@
+[
+  {
+    "id": "shelter",
+    "seed": "CREATE TABLE kennels (\n  kennel_id integer,\n  label text,\n  building text,\n  spots integer,\n  heated boolean,\n  PRIMARY KEY (kennel_id)\n);\nINSERT INTO kennels VALUES\n  (1, 'Birch', 'Main', 5, true),\n  (2, 'Cedar', 'Main', 2, false),\n  (3, 'Dune', 'Annex', 3, true),\n  (4, 'Ember', 'Annex', 2, false),\n  (5, 'Frost', 'Quarantine', 1, true),\n  (6, 'Gorse', 'Quarantine', 2, false),\n  (7, 'Heath', 'Annex', 5, true),\n  (8, 'Ivy', 'Main', 2, false);\nCREATE TABLE animals (\n  animal_id integer,\n  name text,\n  species text,\n  breed text,\n  sex text,\n  born_on date,\n  arrived_on date,\n  weight numeric,\n  neutered boolean,\n  kennel_id integer REFERENCES kennels,\n  PRIMARY KEY (animal_id)\n);\nINSERT INTO animals VALUES\n  (1, 'Bella', 'Cat', NULL, 'male', '2018-03-21', '2025-11-09', 5, true, 4),\n  (2, 'Biscuit', 'Rabbit', NULL, 'male', '2019-03-26', '2026-06-30', 3, true, 3),\n  (3, 'Clover', 'Dog', 'Collie', 'male', '2020-04-08', '2026-07-01', 30, true, 1),\n  (4, 'Domino', 'Cat', NULL, 'male', '2018-03-22', '2026-01-01', 3, true, 5),\n  (5, 'Echo', 'Dog', NULL, 'female', NULL, '2025-05-31', 10, true, 2),\n  (6, 'Fig', 'Dog', 'Collie', 'female', '2020-09-03', '2025-06-10', 25, true, NULL),\n  (7, 'Ginger', 'Dog', NULL, 'female', '2022-06-05', '2025-12-31', 25, true, 6),\n  (8, 'Hazel', 'Dog', NULL, 'female', '2018-09-09', '2025-11-23', NULL, true, 5),\n  (9, 'Inky', 'Rabbit', NULL, 'female', '2018-10-17', '2025-05-21', 1, false, 3),\n  (10, 'Juno', 'Cat', NULL, 'female', '2024-10-18', '2025-07-01', 2, true, 1),\n  (11, 'Kipper', 'Dog', 'Mixed', 'male', '2022-07-24', '2026-08-09', 33, true, 5),\n  (12, 'Lola', 'Dog', 'Terrier', 'male', '2021-08-16', '2026-10-20', 15, true, NULL),\n  (13, 'Mango', 'Cat', NULL, 'female', '2023-04-20', '2026-08-27', 2, false, 3),\n  (14, 'Nutmeg', 'Dog', 'Collie', 'male', NULL, '2026-09-20', 15, true, 6),\n  (15, 'Olive', 'Dog', 'Collie', 'male', '2025-10-26', '2026-08-10', 8, true, 5),\n  (16, 'Pepper', 'Cat', NULL, 'male', '2023-03-26', '2026-08-22', 5, true, 3),\n  (17, 'Quill', 'Dog', 'Terrier', 'female', '2021-02-10', '2026-10-09', 38, true, 6),\n  (18, 'Rusty', 'Cat', NULL, 'male', '2023-12-07', '2026-08-12', NULL, true, NULL),\n  (19, 'Sable', 'Dog', 'Mixed', 'female', '2020-01-12', '2026-03-21', 12, false, 3),\n  (20, 'Toffee', 'Cat', NULL, 'female', '2023-05-20', '2026-10-11', 5, false, 1),\n  (21, 'Umber', 'Cat', NULL, 'male', '2023-12-16', '2026-03-03', 4, true, 5),\n  (22, 'Velvet', 'Dog', 'Mixed', 'male', '2021-12-05', '2026-09-27', 30, false, 3),\n  (23, 'Waffle', 'Dog', 'Terrier', 'female', NULL, '2026-02-26', 27, false, 4),\n  (24, 'Yuki', 'Cat', NULL, 'male', '2024-01-06', '2026-02-10', 5, true, NULL),\n  (25, 'Ziggy', 'Dog', 'Mixed', 'male', '2020-06-08', '2026-07-15', 24, false, 6),\n  (26, 'Acorn', 'Cat', NULL, 'male', '2020-06-10', '2026-05-11', 3, false, 3),\n  (27, 'Bramble', 'Cat', NULL, 'male', '2021-10-27', '2026-05-06', 2, true, 3),\n  (28, 'Comet', 'Dog', 'Collie', 'female', '2023-10-31', '2026-01-14', 1, false, 1),\n  (29, 'Dusty', 'Rabbit', NULL, 'female', '2022-04-20', '2026-10-24', 3, true, 4),\n  (30, 'Elmo', 'Cat', NULL, 'female', '2025-01-12', '2026-03-03', 5, false, 1),\n  (31, 'Flint', 'Dog', 'Mixed', 'female', '2022-08-13', '2026-08-08', 16, false, 2),\n  (32, 'Gizmo', 'Dog', NULL, 'male', NULL, '2026-09-21', 19, false, 1);\nCREATE TABLE adopters (\n  adopter_id integer,\n  full_name text,\n  town text,\n  has_garden boolean,\n  registered_on date,\n  other_pets integer,\n  PRIMARY KEY (adopter_id)\n);\nINSERT INTO adopters VALUES\n  (1, 'Silas Lowther', 'Fernmoor', true, '2026-05-24', 2),\n  (2, 'Tamsin Drummle', 'Fernmoor', true, '2025-09-09', 0),\n  (3, 'Ugo Tindle', 'Brackwater', true, '2026-09-27', NULL),\n  (4, 'Vesna Brandvold', 'Fernmoor', true, '2025-01-03', NULL),\n  (5, 'Wilf Castellan', 'Fernmoor', false, '2026-06-26', 2),\n  (6, 'Ysolde Harrowby', 'Fernmoor', false, '2025-01-03', 0),\n  (7, 'Zora Oakes', 'Holloway', false, '2026-05-06', NULL),\n  (8, 'Abel Pinnock', NULL, false, '2025-05-14', 0),\n  (9, 'Birgit Solvang', 'Fernmoor', true, '2025-06-07', 0),\n  (10, 'Corin Marchetti', 'Holloway', true, '2026-08-08', 2),\n  (11, 'Delia Lowther', 'Holloway', false, '2025-09-25', 1),\n  (12, 'Emil Drummle', 'Brackwater', true, '2026-05-11', 0),\n  (13, 'Freya Tindle', 'Holloway', false, '2025-07-31', 0),\n  (14, 'Gideon Brandvold', 'Brackwater', true, '2025-12-11', 0),\n  (15, 'Hedda Castellan', 'Holloway', true, '2025-03-21', NULL),\n  (16, 'Ivo Harrowby', NULL, true, '2026-09-08', 0),\n  (17, 'Jorun Oakes', 'Brackwater', false, '2025-01-25', 0),\n  (18, 'Kasper Pinnock', 'Fernmoor', false, '2025-09-02', NULL),\n  (19, 'Linnea Solvang', 'Brackwater', true, '2025-11-07', 2),\n  (20, 'Milo Marchetti', 'Holloway', true, '2025-04-26', 1),\n  (21, 'Nell Lowther', 'Holloway', true, '2025-07-07', 0),\n  (22, 'Otis Drummle', 'Holloway', false, '2025-12-21', 0),\n  (23, 'Petra Tindle', 'Fernmoor', false, '2025-03-15', 1),\n  (24, 'Quentin Brandvold', NULL, false, '2026-08-02', 2),\n  (25, 'Rosalind Castellan', 'Fernmoor', false, '2025-12-29', NULL),\n  (26, 'Stig Harrowby', 'Brackwater', false, '2026-03-10', 2);\nCREATE TABLE adoptions (\n  adoption_id integer,\n  animal_id integer REFERENCES animals,\n  adopter_id integer REFERENCES adopters,\n  adopted_on date,\n  fee numeric,\n  brought_back_on date,\n  reason text,\n  PRIMARY KEY (adoption_id)\n);\nINSERT INTO adoptions VALUES\n  (1, 2, 18, '2026-10-10', NULL, NULL, NULL),\n  (2, 3, 3, '2026-09-26', 150, '2026-10-12', 'moved'),\n  (3, 3, 9, '2026-11-08', 120, NULL, NULL),\n  (4, 4, 14, '2026-10-29', 40, NULL, NULL),\n  (5, 5, 1, '2026-05-24', 0, NULL, NULL),\n  (6, 6, 3, '2025-11-16', NULL, NULL, NULL),\n  (7, 8, 1, '2025-12-10', 150, NULL, NULL),\n  (8, 9, 4, '2025-12-05', 40, '2026-01-03', 'moved'),\n  (9, 10, 4, '2025-07-18', 150, NULL, NULL),\n  (10, 11, 18, '2026-09-15', 150, NULL, NULL),\n  (11, 12, 15, '2026-11-18', 40, NULL, NULL),\n  (12, 14, 12, '2026-10-18', 80, NULL, NULL),\n  (13, 15, 8, '2026-09-30', 80, '2026-10-29', 'allergy'),\n  (14, 15, 8, '2026-11-02', 80, NULL, NULL),\n  (15, 16, 11, '2026-11-05', NULL, NULL, NULL),\n  (16, 17, 15, '2026-10-19', 40, NULL, NULL),\n  (17, 18, 14, '2026-11-08', 150, NULL, NULL),\n  (18, 20, 17, '2026-11-17', NULL, NULL, NULL),\n  (19, 21, 3, '2026-07-22', NULL, NULL, NULL),\n  (20, 22, 9, '2026-10-13', 80, NULL, NULL),\n  (21, 23, 3, '2026-07-18', 80, '2026-07-26', NULL),\n  (22, 23, 17, '2026-10-02', 40, NULL, NULL),\n  (23, 24, 9, '2026-04-23', 150, '2026-05-25', NULL),\n  (24, 24, 2, '2026-10-21', 40, NULL, NULL),\n  (25, 25, 2, '2026-07-15', 80, NULL, NULL),\n  (26, 26, 2, '2026-05-11', 120, NULL, NULL),\n  (27, 7, 5, '2026-04-04', 60, NULL, NULL);\nCREATE TABLE treatments (\n  treatment_id integer,\n  animal_id integer REFERENCES animals,\n  vet text,\n  kind text,\n  done_at timestamp,\n  cost numeric,\n  follow_up boolean,\n  PRIMARY KEY (treatment_id)\n);\nINSERT INTO treatments VALUES\n  (1, 18, 'Dr Lund', 'Surgery', '2026-09-04 06:00', 310, false),\n  (2, 10, 'Dr Pask', 'Checkup', '2025-08-05 17:00', 35, false),\n  (3, 9, 'Dr Lund', 'Surgery', '2026-09-27 19:00', 310, false),\n  (4, 3, 'Dr Lund', 'Surgery', '2026-10-29 21:00', 240, false),\n  (5, 12, 'Dr Amari', 'Vaccine', '2026-10-27 14:15', 60, false),\n  (6, 16, 'Dr Lund', NULL, '2026-10-24 13:30', 20, false),\n  (7, 10, 'Dr Lund', 'Vaccine', '2026-03-07 10:45', NULL, false),\n  (8, 21, 'Dr Pask', 'Vaccine', '2026-07-01 16:00', 35, true),\n  (9, 6, 'Dr Lund', 'Dental', '2025-07-20 06:30', NULL, true),\n  (10, 4, 'Dr Amari', NULL, '2026-02-03 12:45', 35, true),\n  (11, 7, 'Dr Amari', NULL, '2026-02-19 14:30', 35, false),\n  (12, 12, 'Dr Amari', 'Checkup', '2026-10-24 18:00', 20, false),\n  (13, 1, 'Dr Amari', 'Surgery', '2026-09-26 17:00', 420, false),\n  (14, 12, 'Dr Amari', 'Checkup', '2026-11-11 17:00', 60, false),\n  (15, 25, 'Dr Lund', 'Vaccine', '2026-11-13 18:15', 20, false),\n  (16, 3, 'Dr Lund', 'Checkup', '2026-09-06 15:00', 35, false),\n  (17, 22, 'Dr Amari', NULL, '2026-10-29 20:45', 90, true),\n  (18, 2, 'Dr Pask', 'Vaccine', '2026-09-08 17:15', 60, true),\n  (19, 9, 'Dr Pask', NULL, '2026-10-04 20:15', 35, false),\n  (20, 16, 'Dr Pask', 'Checkup', '2026-10-06 13:15', 20, false),\n  (21, 18, 'Dr Lund', 'Dental', '2026-10-21 22:15', 35, true),\n  (22, 23, 'Dr Lund', 'Checkup', '2026-07-12 15:45', 35, false),\n  (23, 1, 'Dr Lund', 'Vaccine', '2026-10-18 06:15', NULL, false),\n  (24, 25, 'Dr Lund', 'Vaccine', '2026-09-20 09:15', 90, false),\n  (25, 4, 'Dr Lund', 'Checkup', '2026-03-05 21:45', 35, false),\n  (26, 12, 'Dr Pask', 'Surgery', '2026-10-30 21:30', 310, false),\n  (27, 22, 'Dr Amari', NULL, '2026-10-20 06:45', NULL, false),\n  (28, 12, 'Dr Lund', 'Vaccine', '2026-10-21 19:15', NULL, false),\n  (29, 7, 'Dr Lund', 'Vaccine', '2026-04-11 13:45', 20, false),\n  (30, 12, 'Dr Lund', 'Surgery', '2026-11-13 14:30', 310, true),\n  (31, 27, 'Dr Amari', 'Surgery', '2026-05-21 18:45', 240, false),\n  (32, 16, 'Dr Lund', 'Dental', '2026-10-13 20:45', NULL, false),\n  (33, 11, 'Dr Lund', NULL, '2026-10-24 12:00', 90, true),\n  (34, 10, 'Dr Lund', 'Dental', '2026-01-14 14:30', 35, true),\n  (35, 21, 'Dr Lund', 'Dental', '2026-11-02 15:15', NULL, true),\n  (36, 6, 'Dr Pask', 'Vaccine', '2025-11-01 10:15', 20, true),\n  (37, 18, 'Dr Amari', 'Vaccine', '2026-10-06 07:30', 20, true),\n  (38, 16, 'Dr Amari', 'Dental', '2026-10-22 19:15', 20, false),\n  (39, 12, 'Dr Lund', 'Vaccine', '2026-11-08 20:00', 35, false),\n  (40, 2, 'Dr Lund', 'Checkup', '2026-08-16 20:30', NULL, true),\n  (41, 12, 'Dr Amari', 'Vaccine', '2026-11-03 08:45', 90, false),\n  (42, 9, 'Dr Pask', 'Surgery', '2026-04-26 17:15', 420, false),\n  (43, 14, 'Dr Amari', 'Checkup', '2026-10-21 20:00', NULL, false),\n  (44, 12, 'Dr Lund', 'Checkup', '2026-11-03 09:45', 60, false),\n  (45, 21, 'Dr Lund', 'Vaccine', '2026-06-02 22:30', 35, false),\n  (46, 10, 'Dr Lund', 'Surgery', '2026-05-28 12:45', 240, false),\n  (47, 22, 'Dr Amari', 'Vaccine', '2026-10-25 18:00', 35, true),\n  (48, 14, 'Dr Lund', 'Vaccine', '2026-11-11 15:45', 90, false),\n  (49, 12, 'Dr Lund', NULL, '2026-10-22 22:00', 60, true),\n  (50, 25, 'Dr Amari', 'Surgery', '2026-11-17 22:00', 420, false),\n  (51, 4, 'Dr Pask', 'Dental', '2026-01-22 14:00', 90, false),\n  (52, 23, 'Dr Lund', NULL, '2026-06-04 22:15', 90, false),\n  (53, 12, 'Dr Pask', 'Surgery', '2026-10-28 15:45', 420, true),\n  (54, 12, 'Dr Lund', 'Vaccine', '2026-11-06 09:15', NULL, true),\n  (55, 3, 'Dr Amari', 'Vaccine', '2026-10-18 11:15', 20, false),\n  (56, 12, 'Dr Pask', 'Surgery', '2026-11-10 06:15', 240, false),\n  (57, 7, 'Dr Lund', NULL, '2026-06-05 13:45', 35, false),\n  (58, 6, 'Dr Amari', 'Vaccine', '2026-05-12 14:45', 90, false),\n  (59, 12, 'Dr Lund', 'Surgery', '2026-10-28 18:00', 240, false),\n  (60, 12, 'Dr Lund', 'Surgery', '2026-11-14 17:30', 240, true),\n  (61, 9, 'Dr Pask', 'Vaccine', '2026-09-30 22:00', NULL, true),\n  (62, 24, 'Dr Lund', 'Vaccine', '2026-06-19 11:30', 35, false),\n  (63, 1, 'Dr Pask', 'Vaccine', '2026-02-02 12:15', NULL, false),\n  (64, 9, 'Dr Amari', 'Dental', '2025-11-15 08:30', 90, false),\n  (65, 27, 'Dr Amari', 'Surgery', '2026-06-14 18:45', 310, false),\n  (66, 6, 'Dr Lund', 'Dental', '2025-06-13 18:15', 60, false),\n  (67, 5, 'Dr Pask', 'Vaccine', '2026-11-01 23:40', 35, false),\n  (68, 5, 'Dr Pask', 'Vaccine', '2026-11-12 00:00', 35, true),\n  (69, 5, 'Dr Lund', 'Vaccine', '2026-11-11 23:59', 35, false),\n  (70, 8, 'Dr Pask', 'Vaccine', '2026-11-18 09:30', 20, false),\n  (71, 8, 'Dr Pask', 'Vaccine', '2026-11-01 00:00', 20, false),\n  (72, 13, 'Dr Amari', 'Checkup', '2026-11-11 10:00', 60, false),\n  (73, 17, 'Dr Amari', 'Surgery', '2026-11-18 21:30', 420, false),\n  (74, 3, 'Dr Moss', 'Surgery', '2026-09-09 14:00', 240, false);\nCREATE TABLE sponsorships (\n  animal_id integer REFERENCES animals,\n  adopter_id integer REFERENCES adopters,\n  monthly numeric,\n  active boolean,\n  began_on date,\n  PRIMARY KEY (animal_id, adopter_id)\n);\nINSERT INTO sponsorships VALUES\n  (2, 18, 10, true, '2026-02-01'),\n  (3, 3, 10, true, '2026-02-01'),\n  (3, 9, 10, true, '2026-02-01'),\n  (4, 14, 10, true, '2026-02-01'),\n  (5, 1, 10, true, '2026-02-01'),\n  (1, 2, 15, false, '2026-04-10'),\n  (10, 4, 25, false, '2026-11-02'),\n  (22, 3, 5, true, '2026-04-30'),\n  (12, 2, 10, false, '2026-11-05'),\n  (8, 17, 10, true, '2026-05-24'),\n  (30, 22, 25, true, '2026-01-24'),\n  (6, 19, 10, true, '2026-04-22'),\n  (30, 6, 25, true, '2026-02-04'),\n  (8, 8, 25, false, '2026-03-12'),\n  (15, 12, 5, true, '2025-08-19'),\n  (20, 8, 10, true, '2026-02-20'),\n  (1, 20, 15, true, '2026-04-23'),\n  (26, 14, 5, true, '2026-03-02'),\n  (16, 20, 5, true, '2025-07-06'),\n  (29, 4, 10, true, '2026-04-21'),\n  (9, 12, 25, false, '2026-04-28'),\n  (22, 22, 10, false, '2026-02-14'),\n  (32, 9, 5, false, '2026-10-14'),\n  (25, 5, 10, true, '2026-04-07'),\n  (28, 19, 15, false, '2026-06-19'),\n  (8, 7, 25, false, '2025-11-21'),\n  (7, 24, 25, true, '2026-09-23'),\n  (18, 6, 15, true, '2026-05-24'),\n  (23, 17, 15, true, '2025-08-25'),\n  (15, 2, 25, true, '2026-09-20'),\n  (15, 21, 5, false, '2026-06-16');\n",
+    "tables": [
+      {
+        "name": "kennels",
+        "row": "one kennel",
+        "also": "pen"
+      },
+      {
+        "name": "animals",
+        "row": "one animal in the shelter",
+        "also": "pet"
+      },
+      {
+        "name": "adopters",
+        "row": "one person who adopts or sponsors",
+        "also": ""
+      },
+      {
+        "name": "adoptions",
+        "row": "one animal adopted by one adopter",
+        "also": ""
+      },
+      {
+        "name": "treatments",
+        "row": "one treatment of an animal",
+        "also": "procedure"
+      },
+      {
+        "name": "sponsorships",
+        "row": "one animal sponsored by one adopter",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "kennels",
+        "name": "kennel_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "kennels",
+        "name": "label",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kennel name",
+        "values": ""
+      },
+      {
+        "table": "kennels",
+        "name": "building",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Main, Annex, Quarantine"
+      },
+      {
+        "table": "kennels",
+        "name": "spots",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "capacity",
+        "values": ""
+      },
+      {
+        "table": "kennels",
+        "name": "heated",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "animal_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "animal name",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "species",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Dog, Cat, Rabbit"
+      },
+      {
+        "table": "animals",
+        "name": "breed",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "sex",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "male, female"
+      },
+      {
+        "table": "animals",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "arrived_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "arrived, came in",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "weight",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "weighs, kg",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "neutered",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "animals",
+        "name": "kennel_id",
+        "type": "number",
+        "key": false,
+        "to": "kennels",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "adopter_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "adopter name",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "has_garden",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "garden",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "registered_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "registered",
+        "values": ""
+      },
+      {
+        "table": "adopters",
+        "name": "other_pets",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adoption_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "animal_id",
+        "type": "number",
+        "key": false,
+        "to": "animals",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adopter_id",
+        "type": "number",
+        "key": false,
+        "to": "adopters",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "adopted_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "adopted",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "adoption fee",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "brought_back_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "brought back",
+        "values": ""
+      },
+      {
+        "table": "adoptions",
+        "name": "reason",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "treatment_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "animal_id",
+        "type": "number",
+        "key": false,
+        "to": "animals",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "vet",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Vaccine, Surgery, Checkup, Dental"
+      },
+      {
+        "table": "treatments",
+        "name": "done_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "done, treated",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "treatments",
+        "name": "follow_up",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "needs a follow up",
+        "values": ""
+      },
+      {
+        "table": "sponsorships",
+        "name": "animal_id",
+        "type": "number",
+        "key": true,
+        "to": "animals",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sponsorships",
+        "name": "adopter_id",
+        "type": "number",
+        "key": true,
+        "to": "adopters",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sponsorships",
+        "name": "monthly",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "monthly amount",
+        "values": ""
+      },
+      {
+        "table": "sponsorships",
+        "name": "active",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sponsorships",
+        "name": "began_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "began",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "plant",
+    "seed": "CREATE TABLE line (\n  line_id integer,\n  line_nm text,\n  hall text,\n  max_speed integer,\n  is_auto boolean,\n  PRIMARY KEY (line_id)\n);\nINSERT INTO line VALUES\n  (1, 'Aspen', 'A', 120, true),\n  (2, 'Basalt', 'A', 90, false),\n  (3, 'Cobalt', 'B', 200, true),\n  (4, 'Delta', 'B', 90, false),\n  (5, 'Ember', 'C', 150, NULL),\n  (6, 'Fjord', 'C', 60, false),\n  (7, 'Granite', NULL, 75, true),\n  (8, 'Haven', 'A', 110, false);\nCREATE TABLE worker (\n  wrk_id integer,\n  wrk_nm text,\n  role text,\n  dt_hired date,\n  wage numeric,\n  boss_id integer REFERENCES worker,\n  shift text,\n  PRIMARY KEY (wrk_id)\n);\nINSERT INTO worker VALUES\n  (1, 'Hedda Solvang', 'lead', '2015-04-19', 3100, NULL, 'night'),\n  (2, 'Ivo Marchetti', 'lead', '2017-09-15', 2800, NULL, 'day'),\n  (3, 'Jorun Lowther', 'lead', '2023-09-13', 2800, 1, 'night'),\n  (4, 'Kasper Drummle', 'lead', '2017-06-27', 4200, 1, 'day'),\n  (5, 'Linnea Tindle', 'mechanic', '2018-12-14', 3000, 4, 'night'),\n  (6, 'Milo Brandvold', 'operator', '2020-07-04', 4800, 2, 'day'),\n  (7, 'Nell Castellan', 'operator', '2015-06-22', 3000, 1, 'day'),\n  (8, 'Otis Harrowby', 'mechanic', '2017-03-31', 4400, 4, 'night'),\n  (9, 'Petra Oakes', 'mechanic', '2026-08-21', 2600, 1, 'night'),\n  (10, 'Quentin Pinnock', 'mechanic', '2026-08-20', 4600, 1, 'night'),\n  (11, 'Rosalind Solvang', 'mechanic', '2026-11-18', 3100, 4, 'day'),\n  (12, 'Stig Marchetti', 'operator', '2022-03-16', 4100, 1, 'day'),\n  (13, 'Thea Lowther', 'operator', '2020-02-10', NULL, 3, 'day'),\n  (14, 'Viggo Drummle', 'operator', '2023-11-05', 3400, 3, 'day'),\n  (15, 'Marek Tindle', 'operator', '2026-02-12', 3600, 1, 'night'),\n  (16, 'Oona Brandvold', 'operator', '2017-05-15', 4200, 4, 'day'),\n  (17, 'Pell Castellan', 'operator', '2026-10-05', 3500, 3, 'day'),\n  (18, 'Runa Harrowby', 'operator', '2021-09-12', 4700, 1, 'night'),\n  (19, 'Silas Oakes', 'operator', '2020-01-02', 4100, 2, 'night'),\n  (20, 'Tamsin Pinnock', 'operator', '2023-06-14', 2500, 1, 'day'),\n  (21, 'Ugo Solvang', 'mechanic', '2021-03-31', 4000, 3, 'night'),\n  (22, 'Vesna Marchetti', 'operator', '2021-05-05', 2600, 1, 'night'),\n  (23, 'Wilf Lowther', 'operator', '2017-07-25', 3600, 4, 'night'),\n  (24, 'Ysolde Drummle', 'operator', '2023-06-13', 4100, 3, 'night'),\n  (25, 'Zora Tindle', 'operator', '2019-07-20', 2900, 2, 'day'),\n  (26, 'Abel Brandvold', 'operator', '2017-07-25', NULL, 3, 'day'),\n  (27, 'Birgit Castellan', 'operator', '2022-08-22', 4300, 1, 'day'),\n  (28, 'Corin Harrowby', NULL, '2017-01-30', 2800, 2, 'night');\nCREATE TABLE product (\n  prod_id integer,\n  prod_nm text,\n  grp text,\n  list_price numeric,\n  weight_g integer,\n  PRIMARY KEY (prod_id)\n);\nINSERT INTO product VALUES\n  (1, 'V-10', 'valve', 24, 300),\n  (2, 'V-20', 'valve', 50, 420),\n  (3, 'V-30', 'valve', 75, 1000),\n  (4, 'P-1', 'pump', 210, 5200),\n  (5, 'P-2', 'pump', 340, 7800),\n  (6, 'P-Mini', 'pump', 95, 900),\n  (7, 'F-Fine', 'filter', 12, 80),\n  (8, 'F-Coarse', 'filter', 51, 90),\n  (9, 'F-Max', 'filter', NULL, 640),\n  (10, 'V-40', 'valve', 130, 990),\n  (11, 'X-Test', NULL, 60, 500),\n  (12, 'F-Lite', 'filter', 18, 120);\nCREATE TABLE batch (\n  batch_id integer,\n  prod_id integer REFERENCES product,\n  line_id integer REFERENCES line,\n  wrk_id integer REFERENCES worker,\n  ts_start timestamp,\n  ts_end timestamp,\n  qty_made integer,\n  qty_bad integer,\n  status text,\n  PRIMARY KEY (batch_id)\n);\nINSERT INTO batch VALUES\n  (1, 3, 5, 16, '2026-08-23 07:30', '2026-08-24 14:45', 1050, NULL, 'done'),\n  (2, 6, 4, 14, '2026-08-01 07:30', '2026-08-01 12:45', 250, 0, 'done'),\n  (3, 6, 2, 3, '2026-08-31 07:30', '2026-09-01 15:00', 300, 0, 'done'),\n  (4, 8, 1, 7, '2026-09-25 07:30', '2026-09-26 08:45', 550, 10, NULL),\n  (5, 8, 1, 20, '2026-03-08 07:30', '2026-03-10 09:30', 500, 45, 'scrapped'),\n  (6, 5, 2, 21, '2026-03-16 07:30', '2026-03-16 22:00', 1000, 5, 'done'),\n  (7, 8, 3, 3, '2026-04-08 07:30', '2026-04-09 12:45', 800, NULL, 'done'),\n  (8, 11, 4, 3, '2026-11-12 07:30', '2026-11-14 17:45', 1100, 0, 'done'),\n  (9, 1, 1, 5, '2026-05-15 07:30', '2026-05-15 22:45', 500, 20, NULL),\n  (10, 7, 3, 10, '2026-08-18 07:30', '2026-08-18 21:00', 700, 0, 'scrapped'),\n  (11, 1, 4, 9, '2026-08-14 07:30', '2026-08-15 06:45', 850, 5, NULL),\n  (12, 1, 5, 9, '2026-06-27 07:30', '2026-06-29 14:30', 900, 45, NULL),\n  (13, 6, 3, 10, '2026-10-05 07:30', '2026-10-07 13:45', 200, 10, 'scrapped'),\n  (14, 3, 3, 20, '2026-10-09 07:30', '2026-10-11 18:15', 650, 45, 'scrapped'),\n  (15, 7, 4, 6, '2026-10-20 07:30', '2026-10-22 12:15', 600, NULL, 'done'),\n  (16, 8, 5, 20, '2026-04-06 07:30', '2026-04-08 08:15', 350, 20, 'done'),\n  (17, 11, 3, 20, '2026-11-14 07:30', '2026-11-14 18:30', 1000, 45, 'scrapped'),\n  (18, 6, 2, 2, '2026-05-12 07:30', '2026-05-14 21:15', 900, 0, 'done'),\n  (19, 4, 5, 6, '2026-09-29 07:30', '2026-10-01 12:30', 350, 0, 'scrapped'),\n  (20, 7, 5, 4, '2026-09-04 07:30', '2026-09-05 08:15', 850, 0, 'done'),\n  (21, 11, 3, 8, '2026-03-12 07:30', '2026-03-12 09:15', 850, 0, 'done'),\n  (22, 1, 1, 9, '2026-07-08 07:30', '2026-07-09 14:00', 450, 0, 'scrapped'),\n  (23, 2, 3, 21, '2026-05-18 07:30', '2026-05-20 15:00', 650, 10, 'done'),\n  (24, 6, 3, 5, '2026-03-18 07:30', '2026-03-20 07:45', 450, 0, 'scrapped'),\n  (25, 8, 2, 10, '2026-03-10 07:30', '2026-03-11 19:00', 250, NULL, 'done'),\n  (26, 2, 3, 18, '2026-04-21 07:30', '2026-04-23 17:15', 450, 0, 'done'),\n  (27, 7, 3, 20, '2026-10-19 07:30', '2026-10-20 16:00', 700, NULL, 'done'),\n  (28, 2, 2, 15, '2026-10-23 07:30', '2026-10-23 17:30', 1000, 0, 'done'),\n  (29, 8, 1, 12, '2026-08-26 07:30', '2026-08-28 15:30', 800, 0, 'done'),\n  (30, 7, 3, 9, '2026-07-17 07:30', '2026-07-18 19:30', 500, NULL, 'done'),\n  (31, 1, 5, 10, '2026-03-17 07:30', '2026-03-19 19:00', 950, NULL, 'done'),\n  (32, 3, 1, 2, '2026-04-27 07:30', '2026-04-27 12:45', 200, 45, 'done'),\n  (33, 4, 2, 7, '2026-09-01 07:30', '2026-09-02 11:00', 500, 45, NULL),\n  (34, 7, 1, 21, '2026-09-19 07:30', '2026-09-20 06:15', 900, 45, 'done'),\n  (35, 11, 4, 20, '2026-05-01 07:30', '2026-05-02 12:45', 500, 20, 'done'),\n  (36, 7, 1, 3, '2026-10-03 07:30', '2026-10-04 18:00', 500, 20, 'scrapped'),\n  (37, 7, 2, 6, '2026-06-18 07:30', '2026-06-20 19:00', 450, 20, 'done'),\n  (38, 11, 3, 3, '2026-10-26 07:30', '2026-10-26 14:00', 1000, 45, 'done'),\n  (39, 7, 5, 4, '2026-05-16 07:30', '2026-05-16 12:15', 850, 5, 'done'),\n  (40, 2, 3, 10, '2026-09-22 07:30', '2026-09-22 08:30', 400, NULL, 'done'),\n  (41, 7, 1, 20, '2026-07-16 07:30', '2026-07-17 06:45', 550, 5, 'scrapped'),\n  (42, 7, 2, 10, '2026-04-08 07:30', '2026-04-08 14:15', 400, 20, NULL),\n  (43, 1, 1, 7, '2026-10-28 07:30', '2026-10-30 13:00', 400, 0, 'done'),\n  (44, 1, 5, 5, '2026-04-02 07:30', '2026-04-03 15:45', 700, 45, 'done'),\n  (45, 8, 1, 16, '2026-07-14 07:30', '2026-07-16 11:30', 650, 45, NULL),\n  (46, 7, 1, 13, '2026-10-07 07:30', '2026-10-09 09:30', 850, 10, 'done'),\n  (47, 8, 4, 3, '2026-07-31 07:30', '2026-07-31 13:15', 150, 5, 'done'),\n  (48, 7, 2, 3, '2026-10-04 07:30', '2026-10-04 16:15', 850, 0, 'done'),\n  (49, 7, 2, 12, '2026-03-11 07:30', '2026-03-13 06:30', 1150, 0, 'done'),\n  (50, 1, 1, 18, '2026-05-04 07:30', '2026-05-06 14:45', 800, 0, 'done'),\n  (51, 2, 1, 18, '2026-07-16 07:30', '2026-07-18 19:15', 200, 0, 'done'),\n  (52, 6, 1, 4, '2026-03-28 07:30', '2026-03-28 17:15', 650, NULL, 'done'),\n  (53, 6, 1, 10, '2026-08-13 07:30', '2026-08-13 06:15', 400, NULL, 'scrapped'),\n  (54, 11, 3, 5, '2026-08-04 07:30', '2026-08-06 06:00', 150, 20, 'done'),\n  (55, 1, 2, 18, '2026-03-09 07:30', '2026-03-11 16:15', 600, 10, 'done'),\n  (56, 1, 4, 21, '2026-05-26 07:30', '2026-05-28 11:00', 100, NULL, 'done'),\n  (57, 7, 4, 14, '2026-04-21 07:30', '2026-04-21 15:45', 1150, 20, 'scrapped'),\n  (58, 1, 5, 12, '2026-08-06 07:30', '2026-08-06 10:45', 800, 0, 'done'),\n  (59, 6, 3, 4, '2026-09-15 07:30', '2026-09-16 15:00', 1000, 5, 'done'),\n  (60, 4, 1, 20, '2026-11-15 07:30', '2026-11-16 08:30', 950, 0, 'done'),\n  (61, 3, 1, 8, '2026-07-14 07:30', '2026-07-14 06:00', 200, 20, 'done'),\n  (62, 5, 4, 6, '2026-04-11 07:30', '2026-04-11 16:15', 1050, 20, 'done'),\n  (63, 7, 4, 8, '2026-10-03 07:30', '2026-10-04 16:45', 850, 5, 'scrapped'),\n  (64, 3, 4, 16, '2026-07-19 07:30', '2026-07-20 12:45', 850, 5, NULL),\n  (65, 1, 3, 3, '2026-03-12 07:30', '2026-03-12 15:00', 1150, 45, 'scrapped'),\n  (66, 2, 3, 15, '2026-07-07 07:30', '2026-07-07 09:30', 1050, 5, 'done'),\n  (67, 5, 3, 18, '2026-10-06 07:30', '2026-10-07 21:00', 650, 0, 'done'),\n  (68, 8, 5, 3, '2026-04-21 07:30', '2026-04-23 13:45', 100, 0, 'done'),\n  (69, 3, 3, 3, '2026-04-27 07:30', '2026-04-29 17:00', 600, 45, 'done'),\n  (70, 5, 3, 2, '2026-08-20 07:30', '2026-08-21 08:00', 500, 5, 'done'),\n  (71, 4, 3, 6, '2026-04-12 07:30', '2026-04-14 14:00', 200, 0, 'done'),\n  (72, 7, 5, 9, '2026-05-04 07:30', '2026-05-05 14:00', 750, 20, 'scrapped'),\n  (73, 8, 2, 5, '2026-11-17 22:15', NULL, 400, NULL, 'running'),\n  (74, 1, 1, 6, '2026-11-17 08:00', '2026-11-17 16:00', 500, 5, 'done'),\n  (75, 2, 3, 7, '2026-11-18 06:00', NULL, 100, 0, 'running'),\n  (76, 9, 1, 3, '2026-09-30 21:00', '2026-10-01 04:00', 300, 10, 'done'),\n  (77, 9, 2, 4, '2026-09-29 21:00', '2026-10-31 22:30', 300, 10, 'done'),\n  (78, 7, 6, 12, '2026-06-02 08:00', '2026-06-02 12:00', 700, 0, 'done'),\n  (79, 1, 6, 12, '2026-07-02 08:00', '2026-07-02 12:00', 800, 5, 'done'),\n  (80, 12, 4, 13, '2026-08-08 08:00', '2026-08-08 15:00', 250, 0, 'done'),\n  (81, 12, 6, 14, '2026-09-08 08:00', '2026-09-08 15:00', 250, 5, 'done');\nCREATE TABLE cert (\n  wrk_id integer REFERENCES worker,\n  line_id integer REFERENCES line,\n  dt_passed date,\n  level text,\n  PRIMARY KEY (wrk_id, line_id)\n);\nINSERT INTO cert VALUES\n  (20, 2, '2026-10-10', 'basic'),\n  (22, 6, '2021-12-01', 'expert'),\n  (3, 6, '2024-09-24', 'basic'),\n  (13, 1, '2024-12-27', NULL),\n  (13, 3, '2021-11-28', 'expert'),\n  (13, 2, '2026-02-09', 'expert'),\n  (8, 5, '2021-08-02', 'expert'),\n  (18, 1, '2025-11-10', 'basic'),\n  (4, 1, '2025-02-09', NULL),\n  (18, 5, '2023-05-15', 'basic'),\n  (23, 3, '2025-02-14', 'basic'),\n  (5, 6, '2026-10-12', NULL),\n  (9, 5, '2026-09-02', 'basic'),\n  (9, 3, '2026-08-30', 'basic'),\n  (18, 2, '2026-09-04', 'expert'),\n  (18, 4, '2023-09-21', NULL),\n  (23, 5, '2026-04-25', NULL),\n  (16, 4, '2025-03-03', 'expert'),\n  (11, 5, '2026-11-18', 'basic'),\n  (19, 4, '2022-07-20', 'basic'),\n  (17, 4, '2026-10-12', 'expert'),\n  (21, 4, '2022-03-26', 'expert'),\n  (14, 5, '2025-11-25', 'expert'),\n  (13, 4, '2024-01-03', 'basic'),\n  (15, 4, '2026-07-04', 'expert'),\n  (17, 6, '2026-10-27', NULL),\n  (5, 4, '2022-03-30', 'basic'),\n  (20, 6, '2024-06-16', 'expert'),\n  (9, 2, '2026-10-25', 'basic'),\n  (10, 2, '2026-10-14', 'expert'),\n  (16, 1, '2024-09-01', 'basic'),\n  (6, 3, '2023-04-30', 'basic'),\n  (5, 5, '2024-09-27', 'basic'),\n  (2, 2, '2022-11-25', NULL),\n  (8, 6, '2023-11-22', NULL),\n  (7, 4, '2021-02-02', 'basic'),\n  (23, 1, '2026-07-07', 'basic'),\n  (11, 6, '2026-11-18', 'expert'),\n  (22, 1, '2022-02-02', 'basic');\nCREATE TABLE stop (\n  stop_id integer,\n  line_id integer REFERENCES line,\n  ts_from timestamp,\n  minutes integer,\n  cause text,\n  planned boolean,\n  PRIMARY KEY (stop_id)\n);\nINSERT INTO stop VALUES\n  (1, 2, '2026-08-22 11:15', 30, 'jam', true),\n  (2, 5, '2026-10-17 06:15', 90, NULL, false),\n  (3, 3, '2026-10-23 07:15', 10, 'power', false),\n  (4, 4, '2026-08-22 19:45', 10, 'jam', false),\n  (5, 1, '2026-05-04 16:45', 45, 'cleaning', true),\n  (6, 1, '2026-09-02 11:45', 45, 'jam', false),\n  (7, 1, '2026-05-20 13:30', 45, NULL, false),\n  (8, 4, '2026-08-13 17:15', NULL, 'power', true),\n  (9, 2, '2026-07-09 19:30', 10, 'power', false),\n  (10, 4, '2026-07-06 15:15', NULL, 'cleaning', true),\n  (11, 2, '2026-10-26 10:00', NULL, 'cleaning', true),\n  (12, 2, '2026-08-11 20:00', 180, 'power', false),\n  (13, 3, '2026-05-25 06:30', 30, 'jam', false),\n  (14, 3, '2026-11-13 13:00', 5, 'jam', false),\n  (15, 4, '2026-09-29 07:00', NULL, 'cleaning', true),\n  (16, 5, '2026-07-13 08:15', 30, 'cleaning', true),\n  (17, 3, '2026-06-25 21:00', 45, 'jam', false),\n  (18, 4, '2026-04-14 15:45', 90, 'cleaning', true),\n  (19, 2, '2026-07-02 20:30', NULL, NULL, false),\n  (20, 3, '2026-06-14 16:15', NULL, 'cleaning', true),\n  (21, 2, '2026-10-03 19:15', 10, 'cleaning', true),\n  (22, 1, '2026-10-31 09:30', 10, NULL, true),\n  (23, 5, '2026-09-25 07:45', 180, 'jam', false),\n  (24, 4, '2026-10-14 14:15', 5, 'jam', false),\n  (25, 3, '2026-09-24 18:30', 90, NULL, false),\n  (26, 5, '2026-10-24 07:30', 90, 'power', false),\n  (27, 4, '2026-08-18 07:45', 30, 'jam', true),\n  (28, 2, '2026-04-25 08:00', 10, NULL, false),\n  (29, 5, '2026-09-02 22:30', 10, 'cleaning', true),\n  (30, 4, '2026-06-19 20:15', 30, NULL, false),\n  (31, 2, '2026-06-11 17:45', 5, NULL, false),\n  (32, 3, '2026-09-20 07:45', 90, 'jam', false),\n  (33, 3, '2026-07-28 10:45', 30, NULL, false),\n  (34, 5, '2026-09-26 10:00', 30, NULL, false),\n  (35, 2, '2026-10-10 14:30', 90, 'jam', false),\n  (36, 4, '2026-05-28 20:45', 10, 'cleaning', true),\n  (37, 5, '2026-09-16 21:45', 5, 'power', false),\n  (38, 2, '2026-09-18 22:45', 180, 'jam', false),\n  (39, 2, '2026-04-18 12:00', 30, 'cleaning', true),\n  (40, 2, '2026-10-05 16:30', 90, 'jam', true),\n  (41, 5, '2026-07-05 12:30', 10, 'jam', false),\n  (42, 1, '2026-08-24 17:45', NULL, NULL, false),\n  (43, 2, '2026-04-19 21:15', 90, 'cleaning', true),\n  (44, 3, '2026-09-17 18:15', 180, 'cleaning', true),\n  (45, 6, '2026-10-05 09:00', 30, 'cleaning', true),\n  (46, 6, '2026-10-12 09:00', 45, 'cleaning', true),\n  (47, 8, '2026-10-01 10:00', 20, 'cleaning', true),\n  (48, 8, '2026-10-02 10:00', 15, 'jam', false),\n  (49, 8, '2026-10-03 10:00', 25, 'jam', false);\n",
+    "tables": [
+      {
+        "name": "line",
+        "row": "one production line",
+        "also": ""
+      },
+      {
+        "name": "worker",
+        "row": "one worker",
+        "also": ""
+      },
+      {
+        "name": "product",
+        "row": "one product",
+        "also": ""
+      },
+      {
+        "name": "batch",
+        "row": "one batch of a product made on a line",
+        "also": ""
+      },
+      {
+        "name": "cert",
+        "row": "one worker certified for one line",
+        "also": ""
+      },
+      {
+        "name": "stop",
+        "row": "one time a line stopped",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "line",
+        "name": "line_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "line",
+        "name": "line_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "line",
+        "name": "hall",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "A, B, C"
+      },
+      {
+        "table": "line",
+        "name": "max_speed",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "line",
+        "name": "is_auto",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "wrk_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "wrk_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "role",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "operator, mechanic, lead"
+      },
+      {
+        "table": "worker",
+        "name": "dt_hired",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "wage",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "boss_id",
+        "type": "number",
+        "key": false,
+        "to": "worker",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "worker",
+        "name": "shift",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "day, night"
+      },
+      {
+        "table": "product",
+        "name": "prod_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "product",
+        "name": "prod_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "product",
+        "name": "grp",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "valve, pump, filter"
+      },
+      {
+        "table": "product",
+        "name": "list_price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "product",
+        "name": "weight_g",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "batch_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "prod_id",
+        "type": "number",
+        "key": false,
+        "to": "product",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "line_id",
+        "type": "number",
+        "key": false,
+        "to": "line",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "wrk_id",
+        "type": "number",
+        "key": false,
+        "to": "worker",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "ts_start",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "ts_end",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "qty_made",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "qty_bad",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "batch",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "running, done, scrapped"
+      },
+      {
+        "table": "cert",
+        "name": "wrk_id",
+        "type": "number",
+        "key": true,
+        "to": "worker",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cert",
+        "name": "line_id",
+        "type": "number",
+        "key": true,
+        "to": "line",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cert",
+        "name": "dt_passed",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cert",
+        "name": "level",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "basic, expert"
+      },
+      {
+        "table": "stop",
+        "name": "stop_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "stop",
+        "name": "line_id",
+        "type": "number",
+        "key": false,
+        "to": "line",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "stop",
+        "name": "ts_from",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "stop",
+        "name": "minutes",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "stop",
+        "name": "cause",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "jam, power, cleaning"
+      },
+      {
+        "table": "stop",
+        "name": "planned",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "league",
+    "seed": "CREATE TABLE teams (\n  team_id integer,\n  name text,\n  city text,\n  founded integer,\n  seats integer,\n  PRIMARY KEY (team_id)\n);\nINSERT INTO teams VALUES\n  (1, 'Fernmoor Rovers', 'Fernmoor', 1921, 12000),\n  (2, 'Holloway Town', 'Holloway', 1950, 8000),\n  (3, 'Osterby United', 'Osterby', 1949, 10000),\n  (4, 'Brackwater FC', 'Brackwater', 1978, 21000),\n  (5, 'Fernmoor Athletic', 'Fernmoor', 2004, 4500),\n  (6, 'Tynmouth Stars', 'Tynmouth', 1935, NULL),\n  (7, 'Newhaven Juniors', NULL, 2026, 900),\n  (8, 'Osterby Colts', 'Osterby', 1999, 1500);\nCREATE TABLE players (\n  player_id integer,\n  name text,\n  team_id integer REFERENCES teams,\n  position text,\n  born_on date,\n  salary numeric,\n  joined_on date,\n  captain boolean,\n  country text,\n  PRIMARY KEY (player_id)\n);\nINSERT INTO players VALUES\n  (1, 'Tamsin Marchetti', 2, 'Midfielder', '2008-01-25', 42000, '2024-01-03', true, 'Spain'),\n  (2, 'Zora Lowther', 3, 'Midfielder', '2001-05-08', 83000, '2022-03-02', true, 'Ireland'),\n  (3, 'Emil Drummle', 4, 'Striker', '2001-02-09', 20000, '2023-06-01', true, NULL),\n  (4, 'Jorun Tindle', 5, 'Keeper', '1997-04-03', 51000, '2023-03-02', true, 'Norway'),\n  (5, 'Otis Brandvold', 6, 'Striker', '2008-05-07', 73000, '2025-04-27', false, 'Spain'),\n  (6, 'Thea Castellan', 1, 'Midfielder', '1999-05-16', 44000, '2021-07-12', false, 'Norway'),\n  (7, 'Runa Harrowby', 2, 'Midfielder', '1999-07-25', 44000, '2021-10-07', true, 'Norway'),\n  (8, 'Wilf Oakes', 3, 'Striker', '2009-02-03', 40000, '2025-02-11', false, 'Ireland'),\n  (9, 'Corin Pinnock', 4, 'Defender', '2009-02-03', 35000, '2024-03-12', false, 'Ireland'),\n  (10, 'Hedda Solvang', 5, 'Striker', '1990-08-27', 32000, '2023-08-28', false, 'Ghana'),\n  (11, 'Milo Marchetti', 6, 'Midfielder', '1991-01-12', 36000, '2023-01-19', false, 'Spain'),\n  (12, 'Rosalind Lowther', NULL, 'Defender', '2003-01-11', 52000, '2022-07-08', false, NULL),\n  (13, 'Oona Drummle', 2, 'Defender', '1991-12-31', 23000, '2026-01-13', false, 'Spain'),\n  (14, 'Ugo Tindle', 3, 'Defender', NULL, 87000, '2021-12-20', false, 'Ireland'),\n  (15, 'Abel Brandvold', 4, 'Striker', '2004-09-13', NULL, '2022-12-25', false, 'Spain'),\n  (16, 'Freya Castellan', 5, 'Midfielder', '1996-02-08', 61000, '2026-04-03', false, 'Spain'),\n  (17, 'Kasper Harrowby', 6, 'Defender', '1989-03-29', 79000, '2022-02-01', false, 'Norway'),\n  (18, 'Petra Oakes', 1, 'Striker', '2004-12-30', 22000, '2025-03-01', false, 'Norway'),\n  (19, 'Viggo Pinnock', 2, 'Midfielder', '2001-05-05', 47000, '2023-03-14', false, 'Ghana'),\n  (20, 'Silas Solvang', 3, 'Midfielder', '2001-06-13', 66000, '2025-05-11', false, 'Ireland'),\n  (21, 'Ysolde Marchetti', 4, 'Midfielder', '1992-12-04', 78000, '2022-07-28', false, 'Spain'),\n  (22, 'Delia Lowther', 5, 'Striker', '1994-12-23', 20000, '2025-08-22', false, 'Ireland'),\n  (23, 'Ivo Drummle', 6, 'Defender', '2008-05-30', 76000, '2025-06-11', false, 'Ghana'),\n  (24, 'Nell Tindle', NULL, 'Defender', '2004-09-29', 30000, '2024-06-04', false, NULL),\n  (25, 'Stig Brandvold', 2, 'Midfielder', '2003-09-26', 49000, '2025-09-05', false, 'Spain'),\n  (26, 'Pell Castellan', 3, 'Midfielder', '1998-01-23', 61000, '2024-10-15', false, 'Ireland'),\n  (27, 'Vesna Harrowby', 4, 'Defender', '2006-12-04', 63000, '2026-06-25', false, 'Spain'),\n  (28, 'Birgit Oakes', 5, 'Keeper', NULL, 83000, '2025-02-04', false, 'Ghana'),\n  (29, 'Gideon Pinnock', 6, 'Midfielder', '1993-05-23', 35000, '2023-01-16', false, 'Spain'),\n  (30, 'Linnea Solvang', 1, 'Keeper', '1992-09-28', NULL, '2021-11-01', false, 'Norway'),\n  (31, 'Quentin Marchetti', 2, 'Keeper', '1995-10-19', 20000, '2023-06-25', false, NULL),\n  (32, 'Marek Pinnock', 3, 'Defender', '2006-10-26', 57000, '2024-07-12', false, 'Ireland'),\n  (33, 'Tamsin Solvang', 4, 'Keeper', '1991-09-25', 66000, '2023-09-29', false, 'Ghana'),\n  (34, 'Zora Marchetti', 5, 'Midfielder', '1988-11-22', 48000, '2022-06-17', false, 'Norway'),\n  (35, 'Emil Lowther', 6, 'Striker', '2001-06-02', 49000, '2022-01-21', false, 'Ireland'),\n  (36, 'Jorun Drummle', NULL, 'Midfielder', '1989-09-10', 81000, '2021-12-08', false, 'Spain'),\n  (37, 'Otis Tindle', 2, 'Striker', '1991-10-25', 60000, '2024-12-03', false, 'Norway'),\n  (38, 'Thea Brandvold', 3, 'Keeper', '2006-04-19', 51000, '2024-03-22', false, 'Ghana'),\n  (39, 'Runa Castellan', 4, 'Striker', '1989-05-07', 25000, '2026-09-11', false, 'Ireland'),\n  (40, 'Wilf Harrowby', 5, 'Striker', '1995-05-15', 85000, '2025-05-14', false, NULL),\n  (41, 'Corin Oakes', 6, 'Striker', '1999-10-15', 46000, '2025-10-14', false, 'Ghana'),\n  (42, 'Hedda Pinnock', 1, 'Striker', NULL, 57000, '2024-06-06', false, 'Norway'),\n  (43, 'Milo Solvang', 2, 'Keeper', '1988-10-31', 23000, '2022-07-31', false, 'Ireland'),\n  (44, 'Rosalind Marchetti', 3, 'Midfielder', '1992-06-14', 80000, '2024-06-22', false, 'Ireland'),\n  (45, 'Oona Lowther', 4, 'Defender', '1997-02-15', NULL, '2025-05-17', false, 'Norway'),\n  (46, 'Ugo Drummle', 5, 'Keeper', '1996-12-29', 47000, '2026-09-21', false, 'Ghana');\nCREATE TABLE referees (\n  referee_id integer,\n  name text,\n  country text,\n  level text,\n  PRIMARY KEY (referee_id)\n);\nINSERT INTO referees VALUES\n  (1, 'Ada Kestrel', 'Ireland', 'national'),\n  (2, 'Bo Wren', 'Norway', 'regional'),\n  (3, 'Cy Plover', 'Spain', 'regional'),\n  (4, 'Di Swift', 'Norway', 'national'),\n  (5, 'Ed Martin', NULL, 'regional'),\n  (6, 'Fay Heron', 'Ghana', NULL);\nCREATE TABLE matches (\n  match_id integer,\n  home_team integer REFERENCES teams,\n  away_team integer REFERENCES teams,\n  match_date date,\n  attendance integer,\n  status text,\n  referee_id integer REFERENCES referees,\n  home_goals integer,\n  away_goals integer,\n  PRIMARY KEY (match_id)\n);\nINSERT INTO matches VALUES\n  (1, 3, 2, '2026-05-07', NULL, 'postponed', 4, NULL, NULL),\n  (2, 3, 6, '2026-10-15', 1000, 'played', 1, 3, 3),\n  (3, 3, 6, '2026-12-20', NULL, NULL, 1, NULL, NULL),\n  (4, 1, 5, '2026-10-03', 600, 'abandoned', 1, NULL, NULL),\n  (5, 4, 5, '2026-03-12', NULL, 'postponed', 1, NULL, NULL),\n  (6, 3, 2, '2026-09-18', 1000, 'abandoned', 4, NULL, NULL),\n  (7, 5, 3, '2026-04-23', 7600, 'played', 1, 0, 1),\n  (8, 1, 2, '2026-04-21', 7600, 'played', 2, 2, 1),\n  (9, 2, 3, '2026-11-03', 600, 'played', 1, 1, 1),\n  (10, 2, 6, '2026-07-21', 7600, 'played', 2, 2, 1),\n  (11, 4, 5, '2026-11-18', 7600, 'played', 2, 2, 0),\n  (12, 1, 5, '2026-11-28', NULL, NULL, 1, NULL, NULL),\n  (13, 3, 6, '2026-11-17', 850, 'abandoned', 3, NULL, NULL),\n  (14, 4, 1, '2026-10-07', 1000, 'played', NULL, 1, 1),\n  (15, 1, 2, '2026-08-03', 1000, 'abandoned', 2, NULL, NULL),\n  (16, 1, 2, '2026-07-24', 850, 'abandoned', 4, NULL, NULL),\n  (17, 4, 2, '2026-06-25', 7600, 'played', 4, 0, 2),\n  (18, 2, 4, '2026-08-04', NULL, 'postponed', 1, NULL, NULL),\n  (19, 3, 1, '2026-02-26', 850, 'abandoned', 1, NULL, NULL),\n  (20, 4, 5, '2026-09-23', 5200, 'played', 2, 1, 2),\n  (21, 3, 2, '2026-07-24', 2400, 'played', 2, 3, 2),\n  (22, 3, 1, '2026-05-26', 600, 'played', NULL, 0, 2),\n  (23, 4, 6, '2026-03-26', 4000, 'played', 4, 3, 1),\n  (24, 3, 4, '2026-04-24', 850, 'abandoned', 4, NULL, NULL),\n  (25, 2, 4, '2026-03-26', 4000, 'played', 3, 0, 1),\n  (26, 4, 2, '2026-07-17', 7600, 'played', 4, 2, 3),\n  (27, 4, 5, '2026-10-05', NULL, 'postponed', NULL, NULL, NULL),\n  (28, 1, 4, '2026-02-07', 7600, 'played', 1, 1, 2),\n  (29, 2, 3, '2026-11-03', 850, 'played', 2, 0, 1),\n  (30, 4, 3, '2026-06-19', NULL, 'postponed', 2, NULL, NULL),\n  (31, 2, 5, '2026-07-21', 7600, 'played', 4, 2, 2),\n  (32, 3, 1, '2026-06-30', 850, 'played', 1, 1, 0),\n  (33, 4, 1, '2026-10-24', NULL, 'postponed', 1, NULL, NULL),\n  (34, 2, 3, '2026-08-10', 2400, 'played', 4, 1, 1),\n  (35, 2, 1, '2026-12-16', NULL, NULL, 1, NULL, NULL),\n  (36, 1, 6, '2026-09-01', 4000, 'played', 3, 2, 3),\n  (37, 4, 2, '2026-12-14', NULL, NULL, NULL, NULL, NULL),\n  (38, 1, 2, '2026-05-19', 1000, 'played', 1, 0, 1),\n  (39, 1, 2, '2026-10-31', 700, 'played', 2, 2, 0),\n  (40, 3, 4, '2026-11-09', 1000, 'played', 3, 1, 1),\n  (41, 4, 1, '2026-11-15', 5200, 'played', 5, 0, 1),\n  (42, 2, 3, '2026-11-16', 999, 'played', 1, 2, 2),\n  (43, 5, 6, '2026-12-05', NULL, 'postponed', 4, NULL, NULL),\n  (44, 5, 6, '2026-10-01', 800, 'played', 5, 2, 0),\n  (45, 6, 1, '2026-08-08', 640, 'played', 6, 1, 0),\n  (46, 6, 2, '2026-09-08', 640, 'played', 6, 3, 0),\n  (47, 3, 8, '2026-03-03', 1000, 'played', 3, 0, 0),\n  (48, 1, 8, '2026-04-04', 640, 'played', 2, 0, 0),\n  (49, 2, 8, '2026-05-05', 850, 'played', 5, 0, 0);\nCREATE TABLE goals (\n  goal_id integer,\n  match_id integer REFERENCES matches,\n  player_id integer REFERENCES players,\n  minute integer,\n  kind text,\n  own_goal boolean,\n  PRIMARY KEY (goal_id)\n);\nINSERT INTO goals VALUES\n  (1, 2, 20, 45, NULL, false),\n  (2, 2, 20, 21, NULL, false),\n  (3, 2, 2, 38, 'header', false),\n  (4, 2, 29, 19, 'penalty', false),\n  (5, 2, 14, 85, NULL, true),\n  (6, 2, 5, 72, 'free kick', false),\n  (7, 7, 8, 67, NULL, false),\n  (8, 8, 42, NULL, 'header', false),\n  (9, 8, 18, 27, 'header', false),\n  (10, 8, 13, 88, 'header', false),\n  (11, 9, 25, 59, NULL, false),\n  (12, 9, 2, 55, NULL, false),\n  (13, 10, 37, 9, NULL, false),\n  (14, 10, 25, 58, NULL, false),\n  (15, 10, 5, 40, NULL, false),\n  (16, 11, 15, 20, 'header', false),\n  (17, 11, 15, 80, 'header', false),\n  (18, 14, 39, 73, 'free kick', false),\n  (19, 14, 42, 34, 'free kick', false),\n  (20, 17, 1, 25, 'header', false),\n  (21, 17, 7, 63, NULL, false),\n  (22, 20, 34, 25, NULL, true),\n  (23, 20, 4, 72, 'penalty', false),\n  (24, 20, 34, 32, NULL, false),\n  (25, 21, 8, 16, NULL, false),\n  (26, 21, 7, 62, NULL, true),\n  (27, 21, 20, 25, 'header', false),\n  (28, 21, 1, 49, 'penalty', false),\n  (29, 21, 7, 81, 'penalty', false),\n  (30, 22, 18, 26, 'header', false),\n  (31, 22, 18, 89, 'penalty', false),\n  (32, 23, 15, 70, 'penalty', false),\n  (33, 23, 15, 76, 'free kick', false),\n  (34, 23, 27, 80, 'free kick', false),\n  (35, 23, 11, 1, 'penalty', false),\n  (36, 25, 9, 90, NULL, false),\n  (37, 26, 15, 74, NULL, false),\n  (38, 26, 39, 27, 'free kick', false),\n  (39, 26, 13, NULL, NULL, false),\n  (40, 26, 1, 32, NULL, false),\n  (41, 26, 13, 70, NULL, false),\n  (42, 28, 6, 80, 'penalty', false),\n  (43, 28, 21, 66, NULL, false),\n  (44, 28, 21, 16, NULL, false),\n  (45, 29, 20, 52, NULL, false),\n  (46, 31, 37, 4, NULL, false),\n  (47, 31, 13, NULL, 'free kick', false),\n  (48, 31, 40, 60, 'penalty', false),\n  (49, 31, 25, 27, NULL, true),\n  (50, 32, 14, 51, NULL, false),\n  (51, 34, 37, 47, 'penalty', false),\n  (52, 34, 8, 78, 'header', false),\n  (53, 36, 18, 40, NULL, false),\n  (54, 36, 6, 17, NULL, false),\n  (55, 36, 23, 11, NULL, false),\n  (56, 36, 11, 90, 'penalty', false),\n  (57, 36, 35, 31, NULL, false),\n  (58, 38, 1, 53, 'header', false),\n  (59, 39, 18, 41, NULL, false),\n  (60, 39, 18, 2, 'free kick', false),\n  (61, 40, 20, 2, 'header', false),\n  (62, 40, 26, 7, NULL, true),\n  (63, 41, 42, 66, 'header', false),\n  (64, 42, 19, 5, 'header', false),\n  (65, 42, 37, 29, 'header', false),\n  (66, 42, 44, 51, 'penalty', false),\n  (67, 42, 20, 12, NULL, false),\n  (68, 44, 16, 19, NULL, false),\n  (69, 44, 11, 47, NULL, true),\n  (70, 45, 29, 73, NULL, false),\n  (71, 46, 35, 54, NULL, false),\n  (72, 46, 11, NULL, 'free kick', false),\n  (73, 46, 29, 34, 'penalty', false);\nCREATE TABLE cards (\n  match_id integer REFERENCES matches,\n  player_id integer REFERENCES players,\n  color text,\n  minute integer,\n  PRIMARY KEY (match_id, player_id)\n);\nINSERT INTO cards VALUES\n  (6, 2, 'yellow', 21),\n  (8, 13, 'yellow', 5),\n  (10, 35, 'yellow', 49),\n  (10, 41, 'yellow', 64),\n  (11, 27, 'yellow', 32),\n  (11, 39, 'yellow', 87),\n  (13, 14, 'red', 84),\n  (13, 20, 'yellow', 3),\n  (14, 30, 'red', 87),\n  (14, 27, 'yellow', 14),\n  (15, 25, 'yellow', 64),\n  (15, 37, 'yellow', 90),\n  (16, 6, 'yellow', 44),\n  (16, 30, 'yellow', 41),\n  (17, 21, 'red', 82),\n  (17, 15, 'yellow', 73),\n  (17, 25, 'yellow', 63),\n  (19, 30, 'yellow', 50),\n  (19, 8, 'yellow', 78),\n  (20, 3, 'yellow', 22),\n  (21, 13, 'yellow', 73),\n  (22, 20, 'yellow', 49),\n  (24, 27, 'red', 78),\n  (26, 1, 'red', 2),\n  (26, 9, 'yellow', 13),\n  (26, 45, 'yellow', 74),\n  (29, 25, 'yellow', 49),\n  (29, 37, 'yellow', 47),\n  (29, 44, 'yellow', 50),\n  (31, 4, 'red', 24),\n  (31, 28, 'red', 63),\n  (31, 13, 'yellow', 86),\n  (32, 42, 'red', 15),\n  (32, 38, 'yellow', 9),\n  (34, 25, 'red', 6),\n  (34, 13, 'yellow', 81),\n  (34, 20, 'yellow', 28),\n  (36, 35, 'red', 73),\n  (36, 42, 'yellow', 11),\n  (36, 41, 'yellow', 29),\n  (39, 30, 'yellow', 56),\n  (39, 42, 'yellow', 32),\n  (39, 31, 'yellow', 63),\n  (41, 18, 'yellow', 24),\n  (41, 45, 'yellow', 88),\n  (44, 22, 'red', 6),\n  (45, 42, 'yellow', 65),\n  (46, 37, 'yellow', 46),\n  (47, 38, 'yellow', 90),\n  (48, 42, 'yellow', 16),\n  (48, 18, 'yellow', 5),\n  (48, 30, 'yellow', 83);\n",
+    "tables": [
+      {
+        "name": "teams",
+        "row": "one team",
+        "also": "club"
+      },
+      {
+        "name": "players",
+        "row": "one player",
+        "also": "footballer"
+      },
+      {
+        "name": "referees",
+        "row": "one referee",
+        "also": "ref"
+      },
+      {
+        "name": "matches",
+        "row": "one match",
+        "also": "game"
+      },
+      {
+        "name": "goals",
+        "row": "one goal by a player in a match",
+        "also": ""
+      },
+      {
+        "name": "cards",
+        "row": "one card for a player in a match",
+        "also": "booking"
+      }
+    ],
+    "columns": [
+      {
+        "table": "teams",
+        "name": "team_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "team name",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "founded",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "founded in",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "stadium size",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "player_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "player name",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "team_id",
+        "type": "number",
+        "key": false,
+        "to": "teams",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "position",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Keeper, Defender, Midfielder, Striker"
+      },
+      {
+        "table": "players",
+        "name": "born_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, birth date",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "salary",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "earns, earning, wage",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "joined_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "captain",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "players",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Norway, Ireland, Spain, Ghana"
+      },
+      {
+        "table": "referees",
+        "name": "referee_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "referees",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "referee name",
+        "values": ""
+      },
+      {
+        "table": "referees",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Norway, Ireland, Spain, Ghana"
+      },
+      {
+        "table": "referees",
+        "name": "level",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "national, regional"
+      },
+      {
+        "table": "matches",
+        "name": "match_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "home_team",
+        "type": "number",
+        "key": false,
+        "to": "teams",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "away_team",
+        "type": "number",
+        "key": false,
+        "to": "teams",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "match_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "date",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "attendance",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "crowd",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "played, postponed, abandoned"
+      },
+      {
+        "table": "matches",
+        "name": "referee_id",
+        "type": "number",
+        "key": false,
+        "to": "referees",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "home_goals",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "matches",
+        "name": "away_goals",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "goals",
+        "name": "goal_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "goals",
+        "name": "match_id",
+        "type": "number",
+        "key": false,
+        "to": "matches",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "goals",
+        "name": "player_id",
+        "type": "number",
+        "key": false,
+        "to": "players",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "goals",
+        "name": "minute",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "goals",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "header, penalty, free kick"
+      },
+      {
+        "table": "goals",
+        "name": "own_goal",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cards",
+        "name": "match_id",
+        "type": "number",
+        "key": true,
+        "to": "matches",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cards",
+        "name": "player_id",
+        "type": "number",
+        "key": true,
+        "to": "players",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "cards",
+        "name": "color",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "yellow, red"
+      },
+      {
+        "table": "cards",
+        "name": "minute",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      }
+    ]
+  }
+]

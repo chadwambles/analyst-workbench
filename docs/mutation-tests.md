@@ -4,6 +4,16 @@
 
 Below is what no test notices, by tool, and why that is right. It names functions and not lines, because lines move. When a run lists something new, add a test for it, or a line here if a visitor could never see it.
 
+## The backup, "Your work" and "What do you need to do?" (back)
+
+- backup.js, planRestore, a tool whose part of the file holds nothing: the same words come from the check after it.
+- backup.js, planRestore, whether the file has pins: only used when there is nothing else in the file.
+- contents.js, an id that is not text: no tool lets such an item in.
+- find.js, isAlmost, the early answers: the comparison after them gives the same. Two letters in the other order are looked at once more by the last line.
+- find.js, the scores: how sure a guess is, and where the line is between shown and not shown. The sets of needs in needs-seen.json test the answers, and not each number.
+- find.js, words of three letters, and words of five with a letter wrong: they give the same tools for every need that was tried.
+- home.js, a tool without a list: an empty list and one with a wrong item both show nothing.
+
 ## User story writer
 
 - import.js 143 (splitBy), 181 (storyFromSection, 3 changes): the fallback for text that does not match. Any other fallback does not match either, so the same problem is shown.
@@ -415,3 +425,18 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - diagram.js, how boxes in the same column are ordered: another order still gives a diagram that can be read.
 - flow.js and logic.js, what is kept of a map that was read before: without it, only slower.
 - logic.js, the names of the counts: only React uses them.
+
+## Timeline builder
+
+Only the files beside `logic.js` are tried. The ones in `draw/`, where everything on the paper gets its place, are not in this score, because the run doesn't look in folders inside a tool. `drawing.test.js`, `axis.test.js`, `boxes.test.js`, `scene.test.js`, `text.test.js` and `view.test.js` test them.
+
+- useView.js, all of it, and useToday.js, useToday: they need React and a box that scrolls. The browser tests of AC-26, AC-29, AC-30 and AC-32 cover zooming, moving and today. What they work out is in draw/view.js and todayNumber, which have logic tests.
+- chronos.js, readJson and readCsv, the mark of Excel in the middle of a text: it is only ever at the start.
+- chronos.js, toText, nearestColor and keyDate: what is used when nothing matches is never read, and two colors that are equally near are both right.
+- chronos.js, monthOf: a month in letters that is read always has a number.
+- chronos.js, columnDate: letters around "BC", "th" in the middle of a word, and spaces that are taken off later. Chronos writes none of them.
+- chronos.js, erasOf and toItem, a list of chapters or a layout that isn't there, and lanes compared in capitals: the same answer.
+- dates.js, hasYear and readDate, words in front of a year: whether "some time in 500 BC" is a date before the year 1, or no date at all. Neither is drawn, and both are asked about.
+- findings.js, workOut, an end before its start when a date can't be read: such a date is never before another one.
+- findings.js, longGap, two events that end on the same day, and two gaps that are the same: either one may be named, and no gap is flagged when two are the longest.
+- logic.js, eitherWords, badDateWords and badDateIn: an event without a year is asked about in noDate, so "A timeline needs a year" is never used here.

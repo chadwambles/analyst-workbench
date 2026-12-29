@@ -1,0 +1,1218 @@
+[
+  {
+    "id": "k001",
+    "db": "boat_trips",
+    "question": "bookings cancelled in october",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings WHERE cancelled_on >= DATE '2026-10-01' AND cancelled_on < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "october",
+        "means": "bookings.cancelled_on"
+      }
+    ],
+    "why": "the date of cancelling, not of booking. One was cancelled on September 30, one on October 1, one on October 31 and one on November 1"
+  },
+  {
+    "id": "k002",
+    "db": "translations",
+    "question": "in house translators with a rate under 0.12",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM transl WHERE staff = TRUE AND rate < 0.12",
+    "ordered": false,
+    "answers": [],
+    "why": "one in-house translator has exactly 0.12. One translator has no rate"
+  },
+  {
+    "id": "k003",
+    "db": "translations",
+    "question": "clients with at least 2 rush jobs",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM client WHERE client_id IN (SELECT client_id FROM job WHERE rush = TRUE GROUP BY client_id HAVING COUNT(*) >= 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "some have exactly 2, and count. Their other jobs do not count"
+  },
+  {
+    "id": "k004",
+    "db": "translations",
+    "question": "jobs delivered after the deadline",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE done_dt > due_dt",
+    "ordered": false,
+    "answers": [],
+    "why": "two columns of one table. Delivered on the day itself is not late, and a job without a delivery date is not delivered"
+  },
+  {
+    "id": "k005",
+    "db": "pottery",
+    "question": "name and price of the vases, most expensive on top",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT design_name, price FROM designs WHERE category = 'vase' ORDER BY price DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "most expensive",
+        "means": "designs.price"
+      }
+    ],
+    "why": "all the vases in order, not only the first one. No two have the same price"
+  },
+  {
+    "id": "k006",
+    "db": "boat_trips",
+    "question": "expensive trips",
+    "shape": "ask: no number",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it does not say from which price a trip is expensive"
+  },
+  {
+    "id": "k007",
+    "db": "translations",
+    "question": "polish translators",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: their native language is Polish. Reading 2: they translate into Polish"
+  },
+  {
+    "id": "k008",
+    "db": "translations",
+    "question": "complaints filed in the last 14 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM cmplnt WHERE filed_dt >= CURRENT_DATE - 13 AND filed_dt < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 13 days before it, so from November 5. One was filed on November 4 and one on November 5"
+  },
+  {
+    "id": "k009",
+    "db": "translations",
+    "question": "critical complaints that havent been solved",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM cmplnt WHERE sev = 'critical' AND solved_dt IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "no date in solved_dt means that it was not solved"
+  },
+  {
+    "id": "k010",
+    "db": "boat_trips",
+    "question": "departures next week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM trips WHERE departs_at >= DATE '2026-11-23' AND departs_at < DATE '2026-11-30'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday November 23 up to and including Sunday November 29. One leaves at 23:00 the day before, one at 0:30 on Monday and one on November 30"
+  },
+  {
+    "id": "k011",
+    "db": "boat_trips",
+    "question": "routes with more than 3000 in booking amounts",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT t.route FROM bookings b JOIN trips t ON t.trip_id = b.trip_id GROUP BY t.route HAVING SUM(b.amount) > 3000",
+    "ordered": false,
+    "answers": [],
+    "why": "the total of the route. No booking is that high by itself"
+  },
+  {
+    "id": "k012",
+    "db": "boat_trips",
+    "question": "bookings made yesterday",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings WHERE booked_on >= CURRENT_DATE - 1 AND booked_on < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "November 17, 2026. There are some on November 16 and 18 too"
+  },
+  {
+    "id": "k013",
+    "db": "translations",
+    "question": "jobs with more than 1 complaint",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE job_id IN (SELECT job_id FROM cmplnt GROUP BY job_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "two jobs have more than one"
+  },
+  {
+    "id": "k014",
+    "db": "translations",
+    "question": "cumulative fees by month",
+    "shape": "refuse: running total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "k015",
+    "db": "pottery",
+    "question": "top 3 buyers by nr of orders",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT b.buyer_name, COUNT(*) AS n FROM sales s JOIN buyers b ON b.buyer_id = s.buyer_id GROUP BY b.buyer_id, b.buyer_name ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "orders, not lines. A tie at the cut gives more than 3 rows. Two buyers have the same name"
+  },
+  {
+    "id": "k016",
+    "db": "translations",
+    "question": "German jobs",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: from German. Reading 2: into German. Reading 3: both"
+  },
+  {
+    "id": "k017",
+    "db": "translations",
+    "question": "minor or major complaints solved in september",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM cmplnt WHERE sev IN ('minor', 'major') AND solved_dt >= DATE '2026-09-01' AND solved_dt < DATE '2026-10-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "september",
+        "means": "cmplnt.solved_dt"
+      }
+    ],
+    "why": "the date of solving, not of filing. One was solved on September 1, one on September 30 and one on October 1. A critical one was solved in September too"
+  },
+  {
+    "id": "k018",
+    "db": "boat_trips",
+    "question": "cheapest trip on every route",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row inside each group. The lowest price for each route is something else than the trip"
+  },
+  {
+    "id": "k019",
+    "db": "translations",
+    "question": "customers without any complaints this year",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM client c WHERE NOT EXISTS (SELECT 1 FROM cmplnt k JOIN job j ON j.job_id = k.job_id WHERE j.client_id = c.client_id AND k.filed_dt >= DATE '2026-01-01' AND k.filed_dt < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "cmplnt.filed_dt"
+      }
+    ],
+    "why": "by the day of filing, through the jobs. One complained only on December 31, 2025, and that one was solved in January. Some have no jobs at all"
+  },
+  {
+    "id": "k020",
+    "db": "boat_trips",
+    "question": "how many bookings came through the agency since oct 15",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM bookings WHERE channel = 'agency' AND booked_on >= DATE '2026-10-15' AND booked_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "since oct 15",
+        "means": "bookings.booked_on"
+      }
+    ],
+    "why": "October 15 counts. There is one on that day and one the day before"
+  },
+  {
+    "id": "k021",
+    "db": "translations",
+    "question": "assignments from german into english",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE src = 'German' AND tgt = 'English'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "german",
+        "means": "job.src"
+      },
+      {
+        "words": "english",
+        "means": "job.tgt"
+      }
+    ],
+    "why": "the direction matters. There are jobs from English into German too"
+  },
+  {
+    "id": "k022",
+    "db": "translations",
+    "question": "jobs in october",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: received in October. Reading 2: due in October. Reading 3: finished in October"
+  },
+  {
+    "id": "k023",
+    "db": "translations",
+    "question": "jobs into German",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE tgt = 'German'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "German",
+        "means": "job.tgt"
+      }
+    ],
+    "why": "into is the target language. German is a source language and a native language too"
+  },
+  {
+    "id": "k024",
+    "db": "boat_trips",
+    "question": "phone bookings that still arent paid",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings WHERE channel = 'phone' AND paid = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": "paid is filled in for every booking"
+  },
+  {
+    "id": "k025",
+    "db": "boat_trips",
+    "question": "october trips that werent called off",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM trips WHERE departs_at >= DATE '2026-10-01' AND departs_at < DATE '2026-11-01' AND (status <> 'called off' OR status IS NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": "one has no status, and stays in it. One left at 23:30 on September 30 and one at 0:15 on October 1"
+  },
+  {
+    "id": "k026",
+    "db": "pottery",
+    "question": "designers with 3 designs or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT designer FROM designs GROUP BY designer HAVING COUNT(*) >= 3",
+    "ordered": false,
+    "answers": [],
+    "why": "one has exactly 3, and counts. One design has no designer filled in"
+  },
+  {
+    "id": "k027",
+    "db": "boat_trips",
+    "question": "trips with less than 2 bookings",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM trips t WHERE (SELECT COUNT(*) FROM bookings b WHERE b.trip_id = t.trip_id) < 2",
+    "ordered": false,
+    "answers": [],
+    "why": "none at all is less than 2 as well, so the trips without a booking are in it"
+  },
+  {
+    "id": "k028",
+    "db": "translations",
+    "question": "how many jobs got a complaint",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM job j WHERE EXISTS (SELECT 1 FROM cmplnt c WHERE c.job_id = j.job_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "each job once. One has three complaints and one has two"
+  },
+  {
+    "id": "k029",
+    "db": "pottery",
+    "question": "how many orders had a mug in them",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM sales s WHERE EXISTS (SELECT 1 FROM sale_lines l JOIN designs d ON d.design_id = l.design_id WHERE l.sale_id = s.sale_id AND d.category = 'mug')",
+    "ordered": false,
+    "answers": [],
+    "why": "each order once. Some have two lines with a mug"
+  },
+  {
+    "id": "k030",
+    "db": "boat_trips",
+    "question": "total amount of the cancelled bookings",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(amount) FROM bookings WHERE cancelled_on IS NOT NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "a date in cancelled_on means that it was cancelled"
+  },
+  {
+    "id": "k031",
+    "db": "pottery",
+    "question": "mugs under 20 euro",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM designs WHERE category = 'mug' AND price < 20",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "20",
+        "means": "designs.price"
+      }
+    ],
+    "why": "the Travel Mug is exactly 20, and is not under it"
+  },
+  {
+    "id": "k032",
+    "db": "pottery",
+    "question": "designs by Wren Aldous or Ilya Penrose below 25",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: below 25 holds for both designers. Reading 2: every design by Wren Aldous, and those by Ilya Penrose below 25"
+  },
+  {
+    "id": "k033",
+    "db": "pottery",
+    "question": "nr of pieces made per design in 2026",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT d.design_name, SUM(b.made) FROM batches b JOIN designs d ON d.design_id = b.design_id WHERE b.fired_on >= DATE '2026-01-01' AND b.fired_on < DATE '2027-01-01' GROUP BY d.design_id, d.design_name",
+    "ordered": false,
+    "answers": [],
+    "why": "the pieces, not the batches and not the pieces sold. Fired on December 31, 2025 does not count, on January 1, 2026 does"
+  },
+  {
+    "id": "k034",
+    "db": "pottery",
+    "question": "our 5 best selling products",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most pieces sold. Reading 2: the highest revenue"
+  },
+  {
+    "id": "k035",
+    "db": "pottery",
+    "question": "customers from Stavering but not the restaurants",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM buyers WHERE city = 'Stavering' AND (buyer_type <> 'restaurant' OR buyer_type IS NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": "one has no type, and stays in it"
+  },
+  {
+    "id": "k036",
+    "db": "boat_trips",
+    "question": "boat with the most seats",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT boat_name, seats FROM boats ORDER BY seats DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two have equally many, so both show"
+  },
+  {
+    "id": "k037",
+    "db": "boat_trips",
+    "question": "boats not in service",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM boats WHERE in_service = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": "in service is filled in for every boat"
+  },
+  {
+    "id": "k038",
+    "db": "boat_trips",
+    "question": "trips leaving from Kelpmouth tomorrow",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.* FROM trips t JOIN boats b ON b.boat_id = t.boat_id WHERE b.harbor = 'Kelpmouth' AND t.departs_at >= CURRENT_DATE + 1 AND t.departs_at < CURRENT_DATE + 2",
+    "ordered": false,
+    "answers": [],
+    "why": "November 19, 2026. That day one leaves from Skarvik too, and one leaves from Kelpmouth the day after"
+  },
+  {
+    "id": "k039",
+    "db": "pottery",
+    "question": "how many mugs got sold in october",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT SUM(l.qty) FROM sale_lines l JOIN sales s ON s.sale_id = l.sale_id JOIN designs d ON d.design_id = l.design_id WHERE d.category = 'mug' AND s.sold_on >= DATE '2026-10-01' AND s.sold_on < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "sold",
+        "means": "sale_lines.qty"
+      }
+    ],
+    "why": "the pieces, not the number of lines, sales or mug designs. There are sales on September 30, October 1, October 31 and November 1"
+  },
+  {
+    "id": "k040",
+    "db": "boat_trips",
+    "question": "boats that are built after 2015 or based in Skarvik",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM boats WHERE built_year > 2015 OR harbor = 'Skarvik'",
+    "ordered": false,
+    "answers": [],
+    "why": "one of the two is enough"
+  },
+  {
+    "id": "k041",
+    "db": "pottery",
+    "question": "how much did we sell in september?",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the pieces sold. Reading 2: the revenue"
+  },
+  {
+    "id": "k042",
+    "db": "pottery",
+    "question": "total shipping per channel this yr",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT channel, SUM(shipping) FROM sales WHERE sold_on >= DATE '2026-01-01' AND sold_on < DATE '2027-01-01' GROUP BY channel",
+    "ordered": false,
+    "answers": [],
+    "why": "one sale is of December 31, 2025 and one of January 1, 2026. Fair sales have no shipping filled in, so that total is empty"
+  },
+  {
+    "id": "k043",
+    "db": "pottery",
+    "question": "revenue by category last quarter, biggest first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT d.category, SUM(l.line_total) AS total FROM sale_lines l JOIN sales s ON s.sale_id = l.sale_id JOIN designs d ON d.design_id = l.design_id WHERE s.sold_on >= DATE '2026-07-01' AND s.sold_on < DATE '2026-10-01' GROUP BY d.category ORDER BY total DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "July, August and September 2026. There are sales on June 30, July 1, September 30 and October 1. No two totals are the same"
+  },
+  {
+    "id": "k044",
+    "db": "translations",
+    "question": "job with the highest word count",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT ttl, wc FROM job WHERE wc IS NOT NULL ORDER BY wc DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two have equally many, so both show. One job has no word count and is not the highest"
+  },
+  {
+    "id": "k045",
+    "db": "pottery",
+    "question": "emails of restaurants that ordered online",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.email FROM buyers b WHERE b.buyer_type = 'restaurant' AND EXISTS (SELECT 1 FROM sales s WHERE s.buyer_id = b.buyer_id AND s.channel = 'online')",
+    "ordered": false,
+    "answers": [],
+    "why": "each restaurant once, although some ordered online several times. The one without an email only bought at the studio"
+  },
+  {
+    "id": "k046",
+    "db": "translations",
+    "question": "jobs reviewed by Maro Quillfeather",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT j.* FROM job j JOIN transl t ON t.transl_id = j.rev_id WHERE t.nm = 'Maro Quillfeather'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Maro Quillfeather",
+        "means": "transl.nm"
+      }
+    ],
+    "why": "two links to transl, and reviewed by says which. This person translates jobs too"
+  },
+  {
+    "id": "k047",
+    "db": "translations",
+    "question": "translators who have never reviewed a job",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM transl t WHERE NOT EXISTS (SELECT 1 FROM job j WHERE j.rev_id = t.transl_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "by the link of the reviewer. All but one of them did translate jobs"
+  },
+  {
+    "id": "k048",
+    "db": "boat_trips",
+    "question": "number of sailed trips per boat incl. boats with none",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT b.boat_name, COUNT(t.trip_id) FROM boats b LEFT JOIN trips t ON t.boat_id = b.boat_id AND t.status = 'sailed' GROUP BY b.boat_id, b.boat_name",
+    "ordered": false,
+    "answers": [],
+    "why": "boats without a trip are in it with 0"
+  },
+  {
+    "id": "k049",
+    "db": "translations",
+    "question": "jobs under 1000 words with a fee over 100",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE wc < 1000 AND fee > 100",
+    "ordered": false,
+    "answers": [],
+    "why": "two numbers, each with its own column. Some have exactly 1000 words"
+  },
+  {
+    "id": "k050",
+    "db": "boat_trips",
+    "question": "delete the cancelled bookings",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to delete rows"
+  },
+  {
+    "id": "k051",
+    "db": "boat_trips",
+    "question": "unpaid bookings over 200",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings WHERE paid = FALSE AND amount > 200",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "200",
+        "means": "bookings.amount"
+      }
+    ],
+    "why": "one unpaid booking is exactly 200"
+  },
+  {
+    "id": "k052",
+    "db": "translations",
+    "question": "late jobs",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: delivered after the deadline. Reading 2: past the deadline and still not delivered. Reading 3: both"
+  },
+  {
+    "id": "k053",
+    "db": "boat_trips",
+    "question": "avg nr of people per booking, by channel",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT channel, AVG(people) FROM bookings GROUP BY channel",
+    "ordered": false,
+    "answers": [],
+    "why": "every booking counts, cancelled or not"
+  },
+  {
+    "id": "k054",
+    "db": "boat_trips",
+    "question": "total seats per harbor, only boats in service",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT harbor, SUM(seats) FROM boats WHERE in_service = TRUE GROUP BY harbor",
+    "ordered": false,
+    "answers": [],
+    "why": "two boats in Port Ellery are not in service"
+  },
+  {
+    "id": "k055",
+    "db": "pottery",
+    "question": "which buyers have placed more than 4 orders",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM buyers WHERE buyer_id IN (SELECT buyer_id FROM sales GROUP BY buyer_id HAVING COUNT(*) > 4)",
+    "ordered": false,
+    "answers": [],
+    "why": "some have exactly 4 orders"
+  },
+  {
+    "id": "k056",
+    "db": "translations",
+    "question": "clients with only rush jobs",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM client c WHERE EXISTS (SELECT 1 FROM job j WHERE j.client_id = c.client_id AND j.rush = TRUE) AND NOT EXISTS (SELECT 1 FROM job j WHERE j.client_id = c.client_id AND j.rush = FALSE)",
+    "ordered": false,
+    "answers": [],
+    "why": "every job of the client is a rush job. Clients without jobs have no rush jobs, so they are not in it"
+  },
+  {
+    "id": "k057",
+    "db": "boat_trips",
+    "question": "guides with no planned trips",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM guides g WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.guide_id = g.guide_id AND t.status = 'planned')",
+    "ordered": false,
+    "answers": [],
+    "why": "planned is a listed value of status. One guide has sailed, but has nothing planned"
+  },
+  {
+    "id": "k058",
+    "db": "pottery",
+    "question": "when did each buyer last buy something",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT b.buyer_name, MAX(s.sold_on) FROM sales s JOIN buyers b ON b.buyer_id = s.buyer_id GROUP BY b.buyer_id, b.buyer_name",
+    "ordered": false,
+    "answers": [],
+    "why": "the latest date for each. A buyer without sales has no row"
+  },
+  {
+    "id": "k059",
+    "db": "pottery",
+    "question": "total postage on sales that had a vase in them",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT SUM(s.shipping) FROM sales s WHERE EXISTS (SELECT 1 FROM sale_lines l JOIN designs d ON d.design_id = l.design_id WHERE l.sale_id = s.sale_id AND d.category = 'vase')",
+    "ordered": false,
+    "answers": [],
+    "why": "the postage of a sale counts once, also when it has two lines with a vase"
+  },
+  {
+    "id": "k060",
+    "db": "boat_trips",
+    "question": "boats w/o a single trip in october",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM boats b WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.boat_id = b.boat_id AND t.departs_at >= DATE '2026-10-01' AND t.departs_at < DATE '2026-11-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. Boats that never had a trip are in it too, and so is one with trips in other months"
+  },
+  {
+    "id": "k061",
+    "db": "pottery",
+    "question": "products we never sold",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM designs d WHERE NOT EXISTS (SELECT 1 FROM sale_lines l WHERE l.design_id = d.design_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "designs without a row in sale_lines"
+  },
+  {
+    "id": "k062",
+    "db": "translations",
+    "question": "total fee per sector for jobs received this year",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.sector, SUM(j.fee) FROM job j JOIN client c ON c.client_id = j.client_id WHERE j.in_dt >= DATE '2026-01-01' AND j.in_dt < DATE '2027-01-01' GROUP BY c.sector",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "job.in_dt"
+      }
+    ],
+    "why": "by the day it came in. Two jobs have no fee yet and are skipped"
+  },
+  {
+    "id": "k063",
+    "db": "pottery",
+    "question": "buyers who bought at a fair but never online",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM buyers b WHERE EXISTS (SELECT 1 FROM sales s WHERE s.buyer_id = b.buyer_id AND s.channel = 'fair') AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.buyer_id = b.buyer_id AND s.channel = 'online')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different sales of the same buyer. A condition on one sale would give everybody who bought at a fair"
+  },
+  {
+    "id": "k064",
+    "db": "pottery",
+    "question": "avg price of bowls and plates",
+    "shape": "ask: and",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: one average of the bowls and plates together. Reading 2: an average for the bowls and one for the plates"
+  },
+  {
+    "id": "k065",
+    "db": "translations",
+    "question": "jobs not finished yet",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE done_dt IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as finished"
+  },
+  {
+    "id": "k066",
+    "db": "translations",
+    "question": "what is due this week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE due_dt >= DATE '2026-11-16' AND due_dt < DATE '2026-11-23'",
+    "ordered": false,
+    "answers": [],
+    "why": "only jobs have a due date. Monday November 16 up to and including Sunday November 22. One is due on November 15 and one on November 23"
+  },
+  {
+    "id": "k067",
+    "db": "translations",
+    "question": "nr of words finished in october per translator",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.nm, SUM(j.wc) FROM job j JOIN transl t ON t.transl_id = j.transl_id WHERE j.done_dt >= DATE '2026-10-01' AND j.done_dt < DATE '2026-11-01' GROUP BY t.transl_id, t.nm",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "october",
+        "means": "job.done_dt"
+      },
+      {
+        "words": "per translator",
+        "means": "job.transl_id"
+      }
+    ],
+    "why": "the words, not the jobs, by the day they were finished. By the translator, not the reviewer. One was finished on October 1, one on October 31 and one on November 1"
+  },
+  {
+    "id": "k068",
+    "db": "boat_trips",
+    "question": "how many people booked for the sunset trips in september",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the trip is in September. Reading 2: the booking was made in September"
+  },
+  {
+    "id": "k069",
+    "db": "translations",
+    "question": "legal clients since 2024",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM client WHERE sector = 'legal' AND since_dt >= DATE '2024-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "from January 1, 2024 on. One joined on that day and one on December 31, 2023"
+  },
+  {
+    "id": "k070",
+    "db": "translations",
+    "question": "clients not based in Denmark",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM client WHERE country <> 'Denmark' OR country IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "one has no country, and stays in it"
+  },
+  {
+    "id": "k071",
+    "db": "boat_trips",
+    "question": "4 most recent bookings",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings ORDER BY booked_on DESC FETCH FIRST 4 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "most recent",
+        "means": "bookings.booked_on"
+      }
+    ],
+    "why": "by the date they were made. A tie at the cut can give more"
+  },
+  {
+    "id": "k072",
+    "db": "boat_trips",
+    "question": "which trips are fully booked",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the people in all bookings reach the seats of the boat. Reading 2: only bookings that were not cancelled, or were paid. No column says that a trip is full"
+  },
+  {
+    "id": "k073",
+    "db": "pottery",
+    "question": "from how many diffrent cities do our private buyers come",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT city) FROM buyers WHERE buyer_type = 'private'",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in different. Two of them come from Dunmere and two from Pellow"
+  },
+  {
+    "id": "k074",
+    "db": "pottery",
+    "question": "batches without breakage",
+    "shape": "ask: empty or zero",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: broken is 0. Reading 2: nothing is filled in as broken. Both are there, and they give other batches"
+  },
+  {
+    "id": "k075",
+    "db": "pottery",
+    "question": "3 cheapest products, leave out the discontinued ones",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT design_name, price FROM designs WHERE retired = FALSE AND price IS NOT NULL ORDER BY price FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "cheapest",
+        "means": "designs.price"
+      }
+    ],
+    "why": "14, 18 and 20. One product has no price and is not the cheapest"
+  },
+  {
+    "id": "k076",
+    "db": "pottery",
+    "question": "kiln loads fired in the small kiln last month",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM batches WHERE kiln = 'small' AND fired_on >= DATE '2026-10-01' AND fired_on < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. One big load is of October 1 and one small load of October 31"
+  },
+  {
+    "id": "k077",
+    "db": "pottery",
+    "question": "designs launched since august",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM designs WHERE launched_on >= DATE '2026-08-01' AND launched_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "from August 1, 2026. One was launched on that day and one on July 31"
+  },
+  {
+    "id": "k078",
+    "db": "pottery",
+    "question": "broken pieces per kiln this year",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT kiln, SUM(broken) FROM batches WHERE fired_on >= DATE '2026-01-01' AND fired_on < DATE '2027-01-01' GROUP BY kiln",
+    "ordered": false,
+    "answers": [],
+    "why": "the pieces, not the number of batches. One batch has nothing filled in and is skipped"
+  },
+  {
+    "id": "k079",
+    "db": "pottery",
+    "question": "sales of last week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM sales WHERE sold_on >= DATE '2026-11-09' AND sold_on < DATE '2026-11-16'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday November 9 up to and including Sunday November 15, not the last 7 days. There is a sale on November 8, 9, 15 and 16"
+  },
+  {
+    "id": "k080",
+    "db": "translations",
+    "question": "jobs that came in last month and arent finished",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM job WHERE in_dt >= DATE '2026-10-01' AND in_dt < DATE '2026-11-01' AND done_dt IS NULL",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "last month",
+        "means": "job.in_dt"
+      }
+    ],
+    "why": "October 2026. One unfinished job came in on September 30, one on October 1 and one on October 31"
+  },
+  {
+    "id": "k081",
+    "db": "boat_trips",
+    "question": "whos our busiest guide",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most trips. Reading 2: the most people on board. Nor does it say in which period"
+  },
+  {
+    "id": "k082",
+    "db": "boat_trips",
+    "question": "name + day rate of german speaking guides, highest rate first",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT guide_name, day_rate FROM guides WHERE german = TRUE ORDER BY day_rate DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "four speak German, and no two of them have the same rate"
+  },
+  {
+    "id": "k083",
+    "db": "translations",
+    "question": "jobs for medical clients without a reviewer",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT j.* FROM job j JOIN client c ON c.client_id = j.client_id WHERE c.sector = 'medical' AND j.rev_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as reviewer. Other clients have such jobs too"
+  },
+  {
+    "id": "k084",
+    "db": "pottery",
+    "question": "purchases per month since july, oldest month first",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', sold_on) AS month, COUNT(*) FROM sales WHERE sold_on >= DATE '2026-07-01' AND sold_on < CURRENT_DATE + 1 GROUP BY date_trunc('month', sold_on) ORDER BY month",
+    "ordered": true,
+    "answers": [],
+    "why": "from July 1, 2026. The month may be written in another way, such as 2026-07. One sale is of June 30 and one of July 1"
+  },
+  {
+    "id": "k085",
+    "db": "boat_trips",
+    "question": "boats with more than 20 seats built before 2010",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM boats WHERE seats > 20 AND built_year < 2010",
+    "ordered": false,
+    "answers": [],
+    "why": "one has exactly 20 seats and one was built in 2010. One has no year"
+  },
+  {
+    "id": "k086",
+    "db": "translations",
+    "question": "title and fee of all jobs for Brackenfell Pharma, last received first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT j.ttl, j.fee FROM job j JOIN client c ON c.client_id = j.client_id WHERE c.nm = 'Brackenfell Pharma' ORDER BY j.in_dt DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "Brackenfell Pharma",
+        "means": "client.nm"
+      },
+      {
+        "words": "last received first",
+        "means": "job.in_dt"
+      }
+    ],
+    "why": "by the day they came in, and no two came in on the same day"
+  },
+  {
+    "id": "k087",
+    "db": "boat_trips",
+    "question": "guides without a whale trip",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM guides g WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.guide_id = g.guide_id AND t.route = 'whale')",
+    "ordered": false,
+    "answers": [],
+    "why": "some of them have other trips and two have none at all. One has only a planned whale trip, and that is a whale trip too"
+  },
+  {
+    "id": "k088",
+    "db": "boat_trips",
+    "question": "guides hired after 2022",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM guides WHERE hired_on >= DATE '2023-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "from January 1, 2023 on. One was hired on that day and one on December 31, 2022"
+  },
+  {
+    "id": "k089",
+    "db": "translations",
+    "question": "avg fee of rush jobs",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(fee) FROM job WHERE rush = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "one rush job has no fee and is skipped, not counted as 0"
+  },
+  {
+    "id": "k090",
+    "db": "boat_trips",
+    "question": "bookings for november",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: bookings for trips in November. Reading 2: the bookings that were made in November"
+  },
+  {
+    "id": "k091",
+    "db": "boat_trips",
+    "question": "trips with a ticket between 45 and 60",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM trips WHERE ticket_price BETWEEN 45 AND 60",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "45",
+        "means": "trips.ticket_price"
+      },
+      {
+        "words": "60",
+        "means": "trips.ticket_price"
+      }
+    ],
+    "why": "both ends count. Some are exactly 45 and some exactly 60"
+  },
+  {
+    "id": "k092",
+    "db": "pottery",
+    "question": "did we sell more at the fairs than last year",
+    "shape": "refuse: two periods",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it compares two periods, and does not say whether more is pieces, revenue or sales"
+  },
+  {
+    "id": "k093",
+    "db": "pottery",
+    "question": "designs that arent discontinued and cost 40 or more",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM designs WHERE retired = FALSE AND price >= 40",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "40",
+        "means": "designs.price"
+      }
+    ],
+    "why": "one costs exactly 40, and counts. Two discontinued ones cost more than 40, and one design has no price"
+  },
+  {
+    "id": "k094",
+    "db": "pottery",
+    "question": "avg price of a vase",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(price) FROM designs WHERE category = 'vase'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "price",
+        "means": "designs.price"
+      }
+    ],
+    "why": "the list price of the designs, retired or not"
+  },
+  {
+    "id": "k095",
+    "db": "pottery",
+    "question": "pct of revenue per channel",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share of the total"
+  },
+  {
+    "id": "k096",
+    "db": "pottery",
+    "question": "clients that havent ordered since june 1",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM buyers b WHERE NOT EXISTS (SELECT 1 FROM sales s WHERE s.buyer_id = b.buyer_id AND s.sold_on >= DATE '2026-06-01' AND s.sold_on < CURRENT_DATE + 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "no order from June 1, 2026 on. Those who never ordered are in it too"
+  },
+  {
+    "id": "k097",
+    "db": "pottery",
+    "question": "turnover per type of buyer, not counting fairs",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.buyer_type, SUM(l.line_total) FROM sale_lines l JOIN sales s ON s.sale_id = l.sale_id JOIN buyers b ON b.buyer_id = s.buyer_id WHERE s.channel <> 'fair' OR s.channel IS NULL GROUP BY b.buyer_type",
+    "ordered": false,
+    "answers": [],
+    "why": "online and studio sales. One buyer has no type, which is a group of its own"
+  },
+  {
+    "id": "k098",
+    "db": "translations",
+    "question": "jobs by Saskia Dovemark this year",
+    "shape": "ask: two links",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the jobs this person translated. Reading 2: the jobs this person reviewed. And this year can be the day of receiving, the deadline or the day of finishing"
+  },
+  {
+    "id": "k099",
+    "db": "boat_trips",
+    "question": "nr of trips called off per month this year",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', departs_at) AS month, COUNT(*) FROM trips WHERE status = 'called off' AND departs_at >= DATE '2026-01-01' AND departs_at < DATE '2027-01-01' GROUP BY date_trunc('month', departs_at)",
+    "ordered": false,
+    "answers": [],
+    "why": "the month may be written in another way. One was called off on December 31, 2025 and one on January 1, 2026"
+  },
+  {
+    "id": "k100",
+    "db": "boat_trips",
+    "question": "trips that dont have a guide",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM trips WHERE guide_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as guide"
+  }
+]

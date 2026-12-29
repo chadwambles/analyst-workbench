@@ -14,6 +14,8 @@ export default {
     '!src/**/*.test.js',
     '!src/**/test*.js',
     '!src/tools/*/resources.js',
+    // Only names. src/tools/saved.test.js checks them for every tool.
+    '!src/tools/*/saved.js',
     // Only tests use it.
     '!src/lib/sheet/random.js',
   ],

@@ -1,0 +1,1304 @@
+[
+  {
+    "id": "m001",
+    "db": "running_races",
+    "question": "clubs with no runners",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM clubs c WHERE NOT EXISTS (SELECT 1 FROM runners r WHERE r.club_id = c.club_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "some runners have no club, so NOT IN would give nothing"
+  },
+  {
+    "id": "m002",
+    "db": "flat_letting",
+    "question": "total rent per city",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT b.city, SUM(f.rent) FROM flats f JOIN buildings b ON b.building_id = f.building_id GROUP BY b.city",
+    "ordered": false,
+    "answers": [],
+    "why": "two flats have no rent filled in and are skipped"
+  },
+  {
+    "id": "m003",
+    "db": "running_races",
+    "question": "total rank points per club, lowest first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT c.club_name, SUM(r.rank_points) AS total FROM results r JOIN runners u ON u.runner_id = r.runner_id JOIN clubs c ON c.club_id = u.club_id GROUP BY c.club_id, c.club_name ORDER BY total",
+    "ordered": true,
+    "answers": [],
+    "why": "through the runners. Some points are negative. No two totals are the same"
+  },
+  {
+    "id": "m004",
+    "db": "animal_shelter",
+    "question": "which cats arent chipped",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE species = 'cat' AND (chipped = FALSE OR chipped IS NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": "three cats have nothing filled in, and stay in it, as for every \"not\""
+  },
+  {
+    "id": "m005",
+    "db": "flat_letting",
+    "question": "apartments on floor 2 or higher with a balcony",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM flats WHERE floor >= 2 AND balcony = TRUE",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2",
+        "means": "flats.floor"
+      }
+    ],
+    "why": "floor 2 counts. One flat has nothing filled in for the balcony"
+  },
+  {
+    "id": "m006",
+    "db": "animal_shelter",
+    "question": "the 2 oldest dogs",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT animal_name, born_on FROM animals WHERE species = 'dog' AND born_on IS NOT NULL ORDER BY born_on FETCH FIRST 2 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "animals.born_on"
+      }
+    ],
+    "why": "the earliest birthdays. The second place is shared, so there are 3. One dog has no birthday"
+  },
+  {
+    "id": "m007",
+    "db": "running_races",
+    "question": "runners in Saltmere",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: runners of a club based in Saltmere. Reading 2: runners who took part in a race held in Saltmere"
+  },
+  {
+    "id": "m008",
+    "db": "animal_shelter",
+    "question": "adoptions where the animal was brought back",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM adoptions WHERE returned_on IS NOT NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "the day of bringing back is filled in"
+  },
+  {
+    "id": "m009",
+    "db": "animal_shelter",
+    "question": "volunteers from harrowmere or osmoor",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM people WHERE volunteer = TRUE AND town IN ('Harrowmere', 'Osmoor')",
+    "ordered": false,
+    "answers": [],
+    "why": "only those who help out. For one person nothing is filled in. Lower case is only how it was typed"
+  },
+  {
+    "id": "m010",
+    "db": "machine_rental",
+    "question": "blocked customers with a rental that isnt back",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM cust c WHERE c.blckd = TRUE AND EXISTS (SELECT 1 FROM rent r WHERE r.cust_id = c.cust_id AND r.back_dt IS NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": "both parts have to hold. One blocked customer has no rentals at all"
+  },
+  {
+    "id": "m011",
+    "db": "animal_shelter",
+    "question": "set the fee to 90 for all rabbits",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to change rows"
+  },
+  {
+    "id": "m012",
+    "db": "flat_letting",
+    "question": "avg repair cost by building, highest first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.building_name, AVG(r.repair_cost) AS average FROM repairs r JOIN flats f ON f.flat_id = r.flat_id JOIN buildings b ON b.building_id = f.building_id GROUP BY b.building_id, b.building_name ORDER BY average DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "the average, not the total. Through the flats. Repairs without a cost are skipped"
+  },
+  {
+    "id": "m013",
+    "db": "animal_shelter",
+    "question": "animals w a weight change below -1",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE weight_change < -1",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "-1",
+        "means": "animals.weight_change"
+      }
+    ],
+    "why": "the minus belongs to the number. One changed by exactly -1"
+  },
+  {
+    "id": "m014",
+    "db": "animal_shelter",
+    "question": "large dogs without a vet visit",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals n WHERE n.species = 'dog' AND n.size_group = 'large' AND NOT EXISTS (SELECT 1 FROM visits v WHERE v.animal_id = n.animal_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "no row in visits"
+  },
+  {
+    "id": "m015",
+    "db": "running_races",
+    "question": "lowest time per race",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT e.race_name, MIN(r.minutes) FROM results r JOIN races e ON e.race_id = r.race_id GROUP BY e.race_id, e.race_name",
+    "ordered": false,
+    "answers": [],
+    "why": "one row for each race that has results"
+  },
+  {
+    "id": "m016",
+    "db": "machine_rental",
+    "question": "rental lines with an amount of less than 0",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM rent_ln WHERE amt < 0",
+    "ordered": false,
+    "answers": [],
+    "why": "one line has an amount of exactly 0, and one has none"
+  },
+  {
+    "id": "m017",
+    "db": "flat_letting",
+    "question": "repairs reported in october but not fixed in october",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM repairs WHERE reported_on >= DATE '2026-10-01' AND reported_on < DATE '2026-11-01' AND (fixed_on < DATE '2026-10-01' OR fixed_on >= DATE '2026-11-01' OR fixed_on IS NULL)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "october",
+        "means": "repairs.reported_on"
+      },
+      {
+        "words": "not fixed in october",
+        "means": "repairs.fixed_on"
+      }
+    ],
+    "why": "fixed later, or not at all. One was fixed on October 31 and one on November 1"
+  },
+  {
+    "id": "m018",
+    "db": "machine_rental",
+    "question": "rentals that went out in october and came back in november",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM rent WHERE out_dt >= DATE '2026-10-01' AND out_dt < DATE '2026-11-01' AND back_dt >= DATE '2026-11-01' AND back_dt < DATE '2026-12-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "october",
+        "means": "rent.out_dt"
+      },
+      {
+        "words": "november",
+        "means": "rent.back_dt"
+      }
+    ],
+    "why": "each month belongs to its own date. One came back on October 31"
+  },
+  {
+    "id": "m019",
+    "db": "animal_shelter",
+    "question": "persons born after 1990",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM people WHERE born_on >= DATE '1991-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "after 1990",
+        "means": "people.born_on"
+      }
+    ],
+    "why": "one was born on December 31, 1990 and one on January 1, 1991"
+  },
+  {
+    "id": "m020",
+    "db": "animal_shelter",
+    "question": "adoptions arranged by Nessa Quill",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT a.* FROM adoptions a JOIN people p ON p.person_id = a.handled_by WHERE p.full_name = 'Nessa Quill'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Nessa Quill",
+        "means": "people.full_name"
+      }
+    ],
+    "why": "Nessa Quill adopted animals too, but here it is who arranged it"
+  },
+  {
+    "id": "m021",
+    "db": "machine_rental",
+    "question": "builders with a limit over 2000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM cust WHERE cust_grp = 'builder' AND crdt_lim > 2000",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2000",
+        "means": "cust.crdt_lim"
+      }
+    ],
+    "why": "2000 is an amount here, not a year. One builder has exactly 2000 and one 2001"
+  },
+  {
+    "id": "m022",
+    "db": "flat_letting",
+    "question": "raise all rents by 3 percent",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to change rows"
+  },
+  {
+    "id": "m023",
+    "db": "machine_rental",
+    "question": "mower with the lowest day price",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT mach_nm, day_prc FROM mach WHERE mach_grp = 'mower' AND day_prc IS NOT NULL ORDER BY day_prc FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two mowers have the same lowest price. One has none"
+  },
+  {
+    "id": "m024",
+    "db": "running_races",
+    "question": "how many runners did more than 3 races",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM (SELECT runner_id FROM results GROUP BY runner_id HAVING COUNT(*) > 3) t",
+    "ordered": false,
+    "answers": [],
+    "why": "one number: the runners, not the races of each. Several did exactly 3"
+  },
+  {
+    "id": "m025",
+    "db": "machine_rental",
+    "question": "rentals in october",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: went out in October. Reading 2: came back in October. Reading 3: due in October"
+  },
+  {
+    "id": "m026",
+    "db": "machine_rental",
+    "question": "how many rentals had a saw on them",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM rent r WHERE EXISTS (SELECT 1 FROM rent_ln l JOIN mach m ON m.mach_cd = l.mach_cd WHERE l.rent_id = r.rent_id AND m.mach_grp = 'saw')",
+    "ordered": false,
+    "answers": [],
+    "why": "some rentals have two lines with a saw, and count once"
+  },
+  {
+    "id": "m027",
+    "db": "animal_shelter",
+    "question": "dogs that came in before october 1",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE species = 'dog' AND arrived_on < DATE '2026-10-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "october 1",
+        "means": "animals.arrived_on"
+      }
+    ],
+    "why": "one dog came in on October 1 itself, and is not in it. It is the day of arriving, not of birth"
+  },
+  {
+    "id": "m028",
+    "db": "flat_letting",
+    "question": "2 flats with the lowest rent, flat number and rent",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT flat_no, rent FROM flats WHERE rent IS NOT NULL ORDER BY rent FETCH FIRST 2 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two flats share the lowest rent. Two have none, and are not the lowest"
+  },
+  {
+    "id": "m029",
+    "db": "flat_letting",
+    "question": "repair with order nr 000415",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM repairs WHERE order_no = '000415'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "000415",
+        "means": "repairs.order_no"
+      }
+    ],
+    "why": "a code as text, and the whole code. There is a 000415B too"
+  },
+  {
+    "id": "m030",
+    "db": "running_races",
+    "question": "runners that did a trail race but never a road race",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM runners u WHERE EXISTS (SELECT 1 FROM results r JOIN races e ON e.race_id = r.race_id WHERE r.runner_id = u.runner_id AND e.surface = 'trail') AND NOT EXISTS (SELECT 1 FROM results r JOIN races e ON e.race_id = r.race_id WHERE r.runner_id = u.runner_id AND e.surface = 'road')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different races of the same runner"
+  },
+  {
+    "id": "m031",
+    "db": "running_races",
+    "question": "races before today without results",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM races e WHERE e.race_date < CURRENT_DATE AND NOT EXISTS (SELECT 1 FROM results r WHERE r.race_id = e.race_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "the coming races have no results either, but are not before today"
+  },
+  {
+    "id": "m032",
+    "db": "animal_shelter",
+    "question": "animals that had a checkup but no vaccination",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals n WHERE EXISTS (SELECT 1 FROM visits v WHERE v.animal_id = n.animal_id AND v.reason = 'checkup') AND NOT EXISTS (SELECT 1 FROM visits v WHERE v.animal_id = n.animal_id AND v.reason = 'vaccination')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different visits of the same animal"
+  },
+  {
+    "id": "m033",
+    "db": "running_races",
+    "question": "races held in Saltmere excluding track",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM races WHERE place = 'Saltmere' AND (surface <> 'track' OR surface IS NULL)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Saltmere",
+        "means": "races.place"
+      }
+    ],
+    "why": "one race has no surface filled in, and stays in it"
+  },
+  {
+    "id": "m034",
+    "db": "machine_rental",
+    "question": "name + town of all farms, by town z to a",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT cust_nm, twn FROM cust WHERE cust_grp = 'farm' ORDER BY twn DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "the towns from Z to A. No two farms are in the same town"
+  },
+  {
+    "id": "m035",
+    "db": "running_races",
+    "question": "clubs not founded before 2000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM clubs WHERE founded_year >= 2000 OR founded_year IS NULL",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2000",
+        "means": "clubs.founded_year"
+      }
+    ],
+    "why": "one was founded in 2000 and one in 1999. One has no year, and stays in it, as for every \"not\""
+  },
+  {
+    "id": "m036",
+    "db": "animal_shelter",
+    "question": "pets taken in in october 2025",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE arrived_on >= DATE '2025-10-01' AND arrived_on < DATE '2025-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "the year is named, so it is not the last October. Animals came in on October 1, October 31 and November 1, 2025"
+  },
+  {
+    "id": "m037",
+    "db": "running_races",
+    "question": "runners who got disqualified this year",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM runners u WHERE EXISTS (SELECT 1 FROM results r JOIN races e ON e.race_id = r.race_id WHERE r.runner_id = u.runner_id AND r.disqualified = TRUE AND e.race_date >= DATE '2026-01-01' AND e.race_date < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "races.race_date"
+      }
+    ],
+    "why": "each runner once, although two were disqualified twice"
+  },
+  {
+    "id": "m038",
+    "db": "running_races",
+    "question": "average minutes for each race this year",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT e.race_name, AVG(r.minutes) FROM results r JOIN races e ON e.race_id = r.race_id WHERE e.race_date >= DATE '2026-01-01' AND e.race_date < DATE '2027-01-01' GROUP BY e.race_id, e.race_name",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "races.race_date"
+      }
+    ],
+    "why": "races of December 31, 2025 do not count, of January 1, 2026 do. Runners without a time are skipped"
+  },
+  {
+    "id": "m039",
+    "db": "machine_rental",
+    "question": "custommers who joined in the last 30 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM cust WHERE joined_dt >= CURRENT_DATE - 29 AND joined_dt < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 29 days before it, so from October 20. One joined on October 19"
+  },
+  {
+    "id": "m040",
+    "db": "animal_shelter",
+    "question": "animals never adopted, longest here first",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals n WHERE NOT EXISTS (SELECT 1 FROM adoptions a WHERE a.animal_id = n.animal_id) ORDER BY n.arrived_on",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "longest here first",
+        "means": "animals.arrived_on"
+      }
+    ],
+    "why": "the earliest arrival comes first"
+  },
+  {
+    "id": "m041",
+    "db": "running_races",
+    "question": "what pct of the runners is in each club",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share of the total"
+  },
+  {
+    "id": "m042",
+    "db": "running_races",
+    "question": "results under 30",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: a time under 30 minutes. Reading 2: fewer than 30 points. A place at the finish under 30 is possible as well"
+  },
+  {
+    "id": "m043",
+    "db": "animal_shelter",
+    "question": "vet visits last week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM visits WHERE visited_at >= DATE '2026-11-09' AND visited_at < DATE '2026-11-16'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday November 9 up to and including Sunday November 15. One visit was on that Sunday at 23:15"
+  },
+  {
+    "id": "m044",
+    "db": "animal_shelter",
+    "question": "who has adopted more than 2 animals",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM people WHERE person_id IN (SELECT adopter_id FROM adoptions GROUP BY adopter_id HAVING COUNT(DISTINCT animal_id) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "several people have exactly 2. The link is the adopter, not the one who arranged it"
+  },
+  {
+    "id": "m045",
+    "db": "flat_letting",
+    "question": "repairs reported this month that cost less then 200",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM repairs WHERE reported_on >= DATE '2026-11-01' AND reported_on < DATE '2026-12-01' AND repair_cost < 200",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this month",
+        "means": "repairs.reported_on"
+      }
+    ],
+    "why": "one cost exactly 200, and one has no cost"
+  },
+  {
+    "id": "m046",
+    "db": "flat_letting",
+    "question": "tenants of Quillport buildings born before 1960",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.* FROM tenants t JOIN flats f ON f.flat_id = t.flat_id JOIN buildings b ON b.building_id = f.building_id WHERE b.city = 'Quillport' AND t.born_on < DATE '1960-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "1960",
+        "means": "tenants.born_on"
+      }
+    ],
+    "why": "the tenant is born, the building is built. Through the flats. One was born on December 31, 1959 and one on January 1, 1960"
+  },
+  {
+    "id": "m047",
+    "db": "flat_letting",
+    "question": "flats with a rent above 2000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM flats WHERE rent > 2000",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2000",
+        "means": "flats.rent"
+      }
+    ],
+    "why": "an amount, not a year. Two flats cost exactly 2000 and one 2001"
+  },
+  {
+    "id": "m048",
+    "db": "running_races",
+    "question": "road races or trail races over 20 km",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: over 20 km holds for both. Reading 2: every road race, and the trail races over 20 km"
+  },
+  {
+    "id": "m049",
+    "db": "running_races",
+    "question": "races with an entry fee between 15 and 25",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM races WHERE entry_fee >= 15 AND entry_fee <= 25",
+    "ordered": false,
+    "answers": [],
+    "why": "both ends count. Some cost exactly 15 and one exactly 25"
+  },
+  {
+    "id": "m050",
+    "db": "flat_letting",
+    "question": "tennants with a balance under -500",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenants WHERE balance < -500",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "-500",
+        "means": "tenants.balance"
+      }
+    ],
+    "why": "the minus belongs to the number. One has exactly -500 and one -500.01"
+  },
+  {
+    "id": "m051",
+    "db": "animal_shelter",
+    "question": "adoptions without a fee",
+    "shape": "ask: empty or zero",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the fee is 0. Reading 2: nothing is filled in as fee. Both are there"
+  },
+  {
+    "id": "m052",
+    "db": "animal_shelter",
+    "question": "small dogs and cats",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: small dogs and small cats. Reading 2: small dogs, and cats of every size"
+  },
+  {
+    "id": "m053",
+    "db": "machine_rental",
+    "question": "farms or builders with a limit above 3000",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the limit holds for both. Reading 2: every farm, and the builders above 3000"
+  },
+  {
+    "id": "m054",
+    "db": "flat_letting",
+    "question": "flats above 3",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: above floor 3. Reading 2: more than 3 rooms"
+  },
+  {
+    "id": "m055",
+    "db": "flat_letting",
+    "question": "number of repairs per trade, leave out painting",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT trade, COUNT(*) FROM repairs WHERE trade <> 'painting' OR trade IS NULL GROUP BY trade",
+    "ordered": false,
+    "answers": [],
+    "why": "one repair has no trade, and stays in it"
+  },
+  {
+    "id": "m056",
+    "db": "flat_letting",
+    "question": "repair costs this year vs last year per building",
+    "shape": "refuse: two periods",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it compares two periods"
+  },
+  {
+    "id": "m057",
+    "db": "running_races",
+    "question": "elite runners born before 1995",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM runners WHERE level = 'elite' AND born_on < DATE '1995-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "1995",
+        "means": "runners.born_on"
+      }
+    ],
+    "why": "one was born on December 31, 1994 and one on January 1, 1995"
+  },
+  {
+    "id": "m058",
+    "db": "running_races",
+    "question": "how often did Odile Brandt finish in place 1",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM results r JOIN runners u ON u.runner_id = r.runner_id WHERE u.runner_name = 'Odile Brandt' AND r.finish_place = 1",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "1",
+        "means": "results.finish_place"
+      },
+      {
+        "words": "Odile Brandt",
+        "means": "runners.runner_name"
+      }
+    ],
+    "why": "the place at the finish, not where the race was held"
+  },
+  {
+    "id": "m059",
+    "db": "machine_rental",
+    "question": "our best customers this year",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most rentals. Reading 2: the highest amount. Nor does it say how many"
+  },
+  {
+    "id": "m060",
+    "db": "running_races",
+    "question": "results in start group C without a finish place",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM results WHERE start_group = 'C' AND finish_place IS NULL",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "C",
+        "means": "results.start_group"
+      }
+    ],
+    "why": "the place at the finish is empty. The place of the race never is. There are such results in groups A and B too"
+  },
+  {
+    "id": "m061",
+    "db": "animal_shelter",
+    "question": "all animals in kennel 012",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE place = '012'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "012",
+        "means": "animals.place"
+      }
+    ],
+    "why": "a code, so the zero in front counts"
+  },
+  {
+    "id": "m062",
+    "db": "running_races",
+    "question": "how many diffrent clubs had runners in the Gorse Hill Ten",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT u.club_id) FROM results r JOIN runners u ON u.runner_id = r.runner_id JOIN races e ON e.race_id = r.race_id WHERE e.race_name = 'Gorse Hill Ten'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Gorse Hill Ten",
+        "means": "races.race_name"
+      }
+    ],
+    "why": "two runners are of the same club, and two have none. The name of the race looks like the name of a club"
+  },
+  {
+    "id": "m063",
+    "db": "flat_letting",
+    "question": "old tenants",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: tenants who moved out. Reading 2: tenants of a high age, and then it does not say from which age"
+  },
+  {
+    "id": "m064",
+    "db": "machine_rental",
+    "question": "top 3 machines by total days rented",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT m.mach_nm, SUM(l.days) AS n FROM rent_ln l JOIN mach m ON m.mach_cd = l.mach_cd GROUP BY m.mach_cd, m.mach_nm ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "the days added up, not the number of rentals"
+  },
+  {
+    "id": "m065",
+    "db": "machine_rental",
+    "question": "avg deposit excl. private customers",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(r.dep) FROM rent r JOIN cust c ON c.cust_id = r.cust_id WHERE c.cust_grp <> 'private' OR c.cust_grp IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "one customer has no group, and stays in it. One rental has no deposit filled in and is skipped"
+  },
+  {
+    "id": "m066",
+    "db": "animal_shelter",
+    "question": "how many different animals were adopted this year",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT animal_id) FROM adoptions WHERE adopted_on >= DATE '2026-01-01' AND adopted_on < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "adoptions.adopted_on"
+      }
+    ],
+    "why": "one animal was adopted twice this year"
+  },
+  {
+    "id": "m067",
+    "db": "animal_shelter",
+    "question": "people who adopted a dog but not a cat",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM people p WHERE EXISTS (SELECT 1 FROM adoptions a JOIN animals n ON n.animal_id = a.animal_id WHERE a.adopter_id = p.person_id AND n.species = 'dog') AND NOT EXISTS (SELECT 1 FROM adoptions a JOIN animals n ON n.animal_id = a.animal_id WHERE a.adopter_id = p.person_id AND n.species = 'cat')",
+    "ordered": false,
+    "answers": [],
+    "why": "two adoptions of the same person. A condition on one adoption gives everybody with a dog"
+  },
+  {
+    "id": "m068",
+    "db": "machine_rental",
+    "question": "customers who rented a pump",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM cust c WHERE EXISTS (SELECT 1 FROM rent r JOIN rent_ln l ON l.rent_id = r.rent_id JOIN mach m ON m.mach_cd = l.mach_cd WHERE r.cust_id = c.cust_id AND m.mach_grp = 'pump')",
+    "ordered": false,
+    "answers": [],
+    "why": "each customer once, although some rented a pump several times"
+  },
+  {
+    "id": "m069",
+    "db": "machine_rental",
+    "question": "rank the machines by amount within each group",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rank inside each group"
+  },
+  {
+    "id": "m070",
+    "db": "flat_letting",
+    "question": "tenants who moved out last month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenants WHERE moved_out >= DATE '2026-10-01' AND moved_out < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "last month",
+        "means": "tenants.moved_out"
+      }
+    ],
+    "why": "out, not in. People moved out on September 30, October 1, October 31 and November 1"
+  },
+  {
+    "id": "m071",
+    "db": "running_races",
+    "question": "runners who have a club but no coach",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM runners WHERE club_id IS NOT NULL AND coach_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "two different links of the same runner"
+  },
+  {
+    "id": "m072",
+    "db": "flat_letting",
+    "question": "flats that never had a tenant",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM flats f WHERE NOT EXISTS (SELECT 1 FROM tenants t WHERE t.flat_id = f.flat_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "no row in tenants, also not one who moved out"
+  },
+  {
+    "id": "m073",
+    "db": "machine_rental",
+    "question": "diggers bought before 2000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM mach WHERE mach_grp = 'digger' AND bought_yr < 2000",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2000",
+        "means": "mach.bought_yr"
+      }
+    ],
+    "why": "one was bought in 2000"
+  },
+  {
+    "id": "m074",
+    "db": "running_races",
+    "question": "races over 10 km",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM races WHERE distance_km > 10",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "10",
+        "means": "races.distance_km"
+      }
+    ],
+    "why": "several races are exactly 10 km"
+  },
+  {
+    "id": "m075",
+    "db": "running_races",
+    "question": "runners whose total points are below 0",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM runners WHERE runner_id IN (SELECT runner_id FROM results GROUP BY runner_id HAVING SUM(rank_points) < 0)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "0",
+        "means": "results.rank_points"
+      }
+    ],
+    "why": "the points added up. Others have one negative result but a total of 0 or more"
+  },
+  {
+    "id": "m076",
+    "db": "machine_rental",
+    "question": "faults on machine 0417",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM fault WHERE mach_cd = '0417'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "0417",
+        "means": "fault.mach_cd"
+      }
+    ],
+    "why": "a code as text. There is a 4170 too, and without the zero nothing is found"
+  },
+  {
+    "id": "m077",
+    "db": "animal_shelter",
+    "question": "total vet costs per species this year",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT n.species, SUM(v.cost) FROM visits v JOIN animals n ON n.animal_id = v.animal_id WHERE v.visited_at >= DATE '2026-01-01' AND v.visited_at < DATE '2027-01-01' GROUP BY n.species",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "visits.visited_at"
+      }
+    ],
+    "why": "the day of the visit counts, not the day the animal came in"
+  },
+  {
+    "id": "m078",
+    "db": "flat_letting",
+    "question": "avg rent for flats with 3 rooms",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(rent) FROM flats WHERE rooms = 3",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "3",
+        "means": "flats.rooms"
+      }
+    ],
+    "why": "exactly 3"
+  },
+  {
+    "id": "m079",
+    "db": "flat_letting",
+    "question": "flats with more than 2 repairs reported this year",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM flats WHERE flat_id IN (SELECT flat_id FROM repairs WHERE reported_on >= DATE '2026-01-01' AND reported_on < DATE '2027-01-01' GROUP BY flat_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "repairs.reported_on"
+      }
+    ],
+    "why": "one flat has 3, but one of those is of December 31, 2025"
+  },
+  {
+    "id": "m080",
+    "db": "flat_letting",
+    "question": "flats on floor -1",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM flats WHERE floor = -1",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "-1",
+        "means": "flats.floor"
+      }
+    ],
+    "why": "the minus belongs to the number. There are many flats on floor 1"
+  },
+  {
+    "id": "m081",
+    "db": "animal_shelter",
+    "question": "visits since nov 1 costing more than 100",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM visits WHERE visited_at >= DATE '2026-11-01' AND visited_at < CURRENT_DATE + 1 AND cost > 100",
+    "ordered": false,
+    "answers": [],
+    "why": "one of November 1 cost exactly 100"
+  },
+  {
+    "id": "m082",
+    "db": "machine_rental",
+    "question": "total amount per machine group for rentals that went out last quarter",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT m.mach_grp, SUM(l.amt) FROM rent_ln l JOIN rent r ON r.rent_id = l.rent_id JOIN mach m ON m.mach_cd = l.mach_cd WHERE r.out_dt >= DATE '2026-07-01' AND r.out_dt < DATE '2026-10-01' GROUP BY m.mach_grp",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "last quarter",
+        "means": "rent.out_dt"
+      }
+    ],
+    "why": "July 1 up to and including September 30. Rentals went out on June 30, July 1, September 30 and October 1. Two amounts are negative"
+  },
+  {
+    "id": "m083",
+    "db": "machine_rental",
+    "question": "machines over 2000",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: heavier than 2000 kg. Reading 2: bought after 2000. A price per day over 2000 is possible as well"
+  },
+  {
+    "id": "m084",
+    "db": "machine_rental",
+    "question": "rentals with 3 or more lines",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM rent WHERE rent_id IN (SELECT rent_id FROM rent_ln GROUP BY rent_id HAVING COUNT(*) >= 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "most of them have exactly 3"
+  },
+  {
+    "id": "m085",
+    "db": "flat_letting",
+    "question": "repairs in september",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: reported in September. Reading 2: fixed in September"
+  },
+  {
+    "id": "m086",
+    "db": "animal_shelter",
+    "question": "avg cost of a surgery",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(cost) FROM visits WHERE reason = 'surgery'",
+    "ordered": false,
+    "answers": [],
+    "why": "one surgery has no cost yet and is skipped"
+  },
+  {
+    "id": "m087",
+    "db": "animal_shelter",
+    "question": "adoptions by Nessa Quill",
+    "shape": "ask: two links",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the animals this person adopted. Reading 2: the adoptions this person arranged. Both are there"
+  },
+  {
+    "id": "m088",
+    "db": "flat_letting",
+    "question": "flats in buildings w/o a lift",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT f.* FROM flats f JOIN buildings b ON b.building_id = f.building_id WHERE b.lift = FALSE OR b.lift IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "one building has nothing filled in, and stays in it, as for every \"not\""
+  },
+  {
+    "id": "m089",
+    "db": "running_races",
+    "question": "top 5 runners",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most points. Reading 2: the most first places. Reading 3: the lowest time"
+  },
+  {
+    "id": "m090",
+    "db": "flat_letting",
+    "question": "how many apartments had a plumbing repair",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM flats f WHERE EXISTS (SELECT 1 FROM repairs r WHERE r.flat_id = f.flat_id AND r.trade = 'plumbing')",
+    "ordered": false,
+    "answers": [],
+    "why": "the flats, not the repairs. Two flats had it twice"
+  },
+  {
+    "id": "m091",
+    "db": "machine_rental",
+    "question": "clients that never rented a digger",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM cust c WHERE NOT EXISTS (SELECT 1 FROM rent r JOIN rent_ln l ON l.rent_id = r.rent_id JOIN mach m ON m.mach_cd = l.mach_cd WHERE r.cust_id = c.cust_id AND m.mach_grp = 'digger')",
+    "ordered": false,
+    "answers": [],
+    "why": "those who never rented anything are in it too"
+  },
+  {
+    "id": "m092",
+    "db": "flat_letting",
+    "question": "buildings built since 2000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM buildings WHERE built_year >= 2000",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2000",
+        "means": "buildings.built_year"
+      }
+    ],
+    "why": "one was built in 2000, and counts"
+  },
+  {
+    "id": "m093",
+    "db": "machine_rental",
+    "question": "machines bought after 2019, no saws",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM mach WHERE bought_yr > 2019 AND (mach_grp <> 'saw' OR mach_grp IS NULL)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "2019",
+        "means": "mach.bought_yr"
+      }
+    ],
+    "why": "one was bought in 2019, and two saws are newer than that"
+  },
+  {
+    "id": "m094",
+    "db": "running_races",
+    "question": "races next month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM races WHERE race_date >= DATE '2026-12-01' AND race_date < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "December 1 up to and including December 31. One is on November 29 and one on January 1"
+  },
+  {
+    "id": "m095",
+    "db": "machine_rental",
+    "question": "serius faults that havent been repaired",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM fault WHERE sev = 'serious' AND (fixed = FALSE OR fixed IS NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": "one has nothing filled in, and stays in it, as for every \"not\""
+  },
+  {
+    "id": "m096",
+    "db": "machine_rental",
+    "question": "rentals that arent back yet",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM rent WHERE back_dt IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "no day of coming back"
+  },
+  {
+    "id": "m097",
+    "db": "machine_rental",
+    "question": "nr of faults per machine incl. machines without any",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT m.mach_nm, COUNT(f.flt_id) FROM mach m LEFT JOIN fault f ON f.mach_cd = m.mach_cd GROUP BY m.mach_cd, m.mach_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "machines without a fault are in it with 0"
+  },
+  {
+    "id": "m098",
+    "db": "animal_shelter",
+    "question": "animals from 2024",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: born in 2024. Reading 2: came in in 2024"
+  },
+  {
+    "id": "m099",
+    "db": "flat_letting",
+    "question": "high priority repairs not fixed yet",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM repairs WHERE priority = 'high' AND fixed_on IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "no day of fixing"
+  },
+  {
+    "id": "m100",
+    "db": "running_races",
+    "question": "runners from clubs based in Saltmere",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT u.* FROM runners u JOIN clubs c ON c.club_id = u.club_id WHERE c.place = 'Saltmere'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Saltmere",
+        "means": "clubs.place"
+      }
+    ],
+    "why": "the place of the club, not of the race"
+  }
+]

@@ -311,6 +311,14 @@ export const tools = [
     available: true,
   },
   {
+    id: 'timeline-builder',
+    name: 'Timeline builder',
+    description:
+      "Turn dated events into a timeline, and see which dates can't be right",
+    available: false,
+    inPreviews: true,
+  },
+  {
     id: 'csv-masker',
     name: 'CSV masker',
     description:
@@ -344,6 +352,13 @@ export const tools = [
     name: 'Query checker',
     description: 'Paste a query and see the common traps in it, line by line',
     available: true,
+  },
+  {
+    id: 'sql-translator',
+    name: 'SQL translator',
+    description: 'Read a query in plain words, or get SQL for a question',
+    available: false,
+    inPreviews: true,
   },
   {
     id: 'definition-of-done',
@@ -425,6 +440,7 @@ export const groups = [
       'prioritization-scorer',
       'business-case',
       'outcome-roadmap',
+      'timeline-builder',
       'release-forecaster',
       'risk-log',
       'go-no-go',
@@ -457,6 +473,7 @@ export const groups = [
       'table-diagram',
       'window-function-builder',
       'query-checker',
+      'sql-translator',
     ],
   },
   {
@@ -497,6 +514,10 @@ export const inGroups = (items, idOf) =>
       ),
     }))
     .filter((group) => group.items.length > 0);
+
+// The tool whose own page this is. Not its guide, and not the page with samples.
+export const toolAt = (path) =>
+  tools.find((tool) => toolPath(tool) === path.replace(/\/+$/, ''));
 
 // Those that are open to visitors.
 export const readyTools = tools.filter(({ available }) => available);

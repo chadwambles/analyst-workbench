@@ -1,0 +1,59 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-item);
+  text-decoration: none;
+}
+
+a.item:hover {
+  background: var(--ground);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.about {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.withTool {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.withTool .title {
+  font-weight: 600;
+}
+
+/* Easier to tap. */
+@media (max-width: 699.98px) {
+  .item {
+    min-height: 44px;
+  }
+}

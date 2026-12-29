@@ -1,6 +1,7 @@
 // "Add several at once". Rule R9 in specs/data-profile-queries.md.
 
 import { readCells, withoutMark } from '../../lib/import.js';
+import { isStatement, readStatement } from '../../lib/sql/createTable.js';
 import {
   changeName,
   COLUMN_LIMIT,
@@ -9,7 +10,6 @@ import {
   NAME_LIMIT,
   newColumn,
 } from './logic.js';
-import { isStatement, readStatement } from './statement.js';
 import { readNeeded, readType } from './types.js';
 import { isFilled, readName } from './values.js';
 

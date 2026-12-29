@@ -6,9 +6,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
+import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
-import { goToField } from '../lib/goToField.js';
+import { goToField, goToLine, goToPlace } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -26,9 +28,11 @@ import { useEditorScreen } from '../lib/useEditorScreen.js';
 import { useSavedWork } from '../lib/useSavedWork.js';
 import AgentInstructions from './AgentInstructions.jsx';
 import Button from './Button.jsx';
+import { useDropPlace } from './dropPlaces.js';
 import EmptyState from './EmptyState.jsx';
 import { FoundRowsContext } from './foundRows.js';
 import FileButton from './FileButton.jsx';
+import Folded from './Folded.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import ItemList from './ItemList.jsx';
 import Menu from './Menu.jsx';
@@ -38,6 +42,7 @@ import SampleNote from './SampleNote.jsx';
 import SaveNotice from './SaveNotice.jsx';
 import SheetFields from './SheetFields.jsx';
 import SheetTable from './SheetTable.jsx';
+import styles from './SheetTool.module.css';
 import TitleField from './TitleField.jsx';
 import Toast from './Toast.jsx';
 import Workspace from './Workspace.jsx';
@@ -57,14 +62,27 @@ const countWords = ({ item, items }, number) =>
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
+//     { line, part } for a line in a field, whose place goes to Show as went,
+//     { place } for something that isn't a field, by its data-place,
 //     or { press } for the words on a button of the tool's own, or its data-press
+//   starts: [{ words, hint, parts }], the ways to start one, when a button that only
+//     says "Start your first list" isn't enough. parts: what it starts with
+//   exports: [{ words, text(item), what, goTo }], more to copy than Markdown. With goTo
+//     it goes to where that is copied. text gives null
+//     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
-//   layout: what the editor shows, in order. Each is { rows, heading, hint } for
+//   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
+//     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
+//     such a file, and read: the same as fromCsv
+//   downloads: [{ words, isShown(item), before(item), Show }], for a download with a
+//     page of its own. Show gets item, was, what before gave when it was chosen,
+//     onClose and onDone
+//   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
-//     copy(text, what), download(name, content, type),
+//     copy(text, what), download(name, content, type), went,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does.
 // }
@@ -94,6 +112,10 @@ export default function SheetTool({
   const [newRowId, setNewRowId] = useState(null);
   const [newPart, setNewPart] = useState();
   const [importing, setImporting] = useState(false);
+  // The download that has a page of its own, while it is open: { Show, was }.
+  const [page, setPage] = useState(null);
+  // The line of a field that a button went to: { line }.
+  const [went, setWent] = useState(null);
 
   // The last delete, paste or import, while it can be undone: { id, message,
   // itemId, held, table, addedIds, deletedFrom, importedInto, importedIds }. held
@@ -102,6 +124,7 @@ export default function SheetTool({
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  const exportRef = useRef(null);
   // A new row takes the focus, and a message may lie over the end of the page.
   useEffect(() => {
     const active = document.activeElement;
@@ -149,6 +172,7 @@ export default function SheetTool({
     setCreatedId(null);
     setNewRowId(null);
     setImporting(false);
+    setPage(null);
   }
 
   function open(created) {
@@ -228,8 +252,13 @@ export default function SheetTool({
         )
         ?.click();
     }
+    if (goTo.place) return goToPlace(editorRef.current, goTo.place);
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
+    if (goTo.line) {
+      goToLine(document.activeElement, goTo.line);
+      setWent({ line: goTo.line });
+    }
   }
 
   function handleMoveRow(table, id, place) {
@@ -257,16 +286,26 @@ export default function SheetTool({
   }
 
   // Returns a problem in words, or null.
-  function handleAddSeveral(table, text) {
-    const result = addSeveral(sheet, item, table, text, newId);
+  function handleAddSeveral({ table, addPasted }, text) {
+    const result = addPasted
+      ? addPasted(item, table, text, newId)
+      : addSeveral(sheet, item, table, text, newId);
     if (result.problem) return result.problem;
+    // More than one table changed, so Undo takes back the whole.
+    if (!result.ids) {
+      changeAll(() => result.item, result.message);
+      return null;
+    }
     edit(() => result.item);
+    // Rows can bring one of another table with them, such as a new lane.
+    const isMore = Object.keys(sheet.tables).some(
+      (other) => other !== table && result.item[other] !== item[other],
+    );
     setUndoable({
       id: newId(),
       message: result.message,
       itemId: item.id,
-      table,
-      addedIds: result.ids,
+      ...(isMore ? { before: item } : { table, addedIds: result.ids }),
     });
     return null;
   }
@@ -308,6 +347,19 @@ export default function SheetTool({
     openEditor();
   }
 
+  useDropPlace({
+    words: `Drop it to import ${many}`,
+    items: many,
+    isOwn: (text) => Boolean(readBackup(sheet, text)),
+    hasItems: all.length > 0,
+    limit: view.file?.limit ?? FILE_LIMIT,
+    takes: view.file?.isIt,
+    take(file) {
+      handleImport();
+      setImporting(file);
+    },
+  });
+
   function handleCancelImport() {
     setImporting(false);
     closeEditor();
@@ -326,12 +378,12 @@ export default function SheetTool({
     });
   }
 
-  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a paste, an import or a new order would now take away what the other tab saved.
   // Undo of a delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
     setUndoable((toast) =>
-      toast?.addedIds || toast?.importedIds ? null : toast,
+      toast?.addedIds || toast?.importedIds || toast?.before ? null : toast,
     );
   }
 
@@ -469,7 +521,9 @@ export default function SheetTool({
     </>
   );
 
-  const newItem = () => open(sheets.createItem(sheet, newId(), now()));
+  const newItem = (parts) =>
+    open({ ...sheets.createItem(sheet, newId(), now()), ...parts });
+  const starts = view.starts ?? [{ words: `Start your first ${one}` }];
 
   const restoreButton = (
     <FileButton accept=".json,application/json" onRead={handleBackupFile}>
@@ -499,12 +553,37 @@ export default function SheetTool({
       item={one}
       items={many}
       pasteHint={view.pasteHint}
-      readFile={(text) => fromCsv(sheet, text)}
+      readFile={(text) =>
+        view.file?.isIt(text) ? view.file.read(text) : fromCsv(sheet, text)
+      }
+      file={view.file}
       readText={(text) => fromText(sheet, text)}
+      dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
     />
   );
+
+  // Back to the button it was opened with, which comes back too.
+  function handleClosePage() {
+    flushSync(() => setPage(null));
+    exportRef.current?.querySelector('button').focus();
+  }
+  const cover =
+    importPanel ||
+    // Work from another tab can leave nothing to download.
+    (page && item && page.isShown(item) && (
+      <page.Show
+        key={item.id}
+        item={item}
+        was={page.was}
+        onClose={handleClosePage}
+        onDone={() => {
+          handleClosePage();
+          setAsk(null);
+        }}
+      />
+    ));
 
   if (!item) {
     return (
@@ -519,7 +598,15 @@ export default function SheetTool({
                 more={instructions}
                 text={view.empty.text}
               >
-                <Button onClick={newItem}>Start your first {one}</Button>
+                {starts.map(({ words, parts }, index) => (
+                  <Button
+                    key={words}
+                    variant={index === 0 ? 'primary' : 'quiet'}
+                    onClick={() => newItem(parts)}
+                  >
+                    {words}
+                  </Button>
+                ))}
                 {samples ? (
                   <Button variant="quiet" onClick={handleBringBack}>
                     Bring back the sample {many}
@@ -547,7 +634,21 @@ export default function SheetTool({
   const next = view.nextStep(item);
 
   function showPart(part, index) {
-    const { rows, table, Show } = part;
+    const { rows, table, Show, fold } = part;
+    if (part.isShown?.(item) === false) return null;
+    if (fold) {
+      return (
+        <Folded
+          key={fold}
+          heading={fold}
+          place={part.place}
+          summary={part.summary?.(item)}
+          startsOpen={part.startsOpen?.(item)}
+        >
+          {part.parts.map(showPart)}
+        </Folded>
+      );
+    }
     if (rows) {
       return (
         <SheetFields
@@ -571,11 +672,11 @@ export default function SheetTool({
           copy={handleCopy}
           download={handleDownload}
           sayFailed={sayFailed}
+          went={went}
           goTo={(goTo) => handleNextStep({ goTo })}
         />
       );
     }
-    if (part.isShown?.(item) === false) return null;
     const box = `${item.id}-${table}`;
     return (
       <SheetTable
@@ -593,7 +694,8 @@ export default function SheetTool({
           setPasted((boxes) => ({ ...boxes, [box]: text }));
         }}
         onAdd={() => handleAddRow(table, part.newRow?.(item))}
-        onAddSeveral={(text) => handleAddSeveral(table, text)}
+        onAddSeveral={(text) => handleAddSeveral(part, text)}
+        onChangeAll={changeAll}
         onChange={(id, name, value) => {
           // One that is chosen again is not one to bring back.
           setUndoable((toast) =>
@@ -636,7 +738,15 @@ export default function SheetTool({
             })}
             selectedId={item.id}
             onSelect={handleSelect}
-            onNew={newItem}
+            onNew={() => newItem(starts[0].parts)}
+            ways={
+              starts.length > 1 &&
+              starts.map(({ words, hint, parts }) => ({
+                words,
+                hint,
+                onPick: () => newItem(parts),
+              }))
+            }
             menu={[
               { words: `Import ${many}`, onPick: handleImport },
               {
@@ -657,7 +767,7 @@ export default function SheetTool({
           />
         }
         heading={
-          !importPanel && (
+          !cover && (
             <TitleField
               key={item.id}
               label={view.titleLabel}
@@ -672,26 +782,44 @@ export default function SheetTool({
           )
         }
         actions={
-          !importPanel && (
+          !cover && (
             <>
-              <Menu
-                label="Export"
-                choices={[
-                  {
-                    words: 'Copy as Markdown',
-                    onPick: () => handleCopy(toMarkdown(sheet, item)),
-                  },
-                  {
-                    words: 'Download CSV',
-                    onPick: () =>
-                      handleDownload(
-                        view.csvName,
-                        toCsv(csvColumns(sheet), csvRows(sheet, data)),
-                        'text/csv;charset=utf-8',
-                      ),
-                  },
-                ]}
-              />
+              <span ref={exportRef} className={styles.export}>
+                <Menu
+                  label="Export"
+                  choices={[
+                    {
+                      words: 'Copy as Markdown',
+                      onPick: () => handleCopy(toMarkdown(sheet, item)),
+                    },
+                    ...(view.exports ?? [])
+                      .filter(({ text }) => text(item) !== null)
+                      .map(({ words, text, what, goTo }) => ({
+                        words,
+                        onPick: () =>
+                          goTo
+                            ? handleNextStep({ goTo })
+                            : handleCopy(text(item), what),
+                      })),
+                    {
+                      words: 'Download CSV',
+                      onPick: () =>
+                        handleDownload(
+                          view.csvName,
+                          toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                          'text/csv;charset=utf-8',
+                        ),
+                    },
+                    ...(view.downloads ?? [])
+                      .filter(({ isShown }) => isShown(item))
+                      .map(({ words, isShown, before, Show }) => ({
+                        words,
+                        onPick: () =>
+                          setPage({ Show, isShown, was: before?.(item) }),
+                      })),
+                  ]}
+                />
+              </span>
               <Menu
                 name={`More for this ${one}`}
                 choices={[
@@ -706,9 +834,9 @@ export default function SheetTool({
             </>
           )
         }
-        counts={importPanel ? undefined : view.counts(item)}
+        counts={cover ? undefined : view.counts(item)}
         bar={
-          !importPanel && (
+          !cover && (
             <NextBar
               next={next}
               onNext={() => handleNextStep(next)}
@@ -721,8 +849,11 @@ export default function SheetTool({
         }
         editorRef={editorRef}
         editor={
-          importPanel || (
-            <>
+          <>
+            {cover}
+            {/* It stays, so that a file or a text that isn't used yet is still there
+                after "Cancel". */}
+            <div className={styles.editor} hidden={Boolean(cover)}>
               <Fragment key={item.id}>
                 <FoundRowsContext value={foundRows}>
                   {view.layout.map(showPart)}
@@ -730,8 +861,8 @@ export default function SheetTool({
               </Fragment>
 
               {instructions}
-            </>
-          )
+            </div>
+          </>
         }
       />
       {toast}

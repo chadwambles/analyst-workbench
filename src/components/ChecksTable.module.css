@@ -88,6 +88,30 @@
   min-width: 0;
 }
 
+.question {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-bottom: var(--space-1);
+}
+
+.ask {
+  padding: 0 var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.stacked .question {
+  grid-column: 1 / -1;
+}
+
+/* The answers are beside each other, under it. */
+.stacked .ask {
+  width: 100%;
+}
+
 /* A value of one or two letters, and the text that goes with it. */
 .pair {
   display: grid;

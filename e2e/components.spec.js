@@ -18,7 +18,7 @@ const button = (page, name) => page.getByRole('button', { name });
 test('buttons are tall enough for the screen', async ({ page }) => {
   const minimum = page.viewportSize().width < 700 ? 44 : 32;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(17);
+  expect(buttons).toHaveLength(18);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     // Firefox can measure 44 pixels as 43.99994.

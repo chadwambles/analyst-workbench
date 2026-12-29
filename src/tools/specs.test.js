@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { criteriaIn } from '../../scripts/criteria.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -13,32 +14,10 @@ const specs = readdirSync(new URL('specs/', root))
   .filter((name) => name.endsWith('.md') && !name.startsWith('_'))
   .map((name) => name.replace('.md', ''));
 
-// A heading such as "### Import (step 2.13)" holds criteria that wait for a
-// browser test until PLAN.md ticks that step.
-function isWaiting(heading) {
-  const step = heading.match(/\(step ([\d.]+)\)$/)?.[1];
-  if (!step) return false;
-  const row = read('PLAN.md')
-    .split('\n')
-    .find((line) => new RegExp(`^\\| ${step.replace('.', '\\.')} `).test(line));
-  if (!row) throw new Error(`PLAN.md has no step ${step}`);
-  return !row.includes('✅');
-}
-
-function criteriaIn(spec) {
-  return spec.split(/^(?=#+ )/m).flatMap((section) => {
-    const waiting = isWaiting(section.split('\n')[0].trim());
-    return [...section.matchAll(/^- \*\*(AC-\d+)/gm)].map(([, number]) => ({
-      number,
-      waiting,
-    }));
-  });
-}
-
 test.each(specs)(
   'every criterion of %s is in the name of a browser test',
   (tool) => {
-    const criteria = criteriaIn(read(`specs/${tool}.md`));
+    const criteria = criteriaIn(read(`specs/${tool}.md`), read('PLAN.md'));
     const all = criteria.map(({ number }) => number);
     const wanted = criteria
       .filter(({ waiting }) => !waiting)

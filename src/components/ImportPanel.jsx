@@ -1,12 +1,14 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
+import { limitFor } from '../lib/readFile.js';
 import Button from './Button.jsx';
 import FileButton from './FileButton.jsx';
 import styles from './ImportPanel.module.css';
 import Notice from './Notice.jsx';
 
-const TOO_LARGE = 'That is over the limit of 1 MB. Nothing was added.';
+const tooLarge = (limit, name = '') =>
+  `That is over the limit of ${Math.floor(limitFor(limit, name) / 1e6)} MB. Nothing was added.`;
 
 // Adds work from a CSV file or pasted text, after a preview.
 //
@@ -17,6 +19,12 @@ const TOO_LARGE = 'That is over the limit of 1 MB. Nothing was added.';
 // text was not part of any item. unused: the names of columns in the file
 // that the tool does not have. unnamed: true when there is text under a
 // column with no name.
+// dropped: a file that was dropped on the page, { id, status, text }. It is previewed
+// as a chosen one, and a new id takes the place of what was there. What was typed
+// stays.
+// file: { words, accept, limit, about }, for a tool that takes more than its own CSV.
+// words: on the button. limit: see decodeFile. about: a line under it.
+// found can have notes: what is left out of one that can be added, as [words].
 // onAdd gets the values.
 export default function ImportPanel({
   item,
@@ -24,12 +32,20 @@ export default function ImportPanel({
   pasteHint,
   readFile,
   readText,
+  dropped,
+  file: {
+    words = 'Choose a CSV file',
+    accept = '.csv,text/csv',
+    limit = FILE_LIMIT,
+    about,
+  } = {},
   onAdd,
   onCancel,
 }) {
   const [text, setText] = useState('');
   const [problem, setProblem] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [seenId, setSeenId] = useState();
   const boxRef = useRef(null);
   const pasteId = useId();
   const hintId = useId();
@@ -55,8 +71,8 @@ export default function ImportPanel({
     setPreview(result.problem ? null : result);
   }
 
-  function handleFile({ status, text: fileText }) {
-    if (status === 'large') return show({ problem: TOO_LARGE });
+  function handleFile({ status, name, text: fileText }) {
+    if (status === 'large') return show({ problem: tooLarge(limit, name) });
     if (status !== 'ok') {
       return show({
         problem: 'That file could not be read. Nothing was added.',
@@ -65,8 +81,17 @@ export default function ImportPanel({
     show(readFile(fileText));
   }
 
+  if (dropped?.id !== seenId) {
+    setSeenId(dropped?.id);
+    if (dropped?.id) handleFile(dropped);
+  }
+
   function handleText() {
-    show(text.length > FILE_LIMIT ? { problem: TOO_LARGE } : readText(text));
+    show(
+      text.length > FILE_LIMIT
+        ? { problem: tooLarge(FILE_LIMIT) }
+        : readText(text),
+    );
   }
 
   const unused = preview?.unused ?? [];
@@ -91,13 +116,10 @@ export default function ImportPanel({
           </p>
           {problem && <Notice message={problem} />}
           <div className={styles.file}>
-            <FileButton
-              accept=".csv,text/csv"
-              limit={FILE_LIMIT}
-              onRead={handleFile}
-            >
-              Choose a CSV file
+            <FileButton accept={accept} limit={limit} onRead={handleFile}>
+              {words}
             </FileButton>
+            {about && <p className={styles.hint}>{about}</p>}
           </div>
           <div className={styles.paste}>
             <label htmlFor={pasteId}>Or paste text</label>
@@ -188,6 +210,13 @@ export default function ImportPanel({
                         {found.status}
                       </span>
                     </span>
+                    {found.notes?.length > 0 && (
+                      <ul className={styles.notes}>
+                        {found.notes.map((note) => (
+                          <li key={note}>{note}</li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>

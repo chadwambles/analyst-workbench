@@ -13,6 +13,8 @@ const ready = tools.filter(
 );
 
 async function open(page, path) {
+  // A timeline shows where today is.
+  await page.clock.setFixedTime(new Date('2027-12-27T12:00:00'));
   await page.goto(path);
   await expect(
     page.getByRole('main').getByRole('button').first(),
@@ -24,16 +26,19 @@ async function open(page, path) {
 // the middle of the picture, with a strip of the page hidden behind it.
 async function showWhole(page) {
   const { width } = page.viewportSize();
-  const height = await page.evaluate(
-    () => document.documentElement.scrollHeight,
-  );
-  await page.setViewportSize({ width, height });
+  const measure = () =>
+    page.evaluate(() => [
+      document.documentElement.scrollHeight,
+      window.innerHeight,
+    ]);
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollHeight - window.innerHeight,
-      ),
-    )
+    .poll(async () => {
+      const [height, shown] = await measure();
+      // A drawing gets taller with the window, so this can take a few times.
+      if (height > shown) await page.setViewportSize({ width, height });
+      const [after, now] = await measure();
+      return after - now;
+    })
     .toBe(0);
 }
 

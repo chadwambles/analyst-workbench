@@ -1,7 +1,18 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import FindTool from '../components/FindTool.jsx';
 import Button from '../components/Button.jsx';
+import WorkList from '../components/WorkList.jsx';
+import { openedItems, whenOpened } from '../lib/back/home.js';
+import { load } from '../lib/storage.js';
+import { useHome } from '../lib/useHome.js';
+import { isOpen, openTools } from '../tools/open.js';
 import { inGroups, readyTools, toolPath, tools } from '../tools/registry.js';
 import styles from './HomePage.module.css';
 import { pages } from './pages.js';
@@ -51,8 +62,78 @@ const ToolLinks = ({ group: { id, items } }) => (
   </ul>
 );
 
+// What the visitor opened last and their pinned tools, or nothing on a first visit.
+function useWork() {
+  const home = useHome();
+  // A tool saves its last change when the visitor leaves it, which is after the first
+  // look. Another tab can save at any time.
+  const [, lookAgain] = useReducer((count) => count + 1, 0);
+  useEffect(() => {
+    lookAgain();
+    window.addEventListener('storage', lookAgain);
+    return () => window.removeEventListener('storage', lookAgain);
+  }, []);
+  const now = new Date();
+  return {
+    items: openedItems(home, load, isOpen).map(({ tool, item, title, at }) => ({
+      toolId: tool,
+      toolName: openTools.find(({ id }) => id === tool).name,
+      id: item,
+      title,
+      when: whenOpened(at, now),
+    })),
+    pins: home.pins
+      .map((pin) => openTools.find(({ id }) => id === pin))
+      .filter(Boolean),
+  };
+}
+
+const AllWork = () => (
+  <Link to="/your-work" className={styles.all}>
+    All your work
+  </Link>
+);
+
+function YourWork({ items, pins }) {
+  return (
+    <div
+      className={`${styles.yours} ${items.length > 0 && pins.length > 0 ? styles.both : ''}`}
+    >
+      {items.length > 0 && (
+        <section aria-labelledby="home-work">
+          <div className={styles.head}>
+            <h2 id="home-work">Your work</h2>
+            <AllWork />
+          </div>
+          <WorkList items={items} labelledBy="home-work" />
+        </section>
+      )}
+      {pins.length > 0 && (
+        <section aria-labelledby="home-pins">
+          <div className={styles.head}>
+            <h2 id="home-pins">Pinned</h2>
+            {items.length === 0 && <AllWork />}
+          </div>
+          <ul className={styles.pins} aria-labelledby="home-pins">
+            {pins.map((tool) => (
+              <li key={tool.id}>
+                <Link to={toolPath(tool)} className={styles.pin} data-own>
+                  {tool.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const isPhone = useIsPhone();
+  const { items, pins } = useWork();
+  const hasWork = items.length > 0 || pins.length > 0;
+  const Brand = hasWork ? 'h1' : 'span';
   const { hash, state } = useLocation();
   const navigate = useNavigate();
   const asked = GROUPS.find(({ id }) => `#${id}` === hash);
@@ -98,9 +179,9 @@ export default function HomePage() {
 
   const brandLine = (
     <div className={styles.line}>
-      <span className={styles.brand}>Analyst Workbench</span>
+      <Brand className={styles.brand}>Analyst Workbench</Brand>
       <nav aria-label="Guides and templates" className={styles.pages}>
-        {[...pages, { path: '/about', name: 'Made by Chad Wambles' }].map(
+        {[{ path: '/your-work', name: 'Your work' }, ...pages].map(
           ({ path, name }) => (
             <NavLink key={path} to={path} className={styles.page}>
               {name}
@@ -135,24 +216,37 @@ export default function HomePage() {
   return (
     <main ref={pageRef} tabIndex={-1} className={styles.home}>
       {brandLine}
-      <div className={styles.whole}>
-        <div className={styles.intro}>
-          <h1>
-            Working tools for business analysts, data analysts and product
-            owners
-          </h1>
-          <p>
-            Small, separate tools for the documents and checks you produce every
-            week. Open one, do the work, and copy or download the result.
-          </p>
-          <p className={styles.privacy}>
-            Your work stays on this device. There is no account and nothing is
-            uploaded.
-          </p>
-          <p className={styles.about}>{readyWords()}</p>
-        </div>
+      <div className={`${styles.whole} ${hasWork ? styles.withWork : ''}`}>
+        {!hasWork && (
+          <div className={styles.intro}>
+            <h1>
+              Working tools for business analysts, data analysts and product
+              owners
+            </h1>
+            <p>
+              Small, separate tools for the documents and checks you produce
+              every week. Open one, do the work, and copy or download the
+              result.
+            </p>
+            <p className={styles.privacy}>
+              Your work stays on this device. There is no account and nothing is
+              uploaded.
+            </p>
+            <p className={styles.about}>{readyWords()}</p>
+          </div>
+        )}
         <div className={styles.find}>
-          <FindTool>
+          <FindTool
+            label="What do you need to do?"
+            example="compare two versions of a file"
+            under={
+              hasWork &&
+              'Your work stays on this device. There is no account and nothing is uploaded.'
+            }
+          >
+            {hasWork && (
+              <YourWork items={items.slice(0, isPhone ? 3 : 5)} pins={pins} />
+            )}
             {isPhone ? (
               <ul className={styles.groups} aria-label="Tools">
                 {GROUPS.map(({ id, name, items }) => (
@@ -207,6 +301,9 @@ export default function HomePage() {
             )}
           </FindTool>
         </div>
+        <p className={styles.made}>
+          <Link to="/about">Made by Chad Wambles</Link>
+        </p>
       </div>
     </main>
   );

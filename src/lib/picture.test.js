@@ -20,6 +20,8 @@ test('a picture has the name of what is in it', () => {
   expect(name('Taking a cake order')).toBe('Taking a cake order.png');
   expect(name(' Caf\u00e9: in/out? ')).toBe('Caf\u00e9 in out.png');
   expect(name('v1.2')).toBe('v1.2.png');
+  // Signs that hide what kind of file it is.
+  expect(name('plan\u202egnp\u0085.exe\u2066')).toBe('plangnp .exe.png');
   for (const title of ['???', '...', ' ', 'con', 'LPT1']) {
     expect(name(title)).toBe('process-map.png');
   }

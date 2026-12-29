@@ -2,19 +2,11 @@
 // R3 to R6 in specs/data-profile-queries.md. What can't be read comes back as
 // { problem }, in words that fit after "total: ".
 
+import { TYPES } from '../../lib/sql/types.js';
 import { DATABASES, readName } from '../../lib/sqlNames.js';
 
-export { DATABASES, readName };
-
 // R4.
-export const TYPES = {
-  text: 'Text',
-  number: 'Number',
-  date: 'Date',
-  datetime: 'Date and time',
-  yesno: 'Yes or no',
-  other: 'Other',
-};
+export { DATABASES, readName, TYPES };
 export const NEEDED = {
   key: 'Key',
   required: 'Required',

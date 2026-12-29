@@ -53,6 +53,13 @@
   resize: vertical;
 }
 
+.notes {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
 .list {
   margin: 0;
   padding: 0;
@@ -80,4 +87,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* The name of a page that is this panel. */
+.top {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.strong {
+  font-weight: 600;
 }

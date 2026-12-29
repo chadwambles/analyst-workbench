@@ -1,0 +1,613 @@
+[
+  {
+    "id": "flying",
+    "seed": "CREATE TABLE students (\n  student_id integer,\n  full_name text,\n  town text,\n  licence_goal text,\n  enrolled_on date,\n  email text,\n  has_medical boolean,\n  PRIMARY KEY (student_id)\n);\nINSERT INTO students VALUES\n  (1, 'Alba Quenby', 'Averby', 'glider', '2026-02-05', 'alba.quenby@example.com', true),\n  (2, 'Bram Oddlestone', 'Copsend', 'private', '2026-03-22', 'bram.oddlestone@example.com', false),\n  (3, 'Cosima Tarn', 'Dunlow', 'private', '2026-05-19', 'cosima.tarn@example.com', true),\n  (4, 'Dirk Fallowmere', 'Marfield', 'glider', '2023-10-09', 'dirk.fallowmere@example.com', true),\n  (5, 'Edda Pinnock', 'Averby', NULL, '2025-12-25', 'edda.pinnock@example.com', true),\n  (6, 'Florian Westrup', 'Copsend', 'glider', '2023-07-31', 'florian.westrup@example.com', false),\n  (7, 'Greta Holmbury', 'Dunlow', 'commercial', '2024-02-02', NULL, true),\n  (8, 'Hugo Sandivar', 'Marfield', 'private', '2024-09-09', 'hugo.sandivar@example.com', true),\n  (9, 'Isla Corvett', 'Averby', 'commercial', '2024-08-01', 'isla.corvett@example.com', false),\n  (10, 'Joss Penhallow', 'Copsend', NULL, '2025-04-22', 'joss.penhallow@example.com', true),\n  (11, 'Kaia Thrupp', 'Dunlow', 'glider', '2024-07-22', 'kaia.thrupp@example.com', true),\n  (12, 'Leopold Marsk', 'Marfield', 'glider', '2023-06-29', 'leopold.marsk@example.com', true),\n  (13, 'Mirren Askwith', 'Averby', NULL, '2025-03-01', 'mirren.askwith@example.com', true),\n  (14, 'Nils Garroway', NULL, 'commercial', '2025-01-19', 'nils.garroway@example.com', true),\n  (15, 'Orla Bexcombe', 'Dunlow', 'private', '2024-11-07', 'orla.bexcombe@example.com', false),\n  (16, 'Piers Longmoor', 'Marfield', 'commercial', '2023-08-06', 'piers.longmoor@example.com', true),\n  (17, 'Quilla Rushden', 'Averby', 'private', '2025-06-24', 'quilla.rushden@example.com', true),\n  (18, 'Rufus Eddowes', 'Copsend', 'private', '2023-07-21', 'rufus.eddowes@example.com', true),\n  (19, 'Saskia Vintner', 'Dunlow', 'private', '2026-02-21', 'saskia.vintner@example.com', true),\n  (20, 'Tobin Hallam', 'Marfield', 'commercial', '2026-02-25', 'tobin.hallam@example.com', true),\n  (21, 'Una Dreyfold', 'Averby', 'private', '2026-04-06', 'una.dreyfold@example.com', false),\n  (22, 'Viggo Larkspur', 'Copsend', 'glider', '2023-09-28', 'viggo.larkspur@example.com', true),\n  (23, 'Wilma Stroud', 'Dunlow', 'glider', '2023-09-25', 'wilma.stroud@example.com', true),\n  (24, 'Xander Molesby', 'Marfield', 'commercial', '2024-02-21', 'xander.molesby@example.com', true);\nCREATE TABLE instructors (\n  instructor_id integer,\n  full_name text,\n  hourly_rate numeric,\n  full_time boolean,\n  started_on date,\n  PRIMARY KEY (instructor_id)\n);\nINSERT INTO instructors VALUES\n  (1, 'Maud Ellerker', 62, true, '2017-04-03'),\n  (2, 'Casper Winslade', 55, true, '2021-12-31'),\n  (3, 'Petra Holloway', 70, false, '2022-01-01'),\n  (4, 'Anselm Drury', 58, true, '2019-09-16'),\n  (5, 'Ottilie Crane', NULL, false, '2024-05-06'),\n  (6, 'Rowan Selby', 55, false, '2020-02-17'),\n  (7, 'Ingrid Falk', 66, true, '2023-03-13'),\n  (8, 'Lorcan Tew', 48, false, '2026-10-05');\nCREATE TABLE aircraft (\n  aircraft_id integer,\n  tail_number text,\n  model text,\n  seats numeric,\n  condition text,\n  PRIMARY KEY (aircraft_id)\n);\nINSERT INTO aircraft VALUES\n  (1, 'OX-ALB', 'Wren 150', 2, 'available'),\n  (2, 'OX-BEN', 'Wren 150', 2, 'available'),\n  (3, 'OX-CIR', 'Heron 4', 4, 'in repair'),\n  (4, 'OX-DOV', 'Heron 4', 4, 'available'),\n  (5, 'OX-ELM', 'Swift G', 1, 'available'),\n  (6, 'OX-FIR', 'Kestrel Twin', 6, 'in repair'),\n  (7, 'OX-GUS', 'Wren 150', 2, 'sold'),\n  (8, 'OX-HAL', 'Kestrel Twin', 6, 'available'),\n  (9, 'OX-IVY', 'Swift G', 1, NULL);\nCREATE TABLE lessons (\n  lesson_id integer,\n  student_id integer REFERENCES students,\n  instructor_id integer REFERENCES instructors,\n  aircraft_id integer REFERENCES aircraft,\n  lesson_at timestamp,\n  minutes numeric,\n  status text,\n  price numeric,\n  PRIMARY KEY (lesson_id)\n);\nINSERT INTO lessons VALUES\n  (1, 2, 5, 1, '2025-10-30 08:30:00', 45, 'cancelled', 81),\n  (2, 16, 1, 5, '2025-08-10 09:00:00', NULL, 'flown', 216),\n  (3, 1, 1, 8, '2025-08-06 12:45:00', 60, 'cancelled', 126),\n  (4, 7, 6, 7, '2025-10-13 09:15:00', 90, 'flown', 135),\n  (5, 7, 6, 5, '2025-09-18 15:15:00', 105, 'flown', 158),\n  (6, 6, 2, 3, '2025-08-20 17:30:00', 105, 'cancelled', 189),\n  (7, 7, NULL, 6, '2025-09-25 11:00:00', 150, 'flown', 225),\n  (8, 9, 4, 2, '2025-10-31 15:30:00', 90, 'flown', NULL),\n  (9, 6, 7, 1, '2025-08-08 12:30:00', 75, 'flown', 158),\n  (10, 9, 1, 5, '2025-10-24 12:45:00', NULL, 'flown', 189),\n  (11, 11, 2, 1, '2025-10-01 17:45:00', 90, 'cancelled', 135),\n  (12, 8, 4, 5, '2025-11-17 11:00:00', 105, 'flown', 189),\n  (13, 4, 4, 3, '2025-10-15 12:15:00', 60, 'cancelled', 126),\n  (14, 6, 4, 6, '2025-10-23 16:00:00', 45, 'flown', 95),\n  (15, 15, 1, 8, '2025-11-12 12:30:00', 75, 'flown', 158),\n  (16, 14, 3, 3, '2025-12-01 11:30:00', 75, 'cancelled', NULL),\n  (17, 4, NULL, 4, '2025-09-18 11:15:00', 75, 'flown', 135),\n  (18, 2, 6, 6, '2025-09-07 14:45:00', NULL, 'cancelled', 225),\n  (19, 4, 4, 6, '2025-10-10 08:00:00', 120, 'cancelled', 216),\n  (20, 1, 3, 6, '2025-11-30 10:15:00', 90, 'flown', 162),\n  (21, 5, 5, 1, '2025-08-04 15:15:00', 90, 'flown', 162),\n  (22, 4, 3, 5, '2025-09-07 13:30:00', 150, 'flown', NULL),\n  (23, 17, 1, 7, '2025-12-10 08:15:00', 75, 'flown', 158),\n  (24, 5, 6, 5, '2025-12-18 14:45:00', 150, 'flown', 315),\n  (25, 15, 4, 4, '2025-11-08 10:45:00', 150, 'cancelled', 315),\n  (26, 21, NULL, 3, '2025-08-16 09:00:00', 60, 'flown', 108),\n  (27, 4, 1, 4, '2025-12-10 18:45:00', 120, 'flown', 252),\n  (28, 7, 1, 6, '2025-12-13 18:45:00', 45, 'flown', 68),\n  (29, 8, 4, 6, '2025-09-14 16:30:00', 75, 'flown', 113),\n  (30, 2, 1, 6, '2025-08-28 14:30:00', 150, 'flown', 270),\n  (31, 17, NULL, 1, '2025-08-30 12:00:00', 105, 'flown', 221),\n  (32, 8, 3, 6, '2025-08-27 16:45:00', 75, 'flown', 158),\n  (33, 6, 4, 6, '2025-10-29 10:30:00', 105, 'flown', 158),\n  (34, 2, 4, 4, '2025-08-09 18:45:00', 105, 'flown', 158),\n  (35, 3, 4, 3, '2025-10-17 12:15:00', 105, 'flown', 221),\n  (36, 20, 4, 6, '2025-09-07 18:00:00', 105, 'flown', 158),\n  (37, 1, 3, 4, '2025-09-15 12:15:00', 90, 'flown', 162),\n  (38, 21, 4, 4, '2025-08-05 16:45:00', 105, 'flown', 189),\n  (39, 14, NULL, 8, '2025-09-20 13:45:00', 90, 'flown', 189),\n  (40, 3, 3, 6, '2025-11-06 14:00:00', NULL, 'cancelled', 158),\n  (41, 9, 5, 7, '2026-02-11 18:30:00', 45, 'flown', 95),\n  (42, 8, 4, 3, '2026-07-29 16:45:00', 90, 'flown', 189),\n  (43, 13, 1, 6, '2026-05-18 13:45:00', 150, 'flown', 225),\n  (44, 6, 6, 3, '2026-04-22 12:30:00', 120, 'flown', 180),\n  (45, 1, 1, 3, '2026-07-29 12:45:00', 150, 'flown', 225),\n  (46, 1, 4, 7, '2026-02-14 08:15:00', 60, 'flown', 108),\n  (47, 22, 1, 1, '2026-01-30 13:45:00', 90, 'flown', NULL),\n  (48, 1, 1, 8, '2026-03-28 11:00:00', 150, 'cancelled', 270),\n  (49, 9, 3, 7, '2026-03-29 13:00:00', 105, 'flown', 158),\n  (50, 13, NULL, 4, '2026-02-22 10:15:00', 45, 'flown', 68),\n  (51, 1, 2, 4, '2026-07-01 16:45:00', 60, 'flown', 126),\n  (52, 6, 6, 2, '2026-04-09 11:00:00', 60, 'flown', 108),\n  (53, 10, 4, 5, '2026-02-10 13:30:00', 60, 'flown', 90),\n  (54, 12, 1, 1, '2026-01-23 09:45:00', 45, 'flown', 68),\n  (55, 3, 2, 5, '2026-04-25 17:15:00', 90, 'flown', 189),\n  (56, 20, 1, 1, '2026-06-02 18:45:00', 105, 'cancelled', 189),\n  (57, 1, 1, 2, '2026-04-27 11:00:00', 105, 'flown', 158),\n  (58, 1, 7, 4, '2026-04-10 10:45:00', 90, 'flown', 189),\n  (59, 17, 7, 6, '2026-01-08 18:45:00', 45, 'cancelled', 95),\n  (60, 6, 1, 4, '2026-06-02 15:30:00', 60, 'cancelled', 126),\n  (61, 22, 4, 5, '2026-04-02 14:15:00', 60, 'flown', 126),\n  (62, 5, 4, 4, '2026-07-30 18:30:00', 60, 'flown', 126),\n  (63, 5, 1, 4, '2026-04-22 12:15:00', 60, 'flown', 126),\n  (64, 8, NULL, 2, '2026-03-22 18:15:00', 60, 'flown', 126),\n  (65, 3, 3, 7, '2026-05-08 13:30:00', 105, 'flown', 158),\n  (66, 3, 5, 2, '2026-03-12 08:15:00', 90, 'cancelled', 189),\n  (67, 14, 6, 1, '2026-06-08 08:45:00', 60, 'flown', 90),\n  (68, 17, 5, 6, '2026-05-29 15:30:00', 105, 'flown', 189),\n  (69, 6, 5, 7, '2026-06-27 11:45:00', 120, 'flown', 180),\n  (70, 19, NULL, 4, '2026-07-16 15:15:00', 60, 'flown', 108),\n  (71, 8, 4, 3, '2026-03-13 16:00:00', 90, 'flown', 162),\n  (72, 2, NULL, 1, '2026-04-01 13:45:00', 120, 'flown', NULL),\n  (73, 6, 4, 7, '2026-02-07 11:30:00', 120, 'flown', 180),\n  (74, 10, 4, 3, '2026-04-02 08:00:00', 90, 'flown', 135),\n  (75, 8, NULL, 4, '2026-07-25 09:15:00', 60, 'cancelled', 90),\n  (76, 8, NULL, 5, '2026-10-15 08:30:00', 60, 'flown', 126),\n  (77, 5, 2, 1, '2026-10-13 12:30:00', 75, 'cancelled', 113),\n  (78, 4, 6, 4, '2026-11-16 18:00:00', 150, 'flown', 315),\n  (79, 14, NULL, 4, '2026-11-05 10:45:00', 90, 'flown', 135),\n  (80, 9, 4, 5, '2026-10-14 18:30:00', 60, 'flown', 90),\n  (81, 5, 7, 1, '2026-09-29 16:45:00', 75, 'flown', NULL),\n  (82, 5, 3, 4, '2026-08-04 09:15:00', 45, 'flown', 95),\n  (83, 23, 3, 4, '2026-09-25 09:00:00', 60, 'cancelled', 90),\n  (84, 12, 4, 8, '2026-11-06 14:30:00', 75, 'cancelled', 158),\n  (85, 3, 6, 8, '2026-10-03 17:45:00', 75, 'flown', 113),\n  (86, 11, 1, 4, '2026-10-07 17:30:00', NULL, 'cancelled', 221),\n  (87, 4, 6, 4, '2026-09-22 13:15:00', 105, 'flown', 189),\n  (88, 1, 1, 8, '2026-10-08 09:45:00', 60, 'flown', 90),\n  (89, 1, 2, 8, '2026-11-08 09:30:00', 45, 'flown', NULL),\n  (90, 13, NULL, 1, '2026-08-10 12:15:00', 60, 'flown', 108),\n  (91, 4, 2, 5, '2026-08-31 08:30:00', 90, 'flown', 189),\n  (92, 7, 1, 2, '2026-09-22 17:45:00', 90, 'flown', 135),\n  (93, 4, 3, 5, '2026-08-29 14:15:00', 75, 'flown', 135),\n  (94, 1, 7, 8, '2026-10-25 17:15:00', 90, 'flown', 135),\n  (95, 6, 4, 4, '2026-09-16 13:00:00', 75, 'flown', 158),\n  (96, 2, 7, 2, '2026-09-03 09:15:00', 150, 'flown', 225),\n  (97, 8, 7, 2, '2026-10-08 11:30:00', NULL, 'flown', 113),\n  (98, 8, 1, 5, '2026-08-20 13:00:00', 45, 'flown', 81),\n  (99, 12, 6, 2, '2026-09-23 10:00:00', 150, 'flown', 315),\n  (100, 5, 2, 3, '2026-08-03 15:45:00', 45, 'flown', 81),\n  (101, 4, 6, 1, '2026-09-26 17:45:00', 45, 'flown', 68),\n  (102, 3, 6, 5, '2026-08-04 09:15:00', 150, 'flown', 225),\n  (103, 14, NULL, 5, '2026-10-29 18:15:00', 105, 'flown', 221),\n  (104, 7, 5, 8, '2026-10-19 14:15:00', 150, 'flown', 315),\n  (105, 18, 4, 3, '2026-09-25 16:15:00', 105, 'flown', 189),\n  (106, 1, 6, 4, '2026-10-29 17:00:00', 90, 'cancelled', 135),\n  (107, 2, 1, 2, '2026-08-08 14:45:00', 90, 'flown', 189),\n  (108, 10, 3, 1, '2026-10-28 15:45:00', 90, 'flown', 162),\n  (109, 7, NULL, 5, '2026-10-20 10:00:00', 120, 'flown', 252),\n  (110, 4, 5, 4, '2026-10-09 09:15:00', 120, 'flown', 252),\n  (111, 3, 1, 6, '2026-07-31 23:59:00', 60, 'flown', 110),\n  (112, 22, 2, 1, '2026-10-31 23:59:00', 60, 'flown', 120),\n  (113, 23, 2, 2, '2026-11-01 00:00:00', 60, 'flown', 95),\n  (114, 21, 4, 2, '2026-09-30 23:59:00', 60, 'flown', 98),\n  (115, 20, 4, 4, '2026-10-12 10:00:00', 60, 'cancelled', 98),\n  (116, 5, 1, 4, '2026-11-04 23:59:00', 120, 'flown', 230),\n  (117, 6, NULL, 1, '2026-11-05 00:00:00', 120, 'flown', 215),\n  (118, 7, NULL, 2, '2026-11-17 23:59:00', 95, 'flown', 160),\n  (119, 8, NULL, 5, '2026-11-17 09:00:00', 45, 'cancelled', 80),\n  (120, 9, NULL, 5, '2026-11-18 08:00:00', 45, 'flown', 85),\n  (121, 10, NULL, 1, '2026-11-16 15:00:00', 45, 'flown', 85),\n  (122, 11, 7, 1, '2026-11-18 16:00:00', 100, 'planned', 170),\n  (123, 1, 1, 1, '2026-11-20 16:45:00', 120, 'planned', 240),\n  (124, 2, 4, 2, '2026-11-23 10:15:00', 120, 'planned', 240),\n  (125, 3, 6, 4, '2026-11-25 09:30:00', 120, 'planned', 240),\n  (126, 7, 7, 3, '2026-12-02 10:30:00', 120, 'planned', 240),\n  (127, 11, 3, 8, '2026-12-09 10:30:00', 120, 'planned', 240),\n  (128, 4, 3, 8, '2026-05-14 11:00:00', 150, 'flown', 390),\n  (129, 12, 7, 8, '2026-03-05 11:00:00', 150, 'flown', 365),\n  (130, 16, 1, 8, '2026-06-11 11:00:00', 135, 'flown', 340),\n  (131, 17, 1, 8, '2026-08-20 11:00:00', 140, 'flown', 340),\n  (132, 18, 1, 8, '2026-08-27 11:00:00', 150, 'cancelled', 400);\nCREATE TABLE payments (\n  payment_id integer,\n  student_id integer REFERENCES students,\n  amount numeric,\n  paid_on date,\n  method text,\n  PRIMARY KEY (payment_id)\n);\nINSERT INTO payments VALUES\n  (1, 21, 540, '2025-08-19', 'cash'),\n  (2, 5, 390, '2026-05-17', 'card'),\n  (3, 3, 460, '2026-05-17', 'transfer'),\n  (4, 9, 120, '2025-11-07', 'transfer'),\n  (5, 16, 140, '2025-10-31', 'cash'),\n  (6, 10, 570, '2025-10-14', 'card'),\n  (7, 20, 600, '2026-07-03', 'card'),\n  (8, 18, 340, '2025-10-09', 'card'),\n  (9, 19, 90, '2025-10-05', 'card'),\n  (10, 7, 210, '2025-10-25', 'card'),\n  (11, 13, 450, '2026-05-06', 'transfer'),\n  (12, 10, 170, '2026-06-12', 'transfer'),\n  (13, 15, 460, '2026-05-01', 'card'),\n  (14, 5, 520, '2026-01-21', 'transfer'),\n  (15, 19, 430, '2026-03-11', 'cash'),\n  (16, 12, 210, '2026-07-09', 'cash'),\n  (17, 5, 160, '2025-09-14', 'transfer'),\n  (18, 12, 530, '2026-02-26', 'transfer'),\n  (19, 20, 600, '2025-09-02', 'card'),\n  (20, 9, 440, '2025-11-19', 'transfer'),\n  (21, 15, 160, '2025-12-25', 'card'),\n  (22, 3, 550, '2026-05-17', 'card'),\n  (23, 16, 130, '2026-06-28', 'card'),\n  (24, 16, 100, '2026-01-07', 'card'),\n  (25, 17, 330, '2026-02-01', 'cash'),\n  (26, 3, 190, '2026-06-03', 'card'),\n  (27, 6, 600, '2025-11-30', 'cash'),\n  (28, 6, 500, '2026-01-15', 'card'),\n  (29, 1, 140, '2026-04-30', 'cash'),\n  (30, 5, 470, '2026-03-15', 'cash'),\n  (31, 17, 410, '2026-05-10', 'transfer'),\n  (32, 4, 520, '2026-04-19', 'transfer'),\n  (33, 21, 410, '2025-12-09', 'cash'),\n  (34, 4, 320, '2026-07-15', 'card'),\n  (35, 11, 240, '2026-07-21', 'card'),\n  (36, 7, 270, '2025-11-13', 'transfer'),\n  (37, 7, 200, '2025-10-16', 'transfer'),\n  (38, 11, 250, '2025-11-16', 'cash'),\n  (39, 7, 100, '2026-06-20', 'cash'),\n  (40, 2, 190, '2026-05-05', 'transfer'),\n  (41, 14, 180, '2025-10-24', 'transfer'),\n  (42, 16, 500, '2026-10-27', 'cash'),\n  (43, 5, 310, '2025-12-28', 'transfer'),\n  (44, 14, 600, '2026-03-06', 'transfer'),\n  (45, 2, 510, '2025-10-16', 'card'),\n  (46, 19, 190, '2026-01-26', 'transfer'),\n  (47, 12, 540, '2026-04-22', 'card'),\n  (48, 10, 120, '2026-01-11', 'transfer'),\n  (49, 12, 80, '2026-04-27', 'card'),\n  (50, 4, 520, '2025-08-18', 'transfer'),\n  (51, 21, 230, '2026-01-02', 'card'),\n  (52, 10, 590, '2026-11-08', 'card'),\n  (53, 6, 180, '2026-08-23', 'cash'),\n  (54, 5, 490, '2025-09-21', 'card'),\n  (55, 14, 190, '2026-11-13', 'cash'),\n  (56, 9, 530, '2026-03-22', 'cash'),\n  (57, 1, 470, '2026-09-28', 'transfer'),\n  (58, 5, 250, '2026-06-15', 'transfer'),\n  (59, 22, 510, '2026-03-17', 'transfer'),\n  (60, 11, 210, '2026-02-05', 'card'),\n  (61, 12, 600, '2026-05-21', 'cash'),\n  (62, 15, 320, '2026-07-04', 'transfer'),\n  (63, 8, 530, '2026-09-08', 'transfer'),\n  (64, 15, 290, '2026-02-13', 'card'),\n  (65, 10, 550, '2025-10-19', 'cash'),\n  (66, 20, 150, '2026-07-06', 'card'),\n  (67, 5, 200, '2026-07-01', 'transfer'),\n  (68, 2, 290, '2026-01-03', 'card'),\n  (69, 10, 400, '2025-09-30', 'cash'),\n  (70, 22, 240, '2026-08-11', 'card'),\n  (71, 2, 250, '2025-12-31', 'card'),\n  (72, 3, 180, '2026-01-01', 'transfer'),\n  (73, 4, 310, '2026-06-30', 'cash'),\n  (74, 4, 95, '2026-07-01', 'cash'),\n  (75, 8, 140, '2026-11-18', 'card'),\n  (76, 9, 75, '2026-08-08', NULL);\nCREATE TABLE exams (\n  exam_id integer,\n  student_id integer REFERENCES students,\n  subject text,\n  taken_on date,\n  score numeric,\n  passed boolean,\n  PRIMARY KEY (exam_id)\n);\nINSERT INTO exams VALUES\n  (1, 18, 'navigation', '2026-06-16', 95, true),\n  (2, 17, 'navigation', '2026-10-07', 87, true),\n  (3, 16, 'meteorology', '2026-05-31', 92, true),\n  (4, 18, 'meteorology', '2026-05-27', 83, true),\n  (5, 3, 'navigation', '2026-06-14', 97, true),\n  (6, 9, 'meteorology', '2025-10-03', 49, false),\n  (7, 2, 'air law', '2026-03-12', 63, false),\n  (8, 9, 'air law', '2026-03-10', 80, true),\n  (9, 11, 'navigation', '2026-08-27', 70, true),\n  (10, 13, 'meteorology', '2025-12-12', 95, true),\n  (11, 10, 'navigation', '2025-11-23', 59, false),\n  (12, 7, 'navigation', '2026-01-28', 75, true),\n  (13, 17, 'navigation', '2025-11-10', NULL, false),\n  (14, 16, 'air law', '2026-09-21', 57, false),\n  (15, 2, 'air law', '2026-01-26', 75, true),\n  (16, 6, 'navigation', '2025-11-01', 62, false),\n  (17, 9, 'meteorology', '2026-01-02', NULL, false),\n  (18, 6, 'meteorology', '2025-10-05', 68, false),\n  (19, 4, 'meteorology', '2026-01-14', 71, true),\n  (20, 9, 'air law', '2025-11-09', 95, true),\n  (21, 11, 'air law', '2025-12-08', 90, true),\n  (22, 7, 'meteorology', '2026-05-14', 64, false),\n  (23, 6, 'air law', '2025-10-31', 84, true),\n  (24, 9, 'meteorology', '2026-03-01', 94, true),\n  (25, 14, 'meteorology', '2026-04-09', 87, true),\n  (26, 13, 'navigation', '2025-12-17', 80, true),\n  (27, 8, 'navigation', '2025-10-22', 68, false),\n  (28, 4, 'meteorology', '2025-12-09', 48, false),\n  (29, 10, 'air law', '2026-07-29', 59, false),\n  (30, 2, 'air law', '2026-11-06', 62, false),\n  (31, 10, 'air law', '2025-10-27', 67, false),\n  (32, 6, 'air law', '2026-05-16', 81, true),\n  (33, 1, 'air law', '2026-04-30', NULL, false),\n  (34, 11, 'air law', '2026-05-27', 54, false),\n  (35, 12, 'navigation', '2026-06-20', 84, true),\n  (36, 16, 'meteorology', '2026-04-21', 97, true),\n  (37, 17, 'meteorology', '2026-01-18', 86, true),\n  (38, 14, 'meteorology', '2025-09-17', 72, true),\n  (39, 4, 'meteorology', '2026-02-10', 55, false),\n  (40, 4, 'meteorology', '2026-03-10', 61, false),\n  (41, 4, 'meteorology', '2026-04-14', 82, true),\n  (42, 10, 'navigation', '2026-05-12', 60, false),\n  (43, 10, 'air law', '2026-05-13', 75, true),\n  (44, 11, 'air law', '2026-05-13', 59, false),\n  (45, 12, 'navigation', '2026-06-02', 76, true),\n  (46, 15, 'air law', '2026-06-09', 31, false),\n  (47, 15, 'meteorology', '2026-06-10', 99, true);\n",
+    "tables": [
+      {
+        "name": "students",
+        "row": "one student pilot",
+        "also": "pupil, trainee"
+      },
+      {
+        "name": "instructors",
+        "row": "one instructor",
+        "also": "teacher, trainer"
+      },
+      {
+        "name": "aircraft",
+        "row": "one aircraft",
+        "also": "plane, airplane"
+      },
+      {
+        "name": "lessons",
+        "row": "one flying lesson",
+        "also": "flight"
+      },
+      {
+        "name": "payments",
+        "row": "one payment by a student",
+        "also": ""
+      },
+      {
+        "name": "exams",
+        "row": "one theory exam of a student",
+        "also": "test"
+      }
+    ],
+    "columns": [
+      {
+        "table": "students",
+        "name": "student_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "students",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, student name",
+        "values": ""
+      },
+      {
+        "table": "students",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in, from",
+        "values": "Averby, Copsend, Dunlow, Marfield"
+      },
+      {
+        "table": "students",
+        "name": "licence_goal",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "goal, licence, license",
+        "values": "private, commercial, glider"
+      },
+      {
+        "table": "students",
+        "name": "enrolled_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "enrolled, signed up",
+        "values": ""
+      },
+      {
+        "table": "students",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "mail, email address",
+        "values": ""
+      },
+      {
+        "table": "students",
+        "name": "has_medical",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "medical certificate, medical",
+        "values": ""
+      },
+      {
+        "table": "instructors",
+        "name": "instructor_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "instructors",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, instructor name",
+        "values": ""
+      },
+      {
+        "table": "instructors",
+        "name": "hourly_rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rate, pay per hour",
+        "values": ""
+      },
+      {
+        "table": "instructors",
+        "name": "full_time",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "fulltime",
+        "values": ""
+      },
+      {
+        "table": "instructors",
+        "name": "started_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "started, hired",
+        "values": ""
+      },
+      {
+        "table": "aircraft",
+        "name": "aircraft_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "aircraft",
+        "name": "tail_number",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "registration",
+        "values": ""
+      },
+      {
+        "table": "aircraft",
+        "name": "model",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "aircraft model",
+        "values": ""
+      },
+      {
+        "table": "aircraft",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "number of seats",
+        "values": ""
+      },
+      {
+        "table": "aircraft",
+        "name": "condition",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "available, in repair, sold"
+      },
+      {
+        "table": "lessons",
+        "name": "lesson_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "student_id",
+        "type": "number",
+        "key": false,
+        "to": "students",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "instructor_id",
+        "type": "number",
+        "key": false,
+        "to": "instructors",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "aircraft_id",
+        "type": "number",
+        "key": false,
+        "to": "aircraft",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "lesson_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "lesson date, took place",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "minutes",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "duration, length, min",
+        "values": ""
+      },
+      {
+        "table": "lessons",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "planned, flown, cancelled"
+      },
+      {
+        "table": "lessons",
+        "name": "price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "lesson price",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "payment_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "student_id",
+        "type": "number",
+        "key": false,
+        "to": "students",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "payment amount",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "paid_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "paid, received",
+        "values": ""
+      },
+      {
+        "table": "payments",
+        "name": "method",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "paid by",
+        "values": "card, cash, transfer"
+      },
+      {
+        "table": "exams",
+        "name": "exam_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "exams",
+        "name": "student_id",
+        "type": "number",
+        "key": false,
+        "to": "students",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "exams",
+        "name": "subject",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "topic",
+        "values": "navigation, meteorology, air law"
+      },
+      {
+        "table": "exams",
+        "name": "taken_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "taken, exam date",
+        "values": ""
+      },
+      {
+        "table": "exams",
+        "name": "score",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "mark, points",
+        "values": ""
+      },
+      {
+        "table": "exams",
+        "name": "passed",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "pass",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "claims",
+    "seed": "CREATE TABLE holder (\n  holder_id integer,\n  hldr_nm text,\n  region text,\n  birth_dt date,\n  PRIMARY KEY (holder_id)\n);\nINSERT INTO holder VALUES\n  (1, 'Abelard Finch', 'north', '1954-01-21'),\n  (2, 'Britta Colgrove', 'west', '1953-06-22'),\n  (3, 'Cyril Hathersage', 'east', '1995-08-06'),\n  (4, 'Dagny Overton', 'south', '1968-02-05'),\n  (5, 'Emlyn Rusk', 'south', '2001-05-15'),\n  (6, 'Fenella Oakes', 'north', '1985-09-08'),\n  (7, 'Gideon Prowse', 'west', '1962-04-04'),\n  (8, 'Hester Lyle', 'east', '2000-01-07'),\n  (9, 'Ivo Tranmere', 'east', '1964-08-07'),\n  (10, 'Junia Weld', 'south', '1953-05-11'),\n  (11, 'Kester Mallow', NULL, '1974-08-18'),\n  (12, 'Linnea Broadhurst', 'west', '1952-07-10'),\n  (13, 'Magnus Tidewell', 'west', '1956-08-22'),\n  (14, 'Nerys Calloway', 'east', '1969-10-25'),\n  (15, 'Osric Venn', 'south', '1955-09-13'),\n  (16, 'Pernille Shaw', 'north', '1993-11-10'),\n  (17, 'Quentin Aldous', 'north', '1963-10-17'),\n  (18, 'Romilly Beck', 'west', '1970-03-30'),\n  (19, 'Stellan Greaves', 'east', '1970-08-07'),\n  (20, 'Thora Whitlock', 'south', '1985-07-06'),\n  (21, 'Ulric Damson', 'south', '1974-03-03'),\n  (22, 'Verity Pell', 'north', '1996-11-28'),\n  (23, 'Wystan Crowe', 'west', '1978-01-25'),\n  (24, 'Yrsa Kellaway', 'east', '1966-05-19');\nCREATE TABLE policy (\n  policy_id integer,\n  holder_id integer REFERENCES holder,\n  kind text,\n  premium numeric,\n  start_dt date,\n  end_dt date,\n  PRIMARY KEY (policy_id)\n);\nINSERT INTO policy VALUES\n  (1, 1, 'car', 500, '2023-05-12', '2025-06-14'),\n  (2, 2, 'home', 1403, '2025-06-20', NULL),\n  (3, 3, 'car', 904, '2024-06-05', NULL),\n  (4, 4, 'pet', 677, '2022-02-13', NULL),\n  (5, 5, 'pet', 652, '2023-03-12', NULL),\n  (6, 6, 'pet', 697, '2022-07-28', '2026-04-15'),\n  (7, 4, 'home', 1670, '2025-08-13', NULL),\n  (8, 19, 'car', 1034, '2023-06-23', '2027-04-27'),\n  (9, 2, 'home', 1455, '2022-02-08', NULL),\n  (10, 6, 'car', 1130, '2024-12-23', NULL),\n  (11, 6, 'pet', 1179, '2024-09-30', '2026-05-16'),\n  (12, 15, 'pet', NULL, '2023-08-26', NULL),\n  (13, 3, 'car', 1347, '2025-10-01', NULL),\n  (14, 16, 'boat', 406, '2025-08-20', NULL),\n  (15, 10, 'car', 232, '2022-08-26', '2027-06-08'),\n  (16, 9, 'pet', 427, '2022-04-17', '2025-07-08'),\n  (17, 3, 'pet', 1484, '2026-01-29', NULL),\n  (18, 20, 'boat', 1290, '2025-09-22', NULL),\n  (19, 15, 'car', 1570, '2024-09-09', NULL),\n  (20, 16, 'boat', 288, '2026-01-08', NULL),\n  (21, 12, 'car', 552, '2024-03-23', '2025-04-22'),\n  (22, 9, 'pet', 685, '2024-03-22', '2027-04-25'),\n  (23, 16, 'pet', 363, '2022-09-16', NULL),\n  (24, 18, 'home', 1629, '2024-08-06', NULL),\n  (25, 20, 'pet', 668, '2024-09-26', NULL),\n  (26, 19, 'car', 213, '2025-08-24', NULL),\n  (27, 3, 'home', 353, '2021-07-09', NULL),\n  (28, 15, 'boat', 1004, '2022-11-30', NULL),\n  (29, 18, 'home', NULL, '2025-07-28', '2027-11-03'),\n  (30, 9, 'car', 440, '2021-11-09', NULL),\n  (31, 14, 'car', 581, '2024-11-14', '2025-05-20'),\n  (32, 9, 'car', 1583, '2023-04-22', NULL),\n  (33, 13, 'car', 1522, '2021-06-14', NULL),\n  (34, 6, 'boat', 763, '2024-09-05', NULL),\n  (35, 8, 'car', 1219, '2024-08-27', NULL),\n  (36, 9, 'pet', 158, '2022-04-04', '2025-10-18'),\n  (37, 6, 'home', 1268, '2021-06-28', NULL),\n  (38, 10, 'boat', 1618, '2021-10-13', NULL),\n  (39, 21, 'pet', 1756, '2024-03-27', NULL),\n  (40, 12, 'home', 561, '2024-12-11', NULL),\n  (41, 5, 'home', 857, '2023-11-11', '2026-07-28'),\n  (42, 15, 'home', 766, '2026-05-25', NULL),\n  (43, 12, 'car', NULL, '2022-05-01', '2027-09-15'),\n  (44, 12, 'car', 1755, '2023-12-15', NULL),\n  (45, 3, 'boat', 1200, '2024-03-01', '2025-12-31'),\n  (46, 5, 'home', 1199, '2023-02-01', '2026-01-01'),\n  (47, 9, 'car', 640, '2024-01-01', '2026-10-31'),\n  (48, 23, 'pet', 155, '2025-07-01', NULL);\nCREATE TABLE adjuster (\n  adj_id integer,\n  adj_nm text,\n  office text,\n  PRIMARY KEY (adj_id)\n);\nINSERT INTO adjuster VALUES\n  (1, 'Bettina Roe', 'Norvik'),\n  (2, 'Clement Ashby', 'Norvik'),\n  (3, 'Delphine Marl', 'Estwater'),\n  (4, 'Ewart Singleton', 'Estwater'),\n  (5, 'Fia Brandreth', 'Norvik'),\n  (6, 'Gunnar Pike', 'Holm'),\n  (7, 'Hollis Trent', 'Holm');\nCREATE TABLE claim (\n  claim_id integer,\n  policy_id integer REFERENCES policy,\n  adj_id integer REFERENCES adjuster,\n  dt_filed date,\n  amt_claimed numeric,\n  state text,\n  fraud_flag boolean,\n  PRIMARY KEY (claim_id)\n);\nINSERT INTO claim VALUES\n  (1, 13, 4, '2025-09-09', 3110, 'approved', false),\n  (2, 33, 5, '2025-08-18', 6980, 'approved', false),\n  (3, 11, 3, '2025-12-20', 1280, 'in review', false),\n  (4, 35, 4, '2025-12-19', 2550, 'rejected', false),\n  (5, 33, NULL, '2025-10-16', 760, 'approved', false),\n  (6, 27, 5, '2025-07-20', 5650, 'approved', false),\n  (7, 15, 2, '2025-08-22', 5630, 'rejected', false),\n  (8, 40, 6, '2025-11-24', 11430, 'approved', false),\n  (9, 35, 3, '2025-09-08', 1220, 'approved', false),\n  (10, 31, 1, '2025-09-08', 2500, 'in review', true),\n  (11, 28, 1, '2025-08-08', 3120, 'approved', false),\n  (12, 12, 4, '2025-07-03', 1240, 'approved', false),\n  (13, 23, 3, '2025-10-25', 640, 'in review', false),\n  (14, 4, 3, '2025-12-04', 730, 'rejected', false),\n  (15, 22, 5, '2025-11-28', 960, 'in review', false),\n  (16, 14, 4, '2025-08-11', 5760, 'rejected', true),\n  (17, 38, 2, '2025-07-21', 3830, 'rejected', false),\n  (18, 20, 4, '2025-10-15', 1390, 'approved', true),\n  (19, 33, 5, '2025-07-26', 5570, 'approved', false),\n  (20, 9, 4, '2025-11-24', 13900, 'approved', false),\n  (21, 30, 6, '2025-08-03', 1840, 'in review', false),\n  (22, 18, NULL, '2025-07-09', 6720, 'rejected', false),\n  (23, 14, 5, '2025-10-06', 2250, 'in review', false),\n  (24, 10, 3, '2025-09-12', 4910, 'approved', false),\n  (25, 11, 5, '2025-10-01', 100, 'approved', true),\n  (26, 31, 1, '2025-08-31', 1100, 'approved', true),\n  (27, 19, 1, '2025-09-05', 2240, 'rejected', false),\n  (28, 6, 4, '2025-09-02', 700, 'approved', false),\n  (29, 3, 2, '2025-11-13', 6320, 'approved', false),\n  (30, 20, 6, '2025-10-13', 6680, 'approved', true),\n  (31, 27, 2, '2026-04-03', 4920, 'in review', false),\n  (32, 1, 5, '2026-09-10', 6830, 'approved', true),\n  (33, 2, 1, '2026-06-14', 3350, 'in review', false),\n  (34, 30, NULL, '2026-04-26', 690, 'approved', false),\n  (35, 1, 5, '2026-05-09', 3990, 'rejected', false),\n  (36, 34, NULL, '2026-06-21', 6570, 'approved', false),\n  (37, 1, 5, '2026-06-27', 6800, 'rejected', false),\n  (38, 14, 5, '2026-09-07', 8120, 'in review', false),\n  (39, 27, 2, '2026-08-15', 1680, 'rejected', false),\n  (40, 26, 4, '2026-02-03', 3020, 'approved', false),\n  (41, 10, 1, '2026-04-27', 4120, 'approved', true),\n  (42, 3, 5, '2026-09-22', 6510, 'rejected', false),\n  (43, 11, 1, '2026-03-30', 1110, 'in review', false),\n  (44, 21, 1, '2026-08-31', 4370, 'approved', false),\n  (45, 38, 2, '2026-02-17', 1720, 'rejected', false),\n  (46, 13, NULL, '2026-03-22', 5190, 'approved', false),\n  (47, 26, 3, '2026-03-25', 1930, 'approved', false),\n  (48, 30, 4, '2026-04-28', 4090, 'approved', false),\n  (49, 4, 5, '2026-03-10', 910, 'in review', false),\n  (50, 3, 2, '2026-01-16', 3990, 'approved', true),\n  (51, 35, 2, '2026-03-07', 5330, 'approved', false),\n  (52, 12, 4, '2026-09-22', 390, 'approved', false),\n  (53, 25, 1, '2026-01-21', 1410, 'in review', false),\n  (54, 34, 3, '2026-03-16', 1730, 'approved', true),\n  (55, 40, 3, '2026-07-01', 8500, 'in review', true),\n  (56, 34, 1, '2026-07-03', 1980, 'in review', false),\n  (57, 25, NULL, '2026-07-15', 980, 'approved', false),\n  (58, 39, 2, '2026-05-11', 1410, 'in review', true),\n  (59, 28, 2, '2026-03-26', 4700, 'approved', false),\n  (60, 33, 3, '2026-09-05', 2750, 'approved', false),\n  (61, 9, 2, '2026-11-07', 6590, 'in review', false),\n  (62, 29, 1, '2026-11-04', 5040, 'in review', false),\n  (63, 5, 4, '2026-10-01', 1200, 'in review', false),\n  (64, 14, 2, '2026-10-06', 5390, 'in review', true),\n  (65, 20, NULL, '2026-10-27', 10130, 'rejected', false),\n  (66, 4, NULL, '2026-11-14', NULL, 'new', false),\n  (67, 25, 5, '2026-11-02', 540, 'in review', true),\n  (68, 8, 5, '2026-10-12', 3250, 'in review', false),\n  (69, 31, 1, '2026-10-10', 4660, 'approved', false),\n  (70, 27, NULL, '2026-11-05', 12960, 'approved', false),\n  (71, 16, 4, '2026-10-18', 850, 'in review', false),\n  (72, 31, 3, '2026-10-28', 5520, 'in review', false),\n  (73, 33, 3, '2026-10-25', 5330, 'rejected', false),\n  (74, 33, 1, '2026-11-01', 2990, 'in review', false),\n  (75, 2, 5, '2026-10-13', 4570, 'in review', false),\n  (76, 4, 1, '2026-11-03', 1170, 'rejected', true),\n  (77, 35, 4, '2026-10-05', 2890, 'approved', false),\n  (78, 6, NULL, '2026-10-08', 60, 'approved', false),\n  (79, 15, NULL, '2026-10-19', 5580, 'new', false),\n  (80, 16, NULL, '2026-10-19', 1220, 'new', false),\n  (81, 10, 3, '2026-10-05', 5400, 'approved', false),\n  (82, 21, 2, '2026-10-30', 3470, 'in review', false),\n  (83, 12, 6, '2025-12-31', 2100, 'approved', false),\n  (84, 13, 1, '2026-09-01', 5000, 'in review', false),\n  (85, 14, 2, '2026-08-31', 8800, 'approved', false),\n  (86, 15, 3, '2026-09-01', 5010, 'rejected', false),\n  (87, 16, NULL, '2026-10-01', 7400, 'in review', false),\n  (88, 17, 2, '2026-09-30', 640, 'approved', false),\n  (89, 2, NULL, '2026-10-06', 3100, 'new', false),\n  (90, 18, NULL, '2026-10-06', 990, 'new', true),\n  (91, 19, NULL, '2026-08-19', 1450, 'in review', false),\n  (92, 20, 1, '2026-03-03', 14900, 'approved', false),\n  (93, 21, 4, '2026-04-08', 14900, 'rejected', true),\n  (94, 22, 4, '2025-09-09', 14950, 'approved', false),\n  (95, 24, 5, '2026-06-06', 15200, 'approved', false),\n  (96, 46, 2, '2025-11-30', 700, 'approved', false),\n  (97, 24, 5, '2026-06-07', 13900, 'rejected', false);\nCREATE TABLE payout (\n  payout_id integer,\n  claim_id integer REFERENCES claim,\n  amt numeric,\n  ts_paid timestamp,\n  PRIMARY KEY (payout_id)\n);\nINSERT INTO payout VALUES\n  (1, 1, 1244, '2025-10-15 16:45:00'),\n  (2, 1, 1555, '2025-10-30 18:45:00'),\n  (3, 2, 6282, '2025-09-09 18:15:00'),\n  (4, 5, 304, '2025-11-21 09:45:00'),\n  (5, 5, 380, '2025-12-06 15:45:00'),\n  (6, 6, 2260, '2025-08-11 12:45:00'),\n  (7, 6, 2825, '2025-08-26 12:30:00'),\n  (8, 8, 10287, '2025-12-19 08:00:00'),\n  (9, 9, 1098, '2025-09-28 09:45:00'),\n  (10, 12, 496, '2025-07-27 08:00:00'),\n  (11, 12, 620, '2025-08-11 17:30:00'),\n  (12, 18, 1251, '2025-11-11 16:00:00'),\n  (13, 19, 5013, '2025-08-09 12:45:00'),\n  (14, 20, 12510, '2025-12-01 14:45:00'),\n  (15, 24, 4419, '2025-09-25 18:15:00'),\n  (16, 25, 90, '2025-11-01 18:00:00'),\n  (17, 26, 440, '2025-09-25 08:45:00'),\n  (18, 26, 550, '2025-10-10 18:30:00'),\n  (19, 28, 630, '2025-09-18 14:30:00'),\n  (20, 29, 5688, '2025-12-16 10:45:00'),\n  (21, 30, 2672, '2025-10-18 11:00:00'),\n  (22, 30, 3340, '2025-11-02 15:45:00'),\n  (23, 32, 6147, '2026-09-15 14:15:00'),\n  (24, 34, 276, '2026-05-07 11:45:00'),\n  (25, 34, 345, '2026-05-22 18:15:00'),\n  (26, 36, 5913, '2026-06-29 18:30:00'),\n  (27, 40, 1208, '2026-03-02 10:30:00'),\n  (28, 40, 1510, '2026-03-17 10:15:00'),\n  (29, 41, 1648, '2026-05-20 08:15:00'),\n  (30, 41, 2060, '2026-06-04 14:15:00'),\n  (31, 44, 3933, '2026-09-23 15:00:00'),\n  (32, 46, 4671, '2026-04-17 09:00:00'),\n  (33, 47, 1737, '2026-04-24 10:30:00'),\n  (34, 48, 3681, '2026-05-12 11:15:00'),\n  (35, 50, 3591, '2026-01-21 18:00:00'),\n  (36, 52, 351, '2026-10-16 13:00:00'),\n  (37, 54, 1557, '2026-04-25 12:15:00'),\n  (38, 57, 882, '2026-08-15 11:00:00'),\n  (39, 59, 4230, '2026-04-25 11:30:00'),\n  (40, 60, 2475, '2026-09-13 17:30:00'),\n  (41, 69, 1864, '2026-11-14 09:30:00'),\n  (42, 69, 2330, '2026-11-12 18:15:00'),\n  (43, 77, 2601, '2026-10-25 15:15:00'),\n  (44, 78, 54, '2026-10-14 08:45:00'),\n  (45, 81, 2160, '2026-10-31 14:00:00'),\n  (46, 81, 2700, '2026-11-12 10:15:00'),\n  (47, 83, 840, '2026-01-07 18:45:00'),\n  (48, 83, 1050, '2026-01-22 12:00:00'),\n  (49, 88, 576, '2026-11-05 13:00:00'),\n  (50, 92, 5960, '2026-03-17 11:15:00'),\n  (51, 92, 7450, '2026-04-01 12:15:00'),\n  (52, 94, 5980, '2025-09-26 11:30:00'),\n  (53, 94, 7475, '2025-10-11 18:15:00'),\n  (54, 95, 13680, '2026-06-17 13:00:00'),\n  (55, 96, 630, '2025-12-21 08:45:00'),\n  (56, 6, 111, '2026-06-30 23:59:00'),\n  (57, 6, 222, '2026-07-01 00:00:00'),\n  (58, 6, 333, '2026-09-30 23:59:00'),\n  (59, 6, 444, '2026-10-01 00:00:00'),\n  (60, 83, 310, '2026-11-17 16:00:00'),\n  (61, 85, 720, '2026-11-17 16:00:00'),\n  (62, 88, 95, '2026-11-17 16:00:00'),\n  (63, 92, 1800, '2026-11-18 09:30:00'),\n  (64, 95, NULL, '2026-11-17 18:20:00');\n",
+    "tables": [
+      {
+        "name": "holder",
+        "row": "a policyholder",
+        "also": "customer"
+      },
+      {
+        "name": "policy",
+        "row": "a policy",
+        "also": ""
+      },
+      {
+        "name": "adjuster",
+        "row": "an adjuster",
+        "also": ""
+      },
+      {
+        "name": "claim",
+        "row": "a claim on a policy",
+        "also": ""
+      },
+      {
+        "name": "payout",
+        "row": "money paid out on a claim",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "holder",
+        "name": "holder_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "holder",
+        "name": "hldr_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, holder name",
+        "values": ""
+      },
+      {
+        "table": "holder",
+        "name": "region",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "holder",
+        "name": "birth_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "policy",
+        "name": "policy_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "policy",
+        "name": "holder_id",
+        "type": "number",
+        "key": false,
+        "to": "holder",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "policy",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "car, home, boat, pet"
+      },
+      {
+        "table": "policy",
+        "name": "premium",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "policy",
+        "name": "start_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "started",
+        "values": ""
+      },
+      {
+        "table": "policy",
+        "name": "end_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "ended",
+        "values": ""
+      },
+      {
+        "table": "adjuster",
+        "name": "adj_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "adjuster",
+        "name": "adj_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "adjuster name",
+        "values": ""
+      },
+      {
+        "table": "adjuster",
+        "name": "office",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "claim_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "policy_id",
+        "type": "number",
+        "key": false,
+        "to": "policy",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "adj_id",
+        "type": "number",
+        "key": false,
+        "to": "adjuster",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "dt_filed",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "filed",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "amt_claimed",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "amount claimed",
+        "values": ""
+      },
+      {
+        "table": "claim",
+        "name": "state",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "new, in review, approved, rejected"
+      },
+      {
+        "table": "claim",
+        "name": "fraud_flag",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "fraud",
+        "values": ""
+      },
+      {
+        "table": "payout",
+        "name": "payout_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payout",
+        "name": "claim_id",
+        "type": "number",
+        "key": false,
+        "to": "claim",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "payout",
+        "name": "amt",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "amount paid",
+        "values": ""
+      },
+      {
+        "table": "payout",
+        "name": "ts_paid",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "paid out, paid",
+        "values": ""
+      }
+    ]
+  }
+]

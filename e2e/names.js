@@ -326,7 +326,11 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
+export const SOON = [
+  { name: 'Timeline builder', after: 'Outcome roadmap' },
+  { name: 'CSV masker', after: 'File comparer' },
+  { name: 'SQL translator', after: 'Query checker' },
+];
 
 // The headings, each with how many of the tools above are under it.
 let before = 0;

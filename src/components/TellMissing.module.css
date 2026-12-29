@@ -1,0 +1,13 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--press);
+  font-weight: 600;
+}
+
+.about {
+  max-width: 540px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
