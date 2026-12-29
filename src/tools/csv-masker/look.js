@@ -54,6 +54,40 @@ export const hasPhone = (text) =>
     );
   });
 
+// "From" and "To" in a call log. The words say nothing by themselves, so the cells
+// decide.
+const SIDE_OF_CALL = /^ (?:calls? )?(?:from|to)(?: (?:number|no|nr))? $/;
+// What a phone system writes when a caller shows no number.
+const NO_NUMBER =
+  /^(?:anonymous|unknown|private|restricted|blocked|withheld|unavailable|voicemail)(?: (?:number|caller))?$/i;
+const HOUR = '(?:[01]\\d|2[0-4])';
+const MONTH = '(?:0[1-9]|1[0-2])';
+const DAY = '(?:0[1-9]|[12]\\d|3[01])';
+const YEAR = '(?:19|20|99)\\d\\d';
+// "2027050310", "202705031015", "20270503101500" and "030520271015".
+const DATE_AND_TIME = new RegExp(
+  `^(?:${YEAR}${MONTH}${DAY}${HOUR}(?:[0-5]\\d){0,2}|(?:${MONTH}${DAY}|${DAY}${MONTH})${YEAR}${HOUR}[0-5]\\d(?:[0-5]\\d)?)$`,
+);
+// Not one that starts with a 1, except in North America with 11 digits: those can be
+// seconds or milliseconds since 1970. And 9999999999 is a limit, not a phone number.
+const isPlainPhone = (number) =>
+  /^(?:1[2-9]\d{9}|(?!(\d)\1+$)[02-9]\d{9,14})$/.test(number) &&
+  !DATE_AND_TIME.test(number);
+// The headings and the cells together. A name or a sentence between the numbers has
+// to be read as before, and so has a column that is mostly dates or prices.
+function isSideOfCalls(words, filled) {
+  if (!SIDE_OF_CALL.test(words)) return false;
+  const isUsual = (text) =>
+    !/\p{L}/u.test(text) ||
+    NO_NUMBER.test(text) ||
+    readValue(text).kind === 'none';
+  if (!filled.every(isUsual)) return false;
+  const long = filled
+    .map((text) => text.replace(/^\+|\.0$/g, ''))
+    .filter((text) => /^\d{8,}$/.test(text));
+  return long.filter(isPlainPhone).length > long.length / 2;
+}
+
 // "customerEmail", "customer_email" and "Customer email" are the same words.
 const wordsOf = (heading) =>
   ` ${heading
@@ -227,6 +261,7 @@ export function kindOf(name, values) {
   }
   if (IN_HEADING.card(words) || share(isCardCell) >= 0.5) return 'card';
   if (IN_HEADING.phone(words)) return 'phone';
+  if (isSideOfCalls(words, filled)) return 'phone';
   // One odd ID can look like a phone number.
   if (
     filled.some(hasPhone) &&

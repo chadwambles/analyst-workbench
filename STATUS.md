@@ -30,7 +30,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 - The merge of milestone 67, which opens the timeline builder and the SQL translator
 - When words to SQL opens
 - Two lines more under "Easy to miss" in the SQL translator, for the two gaps above. They change rule R10
-- When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, and whether phone numbers as plain digits under "From" and "To", as in call logs, should count as private
+- When the CSV masker opens. With it: whether a "Payee" column with shops should ask less. First, by hand: open a masked copy of a realistic file in Excel, and go through the matches on a real phone
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 

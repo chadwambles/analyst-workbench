@@ -174,7 +174,7 @@ For each column the tool says what it looks like. A column with only yes and no 
 |---|---|
 | email addresses | A cell has an email address in it, also in the middle of a text. Or the heading says so |
 | card numbers | At least half of the filled cells are 13 to 19 digits, with or without spaces or dashes, that pass the check digit of cards, also with an expiry date behind them. Or the heading says so |
-| phone numbers | A cell has a phone number in it: 9 to 15 digits with a "+" in front or with spaces, periods, dashes or brackets between them, that isn't a date, a card number or an ID. When the heading says that they are IDs, at least half of the filled cells. Or the heading says so, such as "mobile" or "contact no" |
+| phone numbers | A cell has a phone number in it: 9 to 15 digits with a "+" in front or with spaces, periods, dashes or brackets between them, that isn't a date, a card number or an ID. When the heading says that they are IDs, at least half of the filled cells. Or the heading says so, such as "mobile" or "contact no". Or the column is one side of a call log, as said below |
 | IDs | A cell has a Social Security number (3, 2 and 4 digits with dashes) or an IP address in it. Or the heading says so, such as "member_id", "account" or "passport" |
 | birth dates | The heading says so, such as "dob", "D of B" or "birthday", also in the larger European languages. "Country of birth" and "Birth name" don't, unless more than half of the filled cells are dates |
 | addresses | The heading says so, such as "street", "zip" or "latitude". Or at least 3 in 10 filled cells are a number and a street. "Shipping address name" and "Location manager" are names |
@@ -183,6 +183,8 @@ For each column the tool says what it looks like. A column with only yes and no 
 | IDs | Every filled cell is different, there are at least 20, and they aren't dates or numbers with decimals |
 
 A column with a heading that says nothing, where at least 1 in 10 filled cells has six words or more, is text that people typed, also with an email address, a phone number or an ID in it. When a heading has a word for people and one for text, the end counts: "Patient notes" is text, and "Comment author" and "Contact details" are names. "Comments from customer" is text too.
+
+"From" and "To", also with "call" in front or "number", "no" or "nr" behind, say nothing by themselves. Phone numbers written as plain digits count there when no filled cell has letters in it, except a word such as "Anonymous", "Voicemail" or "N/A", and more than half of the numbers with 8 digits or more are phone numbers. That is 10 to 15 digits. Not a date with a time and a year of four digits, the same digit all the way, or a number that starts with 1, unless it has 11 digits, because it can be a time in seconds.
 
 A heading is read as words: "customerEmail", "customer_email" and "Customer email" are the same. Accents don't matter.
 
