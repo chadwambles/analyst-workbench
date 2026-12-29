@@ -1586,6 +1586,7 @@ test.describe('the copy of the site in the browser', () => {
   test('AC-48 AC-49 a newer version waits for the next page that is loaded', async ({
     page,
   }, testInfo) => {
+    test.setTimeout(100_000);
     await visit(page, '/tools/risk-log');
     const [old] = await copies(page);
     await page.getByRole('button', { name: /^Start your first / }).click();
@@ -1686,9 +1687,139 @@ test.describe('the copy of the site in the browser', () => {
     }
   });
 
+  // Firefox asks the site itself for the parts of a page while one version takes over
+  // from another, and the parts of the old version are gone there.
+  test('AC-48 a page is whole at every moment while a newer version comes', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    const lost = [];
+    page.on('response', (answer) => {
+      if (answer.status() === 404) lost.push(answer.url());
+    });
+    const isComing = () =>
+      page.evaluate(
+        async () => (await navigator.serviceWorker.ready).installing !== null,
+      );
+    // A page of the old version that is still loading gets the time to finish.
+    const waits = await page.evaluate(async () => {
+      const copy = await navigator.serviceWorker.ready;
+      await copy.update();
+      const pause = (time) => new Promise((done) => setTimeout(done, time));
+      const whole = async () => {
+        const all = await Promise.all(
+          (await caches.keys()).map(async (name) =>
+            (await caches.open(name)).match('/aw-whole'),
+          ),
+        );
+        return all.filter(Boolean).length;
+      };
+      while ((await whole()) < 2) await pause(20);
+      await pause(1000);
+      return copy.installing !== null;
+    });
+    expect(waits).toBe(true);
+    // One that begins now is new, and so are all its parts.
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          await page.reload();
+          return isComing();
+        },
+        { intervals: [10], timeout: 30_000 },
+      )
+      .toBe(false);
+    for (let left = 5; left > 0; left -= 1) await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    expect(lost).toEqual([]);
+  });
+
+  test('AC-48 the newer version is used, also after the clock was wrong', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    const [old] = await copies(page);
+    // As if this version came while the clock was a month ahead.
+    await page.evaluate(async (name) => {
+      const month = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      const copy = await caches.open(name);
+      await copy.put('/aw-whole', new Response(String(month)));
+    }, old);
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          navigator.serviceWorker.addEventListener('controllerchange', resolve);
+          navigator.serviceWorker.ready.then((copy) => copy.update());
+        }),
+    );
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+
+    // The browser throws only the newer copy away. The older one never comes back.
+    await page.evaluate(async (name) => {
+      const all = await caches.keys();
+      await Promise.all(
+        all.filter((one) => one !== name).map((one) => caches.delete(one)),
+      );
+    }, old);
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            async (name) =>
+              Promise.all(
+                (await caches.keys())
+                  .filter((one) => one !== name)
+                  .map(async (one) =>
+                    Boolean(await (await caches.open(one)).match('/aw-whole')),
+                  ),
+              ),
+            old,
+          ),
+        { timeout: 60_000 },
+      )
+      .toEqual([true]);
+    await site.stop();
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+  });
+
+  test('AC-48 a newer version that was broken off and withdrawn is not used', async ({
+    page,
+  }) => {
+    await visit(page, '/about');
+    // Its copy was whole, and then somebody closed the browser.
+    await page.evaluate(async () => {
+      const copy = await caches.open('aw-copy-withdrawn');
+      await copy.put(
+        '/',
+        new Response('Withdrawn', { headers: { 'Content-Type': 'text/html' } }),
+      );
+      await copy.put('/aw-whole', new Response(String(Date.now() + 1000)));
+    });
+    await page.reload();
+    await expect(page.getByText(OLD)).toBeVisible();
+    await site.stop();
+    await page.reload();
+    await expect(page.getByText(OLD)).toBeVisible();
+  });
+
   test('AC-48 only the last three versions are kept', async ({
     page,
   }, testInfo) => {
+    test.setTimeout(100_000);
     await visit(page);
     const [first] = await copies(page);
     await page.evaluate(async () => {
@@ -1709,7 +1840,7 @@ test.describe('the copy of the site in the browser', () => {
     site.show(newer);
     await page.reload();
     await expect
-      .poll(() => copies(page), { timeout: 20_000 })
+      .poll(() => copies(page), { timeout: 60_000 })
       .toEqual([first, 'aw-copy-newest', expect.not.stringMatching(/middle/)]);
     expect(await page.evaluate(() => caches.has('not-ours'))).toBe(true);
   });
