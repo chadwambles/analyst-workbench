@@ -81,6 +81,9 @@ describe('the last 4 digits', () => {
   test.each([
     ['Cardholder', 'name', 'Mary Okonkwo 4539 1104 3090 9134 12/27', '1227'],
     ['Card number', 'card', '****7014 exp 12/27', '1227'],
+    ['Card number', 'card', '4111 1111 1111 1111 12/27; ****7014', '1227'],
+    ['Ref', 'id', '4111 1111 1111 1111 12/27 & ****7014 12/27', '1227'],
+    ['Ref', 'id', '4111 1111 1111 1111 exp 12/27, AB-778-899', '1227'],
     // A date has none.
     ['Employee', 'name', 'Mary Okonkwo 2027-05-03', '0503'],
     ['Employee', 'name', 'Mary Okonkwo 20270503', '0503'],

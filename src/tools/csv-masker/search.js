@@ -273,14 +273,15 @@ const CARD_AND_EXPIRY = new RegExp(
   `${CARD_NUMBER.source}(?:\\s(?:exp\\.?\\s*)?\\d{1,2}/\\d{2,4}(?!\\d))?`,
   'gi',
 );
-// Of the numbers that stand next to a name, an email address or each other. ids:
-// a pattern for those that aren't written like a phone or card number, if any.
 // 04261967 and 26041967.
 const DAY_FIRST = /^(?:0[1-9]|[12]\d|3[01]){2}(?:19|20)\d{2}$/;
+const withoutExpiry = (card) => card.replace(EXPIRY, '');
+// Of the numbers that stand next to a name, an email address or each other. ids:
+// a pattern for those that aren't written like a phone or card number, if any.
 function moreEnds(cell, ids) {
   const text = cell.replace(EMAIL, ' ; ').replace(DAY_IN_TEXT, ' ; ');
   const cards = (text.match(CARD_AND_EXPIRY) ?? [])
-    .map((one) => one.replace(EXPIRY, ''))
+    .map(withoutExpiry)
     .filter((one) => ids || isCard(one));
   const others = text.replace(CARD_AND_EXPIRY, ' ; ');
   // "212-555-0143/212-555-0187".
@@ -298,8 +299,7 @@ function moreEnds(cell, ids) {
 }
 const endsIn = (cell, found, name, typed) => {
   // "4539 1104 3090 9134 12/27" ends in 9134.
-  const text =
-    cell.search(CARD_NUMBER) !== -1 ? cell.trim().replace(EXPIRY, '') : cell;
+  const text = cell.replace(CARD_AND_EXPIRY, withoutExpiry);
   const small = plain(text).trim();
   const { cut, rest } = cutEnds(text, typed);
   if (cut.length > 0) return [...cut, ...endsIn(rest, found, name, typed)];
