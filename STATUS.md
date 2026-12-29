@@ -1,6 +1,6 @@
 # Status
 
-Updated 28 December 2026. Updated in the last commit of every milestone.
+Updated 29 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -15,7 +15,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 ## What only previews have
 
 - **Words to SQL, the other half of the SQL translator:** type a question, list your tables, and get SQL for PostgreSQL, SQL Server or MySQL, with how each word was read. When something is unclear it asks, and gives no SQL. On questions it had never seen, 2 to 6 of every 100 still got a wrong answer at first. All of those are fixed and in the tests, but the next new question can still go wrong. No file of the live site has anything of it: `scripts/variants.js` leaves it out, and rule R23 in the spec says what the live site does with a file that has a question. A branch whose name ends in `-as-live` gets a preview like the live site. It needs a commit of its own, because Vercel builds a commit only once.
-- **The CSV masker, "Coming soon":** it has a draft spec, and stays closed. Its mutation score is 92.6 and the floor is 92. A change that runs out of time doesn't count as noticed there, so the score is the same on a busy computer. What it can still miss is on the page and in the spec, under R12.
+- **The CSV masker, "Coming soon":** it has a draft spec, and stays closed. Its mutation score is 93.3 and the floor is 92. A change that runs out of time doesn't count as noticed there, so the score is the same on a busy computer. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
 

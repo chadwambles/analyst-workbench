@@ -681,11 +681,11 @@ The CSV masker stays closed. Its mutation score of 95 counts changes that only m
 
 | # | Step | Done when |
 |---|---|---|
-| 68.1 | Measure honestly: leave the size tests out of mutation runs only, give each change more time, and don't count a change that runs out of time as noticed for the masker | Two runs in a row give the same score |
+| 68.1 ✅ | Measure honestly: leave the size tests out of mutation runs only, give each change more time, and don't count a change that runs out of time as noticed for the masker | Two runs in a row give the same score |
 | 68.2 ✅ | Sort every change that no test noticed: it lets private data through, it asks too much, or it makes no difference | The list is complete, with the dangerous ones first |
 | 68.3 ✅ | Tests for what lets data through: names, usernames, numbers, dates, the last 4 digits, and recognizing a private column | Each has a test, or a reason in `docs/mutation-tests.md` why nobody could notice it |
 | 68.4 ✅ | Tests for the rest | The honest score is at least 92. The floor stays at 92 or goes up |
-| 68.5 | Fix the faults that these tests find. Then `breaker`, `privacy-checker` and `reviewer` | Each fault has a test that failed first |
+| 68.5 ✅ | Fix the faults that these tests find. Then `breaker`, `privacy-checker` and `reviewer` | Each fault has a test that failed first |
 | 68.6 | `STATUS.md` and the full run | `npm run milestone` passes |
 
 ## Decisions already made

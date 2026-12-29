@@ -367,7 +367,7 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 ## CSV masker
 
-- The tests that measure time, in matches.test.js, mask.test.js, broken21.test.js, and leaks11, 14, 19, 20 and 21: changed code is too slow for them, and a busy computer too, so the mutation run leaves them out. `npm run check` runs them all.
+- The tests that measure time, in matches.test.js, mask.test.js, broken21.test.js, and leaks11, 14, 19, 20, 21 and 22: changed code is too slow for them, and a busy computer too, so the mutation run leaves them out. `npm run check` runs them all.
 - The patterns that say what a phone number, a card number or a username looks like aren't tried, because they are read once, when the file loads. Tests with examples cover them.
 - A change that runs out of time doesn't count as noticed for this tool, and the list names it with "(out of time)". Five changes make a loop that never ends.
 - findings.js, note.js, opened.js and lessExact.js, what is used when nothing is there, and spaces that were taken away before: the same words come out.
