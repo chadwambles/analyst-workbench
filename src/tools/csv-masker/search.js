@@ -2,9 +2,10 @@
 // It looks for whole values, in any spelling a computer can tell is the same.
 import { STEP } from '../../lib/readCsv.js';
 import { readValue } from '../../lib/readValue.js';
-import { NO_NAMES } from './everyday.js';
+import { EVERYDAY, NO_NAMES } from './everyday.js';
 import { hasPhone, isCard, saidBy, saysNames, SOCIAL } from './look.js';
 import {
+  acrossBrackets,
   addAddress,
   addNames,
   EMAIL,
@@ -186,9 +187,11 @@ const LINK = /https?:\/\/[^\s;|,<>"]+/gi;
 function piecesOf(text, found) {
   const emails = (text.match(EMAIL) ?? []).flatMap((email) =>
     // "ravi+work@example.com" is the same mailbox without "+work".
-    email.includes('+') ? [email, email.replace(/\+[^@]*/, '')] : [email],
+    /[^+]\+/.test(email) ? [email, email.replace(/\+[^@]*/, '')] : [email],
   );
-  const without = text.replace(EMAIL, ' ').replace(/\([^)]*\)|<[^>]*>/g, ' ');
+  const without = text
+    .replace(EMAIL, ' ')
+    .replace(/\([^)]*\)|<[^>]*>|\[[^\]]*\]/g, ' ');
   const isList = found === 'name' || found === 'email' || found === 'phone';
   // The words of a web address aren't values of their own.
   const links = text.match(LINK) ?? [];
@@ -246,7 +249,11 @@ const endsCut = (text) => {
 const DAY_IN_TEXT =
   /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d|-\d)/g;
 const IN_GROUPS = /(?<!\d)\d+(?:-\d+)*(?![\p{L}\d])/gu;
-const endsIn = (text, found, name) => {
+const EXPIRY = /\s(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/;
+const endsIn = (cell, found, name) => {
+  // "4539 1104 3090 9134 12/27" ends in 9134.
+  const text =
+    cell.search(CARD_NUMBER) !== -1 ? cell.trim().replace(EXPIRY, '') : cell;
   const small = plain(text).trim();
   const cut = (small.match(CUT) ?? small.match(CARD_END))?.[1];
   if (cut) return [cut];
@@ -255,15 +262,23 @@ const endsIn = (text, found, name) => {
   }
   // "Visit 2027-05-03" doesn't end in 0503, and "INV-2027-05-03-4471" ends in 4471.
   const withoutDay = text.replace(DAY_IN_TEXT, ' ');
+  const cards = text.match(CARD_NUMBER) ?? [];
   const all =
     found === 'phone'
-      ? [...(text.match(PHONES) ?? []), ...phonesIn(text).filter(hasPhone)]
+      ? [
+          ...(text.match(PHONES) ?? []),
+          ...phonesIn(text).filter((one) => hasPhone(one) || SOCIAL.test(one)),
+        ]
       : [
           withoutDay.trim().replace(/[\s.\-\u2010-\u2013]+/g, ''),
-          // "4539 1104 3090 9134 12/27" and "796-78-7442 (verified)".
-          ...(text.match(CARD_NUMBER) ?? []),
+          ...cards,
+          // "796-78-7442 (verified)".
           ...(withoutDay.match(IN_GROUPS) ?? []),
           ...phonesIn(text).filter((one) => isCard(one.trim())),
+          // "4111 1111 1111 1111, 212 555 0142".
+          ...(found === 'card' || cards.length > 0
+            ? phonesIn(text.replace(CARD_NUMBER, ' ; ')).filter(hasPhone)
+            : []),
         ];
   return all
     .map((one) => plain(one).replace(/[^\p{L}\d]/gu, ''))
@@ -342,19 +357,26 @@ function addKey(hidden, parts, kind) {
   const key = withoutZeros(parts.join(''));
   if (!canTell(key)) return;
   const known = hidden.keys.get(key);
-  if (known === undefined || rankOf(value) > rankOf(known)) {
+  if (
+    known === undefined ||
+    rankOf(value) > rankOf(known) ||
+    (value === 'name' && ['', 'id', 'address'].includes(known))
+  ) {
     hidden.keys.set(key, value);
   }
   hidden.longest = Math.max(hidden.longest, parts.join('').length);
   if (key.length > LONG) hidden.starts.add(key.slice(0, LONG));
 }
 // "Dr. Maria Lopez" is also "Lopez, Maria".
-function addName(hidden, parts) {
+// kept: the parts of a name in more columns, which aren't looked for by themselves.
+function addName(hidden, parts, kept = []) {
   const name = withoutTitles(parts);
-  const isNumber = name.length === 1 && /\d/.test(name[0]);
-  const value = name.length > 1 ? 'name' : isNumber ? '' : WORD;
+  const hasNoName =
+    name.length > 1 ? !/\p{L}/u.test(name.join('')) : /\d/.test(name[0] ?? '');
+  const value = hasNoName ? '' : name.length > 1 ? 'name' : WORD;
   const short = withoutInitials(name);
-  for (const one of short === name ? [name] : [name, short]) {
+  const isKept = short === name || kept.includes(short.join(''));
+  for (const one of isKept ? [name] : [name, short]) {
     addKey(hidden, one, value);
     if (one.length > 1) {
       addKey(hidden, [one.at(-1), ...one.slice(0, -1)], value);
@@ -445,16 +467,20 @@ const HOUSE =
   /(?<![\d/.-])(?!(?:19|20)\d\d\s)(\d{1,5}\p{L}?\s{1,3}(?:\p{L}{1,20}\s{1,3}){1,3})(?:st|dr)\.(?=\s)/giu;
 // "12-May-2027" and "2027-05-12T10" next to a name.
 const DATE_ONLY = new RegExp(`^[\\d._-]*(?:${WHOLE_MONTH}|t)[\\d._-]*$`, 'i');
+const WITH_TITLE = /^[,\s]*(?:mr|mrs|ms|miss|mx|dr|prof)[.\s]/i;
+// Without a birth date, its month and "born".
+const withoutBirth = (text) =>
+  // "June Okonkwo 4/26/1967" has its month in the date.
+  (WHOLE_DATE.test(text) ? text : text.replace(MONTH_NAME, ' ')).replace(
+    BESIDE_DATE,
+    ' ; ',
+  );
 function addBeside(cell, found, hidden) {
   const text = cell.replace(HOUSE, '$1street ');
   const some =
     found === 'address'
       ? (text.match(BEFORE_STREET)?.[1] ?? '')
-      : // "June Okonkwo 4/26/1967" has its month in the date.
-        (WHOLE_DATE.test(text) ? text : text.replace(MONTH_NAME, ' ')).replace(
-          BESIDE_DATE,
-          ' ; ',
-        );
+      : withoutBirth(text);
   // Everything with a digit in it stands next to a name, and never in one.
   const pieces = some
     .replace(EMAIL, ' ')
@@ -464,7 +490,7 @@ function addBeside(cell, found, hidden) {
       .split(/[\s,()]+/)
       .some((word) => NO_PERSON.test(word.replace(ROAD, '$1')));
   // "Elm Street, Mary Okonkwo".
-  const people = pieces.flatMap((piece) =>
+  const people = [...pieces, ...acrossBrackets(some)].flatMap((piece) =>
     hasNoPerson(piece)
       ? piece.split(',').filter((one) => !hasNoPerson(one))
       : [piece],
@@ -475,10 +501,18 @@ function addBeside(cell, found, hidden) {
     if (!/^\P{Ll}/u.test(words[0] ?? '') || !/^\P{Ll}/u.test(words.at(-1))) {
       continue;
     }
-    for (const units of spellings(
-      piece.replace(/^[,\s]+|[,\s]+$/g, ''),
-    ).flatMap(namesIn)) {
-      if (units.length < 2 || !looksLikeNames(units, piece)) continue;
+    const names = spellings(piece.replace(/^[,\s]+|[,\s]+$/g, '')).flatMap(
+      namesIn,
+    );
+    // "Mr Thornbury", and "Tove" of "Okonkwo, Mary, Tove" next to a birth date.
+    const canBeOne =
+      WITH_TITLE.test(piece) ||
+      (found === 'birth' && names.some((units) => units.length > 1));
+    for (const units of names) {
+      const isNobody = units.length === 1 && NOBODY.has(units[0].join(''));
+      if (units.length < 2 ? !canBeOne : !looksLikeNames(units, piece))
+        continue;
+      if (isNobody) continue;
       addNames(units, hidden);
       addName(hidden, units.flat());
     }
@@ -520,20 +554,28 @@ function listIn(text) {
     .map((one) => one.trim())
     .filter(Boolean);
   // "jwu" is in too many other words.
-  return all.length > 1 && all.every((one) => /^\S+$/.test(one))
-    ? all.filter((one) => one.length > 3)
-    : [];
+  if (all.length < 2) return [];
+  // "Raj Patel; manager" is no list of logins.
+  const isList = all.every((one) => /^\S+$/.test(one));
+  return all.filter(
+    (one) =>
+      /^\S{4,}$/.test(one) &&
+      (isList || !(NO_NAMES.has(plain(one)) || EVERYDAY.has(plain(one)))),
+  );
 }
 
 // "Tessa Drummond (tdrum4)" and "Drummond, Tessa (HF4471)".
 const NEXT_TO_NAME =
   /(?<![\p{L}\d._@-])(?!(?:x|ext)\d+(?![\p{L}\d]))(?=[\d._-]*\p{L})(?=[\p{L}._-]*\d)[\p{L}\d._-]{4,40}(?![\p{L}\d._@-])/giu;
 
+// Three spaces can stand between two values. More say the same, and take time.
+const asSpaces = (spaces) => (spaces.includes('\n') ? '\n' : '   ');
+
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, cell, column) {
   const { name = '', found: seems, typed } = column;
   const looks = typed ? 'text' : seems;
-  const text = asUsual(withoutPoint(cell));
+  const text = asUsual(withoutPoint(cell.replace(/\s{4,}/g, asSpaces)));
   const isPeople = looks === 'name' || saysNames(name);
   // The names in it are looked for in any case.
   const found = looks || (isPeople ? 'name' : '');
@@ -580,6 +622,12 @@ export function addValue(hidden, cell, column) {
       const isDay = /^\d+(?:st|nd|rd|th)$/i.test(login);
       if (!isDay && !(DATE_ONLY.test(login) && datesIn(login).length > 0)) {
         addKey(hidden, partsOf(login), 'id');
+        // "AB-778899" is also 778899.
+        const digits = digitsOf(login);
+        if (digits.length >= 5 && !DAY_NUMBER.test(digits)) {
+          addKey(hidden, [digits], 'id');
+          addNumberParts(hidden, login, 'id');
+        }
       }
     }
   }
@@ -632,7 +680,9 @@ export function addValue(hidden, cell, column) {
     addBeside(text, found, hidden);
   }
   // In a column of names, a web address can be somebody's page.
-  const own = isPeople ? text : text.replace(HOST, ' ');
+  const others =
+    found === 'email' && /\d/.test(text) ? withoutBirth(text) : text;
+  const own = isPeople ? text : others.replace(HOST, ' ');
   for (const units of spellings(own).flatMap(namesIn)) {
     if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
@@ -646,12 +696,16 @@ export function addValue(hidden, cell, column) {
 // A name that is in more columns, such as "first_name" and "last_name". texts: in
 // that order. What is in each of them by itself is added with its own column.
 export function addTogether(hidden, texts) {
-  const filled = texts.filter((text) => !isEmpty(text));
+  const filled = texts.filter((text) => text.trim() !== '' && !isEmpty(text));
   if (filled.length < 2) return;
   const whole = filled.join(' ');
   const { usernames, shortNames } = hidden;
   for (const one of spellings(whole)) {
-    addName(hidden, partsOf(one));
+    addName(
+      hidden,
+      partsOf(one),
+      filled.flatMap(spellings).map((text) => partsOf(text).join('')),
+    );
     addNames(namesIn(one.replace(/[,;]/g, ' ')).flat(), {
       words: new Set(),
       usernames,

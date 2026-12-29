@@ -1,4 +1,6 @@
+import process from 'node:process';
 import { describe, expect, test } from 'vitest';
+import { namesIn } from './names.js';
 import { maskText } from './testPlan.js';
 
 // What came out when every small change of the search was compared with the real one:
@@ -37,7 +39,7 @@ describe('a username under a heading for people', () => {
   });
 
   test('an extension is none', () => {
-    expect(textsOf('Owner', 'Mary Okonkwo x204', 'x')).toEqual([]);
+    expect(textsOf('Owner', 'Mary Okonkwo x204', 'x204')).toEqual([]);
   });
 });
 
@@ -48,12 +50,19 @@ describe('a name with something in brackets in the middle', () => {
     'Mary (she/her) Okonkwo',
     'Mary <mary@example.com> Okonkwo',
     'Mary  (Mimi)  Okonkwo',
+    'Mary (Mimi) (she/her) [VIP] Okonkwo',
   ])('%s', (hidden) => {
     for (const login of ['mokonkwo', 'okonkwom', 'maryo']) {
       expect(textsOf('Owner', hidden, login)).toEqual([login]);
     }
     expect(textsOf('Owner', hidden, 'Okonkwo rang')).toEqual(['Okonkwo']);
   });
+});
+
+test.skipIf(process.env.TOOL)('a cell with many spaces takes no time', () => {
+  const start = performance.now();
+  namesIn(`Mary${' '.repeat(100_000)}Okonkwo`);
+  expect(performance.now() - start).toBeLessThan(500);
 });
 
 describe('a name of many words', () => {

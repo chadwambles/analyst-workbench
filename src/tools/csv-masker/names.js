@@ -51,6 +51,31 @@ const unitsIn = (text) =>
 const isLong = (words) => words.join('').length > 1;
 const longOnes = (units) => units.filter(isLong).length;
 
+const BRACKETS = /<[^>]*>|\([^)]*\)|\[[^\]]*\]/g;
+const NEXT_ONE = /[\d;:|/&,]|\band\b/i;
+// "Mary Okonkwo" of "Mary (Mimi) Okonkwo", as text. In "Ann Lee (VIP) Bo Yang (VIP)" two
+// people stand next to each other, and in "Okonkwo, Mary (VIP) Pell, Ann" too.
+export const acrossBrackets = (text) =>
+  text.split('\n').flatMap((line) => {
+    const sides = line
+      .replace(EMAIL, ' ')
+      .split(BRACKETS)
+      .filter((side) => side.trim() !== '');
+    return sides.slice(1).flatMap((next, at) => {
+      const before = sides[at].split(NEXT_ONE);
+      const after = next.split(NEXT_ONE);
+      const both = [before.at(-1), after[0]];
+      const [one, two] = both.map((side) => unitsIn(side).length);
+      const isOne = one === 1 || two === 1 || sides.length === 2;
+      const areTwo =
+        sides[at].at(-both[0].length - 1) === ',' &&
+        next[both[1].length] === ',';
+      return isOne && !areTwo && one > 0 && two > 0
+        ? [both.map((side) => side.trim()).join(' ')]
+        : [];
+    });
+  });
+
 // The names in a cell of a column with names, each as units: a unit is a list of words
 // that belong together.
 export function namesIn(text) {
@@ -58,15 +83,16 @@ export function namesIn(text) {
     ([, round, square]) => unitsIn((round ?? square).replace(EMAIL, ' ')),
   );
   const outside = text
-    // "Mary (Mimi) Okonkwo" is one name.
-    .replace(/\s*(?:<[^>]*>|\([^)]*\)|\[[^\]]*\])\s*/g, ' ')
+    .replace(BRACKETS, ' ')
     .replace(EMAIL, ' ')
     // Numbers stand next to a name, and never in one.
     .replace(
       /(?<![\p{L}\d])[+\d][\d\s().\-/\u2010-\u2013]*(?![\p{L}\d])/gu,
       ', ',
     );
-  const names = inBrackets.filter((units) => longOnes(units) > 0);
+  const names = [...inBrackets, ...acrossBrackets(text).map(unitsIn)].filter(
+    (units) => longOnes(units) > 0,
+  );
   const all = outside.split(/[;|\n/&]|\band\b/i);
   // "Okonkwo/Ifeoma" is one name too.
   const [, last, first] =

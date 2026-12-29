@@ -367,7 +367,8 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 ## CSV masker
 
-- matches.test.js, the 75,000 rows of AC-75 and the page that keeps answering with long texts: these two measure time, and changed code is too slow for that, so the mutation run leaves them out. `npm run check` runs both.
+- The tests that measure time, in matches.test.js, mask.test.js, leaks11.test.js, leaks14.test.js and leaks19.test.js: changed code is too slow for them, and a busy computer too, so the mutation run leaves them out. `npm run check` runs them all.
+- The patterns that say what a phone number, a card number or a username looks like aren't tried, because they are read once, when the file loads. Tests with examples cover them.
 - A change that runs out of time doesn't count as noticed for this tool, and the list names it with "(out of time)". Five changes make a loop that never ends.
 - findings.js, note.js, opened.js and lessExact.js, what is used when nothing is there, and spaces that were taken away before: the same words come out.
 - logic.js, the names of the counts: only React uses them.
@@ -386,8 +387,8 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - search.js, a list with something in it where nothing was found: that text is never in a file.
 - search.js, one more run of groups, and card numbers, phone numbers and web addresses that are found a second time: they are in the list already.
 - search.js, stopping early at a long text and short names of the lists: the same answer, only slower.
-- search.js, exactly 200 letters, 19 digits or a phone number of 9 digits: one more or less is as good. What they protect against is much longer.
-- search.js, zeros in front of letters, and which kind a hidden value is when it is a word: it is found all the same, and only the words about it differ.
+- search.js, exactly 200 letters: one more or less is as good. What the limit protects against is much longer.
+- search.js, zeros in front of letters: it is found all the same.
 
 ## Test data maker
 

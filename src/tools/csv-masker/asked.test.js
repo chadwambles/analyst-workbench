@@ -39,7 +39,7 @@ describe('names', () => {
       'Owner',
       'Mary [Mimi] Okonkwo',
       'okonkwo_mary19840325',
-      ['part: okonkwo', 'username: mary19840325'],
+      ['username: okonkwo_mary19840325'],
     ],
     ['last_name', 'Al Ruiz', 'al2', ['username: al2']],
     ['Owner', '0012345A', '0012345A', ['whole: 0012345A']],
@@ -70,14 +70,15 @@ describe('names', () => {
 
 describe('email addresses', () => {
   // The heading, the hidden value, and a cell of another column.
-  test.each([
-    ['email', '+shop@example.com', 'example com shop', ['whole: example com']],
-  ])('%s: %s, and then: %s', (heading, hidden, cell, asked) => {
-    const text =
-      line([heading, 'other']) + line([hidden, '']) + line(['', cell]);
-    const own = { name: heading, use: 'mask', found: 'email', word: 'Zz' };
-    expect(askedFor(text, [own, 'other'])).toEqual(asked);
-  });
+  test.each([['email', '+shop@example.com', 'example com shop', []]])(
+    '%s: %s, and then: %s',
+    (heading, hidden, cell, asked) => {
+      const text =
+        line([heading, 'other']) + line([hidden, '']) + line(['', cell]);
+      const own = { name: heading, use: 'mask', found: 'email', word: 'Zz' };
+      expect(askedFor(text, [own, 'other'])).toEqual(asked);
+    },
+  );
 });
 
 describe('phone numbers', () => {
@@ -87,9 +88,9 @@ describe('phone numbers', () => {
       'phone',
       'Mary Okonkwo, Raj Patel, Tove Quimby',
       'raj_patel19840325',
-      ['common: raj', 'username: patel19840325'],
+      ['username: raj_patel19840325'],
     ],
-    ['Contact', 'AB-778899', '778899 778899', []],
+    ['Contact', 'AB-778899', '778899 778899', ['whole: 778899 (id)']],
     [
       'phone',
       '004512345671',
@@ -107,7 +108,7 @@ describe('phone numbers', () => {
 describe('card numbers', () => {
   // The heading, the hidden value, and a cell of another column.
   test.each([
-    ['Card last 4', '4111 1111 1111 1111 12/27', 'x1227', ['last4: 1227']],
+    ['Card last 4', '4111 1111 1111 1111 12/27', 'x1227', []],
     ['card_number', '…7014', ' 7014.0 ', ['last4: 7014']],
     ['card_number', '7014', 'ab7014cd', ['last4: ab7014cd']],
     [
@@ -146,7 +147,12 @@ describe('IDs and usernames', () => {
       ['end: 6016 1331 9268 19x'],
     ],
     ['member_id', '**** 7014', '**** 7014', ['last4: 7014']],
-    ['member_id', '212-555-0142x204', '212-555-0142x204x', []],
+    [
+      'member_id',
+      '212-555-0142x204',
+      '212-555-0142x204x',
+      ['whole: 212-555-0142 (phone), for sure'],
+    ],
     [
       'Ref',
       'adawhitlock@example.com',
@@ -170,7 +176,7 @@ describe('birth dates', () => {
       'dob',
       'Okonkwo, Mary, Tove',
       'Tove Mary Okonkwo',
-      ['whole: Mary Okonkwo (name)'],
+      ['part: Tove', 'whole: Mary Okonkwo (name)'],
     ],
     ['dob', '840325', '840325x', ['birth: 840325x']],
     ['dob', 'A B Okonkwo', 'ab', []],
@@ -251,7 +257,7 @@ describe('a name in more columns', () => {
       ['*Member first name', 'Family name', 'mname', '*Middle name'],
       ['', 'Quimby', 'C', 'C'],
       'qc',
-      ['part: Quimby'],
+      [],
     ],
     [
       [
@@ -282,12 +288,7 @@ describe('a name in more columns', () => {
       ],
     ],
     [['first-name', '*mname'], ['Bo, Jr', 'yes'], 'byes', []],
-    [
-      ['first-name', '*mname'],
-      ['Ana Maria', 'T.'],
-      'amt',
-      ['whole: Ana Maria (name)'],
-    ],
+    [['first-name', '*mname'], ['Ana Maria', 'T.'], 'amt', []],
     [
       ['*Birth name', '*last_name_new'],
       ['Garcia-Lopez', 'Garcia-Lopez'],

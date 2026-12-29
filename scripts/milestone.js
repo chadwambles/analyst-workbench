@@ -223,7 +223,7 @@ async function main() {
     ),
     '',
     'Out of time: the tests took too long. That counts as noticed, except in the CSV masker.',
-    'Not tried: tables of words and limits that are read once, when a file loads.',
+    'Not tried: tables of words, limits and patterns that are read once, when a file loads.',
     ...(problems.length > 0
       ? ['', 'Not passed because:', '', ...problems.map((one) => `- ${one}`)]
       : []),

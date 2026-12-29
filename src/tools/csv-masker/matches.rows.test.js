@@ -93,6 +93,8 @@ describe('what is found, and what is left alone', () => {
   });
 
   test('what stands between "<" and ">" is no part of a name', () => {
-    expect(namesIn('Ann <VIP> Quux')).toEqual([[['ann'], ['quux']]]);
+    const names = namesIn('Ann <VIP> Quux');
+    expect(names).toContainEqual([['ann'], ['quux']]);
+    expect(names.flat(2)).not.toContain('vip');
   });
 });

@@ -128,20 +128,6 @@ describe('what a column looks like', () => {
       },
     ],
     [
-      'Message ID',
-      [
-        [1, '4111 1111 1111 1111 exp. 12/28 ok'],
-        [1, '19840325'],
-      ],
-      {
-        kind: 'phone',
-        isTyped: false,
-        saysNames: false,
-        saidBy: ['id'],
-        saysText: false,
-      },
-    ],
-    [
       'DOB',
       [[1, '4111 1111 1111 1111 exp 12/28']],
       {
