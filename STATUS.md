@@ -4,13 +4,13 @@ Updated 28 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
-## Live tools (53, and 55 once milestone 67 is merged)
+## Live tools (55)
 
 User story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder, requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case, interview planner, data dictionary, go or no-go checklist, risk log, RACI checker, story map, outcome roadmap, release notes, survey checker, join checker, metric tree, chart chooser, data request form, dashboard planner, bug report writer, finding writer, use case writer, gap analysis, UAT planner, vendor scorecard, assumption tester, capacity planner, backlog health check, test result reader, category cleaner, file comparer, test data maker, table diagram, window function builder, query checker, definition of done, scope line, quality requirements, data lineage map.
 
 ## Current milestone
 
-67, on the branch `milestone-67`: it opens the timeline builder and the SQL translator, the translator with SQL to words only. It waits for the product owner, who has to approve four new pictures and the merge. 13 to 66 are finished and on the live site. After 67 comes 68, the tests that the CSV masker is missing.
+13 to 67 are finished. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. Now comes 68, on the branch `milestone-68`: the tests that the CSV masker is missing.
 
 ## What only previews have
 
@@ -19,6 +19,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Small things left. None loses work
 
+- **The copy for offline use, in Firefox:** while a newer version takes over, Firefox gets the parts of a page from the site. A page that is loading then gets 4 seconds to finish. An older page that was open can still say once "This part didn't load. Refresh the page to try again.", and a page can stay white once when two versions are published within seconds.
 - **The page moves:** at the first letter in a new category cleanup or story map, and in the process map when "Why nothing can go wrong" comes. After "Add several at once" with many rows, the focus is out of view by keyboard. Both were there before milestone 61. An amount that can't be read, such as "1 000" in the business case, is only named in the line at the bottom. On a phone, that line can fill half the screen when texts are at their limit without a space. A double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A second quick press on Undo presses what is under it, and one on "Duplicate" can press the "Add" button. A CSV with an empty last heading gives two messages. "Add several at once" reads a line of headings as a row when they are in another order. In some tools, a pasted number with seven or more spaces in front is cut.
 - **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari. A story map with 200 stories has 40,000 choices in its "Place" dropdowns, which a slow phone may feel. The category cleaner takes 1.4 seconds with 500 spellings that are almost alike. The largest downloads of the test data maker stop the page for 2 to 4 seconds. **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room. **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
 - **CSV inspector:** a UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so. **Decision table, business case:** in the decision table's first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown. In the business case, a result less than half a unit below zero shows as 0. **SQL Server:** the SQL of the join checker, category cleaner, test data maker and window function builder never ran on a real one. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
@@ -27,7 +28,6 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Open decisions
 
-- The merge of milestone 67, which opens the timeline builder and the SQL translator
 - When words to SQL opens
 - Two lines more under "Easy to miss" in the SQL translator, for the two gaps above. They change rule R10
 - When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, and whether phone numbers as plain digits under "From" and "To", as in call logs, should count as private
