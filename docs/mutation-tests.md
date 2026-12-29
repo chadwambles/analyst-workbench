@@ -368,12 +368,26 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 ## CSV masker
 
 - matches.test.js, the 75,000 rows of AC-75 and the page that keeps answering with long texts: these two measure time, and changed code is too slow for that, so the mutation run leaves them out. `npm run check` runs both.
+- A change that runs out of time doesn't count as noticed for this tool, and the list names it with "(out of time)". Five changes make a loop that never ends.
+- findings.js, note.js, opened.js and lessExact.js, what is used when nothing is there, and spaces that were taken away before: the same words come out.
 - logic.js, the names of the counts: only React uses them.
 - logic.js and sheet.js, a column without a choice: the tool asks for the choice first.
 - look.js, a check digit below zero, and a date with nine digits: neither can happen.
 - look.js, mask.js and search.js, spaces, letter case and what is used for an empty text: the next step gives the same answer.
-- mask.js and note.js, when the page gets a turn: a little sooner or later is the same.
+- look.js, anything before or behind a number, a date or an expiry date: the pattern before it already ends there.
+- mask.js, matches.js, note.js and search.js, when the page gets a turn: a little sooner or later is the same. How often it gets one is tested.
+- matches.js, how many texts are remembered, and whether the row is read again: the same answer, only slower.
+- matches.js, whether something is empty before it is searched, and a second look without the initials: an empty list gives nothing, and the same words give the same match.
+- matches.js, "word" where a number was found: a word of a name has no digits.
+- matches.js, last 4 digits under a less exact choice: that column isn't read as 4 digits before.
+- matches.js, the whole text as the place of a date, and two matches that touch: no text gives them.
+- names.js, spaces between the words of a heading or a name, and an empty text in between: they are taken away again.
+- names.js, whether a unit has one word or more, and whether a name is empty: the next step gives the same usernames.
+- search.js, a list with something in it where nothing was found: that text is never in a file.
+- search.js, one more run of groups, and card numbers, phone numbers and web addresses that are found a second time: they are in the list already.
 - search.js, stopping early at a long text and short names of the lists: the same answer, only slower.
+- search.js, exactly 200 letters, 19 digits or a phone number of 9 digits: one more or less is as good. What they protect against is much longer.
+- search.js, zeros in front of letters, and which kind a hidden value is when it is a word: it is found all the same, and only the words about it differ.
 
 ## Test data maker
 
