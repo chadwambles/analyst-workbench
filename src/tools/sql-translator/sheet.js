@@ -6,17 +6,7 @@ import {
   splitLines,
   toText,
 } from '../../lib/sql/lines.js';
-
-export const MOST_QUESTION = 500;
-export const DIRECTIONS = { sql: 'SQL', words: 'A question' };
-export const TYPES = {
-  text: 'Text',
-  number: 'Number',
-  date: 'Date',
-  time: 'Date and time',
-  yesno: 'Yes or no',
-  other: 'Other',
-};
+import { firstFields, lastFields, more, moreTables } from './shape.previews.js';
 
 export const shape = {
   key: 'translations',
@@ -26,8 +16,9 @@ export const shape = {
   column: 'translation',
   example: 'Paid orders by region',
   main: 'lines',
+  ...more,
   fields: {
-    direction: { name: 'starts from', choices: DIRECTIONS, start: 'sql' },
+    ...firstFields,
     database: {
       name: 'database',
       choices: Object.fromEntries(
@@ -35,7 +26,7 @@ export const shape = {
       ),
       start: 'postgresql',
     },
-    question: { name: 'question', limit: MOST_QUESTION },
+    ...lastFields,
   },
   tables: {
     lines: {
@@ -53,43 +44,6 @@ export const shape = {
         },
       },
     },
-    tables: {
-      item: 'table',
-      items: 'tables',
-      limit: 20,
-      parts: {
-        name: { name: 'table', limit: 100 },
-        row: { name: 'one row is', limit: 60 },
-        also: { name: 'also called', limit: 200, isLater: true },
-      },
-    },
-    columns: {
-      item: 'column',
-      items: 'columns',
-      limit: 300,
-      parts: {
-        table: {
-          name: 'table',
-          rowOf: 'tables',
-          isName: true,
-          goesToo: true,
-        },
-        name: { name: 'column', limit: 100 },
-        type: { name: 'type', choices: TYPES, start: 'text' },
-        key: { name: 'key', choices: { no: 'No', key: 'Key' }, start: 'no' },
-        to: { name: 'links to', limit: 200 },
-        also: { name: 'also called', limit: 200 },
-        values: { name: 'values it can have', limit: 500 },
-      },
-    },
-    answers: {
-      item: 'answer',
-      items: 'answers',
-      limit: 50,
-      parts: {
-        words: { name: 'your words', limit: 200 },
-        means: { name: 'read as', limit: 300 },
-      },
-    },
+    ...moreTables,
   },
 };

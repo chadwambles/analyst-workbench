@@ -9,6 +9,7 @@ export default defineConfig([
   globalIgnores([
     'dist',
     'dist-e2e',
+    'dist-live',
     'test-results',
     'playwright-report',
     'reports',

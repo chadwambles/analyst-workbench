@@ -43,6 +43,12 @@ export function previewWords(plan, names) {
   });
   const cannot = [
     ...unknown.map(isNotHere),
+    ...plans.flatMap(({ name, closed = [] }) =>
+      closed.map(({ title, why }) => ({
+        title: `${name}: ${title}`,
+        detail: why,
+      })),
+    ),
     ...plans.flatMap(({ name, why, broken = [] }) =>
       why
         ? [{ title: name, detail: REASONS[why] }]

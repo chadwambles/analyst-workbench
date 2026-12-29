@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
+import { textFor } from '../scripts/variants.js';
 import { sqlFor } from '../src/tools/category-cleaner/sql.js';
 import { listChecks } from '../src/tools/data-profile-queries/logic.js';
 import {
@@ -28,6 +30,7 @@ import {
   itemStops,
   readFocus,
 } from './keyboard.js';
+import { LIVE, PREVIEW, textFiles, wordsOnlyIn } from './live.js';
 import {
   alert,
   callout,
@@ -87,6 +90,16 @@ const GOOD_EASY = [
 ];
 
 const box = (page) => field(page, 'Query');
+const SQL_STATUSES = [
+  'Paste a query',
+  "Find what isn't closed",
+  'Check that it is SQL',
+  'Stop before you run it',
+  'Read one part yourself',
+  EXPLAINED,
+];
+// A query and a question, as a preview gives them.
+const fromPreviews = readJson('../testFromPreviews.json');
 
 // A row of the CSV. From "table" to "read as" a line has nothing.
 const csvLine = (start, end) =>
@@ -98,17 +111,27 @@ const shares = (row, text, spaces = '') =>
     ['"For each city, the number of customers."', '', '2'],
   );
 
+const CSV_ITEMS = [
+  {
+    title: 'Shares',
+    database: 'sqlserver',
+    rows: [
+      'SELECT city,',
+      { text: 'COUNT(*) AS customers', indent: '2' },
+      '',
+      'FROM customers',
+      '-- by city',
+      'GROUP BY city',
+    ],
+  },
+];
+
 const tool = toolFor(sheet, {
   id: 'sql-translator',
   titleLabel: 'Name of the translation',
   status: 'Paste a query',
   statuses: [
-    'Paste a query',
-    "Find what isn't closed",
-    'Check that it is SQL',
-    'Stop before you run it',
-    'Read one part yourself',
-    EXPLAINED,
+    ...SQL_STATUSES,
     'Write your question',
     'List your tables',
     'Fix your tables',
@@ -125,20 +148,7 @@ const tool = toolFor(sheet, {
     name: 'sql-translations.csv',
     header:
       'translation,starts from,database,question,row,line,spaces in front,table,one row is,column,type,key,links to,also called,values it can have,your words,read as,explained,missing,translation number',
-    items: [
-      {
-        title: 'Shares',
-        database: 'sqlserver',
-        rows: [
-          'SELECT city,',
-          { text: 'COUNT(*) AS customers', indent: '2' },
-          '',
-          'FROM customers',
-          '-- by city',
-          'GROUP BY city',
-        ],
-      },
-    ],
+    items: CSV_ITEMS,
     lines: [
       csvLine(
         ['Nothing in it', 'SQL', 'PostgreSQL', '', '', '', ''],
@@ -1096,8 +1106,11 @@ test('AC-38: none of my text is in the instructions', ({ page }) =>
 test('AC-39: the example in SKILL.md gives a translation of each kind, with nothing missing', async ({
   page,
 }) => {
-  const skill = await readFile('src/tools/sql-translator/SKILL.md', 'utf8');
-  const all = skill.replaceAll('\r\n', '\n').match(/^`{4}\n.*?\n`{4}$/gms);
+  const skill = textFor(
+    await readFile('src/tools/sql-translator/SKILL.md', 'utf8'),
+    false,
+  );
+  const all = skill.match(/^`{4}\n.*?\n`{4}$/gms);
   expect(all).toHaveLength(1);
   await page.goto(tool.path);
   await tool.openImport(page);
@@ -2084,4 +2097,239 @@ test('AC-74: closed questions to ask about or turn down give no SQL', async ({
     await askedOnPage(page, one);
     await expectNoSql(page);
   }
+});
+
+// The site as it is live, which has SQL to words only. Rule R23.
+test.describe('the live site', () => {
+  test.use({ baseURL: LIVE });
+
+  const liveSheet = {
+    ...sheet,
+    saysRow: true,
+    fields: { database: sheet.fields.database },
+    tables: { lines: sheet.tables.lines },
+  };
+  const PATH = '/tools/sql-translator';
+  const WHY =
+    'This starts from a question. Only SQL can be translated here, so it is left out.';
+  // What nobody should read there.
+  const TELLS =
+    /question|from words|words to SQL|your tables|SQL is ready|get SQL|write SQL|copy SQL|prompt/i;
+  const row = (line, text, spaces = '') =>
+    `Shares,SQL Server,line ${line},${text},${spaces},"For each city, the number of customers.",,2`;
+  const onLive = toolFor(liveSheet, {
+    id: 'sql-translator',
+    isLive: true,
+    titleLabel: 'Name of the translation',
+    status: 'Paste a query',
+    statuses: SQL_STATUSES,
+    table: 'lines',
+    cell: box,
+    good: {
+      title: 'Paid orders by region',
+      text: GOOD.replace('- **Starts from:** SQL\n', ''),
+    },
+    csv: {
+      name: 'sql-translations.csv',
+      header:
+        'translation,database,row,line,spaces in front,explained,missing,translation number',
+      items: CSV_ITEMS,
+      lines: [
+        'Nothing in it,PostgreSQL,,,,,Paste a query,1',
+        row(1, '"SELECT city,"'),
+        row(2, 'COUNT(*) AS customers', '2'),
+        row(3, ''),
+        row(4, 'FROM customers'),
+        row(5, "'-- by city"),
+        row(6, 'GROUP BY city'),
+      ],
+    },
+    skill: 'translate-sql',
+    mustSay: ['You never guess in silence', 'Never run the query'],
+    samples: 9,
+  });
+
+  test('AC-75: no file of it has anything of words to SQL', ({
+    viewport,
+    browserName,
+  }) => {
+    test.skip(
+      viewport.width !== 1280 || browserName !== 'chromium',
+      'It only reads files',
+    );
+    const isTheirs = (path) =>
+      /sql-translator[\\/](ask[\\/]|(asking|day|prompt|tables|useStill)\.js|(Asked|FromWords|KeyNotes|Reading|Said)\.jsx|sample\.words\.json|[a-z]+\.previews\.jsx?)/.test(
+        path,
+      );
+    const words = wordsOnlyIn(isTheirs);
+    expect(words.length).toBeGreaterThan(150);
+    const live = textFiles('dist-live').map((path) => [
+      path,
+      readFileSync(path, 'utf8'),
+    ]);
+    const found = words.flatMap((one) =>
+      live
+        .filter(([, text]) => text.includes(one))
+        .map(([path]) => `${one}: ${path}`),
+    );
+    expect(found).toEqual([]);
+    // Those that are too short for that, or not in its code.
+    const more = ['How I read it', 'template.words', 'askedOf'];
+    expect(
+      live
+        .filter(([, text]) => more.some((one) => text.includes(one)))
+        .map(([path]) => path),
+    ).toEqual([]);
+  });
+
+  for (const [what, name] of [
+    ['a new one is on top', 'newOnTop'],
+    ['a deleted one comes back', 'deleteItem'],
+    ['a copy changes on its own', 'duplicate'],
+    ['a refresh keeps the work', 'refresh'],
+    ['it is copied as Markdown', 'markdown'],
+    ['the CSV has a row for each line', 'csv'],
+    ['the CSV comes back', 'csvBack'],
+    ['the Markdown comes back', 'markdownBack'],
+    ['a restore asks first', 'restore'],
+    ['an import adds to the end', 'importAdds'],
+    ['the copy and the skill hold the same text', 'copySkill'],
+    ['the zip holds a skill agents accept', 'zip'],
+    ['the page does not scroll sideways', 'narrow'],
+    ['the samples show every status for SQL', 'samples'],
+  ]) {
+    test(`AC-76: ${what}`, ({ page }) => onLive.check[name](page));
+  }
+
+  test('AC-76: a query is pasted and read', async ({ page }) => {
+    await page
+      .context()
+      .grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(PATH);
+    await press(page, 'Start your first translation');
+    await box(page).fill(GOOD_SQL);
+    await expect(says(page, GOOD_SENTENCE)).toBeVisible();
+    await expect(steps(page)).toHaveText(GOOD_STEPS);
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    expect(await copied(page, 'Copy explanation')).toContain(GOOD_SENTENCE);
+    expect(await problemsOn(page)).toEqual([]);
+  });
+
+  test('AC-77: nothing on its pages tells of it', async ({ page }) => {
+    const shown = () => page.getByRole('main').innerText();
+    await page.goto(PATH);
+    const start = await shown();
+    expect(start).toContain('Paste SQL and read in plain words what it does');
+    expect(start).not.toMatch(TELLS);
+    await expect(page.getByRole('button', { name: /^I have/ })).toHaveCount(0);
+
+    await onLive.start(page, [{ title: 'Mine', rows: ['SELECT 1'] }]);
+    await onLive.openAgent(page);
+    // The agent asks questions about the query, so only the words that promise SQL.
+    expect(await shown()).not.toMatch(
+      /starts from|from a question|SQL is ready|How I read it|CREATE TABLE/i,
+    );
+    await page.goto(`${PATH}/guide`);
+    expect(await shown()).not.toMatch(
+      /starts from|from a question|SQL is ready|How I read it|Copy SQL/i,
+    );
+    await page.goto('/');
+    const fitting = page
+      .getByRole('list', { name: 'Matching tools' })
+      .getByRole('listitem');
+    await field(page, 'What do you need to do?').fill('explain this sql');
+    await expect(fitting.first()).toContainText('SQL translator');
+  });
+
+  test('AC-78: an import names the question and offers the query', async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await onLive.openImport(page);
+    await chooseCsv(page, fromPreviews.csv);
+    await expect(cannotAdd(page)).toHaveText([`Sales by region${WHY}`]);
+    await expect(canAdd(page)).toContainText(['Paid']);
+    await press(page, 'Cancel');
+    await onLive.openImport(page);
+    await pasteText(page, fromPreviews.markdown);
+    await expect(cannotAdd(page)).toHaveText([`Sales by region${WHY}`]);
+    await press(page, 'Add 1 translation');
+    await expect(box(page)).toHaveValue('SELECT id\n\n  FROM orders\n');
+    await onLive.showList(page);
+    await expect(onLive.entries(page)).toHaveCount(1);
+  });
+
+  test('AC-79: a backup with a question changes nothing and says why', async ({
+    page,
+  }) => {
+    await onLive.start(page, [{ title: 'Mine', rows: ['SELECT 1'] }]);
+    const before = await onLive.savedWork(page);
+    await onLive.showList(page);
+    await onLive.restore(page, JSON.stringify(fromPreviews.backup));
+    await expect(
+      alert(page).filter({
+        hasText:
+          'This backup has 1 translation that starts from a question. Only SQL can be translated here. Nothing has changed.',
+      }),
+    ).toBeVisible();
+    expect(await onLive.savedWork(page)).toEqual(before);
+  });
+
+  test('AC-79: a backup of everything names the question and adds the rest', async ({
+    page,
+  }) => {
+    await page.goto('/your-work');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      press(page, 'Restore from a backup'),
+    ]);
+    await chooser.setFiles({
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          analystWorkbench: 'backup',
+          version: 1,
+          savedAt: '2027-12-27T09:00:00.000Z',
+          pins: [],
+          tools: { 'sql-translator': fromPreviews.backup },
+        }),
+      ),
+    });
+    const main = page.getByRole('main');
+    await expect(main).toContainText('SQL translator: Sales by region');
+    await expect(main).toContainText(WHY);
+    await press(page, 'Add 1 thing');
+    await expect(undo(page)).toBeVisible();
+    await page.goto(PATH);
+    await onLive.showList(page);
+    await expect(onLive.entries(page)).toHaveText(['PaidExplained']);
+  });
+
+  test('AC-80: work from a preview opens, and goes back with nothing lost', async ({
+    page,
+  }) => {
+    // Saved as a preview does it, with the empty parts of a question.
+    const [query] = fromPreviews.backup.translations;
+    await page.goto(PATH);
+    await page.evaluate(
+      (text) => localStorage.setItem('aw:sql-translator:v1', text),
+      JSON.stringify({ translations: [query], selectedId: query.id }),
+    );
+    await page.reload();
+    await onLive.open(page, 'Paid');
+    await expect(box(page)).toHaveValue('SELECT id\n\n  FROM orders\n');
+    await onLive.rename(page, 'Paid too');
+    await onLive.expectSaved(page, 'Paid too');
+    const text = await onLive.savedText(page);
+
+    await page.goto(`${PREVIEW}${PATH}`);
+    await page.evaluate(
+      (saved) => localStorage.setItem('aw:sql-translator:v1', saved),
+      text,
+    );
+    await page.reload();
+    await tool.open(page, 'Paid too');
+    await expect(box(page)).toHaveValue('SELECT id\n\n  FROM orders\n');
+  });
 });

@@ -3,9 +3,7 @@
     {
       "id": "sample-1",
       "title": "Paid orders by region",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [
         {
           "id": "sample-1-line-1",
@@ -48,149 +46,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-10",
-      "title": "Sales by region since March",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "total sales by region since March",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-10-table-1",
-          "name": "customers",
-          "row": "a customer",
-          "also": "clients, buyers"
-        },
-        {
-          "id": "sample-10-table-2",
-          "name": "orders",
-          "row": "an order",
-          "also": ""
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-10-column-1",
-          "table": "sample-10-table-1",
-          "name": "customer_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-2",
-          "table": "sample-10-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-3",
-          "table": "sample-10-table-1",
-          "name": "region",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "North, South, East, West"
-        },
-        {
-          "id": "sample-10-column-4",
-          "table": "sample-10-table-1",
-          "name": "joined_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "joined, signed up",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-5",
-          "table": "sample-10-table-2",
-          "name": "order_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-6",
-          "table": "sample-10-table-2",
-          "name": "customer_id",
-          "type": "number",
-          "key": "no",
-          "to": "customers",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-7",
-          "table": "sample-10-table-2",
-          "name": "ordered_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "ordered, placed",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-8",
-          "table": "sample-10-table-2",
-          "name": "shipped_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "shipped, sent",
-          "values": ""
-        },
-        {
-          "id": "sample-10-column-9",
-          "table": "sample-10-table-2",
-          "name": "status",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "paid, open, cancelled"
-        },
-        {
-          "id": "sample-10-column-10",
-          "table": "sample-10-table-2",
-          "name": "total",
-          "type": "number",
-          "key": "no",
-          "to": "",
-          "also": "sales, revenue, order value",
-          "values": ""
-        }
-      ],
-      "answers": [
-        {
-          "id": "sample-10-answer-1",
-          "words": "since March",
-          "means": "orders.ordered_on"
-        }
-      ],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-2",
       "title": "Customers without an order this year",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [
         {
           "id": "sample-2-line-1",
@@ -228,17 +89,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-3",
       "title": "Latest visit of each member",
-      "direction": "sql",
       "database": "sqlserver",
-      "question": "",
       "lines": [
         {
           "id": "sample-3-line-1",
@@ -311,17 +167,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-4",
       "title": "Response time by priority",
-      "direction": "sql",
       "database": "mysql",
-      "question": "",
       "lines": [
         {
           "id": "sample-4-line-1",
@@ -374,17 +225,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-5",
       "title": "The report nobody dares to touch",
-      "direction": "sql",
       "database": "sqlserver",
-      "question": "",
       "lines": [
         {
           "id": "sample-5-line-1",
@@ -442,17 +288,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-6",
       "title": "Clean up old carts",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [
         {
           "id": "sample-6-line-1",
@@ -475,17 +316,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-7",
       "title": "Customers in Austin",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [
         {
           "id": "sample-7-line-1",
@@ -513,17 +349,12 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-8",
       "title": "Notes from the meeting",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [
         {
           "id": "sample-8-line-1",
@@ -536,659 +367,13 @@
           "indent": ""
         }
       ],
-      "tables": [],
-      "columns": [],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-9",
       "title": "Refunds by month",
-      "direction": "sql",
       "database": "postgresql",
-      "question": "",
       "lines": [],
-      "tables": [],
-      "columns": [],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-11",
-      "title": "Members who never came",
-      "direction": "words",
-      "database": "sqlserver",
-      "question": "members who never visited",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-11-table-1",
-          "name": "members",
-          "row": "a member",
-          "also": ""
-        },
-        {
-          "id": "sample-11-table-2",
-          "name": "visits",
-          "row": "a visit",
-          "also": "check-ins"
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-11-column-1",
-          "table": "sample-11-table-1",
-          "name": "member_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-11-column-2",
-          "table": "sample-11-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-11-column-3",
-          "table": "sample-11-table-1",
-          "name": "plan",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "Basic, Plus"
-        },
-        {
-          "id": "sample-11-column-4",
-          "table": "sample-11-table-2",
-          "name": "visit_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-11-column-5",
-          "table": "sample-11-table-2",
-          "name": "member_id",
-          "type": "number",
-          "key": "no",
-          "to": "members",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-11-column-6",
-          "table": "sample-11-table-2",
-          "name": "visited_at",
-          "type": "time",
-          "key": "no",
-          "to": "",
-          "also": "visited, came",
-          "values": ""
-        }
-      ],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-12",
-      "title": "Big orders this month",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "orders over 500 this month",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-12-table-1",
-          "name": "customers",
-          "row": "a customer",
-          "also": "clients, buyers"
-        },
-        {
-          "id": "sample-12-table-2",
-          "name": "orders",
-          "row": "an order",
-          "also": ""
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-12-column-1",
-          "table": "sample-12-table-1",
-          "name": "customer_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-2",
-          "table": "sample-12-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-3",
-          "table": "sample-12-table-1",
-          "name": "region",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "North, South, East, West"
-        },
-        {
-          "id": "sample-12-column-4",
-          "table": "sample-12-table-1",
-          "name": "joined_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "joined, signed up",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-5",
-          "table": "sample-12-table-2",
-          "name": "order_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-6",
-          "table": "sample-12-table-2",
-          "name": "customer_id",
-          "type": "number",
-          "key": "no",
-          "to": "customers",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-7",
-          "table": "sample-12-table-2",
-          "name": "ordered_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "ordered, placed",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-8",
-          "table": "sample-12-table-2",
-          "name": "shipped_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "shipped, sent",
-          "values": ""
-        },
-        {
-          "id": "sample-12-column-9",
-          "table": "sample-12-table-2",
-          "name": "status",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "paid, open, cancelled"
-        },
-        {
-          "id": "sample-12-column-10",
-          "table": "sample-12-table-2",
-          "name": "total",
-          "type": "number",
-          "key": "no",
-          "to": "",
-          "also": "sales, revenue, order value",
-          "values": ""
-        }
-      ],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-13",
-      "title": "Churned customers",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "how many clients churned",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-13-table-1",
-          "name": "customers",
-          "row": "a customer",
-          "also": "clients, buyers"
-        },
-        {
-          "id": "sample-13-table-2",
-          "name": "orders",
-          "row": "an order",
-          "also": ""
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-13-column-1",
-          "table": "sample-13-table-1",
-          "name": "customer_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-2",
-          "table": "sample-13-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-3",
-          "table": "sample-13-table-1",
-          "name": "region",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "North, South, East, West"
-        },
-        {
-          "id": "sample-13-column-4",
-          "table": "sample-13-table-1",
-          "name": "joined_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "joined, signed up",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-5",
-          "table": "sample-13-table-2",
-          "name": "order_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-6",
-          "table": "sample-13-table-2",
-          "name": "customer_id",
-          "type": "number",
-          "key": "no",
-          "to": "customers",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-7",
-          "table": "sample-13-table-2",
-          "name": "ordered_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "ordered, placed",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-8",
-          "table": "sample-13-table-2",
-          "name": "shipped_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "shipped, sent",
-          "values": ""
-        },
-        {
-          "id": "sample-13-column-9",
-          "table": "sample-13-table-2",
-          "name": "status",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "paid, open, cancelled"
-        },
-        {
-          "id": "sample-13-column-10",
-          "table": "sample-13-table-2",
-          "name": "total",
-          "type": "number",
-          "key": "no",
-          "to": "",
-          "also": "sales, revenue, order value",
-          "values": ""
-        }
-      ],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-14",
-      "title": "This month against last month",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "sales this month compared to last month",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-14-table-1",
-          "name": "customers",
-          "row": "a customer",
-          "also": "clients, buyers"
-        },
-        {
-          "id": "sample-14-table-2",
-          "name": "orders",
-          "row": "an order",
-          "also": ""
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-14-column-1",
-          "table": "sample-14-table-1",
-          "name": "customer_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-2",
-          "table": "sample-14-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-3",
-          "table": "sample-14-table-1",
-          "name": "region",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "North, South, East, West"
-        },
-        {
-          "id": "sample-14-column-4",
-          "table": "sample-14-table-1",
-          "name": "joined_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "joined, signed up",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-5",
-          "table": "sample-14-table-2",
-          "name": "order_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-6",
-          "table": "sample-14-table-2",
-          "name": "customer_id",
-          "type": "number",
-          "key": "no",
-          "to": "customers",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-7",
-          "table": "sample-14-table-2",
-          "name": "ordered_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "ordered, placed",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-8",
-          "table": "sample-14-table-2",
-          "name": "shipped_on",
-          "type": "date",
-          "key": "no",
-          "to": "",
-          "also": "shipped, sent",
-          "values": ""
-        },
-        {
-          "id": "sample-14-column-9",
-          "table": "sample-14-table-2",
-          "name": "status",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "paid, open, cancelled"
-        },
-        {
-          "id": "sample-14-column-10",
-          "table": "sample-14-table-2",
-          "name": "total",
-          "type": "number",
-          "key": "no",
-          "to": "",
-          "also": "sales, revenue, order value",
-          "values": ""
-        }
-      ],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-15",
-      "title": "Repairs per crew",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "average cost by crew",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-15-table-1",
-          "name": "crews",
-          "row": "a crew",
-          "also": ""
-        },
-        {
-          "id": "sample-15-table-2",
-          "name": "repairs",
-          "row": "a repair",
-          "also": "jobs"
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-15-column-1",
-          "table": "sample-15-table-1",
-          "name": "crew_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-15-column-2",
-          "table": "sample-15-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-15-column-3",
-          "table": "sample-15-table-2",
-          "name": "repair_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-15-column-4",
-          "table": "sample-15-table-2",
-          "name": "crew_id",
-          "type": "number",
-          "key": "no",
-          "to": "clients",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-15-column-5",
-          "table": "sample-15-table-2",
-          "name": "cost",
-          "type": "number",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        }
-      ],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-16",
-      "title": "Late deliveries",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "how many deliveries were late last week",
-      "lines": [],
-      "tables": [],
-      "columns": [],
-      "answers": [],
-      "updatedAt": "2027-03-28T09:00:00.000Z"
-    },
-    {
-      "id": "sample-17",
-      "title": "Visits on Mondays",
-      "direction": "words",
-      "database": "postgresql",
-      "question": "",
-      "lines": [],
-      "tables": [
-        {
-          "id": "sample-17-table-1",
-          "name": "members",
-          "row": "a member",
-          "also": ""
-        },
-        {
-          "id": "sample-17-table-2",
-          "name": "visits",
-          "row": "a visit",
-          "also": "check-ins"
-        }
-      ],
-      "columns": [
-        {
-          "id": "sample-17-column-1",
-          "table": "sample-17-table-1",
-          "name": "member_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-17-column-2",
-          "table": "sample-17-table-1",
-          "name": "name",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-17-column-3",
-          "table": "sample-17-table-1",
-          "name": "plan",
-          "type": "text",
-          "key": "no",
-          "to": "",
-          "also": "",
-          "values": "Basic, Plus"
-        },
-        {
-          "id": "sample-17-column-4",
-          "table": "sample-17-table-2",
-          "name": "visit_id",
-          "type": "number",
-          "key": "key",
-          "to": "",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-17-column-5",
-          "table": "sample-17-table-2",
-          "name": "member_id",
-          "type": "number",
-          "key": "no",
-          "to": "members",
-          "also": "",
-          "values": ""
-        },
-        {
-          "id": "sample-17-column-6",
-          "table": "sample-17-table-2",
-          "name": "visited_at",
-          "type": "time",
-          "key": "no",
-          "to": "",
-          "also": "visited, came",
-          "values": ""
-        }
-      ],
-      "answers": [],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     }
   ],

@@ -26,6 +26,7 @@ import {
   toolFor,
   undo,
 } from './sheet.js';
+import { LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/timeline-builder.md. What works the same in every tool of
@@ -3863,4 +3864,36 @@ test('AC-82: making 300 slides says how far it is, and can be stopped', async ({
   await type(page, 'Event', 1, 'Still here');
   await expect(cell(page, 'Event', 1)).toHaveValue('Still here');
   expect(files).toBe(0);
+});
+
+// The site as it is live, where this tool opened in milestone 67.
+test.describe('the live site', () => {
+  test.use({ baseURL: LIVE });
+
+  for (const [what, name] of [
+    ['a new one is on top', 'newOnTop'],
+    ['a refresh keeps the work', 'refresh'],
+    ['the CSV comes back', 'csvBack'],
+    ['the Markdown comes back', 'markdownBack'],
+    ['a restore asks first', 'restore'],
+    ['the zip holds a skill agents accept', 'zip'],
+    ['the page does not scroll sideways', 'narrow'],
+    ['the samples show every status', 'samples'],
+  ]) {
+    test(`live: ${what}`, ({ page }) => tool.check[name](page));
+  }
+
+  test('live: the home page and the guide lead to it', async ({ page }) => {
+    await page.goto('/');
+    await field(page, 'What do you need to do?').fill('timeline');
+    await page
+      .getByRole('list', { name: 'Matching tools' })
+      .getByRole('link', { name: /^Timeline builder/ })
+      .click();
+    await expect(page).toHaveURL('/tools/timeline-builder');
+    await page.goto('/tools/timeline-builder/guide');
+    await expect(
+      page.getByRole('heading', { name: 'Which date is wrong?' }),
+    ).toBeVisible();
+  });
 });

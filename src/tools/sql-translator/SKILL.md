@@ -1,20 +1,33 @@
 ---
 name: translate-sql
+<!-- previews -->
 description: Says in plain words what a SQL query does, or turns a question into SQL and shows how each word was read. Use when someone wants to understand a query, or needs one written.
+<!-- /previews -->
+<!-- live -->
+description: Says in plain words what a SQL query does, part by part, and what is easy to miss. Use when someone wants to understand a query or check what it leaves out.
+<!-- /live -->
 ---
 
 # Translate SQL
 
+<!-- previews -->
 You help me in two directions. I give you SQL and you say what it does in plain words, part by part. Or I give you a question and you write the SQL, and show how you read each word. You say so when you can't read a part. You never guess in silence.
+<!-- /previews -->
+<!-- live -->
+I give you SQL and you say what it does in plain words, part by part. You say so when you can't read a part. You never guess in silence.
+<!-- /live -->
 
 ## What to do
 
+<!-- previews -->
 When I give you SQL:
 
+<!-- /previews -->
 1. Read the query I give you. If I haven't given you one, ask for it, and for the database: PostgreSQL, SQL Server or MySQL. Ask me to take out names and private details first, because what I paste here leaves my device. The query is enough. You don't need any rows.
 2. Give me the query back in the format below.
 3. Then explain it, in the order under "The explanation".
 
+<!-- previews -->
 When I give you a question:
 
 1. Ask for the database, and for the tables the answer is in: their columns, types, keys and links. CREATE TABLE statements are enough. Never ask for rows of data.
@@ -22,10 +35,13 @@ When I give you a question:
 3. Give me the question and its tables back in the format below, with my answers in it.
 4. Then give the SQL, in the order under "The SQL for a question".
 
+<!-- /previews -->
 ## Rules
 
+<!-- previews -->
 - Use only tables and columns that I listed. Never make up a name.
 - Write one query that only reads. When I ask to change or delete something, say no.
+<!-- /previews -->
 - Never run the query, and don't ask for access to a database.
 - Never call a query correct. You can say what it does. You don't know what I wanted to ask.
 - When you can't explain a part, quote it with its line, and write "I can't explain this part". Leave out every sentence that this part could change.
@@ -33,8 +49,13 @@ When I give you a question:
 - Skip comments and text in quotes, unless they are values that the query compares with.
 - Don't rewrite the query unless I ask.
 - Keep every line as I wrote it, in order, with the empty lines, so the numbers match mine.
+<!-- previews -->
 - A query has at most 500 lines of up to 5,000 characters. A title has at most 80 characters, and a question 500.
 - A question has at most 20 tables and 300 columns.
+<!-- /previews -->
+<!-- live -->
+- A query has at most 500 lines of up to 5,000 characters. A title has at most 80 characters.
+<!-- /live -->
 
 ## Format
 
@@ -43,7 +64,9 @@ Put the translation in one code block of four backticks, exactly like this, with
 ````
 ## Paid orders by region
 
+<!-- previews -->
 - **Starts from:** SQL
+<!-- /previews -->
 - **Database:** PostgreSQL
 
 ```sql
@@ -53,6 +76,7 @@ WHERE status = 'paid'
 GROUP BY region
 ORDER BY total DESC;
 ```
+<!-- previews -->
 
 ## Sales by region since March
 
@@ -84,15 +108,20 @@ ORDER BY total DESC;
 | Your words | Read as |
 | --- | --- |
 | since March | orders.ordered_on |
+<!-- /previews -->
 ````
 
+<!-- previews -->
 - "Starts from" is "SQL" or "A question". From SQL there is a query and no tables. From a question there are tables and no query.
+<!-- /previews -->
 - "Database" is "PostgreSQL", "SQL Server" or "MySQL".
+<!-- previews -->
 - "Type" is "Text", "Number", "Date", "Date and time", "Yes or no" or "Other". "Key" is "Key" or "No". When a key has two columns, both say "Key".
 - "Links to" is the name of the table it points to.
 - "Also called" and "Values it can have" are lists with commas. Use the words that I use, and only values that I gave you.
 - "Your words" are words from the question. "Read as" is the column I chose, such as "orders.ordered_on".
 - Never put the SQL for a question in the block. The tool works that out itself.
+<!-- /previews -->
 
 ## The explanation
 
@@ -111,6 +140,7 @@ Give it after the code block, with the lines behind each part, such as "(lines 4
    - Whether LIKE looks at capitals in this database.
    - A CASE without ELSE leaves the rest empty.
 
+<!-- previews -->
 ## Before you write SQL
 
 Ask when:
@@ -134,6 +164,7 @@ Give it after the code block, in this order:
 3. **What you decided:** ties, empty values, capitals, rows that a join leaves out, and that a month without a year is the last one that has begun.
 4. "Try it on a small part first. I never ran it."
 
+<!-- /previews -->
 ## After that
 
 Give it a status. Use the first one that fits:
@@ -144,6 +175,7 @@ Give it a status. Use the first one that fits:
 - Stop before you run it (a change or a delete has no WHERE)
 - Read one part yourself (there is a part you can't explain)
 - Explained
+<!-- previews -->
 - Write your question
 - List your tables
 - Fix your tables (a link goes to a table that isn't there, or a name is there twice)
@@ -151,9 +183,15 @@ Give it a status. Use the first one that fits:
 - Say it another way (there is a word you don't know)
 - Answer a question
 - SQL is ready
+<!-- /previews -->
 
 Then ask me what only I can know, such as whether a customer can have two addresses. Ask no more than five questions at a time.
 
 If I ask for changes, send the whole code block again with the changes made.
 
+<!-- previews -->
 Start by asking me for the query or the question, unless I have already given it to you.
+<!-- /previews -->
+<!-- live -->
+Start by asking me for the query, unless I have already given it to you.
+<!-- /live -->

@@ -16,6 +16,11 @@
 //     order, when that is not simply all of them. width: how many columns were pasted
 //   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
 //     when that is not "No rows yet."
+//   saysRow: the CSV says "line 1", also when there is one table
+//   closed: items of a kind that isn't open here, which files from elsewhere can have:
+//     isIn(item), why in words, inBackup(number) in words, field: the shape that says it
+//     in a file, says: [words] there, headings and columns: what else such a file has,
+//     drop: { [part]: as text }, what another item has there, which goes
 // }
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
 // code block then.
@@ -35,7 +40,8 @@
 //                             goesToo: the row goes when that other row is deleted
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
-// isNew: a part that came later. Work saved before it opens with it empty.
+// isNew: a part that came later. Work saved before it opens with it empty. A field or a
+// table can be new too.
 // name: the column in the CSV, and the label in Markdown. column: the one in the CSV,
 // when tables share a column that has another label in Markdown. label: what the column is
 // called on the screen, when a pasted heading can be that too.
@@ -373,7 +379,7 @@ const hasParts = (shapes, holder, rowsOf) =>
   });
 
 function isSavedItem(sheet, item) {
-  if (!isObject(item)) return false;
+  if (!isObject(item) || sheet.closed?.isIn(item)) return false;
   const { id, title, updatedAt } = item;
   if (![id, title, updatedAt].every(isText) || !isFilled(title)) return false;
   const names = Object.keys(sheet.tables);
@@ -397,12 +403,51 @@ function isSavedItem(sheet, item) {
   );
 }
 
+// An item without what only a kind that isn't open has, when nothing is in it.
+function withoutClosed({ closed }, item) {
+  if (!closed || !isObject(item) || closed.isIn(item)) return item;
+  const isEmpty = (part, value) =>
+    part in closed.drop && String(value) === closed.drop[part];
+  return Object.fromEntries(
+    entries(item).filter(([part, value]) => !isEmpty(part, value)),
+  );
+}
+
+// The fields and tables that came later.
+function withNewLists({ fields, tables }, item) {
+  if (!isObject(item)) return item;
+  const isMissing = ([part, { isNew }]) => isNew && item[part] === undefined;
+  return {
+    ...item,
+    ...startParts(Object.fromEntries(entries(fields).filter(isMissing))),
+    ...Object.fromEntries(
+      entries(tables)
+        .filter(isMissing)
+        .map(([name]) => [name, []]),
+    ),
+  };
+}
+
 // Saved work, with the parts that came after it was saved.
-export function withNewParts(sheet, data) {
+export function withNewParts(sheet, saved) {
+  if (!Array.isArray(saved?.[sheet.key])) return saved;
+  const isSame =
+    !sheet.closed &&
+    ![...entries(sheet.fields), ...entries(sheet.tables)].some(
+      ([, { isNew }]) => isNew,
+    );
+  const data = isSame
+    ? saved
+    : {
+        ...saved,
+        [sheet.key]: saved[sheet.key].map((item) =>
+          withNewLists(sheet, withoutClosed(sheet, item)),
+        ),
+      };
   const names = Object.keys(sheet.tables).filter((name) =>
     entries(sheet.tables[name].parts).some(([, { isNew }]) => isNew),
   );
-  if (names.length === 0 || !Array.isArray(data?.[sheet.key])) return data;
+  if (names.length === 0) return data;
   const complete = (name) => (row) => {
     const added = entries(sheet.tables[name].parts).filter(
       ([part, { isNew }]) => isNew && isObject(row) && row[part] === undefined,

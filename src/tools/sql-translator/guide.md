@@ -41,6 +41,7 @@ Send the sentence, not the SQL. "This counts paid orders since January, and leav
 
 People who would never open a query will answer that in a minute. What a query does and what someone wanted are two things. Only a person can compare them.
 
+<!-- previews -->
 ## The other way round: from a question
 
 Now you're the one who asks. "Total sales by region since March." It sounds clear, until someone has to answer it.
@@ -79,12 +80,25 @@ When a word such as "sold", "working" or "who" is likely to change the answer, i
 
 Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
 
+<!-- /previews -->
 ## Keeping your work
 
+<!-- previews -->
 - **"Copy as Markdown"** gives you the query, or the question with its tables, to keep or to import again.
+<!-- /previews -->
+<!-- live -->
+- **"Copy as Markdown"** gives you the query, to keep or to import again.
+<!-- /live -->
 - **"Copy explanation"** gives you the words, to paste in a message.
+<!-- previews -->
 - **"Copy SQL"** gives you the SQL that a question became. It isn't in the other files, because the tool works it out again.
+<!-- /previews -->
+<!-- previews -->
 - **"Download CSV"** gives you every translation, for a spreadsheet, with a row for each line of a query, each table, each column and each answer.
+<!-- /previews -->
+<!-- live -->
+- **"Download CSV"** gives you every translation, for a spreadsheet, with a row for each line of a query.
+<!-- /live -->
 
 To move translations to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the translations already there.
 

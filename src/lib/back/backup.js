@@ -3,7 +3,8 @@
 //
 // saved: how a tool describes its work, see saved.js in its folder:
 //   { key, item, items, parts, isSaved(data), complete(data),
-//     add(data, items, makeId, now) }. parts: see known.js.
+//     add(data, items, makeId, now), closed }. parts: see known.js. closed: items of a
+//     kind that isn't open here, { isIn(item), why }, or undefined.
 // stored: what storage.js gave for it: { status, data }.
 import { contentsOf } from './contents.js';
 import { isKnown } from './known.js';
@@ -130,8 +131,10 @@ function planTool(tool, inBackup) {
   } catch {
     return left('damaged');
   }
-  const found = data?.[key];
-  if (!Array.isArray(found)) return left('damaged');
+  const all = data?.[key];
+  if (!Array.isArray(all)) return left('damaged');
+  const isClosed = (item) => isObject(item) && saved.closed?.isIn(item);
+  const found = all.filter((item) => !isClosed(item));
   const isNewer =
     Object.keys(data).some((part) => part !== key && part !== 'selectedId') ||
     found.some((item) => isObject(item) && !isKnown(item, parts));
@@ -155,6 +158,10 @@ function planTool(tool, inBackup) {
     add,
     here: items.length - add.length,
     changed,
+    // Those of a kind that isn't open here: { title, why }.
+    closed: all
+      .filter(isClosed)
+      .map(({ title }) => ({ title, why: saved.closed.why })),
     // The titles of those that can't be read, or their place in the file.
     broken: found.flatMap((item, index) =>
       isGood(item)

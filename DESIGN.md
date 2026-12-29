@@ -563,6 +563,8 @@ Each of the three takes the place of the page and its bar, as the `ImportPanel` 
 
 What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.
 
+The live site has "From SQL" only, and nothing there tells of the other direction. There the empty state has one button, "Start your first translation", and "New translation" starts one without a menu. Everything under "From words" is in previews.
+
 ### Starting one
 
 | Where | What shows |

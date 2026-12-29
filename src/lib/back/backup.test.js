@@ -414,3 +414,21 @@ describe('writeAll', () => {
     ]);
   });
 });
+
+test('what is of a kind that is not open here is named, and the rest is added', () => {
+  const list = (id, title, more) => ({ id, title, rows: [], ...more });
+  const closed = { isIn: ({ kind }) => kind === 'drawn', why: 'A drawing.' };
+  const planned = (saved, items) =>
+    planRestore(
+      { tools: { lists: { lists: items, selectedId: null } }, pins: [] },
+      [{ ...tool({ status: 'empty' }), saved }],
+      [],
+    ).plans[0];
+  const items = [list('a', 'Shop'), list('b', 'Map', { kind: 'drawn' }), null];
+  const own = planned({ ...lists, closed }, items);
+  expect(own.closed).toEqual([{ title: 'Map', why: 'A drawing.' }]);
+  expect(own.add.map(({ title }) => title)).toEqual(['Shop']);
+  expect(own.broken).toHaveLength(1);
+  // Without that kind, it is only a part that nobody knows.
+  expect(planned(lists, items.slice(0, 1)).closed).toEqual([]);
+});

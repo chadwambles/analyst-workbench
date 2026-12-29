@@ -7,7 +7,8 @@ import { isStatement, readTables } from '../../lib/sql/createTable.js';
 import { readType } from '../../lib/sql/types.js';
 import { readName } from '../../lib/sqlNames.js';
 import { linkOf, schemaOf } from './ask/links.js';
-import { shape, TYPES } from './sheet.js';
+import { TYPES } from './shape.previews.js';
+import { shape } from './sheet.js';
 
 const TABLE_PARTS = 3;
 const nameKey = (text, most) =>

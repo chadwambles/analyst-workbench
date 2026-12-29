@@ -4,7 +4,7 @@ import { DATABASES } from '../../lib/sqlNames.js';
 import { hasTables } from './asking.js';
 import { schemaOf } from './ask/links.js';
 import { nameOf, quote } from './ask/words.js';
-import { TYPES } from './sheet.js';
+import { TYPES } from './shape.previews.js';
 
 // What the visitor typed is one line behind a mark, so it can't pass for an order.
 // And without the signs that nobody sees, which could hold a text for the AI. The two

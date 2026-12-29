@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { itemsIn, openItem, showTools, toolList } from './frame.js';
 import { expect, test } from './test.js';
 import { pageMeta } from '../src/app/meta.js';
+import { textFor } from '../scripts/variants.js';
 import { tools } from '../src/tools/registry.js';
 
 test.skip(({ viewport }) => viewport.width === 900, 'Desktop and phone only');
@@ -58,7 +59,10 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     expect(await problemsOn(page), 'a problem').toEqual([]);
 
     // The example in the tool's skill, and the same with a title that is too long.
-    const skill = readFileSync(`src/tools/${id}/SKILL.md`, 'utf8');
+    const skill = textFor(
+      readFileSync(`src/tools/${id}/SKILL.md`, 'utf8'),
+      false,
+    );
     const [, example] = skill.match(/```\w*\r?\n(## [^]*?)```/);
     await page
       .getByLabel('Or paste text')

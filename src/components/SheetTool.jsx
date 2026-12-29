@@ -14,7 +14,13 @@ import { goToField, goToLine, goToPlace } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
-import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
+import {
+  addSeveral,
+  closedInBackup,
+  fromCsv,
+  fromText,
+  readBackup,
+} from '../lib/sheet/in.js';
 import {
   backupName,
   csvColumns,
@@ -350,7 +356,8 @@ export default function SheetTool({
   useDropPlace({
     words: `Drop it to import ${many}`,
     items: many,
-    isOwn: (text) => Boolean(readBackup(sheet, text)),
+    isOwn: (text) =>
+      Boolean(readBackup(sheet, text) ?? closedInBackup(sheet, text)),
     hasItems: all.length > 0,
     limit: view.file?.limit ?? FILE_LIMIT,
     takes: view.file?.isIt,
@@ -448,7 +455,8 @@ export default function SheetTool({
     const backup = status === 'ok' ? readBackup(sheet, text) : null;
     if (!backup) {
       return sayFailed(
-        'That file could not be read as a backup. Nothing has changed.',
+        (status === 'ok' && closedInBackup(sheet, text)) ||
+          'That file could not be read as a backup. Nothing has changed.',
       );
     }
     if (all.length === 0) {

@@ -81,11 +81,14 @@ src/
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
   sheet.js        The tests that every tool on lib/sheet/ shares
+  live.js                 The second site of the browser tests, built like the live one
   reveal.js, frame.js     Unfold a row, or open a menu or the sidebar, before a test uses what is in it
   pictures/       The approved pictures that GitHub compares each page with
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
+                  variants.js keeps out of the live site what only previews have: `x.previews.js` has a
+                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL
                   offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
                   criteria.js finds the criteria in a spec, for the tests and the milestone report

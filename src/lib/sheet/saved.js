@@ -5,6 +5,7 @@ export const savedSheet = (sheet) => ({
   key: sheet.key,
   item: sheet.item,
   items: sheet.items,
+  closed: sheet.closed,
   parts: {
     own: [...Object.keys(sheet.fields ?? {}), ...Object.keys(sheet.tables)],
     ...Object.fromEntries(

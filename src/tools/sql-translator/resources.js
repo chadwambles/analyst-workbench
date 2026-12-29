@@ -1,6 +1,5 @@
 import guide from './guide.md?raw';
-// Inline, because Vercel gives a separate file its own name on download.
-import template from './template.xlsx?url&inline';
+import template from './template.previews.js';
 
 export default {
   toolId: 'sql-translator',
