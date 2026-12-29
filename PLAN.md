@@ -663,11 +663,11 @@ SQL becomes plain words here, and a question becomes SQL in the next milestone. 
 
 ## Milestone 67: Open the timeline builder and the SQL translator
 
-Waits for the product owner's yes. Both tools open to everyone, the SQL translator with SQL to words only. On the live site nothing shows that words to SQL exists: not in the samples, guide, template, agent instructions, skill or import, and also not in the tool's line of description, "What do you need to do?", the empty state, the CSV, the "Export" menu or the page titles. Previews keep all of it. Nothing is merged until the product owner says so.
+Approved on 28 December 2026. Both tools open to everyone, the SQL translator with SQL to words only. On the live site nothing shows that words to SQL exists: not in the samples, guide, template, agent instructions, skill or import, and also not in the tool's line of description, "What do you need to do?", the empty state, the CSV, the "Export" menu or the page titles. Previews keep all of it. Nothing is merged until the product owner says so.
 
 | # | Step | Done when |
 |---|---|---|
-| 67.1 | The lines in `specs/sql-translator.md` and `specs/timeline-builder.md` that the product owner approved, with new criteria for what the live site shows | The specs say what is open where |
+| 67.1 ✅ | The lines in `specs/sql-translator.md` and `specs/timeline-builder.md` that the product owner approved, with new criteria for what the live site shows | The specs say what is open where |
 | 67.2 | One switch in `vite.config.js` for words to SQL: on in development and previews, off in the live build. A branch whose name ends in `-as-live` gets a preview that is built exactly like the live site | A test makes the live build and finds none of the words, rules, samples or texts of words to SQL in any file of it, also not in the code |
 | 67.3 | The SQL translator without words to SQL, tests first: empty state, menus, samples, guide, template, agent instructions, skill, CSV, import, restore, and the words that find it. The guide, the skill and the samples have their second half in files of their own, so no text is written twice | Both versions pass the tests that apply to them. The example in the live skill, the live template and a live CSV import in both versions. A file with a question in it is named and nothing of it is added |
 | 67.4 | Open both tools: `registry.js`, `resources.js`, `meta.js`, `PRODUCT.md`, the sitemap and the counts. 55 tools are ready then, and the CSV masker is the only one coming soon | Both tools have their pages, guide, template and page titles in a live build |
