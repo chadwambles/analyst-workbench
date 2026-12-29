@@ -29,7 +29,7 @@ describe('names', () => {
       'Owner',
       'Okonkwo, Mary, Tove',
       'Mary Okonkwo Tove',
-      ['part: Mary', 'part: Okonkwo', 'part: Tove'],
+      ['whole: Mary Okonkwo (name)', 'part: Tove'],
     ],
     ['Owner', 'Mary St. Clair', 'scmary', []],
     ['Contact', 'Okonkwo / Mary', 'omary', ['username: omary']],

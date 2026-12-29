@@ -97,7 +97,8 @@ export function namesIn(text) {
   // "Okonkwo/Ifeoma" is one name too.
   const [, last, first] =
     outside.trim().match(/^([^\s/]+)\s?\/\s?([^\s/]+)$/) ?? [];
-  if (last) names.push([...unitsIn(first), ...unitsIn(last)]);
+  const both = last ? [...unitsIn(first), ...unitsIn(last)] : [];
+  if (both.length > 0) names.push(both);
   for (const [at, one] of all.entries()) {
     // "Ann and Raj Patel" are two people with one last name.
     const alone = unitsIn(one);
@@ -113,6 +114,12 @@ export function namesIn(text) {
         .filter((units) => units.length > 0);
       const [first, second, ...rest] = parts;
       if (!first) continue;
+      // "Okonkwo, Mary, Patel, Raj". "Patel" can also be all there is of a name.
+      for (let at = 0; parts.length > 3 && at < parts.length - 1; at += 2) {
+        const [last, own] = [parts[at], parts[at + 1]];
+        if (last.length === 1 || own.length === 1)
+          names.push([...own, ...last]);
+      }
       if (second && longOnes(first) === 1 && first.length === 1) {
         // "Okonkwo, Mary".
         names.push([...second, ...first]);

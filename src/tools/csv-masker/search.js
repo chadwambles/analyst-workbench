@@ -183,21 +183,26 @@ const NOBODY = new Set(
 );
 const HOST = /https?:\/\/[^\s/?#]+/gi;
 const LINK = /https?:\/\/[^\s;|,<>"]+/gi;
+const SQUARE = /\[[^\]]*\]/g;
 // "Ann Lee <ann@example.com>; Bo Yang (VIP)" has three values in it.
 function piecesOf(text, found) {
   const emails = (text.match(EMAIL) ?? []).flatMap((email) =>
     // "ravi+work@example.com" is the same mailbox without "+work".
     /[^+]\+/.test(email) ? [email, email.replace(/\+[^@]*/, '')] : [email],
   );
-  const without = text
-    .replace(EMAIL, ' ')
-    .replace(/\([^)]*\)|<[^>]*>|\[[^\]]*\]/g, ' ');
+  const without = text.replace(EMAIL, ' ').replace(/\([^)]*\)|<[^>]*>/g, ' ');
   const isList = found === 'name' || found === 'email' || found === 'phone';
   // The words of a web address aren't values of their own.
   const links = text.match(LINK) ?? [];
+  // "Mary [Mimi] Okonkwo" is a name with something in it, and "[Mimi]" is a value.
+  const outside = [without.replace(SQUARE, ' '), without].filter(
+    (one, at) => at === 0 || one.search(SQUARE) !== -1,
+  );
   const pieces = isList
-    ? without.replace(LINK, ' ').split(/[;|\n/&]|\band\b/i)
-    : [without];
+    ? outside.flatMap((one) =>
+        one.replace(LINK, ' ').split(/[;|\n/&]|\band\b/i),
+      )
+    : outside;
   // "Lee, Ann" is one name, and "Ann Lee, Bo Yang" are two.
   const names =
     found === 'name'
@@ -240,23 +245,64 @@ const LAST = 4;
 const CARD_END =
   /^(?:card|visa|mastercard|maestro|discover|amex|debit|credit)[\s\p{L}#:.*-]*(\d{4})$/u;
 // "**** 7014", "XXXX-7014", or only "7014" under "Card last 4".
-const CUT = /(?:[*x\u2022#]{2,}|\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
+const CUT = /(?:(?<![*x\u2022#])[*x\u2022#]{2,}|\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
 const ONLY_LAST = /(?<!\p{L})(?:last|ending|end|cards?|ssn)(?!\p{L})/iu;
-const endsCut = (text) => {
-  const small = plain(text).trim();
-  return CUT.test(small) || CARD_END.test(small);
-};
+const EXPIRY = /\s(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i;
+// "7014" and "8822" of "Visa 7014 exp 12/27; MC ****8822", and the rest of the text.
+function cutEnds(text, typed) {
+  const cut = [];
+  const rest = [];
+  for (const one of typed ? [text] : text.split(/[;|,\n&]|\s\/\s/)) {
+    const small = plain(one).trim().replace(EXPIRY, '');
+    const end = (small.match(CUT) ?? small.match(CARD_END))?.[1];
+    if (end) cut.push(end);
+    // "4823917: ****7014".
+    rest.push(end ? small.replace(CUT, '').replace(CARD_END, '') : one);
+  }
+  return { cut, rest: rest.join(' ; ') };
+}
 const DAY_IN_TEXT =
   /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d|-\d)/g;
 const IN_GROUPS = /(?<!\d)\d+(?:-\d+)*(?![\p{L}\d])/gu;
-const EXPIRY = /\s(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/;
-const endsIn = (cell, found, name) => {
+const lastOf = (number) =>
+  plain(number)
+    .replace(/[^\p{L}\d]/gu, '')
+    .match(/\d{5,}$/)?.[0]
+    .slice(-LAST) ?? [];
+const CARD_AND_EXPIRY = new RegExp(
+  `${CARD_NUMBER.source}(?:\\s(?:exp\\.?\\s*)?\\d{1,2}/\\d{2,4}(?!\\d))?`,
+  'gi',
+);
+// Of the numbers that stand next to a name, an email address or each other. ids:
+// a pattern for those that aren't written like a phone or card number, if any.
+// 04261967 and 26041967.
+const DAY_FIRST = /^(?:0[1-9]|[12]\d|3[01]){2}(?:19|20)\d{2}$/;
+function moreEnds(cell, ids) {
+  const text = cell.replace(EMAIL, ' ; ').replace(DAY_IN_TEXT, ' ; ');
+  const cards = (text.match(CARD_AND_EXPIRY) ?? [])
+    .map((one) => one.replace(EXPIRY, ''))
+    .filter((one) => ids || isCard(one));
+  const others = text.replace(CARD_AND_EXPIRY, ' ; ');
+  // "212-555-0143/212-555-0187".
+  const phones = others
+    .split(/(?<=\d{4})\s?\/\s?(?=[(+\d])/)
+    .flatMap(phonesIn)
+    .filter((one) => hasPhone(one) || SOCIAL.test(one));
+  return [
+    ...cards,
+    ...phones,
+    ...((ids && others.match(ids)) || []).filter(
+      (one) => !DAY_NUMBER.test(one) && !DAY_FIRST.test(one),
+    ),
+  ].flatMap(lastOf);
+}
+const endsIn = (cell, found, name, typed) => {
   // "4539 1104 3090 9134 12/27" ends in 9134.
   const text =
     cell.search(CARD_NUMBER) !== -1 ? cell.trim().replace(EXPIRY, '') : cell;
   const small = plain(text).trim();
-  const cut = (small.match(CUT) ?? small.match(CARD_END))?.[1];
-  if (cut) return [cut];
+  const { cut, rest } = cutEnds(text, typed);
+  if (cut.length > 0) return [...cut, ...endsIn(rest, found, name, typed)];
   if (/^\d{4}$/.test(small) && ONLY_LAST.test(spaced(name))) {
     return [small];
   }
@@ -280,10 +326,7 @@ const endsIn = (cell, found, name) => {
             ? phonesIn(text.replace(CARD_NUMBER, ' ; ')).filter(hasPhone)
             : []),
         ];
-  return all
-    .map((one) => plain(one).replace(/[^\p{L}\d]/gu, ''))
-    .map((one) => one.match(/\d{5,}$/)?.[0].slice(-LAST))
-    .filter(Boolean);
+  return all.flatMap(lastOf);
 };
 
 // What a hidden value is. The value decides, not the column it is in.
@@ -547,21 +590,40 @@ const asUsual = (text) =>
           return `${last}, ${others.join(' ').trim()}`;
         }),
       );
+// "OKONKWO^MARY 4823917", and "4823917^OKONKWO^MARY". What is behind a number in one
+// of its parts is no name.
+const namesOfSystem = (text) =>
+  text.split('~').flatMap((one) => {
+    const [last, ...rest] = one
+      .split('^')
+      .map((part) => part.replace(/\d.*$/s, '').trim())
+      .filter((part) => /\p{L}/u.test(part) && !NO_NAME.test(part));
+    return rest.length > 0 ? [`${last}, ${rest.join(' ')}`] : [];
+  });
 // "jwhitcombe;bpatel" and "jwhitcombe / 4823917" under "Usernames".
+const isWord = (one) => NO_NAMES.has(plain(one)) || EVERYDAY.has(plain(one));
 function listIn(text) {
   const all = text
     .split(/[;|\n]|\s\/\s/)
     .map((one) => one.trim())
     .filter(Boolean);
   // "jwu" is in too many other words.
-  if (all.length < 2) return [];
+  // "zzork & bpatel", and not "Black & Decker".
+  const both = all.flatMap((one) => {
+    const parts = one.split(/\s(?:[&+]|and)\s/i);
+    return parts.length > 1 ? parts.map((part) => part.trim()) : [];
+  });
+  const logins = both.filter(
+    (one) =>
+      /^\S{4,}$/.test(one) && !/^\p{Lu}\p{Ll}/u.test(one) && !isWord(one),
+  );
+  if (all.length < 2) return logins;
   // "Raj Patel; manager" is no list of logins.
   const isList = all.every((one) => /^\S+$/.test(one));
-  return all.filter(
-    (one) =>
-      /^\S{4,}$/.test(one) &&
-      (isList || !(NO_NAMES.has(plain(one)) || EVERYDAY.has(plain(one)))),
-  );
+  return [
+    ...logins,
+    ...all.filter((one) => /^\S{4,}$/.test(one) && (isList || !isWord(one))),
+  ];
 }
 
 // "Tessa Drummond (tdrum4)" and "Drummond, Tessa (HF4471)".
@@ -587,6 +649,9 @@ export function addValue(hidden, cell, column) {
   // "CORP\\Jwhitcombe", where the front can be a value too.
   const login = text.match(WITH_DOMAIN)?.[2];
   if (login) addValue(hidden, login, column);
+  if (text.length <= MOST_LETTERS && text.includes('^')) {
+    namesOfSystem(text).forEach((one) => addValue(hidden, one, column));
+  }
   if (found === 'id') {
     listIn(text).forEach((one) => addValue(hidden, one, column));
   }
@@ -640,11 +705,22 @@ export function addValue(hidden, cell, column) {
   ) {
     addKey(hidden, [digits], found && 'id');
   }
+  // "07946 095 812" has no number that ends in 7946.
+  const ids =
+    found === 'phone' || found === 'card'
+      ? /\d{7,}/g
+      : (isPeople || found === 'email') && /\d{5,}/g;
+  moreEnds(text, ids).forEach((end) => hidden.lasts.add(end));
+  const isText = typed || found === 'text';
   const numbers = ['card', 'phone', 'id'].filter((kind) => kinds.has(kind));
   // "**** 7014" can be under any heading.
   for (const kind of numbers.length > 0 ? numbers : ['']) {
-    if (kind || ONLY_LAST.test(spaced(name)) || endsCut(text)) {
-      endsIn(text, kind, name).forEach((end) => hidden.lasts.add(end));
+    if (
+      kind ||
+      ONLY_LAST.test(spaced(name)) ||
+      cutEnds(text, isText).cut.length > 0
+    ) {
+      endsIn(text, kind, name, isText).forEach((end) => hidden.lasts.add(end));
     }
     // Not for one phone number in a text, because it has order numbers too.
     if (kind === 'id' || found === 'phone' || saidBy(name).includes('phone'))
@@ -687,7 +763,7 @@ export function addValue(hidden, cell, column) {
     if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
         addNames(units, hidden);
-        if (!isPeople && units.length > 1) addName(hidden, units.flat());
+        if (units.length > 1) addName(hidden, units.flat());
       }
     }
   }
