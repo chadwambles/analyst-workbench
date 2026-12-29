@@ -661,6 +661,29 @@ SQL becomes plain words here, and a question becomes SQL in the next milestone. 
 | 66.6 | The accuracy test in the spec, exactly as written | Zero wrong answers. The other counts are in the report ✅ |
 | 66.7 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run. Then `AWAY-REPORT.md` | What they confirm has a test and is fixed. `npm run milestone` passes ✅ |
 
+## Milestone 67: Open the timeline builder and the SQL translator
+
+Waits for the product owner's yes. Both tools open to everyone, the SQL translator with SQL to words only. On the live site nothing shows that words to SQL exists: not in the samples, guide, template, agent instructions, skill or import, and also not in the tool's line of description, "What do you need to do?", the empty state, the CSV, the "Export" menu or the page titles. Previews keep all of it. Nothing is merged until the product owner says so.
+
+| # | Step | Done when |
+|---|---|---|
+| 67.1 | The lines in `specs/sql-translator.md` and `specs/timeline-builder.md` that the product owner approved, with new criteria for what the live site shows | The specs say what is open where |
+| 67.2 | One switch in `vite.config.js` for words to SQL: on in development and previews, off in the live build. A branch whose name ends in `-as-live` gets a preview that is built exactly like the live site | A test makes the live build and finds none of the words, rules, samples or texts of words to SQL in any file of it, also not in the code |
+| 67.3 | The SQL translator without words to SQL, tests first: empty state, menus, samples, guide, template, agent instructions, skill, CSV, import, restore, and the words that find it. The guide, the skill and the samples have their second half in files of their own, so no text is written twice | Both versions pass the tests that apply to them. The example in the live skill, the live template and a live CSV import in both versions. A file with a question in it is named and nothing of it is added |
+| 67.4 | Open both tools: `registry.js`, `resources.js`, `meta.js`, `PRODUCT.md`, the sitemap and the counts. 55 tools are ready then, and the CSV masker is the only one coming soon | Both tools have their pages, guide, template and page titles in a live build |
+| 67.5 | Browser tests on the live build, for both tools, in three browsers at desktop and phone width. New pictures of the SQL translator as it will be live | They run on GitHub with the others. The product owner approves the pictures |
+| 67.6 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, all on the live build, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+
+## Milestone 68: Tests the CSV masker is missing
+
+The CSV masker stays closed. On a quiet computer its mutation score is 84, and the floor is 92: 337 small changes to its code only count as noticed because slow tests run out of time. This adds tests and changes nothing that a visitor sees. Opening it is a decision of its own, after this.
+
+| # | Step | Done when |
+|---|---|---|
+| 68.1 | List the 337 changes, and say of each if it could let private data through | The dangerous ones are first |
+| 68.2 | A test for each that can be noticed. The others are named in `docs/mutation-tests.md` with the reason | The score is at least 92 on a quiet computer, and a change that runs out of time doesn't count |
+| 68.3 | Fix any fault that the new tests find, then `breaker`, `privacy-checker` and `reviewer`, and the full run | `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |
