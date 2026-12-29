@@ -2230,6 +2230,9 @@ test.describe('the live site', () => {
       /starts from|from a question|SQL is ready|How I read it|CREATE TABLE/i,
     );
     await page.goto(`${PATH}/guide`);
+    await expect(
+      page.getByRole('main').locator('ol').getByRole('listitem'),
+    ).toHaveText([/^FROM/, /^WHERE/, /^GROUP/, /^HAVING/, /^SELECT/, /^ORDER/]);
     expect(await shown()).not.toMatch(
       /starts from|from a question|SQL is ready|How I read it|Copy SQL/i,
     );

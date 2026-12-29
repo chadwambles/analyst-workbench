@@ -23,6 +23,7 @@ import samples from './samples.previews.js';
 import saved from './saved.js';
 import skill from './SKILL.md?raw';
 import fromPreviews from './testFromPreviews.json';
+import * as view from './view.previews.jsx';
 
 // Rule R23 in specs/sql-translator.md: the live site has SQL to words only. The text
 // from previews is made by fromLive.test.js, which fails when it is out of date.
@@ -63,6 +64,16 @@ test('AC-76: only the statuses for SQL are there, and the samples have each of t
   const statuses = samples.translations.map(sheet.status);
   expect(statuses[0]).toBe('Explained');
   expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+});
+
+test('AC-76: the screen has one way to start, and no other parts', () => {
+  expect({ ...view }).toMatchObject({
+    ABOUT:
+      "Paste SQL and read in plain words what it does, step by step. A part that the tool can't read is named. It works from written rules, and it isn't AI.",
+    STARTS: undefined,
+    MORE_EXPORTS: [],
+    MORE_LAYOUT: [],
+  });
 });
 
 test('AC-76: a query is explained, with its counts and its next step', () => {

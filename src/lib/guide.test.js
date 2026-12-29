@@ -30,3 +30,15 @@ test('headings get an address', () => {
   expect(headingId('How to add a skill')).toBe('how-to-add-a-skill');
   expect(headingId('Ready?')).toBe('ready');
 });
+
+test('a list with numbers is a list of steps', () => {
+  expect(
+    readGuide(
+      'Do this:\n\n1. **Read** it.\n2. Ask\nwhy.\n10. Stop.\n\nIn 2027. Done',
+    ),
+  ).toEqual([
+    { type: 'text', text: 'Do this:' },
+    { type: 'steps', items: ['**Read** it.', 'Ask why.', 'Stop.'] },
+    { type: 'text', text: 'In 2027. Done' },
+  ]);
+});

@@ -87,6 +87,37 @@ describe('a file with a kind that is not open', () => {
     );
   });
 
+  test('one row or line that only it has is enough', () => {
+    expect(problemOf('note,text,caption\nA,Milk,\nA,Eggs,Here\n')).toBe(WHY);
+    const wrong = (text) => found(fromText(typed, text));
+    expect(wrong('## A\n\n- **Caption:** Here\n')).toEqual([['A', WHY]]);
+    expect(wrong('## A\n\n- **Caption:**\n- **Made by:** Typing\n')).toEqual([
+      ['A', null],
+    ]);
+  });
+
+  test('its headings can have spaces around them, and need three signs', () => {
+    const titles = (heading) =>
+      fromText(
+        typed,
+        `## A\n\n- **Made by:** Drawing\n\n${heading}\n\n1. Box\n\n## B\n\n- **Made by:** Typing\n`,
+      ).found.map(({ title }) => title);
+    for (const one of ['### Shapes', '  ###  Shapes ', '#### Shapes']) {
+      expect(titles(one)).toEqual(['A', 'B']);
+    }
+    expect(titles('## Shapes')).toContain('Shapes');
+    expect(titles('### Colors')).not.toEqual(['A', 'B']);
+  });
+
+  test('one without a title is named as any other', () => {
+    const [{ title, problem }] = fromCsv(
+      typed,
+      'note,made by\n,Drawing\n',
+    ).found;
+    expect(problem).toBe(WHY);
+    expect(title).toBe(fromCsv(typed, 'note,text\n,Milk\n').found[0].title);
+  });
+
   test('a comma without quotes is the first thing to say', () => {
     expect(problemOf('note,text,caption\nA,Milk, eggs, tea\n')).toMatch(
       /quotes/,

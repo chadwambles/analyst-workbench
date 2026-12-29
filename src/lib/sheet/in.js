@@ -200,14 +200,24 @@ const tooMany = (sheet, table, number) => {
 // A tool can put right what was read, such as a word that means "nothing here".
 const settled = ({ settle }, item) => (settle ? settle(item) : item);
 
-// Why an item is of a kind that isn't open here, or null. said: what the file says it is.
-// more: whether it has something that only that kind has.
-function closedProblem({ closed }, said = '', more = false) {
+// What a file calls the parts of a kind that isn't open here.
+const closedNames = ({ closed }) =>
+  closed ? [closed.field.name, ...closed.columns] : [];
+
+// Why an item is of a kind that isn't open here, or null. found: [{ [name]: text }], what
+// the file has under those names. hasMoved: cells can be under the wrong heading.
+function closedProblem({ closed }, found, hasMoved) {
   if (!closed) return null;
-  if (more || closed.says.some((words) => isSameText(words, said))) {
-    return closed.why;
+  const { field, columns, says, why } = closed;
+  const said =
+    found.map((texts) => texts[field.name] ?? '').find(isFilled) ?? '';
+  const hasMore = found.some((texts) =>
+    columns.some((name) => isFilled(texts[name] ?? '')),
+  );
+  if ((hasMore && !hasMoved) || says.some((words) => isSameText(words, said))) {
+    return why;
   }
-  return readChoice(closed.field, said).problem ?? null;
+  return readChoice(field, said).problem ?? null;
 }
 
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
@@ -364,16 +374,10 @@ function itemFromRows(sheet, group) {
   const rows = {};
   // A comma without quotes moves the cells after it, so this comes first.
   let problem = group.map(rowProblem).find(Boolean) ?? null;
-  const { field, columns: more } = sheet.closed ?? { columns: [] };
   const closed = closedProblem(
     sheet,
-    group
-      .map(({ values }) => values[field?.name] ?? '')
-      .find((text) => isFilled(text)),
-    !problem &&
-      group.some(({ values }) =>
-        more.some((name) => isFilled(values[name] ?? '')),
-      ),
+    group.map(({ values }) => values),
+    problem !== null,
   );
   if (closed) {
     return itemFrom(sheet, {
@@ -426,10 +430,9 @@ function itemFromRows(sheet, group) {
 }
 
 export function fromCsv(sheet, text) {
-  const { field, columns: more = [] } = sheet.closed ?? {};
   const columns = [
     ...csvColumns(sheet),
-    ...(field ? [field.name, ...more] : []).map((label) => ({ label })),
+    ...closedNames(sheet).map((label) => ({ label })),
   ];
   const required = [sheet.column];
   const table = readTable(text, {
@@ -514,10 +517,7 @@ function itemFromLines(sheet, heading, lines) {
   const names = [
     ...Object.entries(sheet.fields).map(([part, { name }]) => [name, part]),
     ...workedFields(sheet).map(([name]) => [name, null]),
-    ...(sheet.closed
-      ? [sheet.closed.field.name, ...sheet.closed.columns]
-      : []
-    ).map((name) => [name, null]),
+    ...closedNames(sheet).map((name) => [name, null]),
   ];
   const said = {}; // By the name of the field.
   const partOf = new Map(names.map(([name, part]) => [lower(name), part]));
@@ -596,17 +596,11 @@ function itemFromLines(sheet, heading, lines) {
   // Any other heading, with text under it or not.
   if (!isPart)
     return { title: toPlainText(heading), problem: '', isOther: true };
-  const { field: kind, columns: more = [] } = sheet.closed ?? {};
   return itemFrom(sheet, {
     title: toPlainText(heading),
     fields,
     rows,
-    problem:
-      closedProblem(
-        sheet,
-        said[kind?.name],
-        more.some((name) => isFilled(said[name] ?? '')),
-      ) ?? problem,
+    problem: closedProblem(sheet, [said], false) ?? problem,
   });
 }
 
@@ -621,9 +615,8 @@ function tableNamed(sheet, line) {
 }
 
 const isClosedHeading = ({ closed }, line) =>
-  Boolean(closed) &&
-  /^\s*#{3,}\s/.test(line) &&
-  closed.headings.includes(lower(toPlainText(line.replace(/^\s*#+\s+/, ''))));
+  /^\s*###/.test(line) &&
+  closed?.headings.includes(lower(toPlainText(line.replace(/^[\s#]+/, ''))));
 
 // The table that is a code block in Markdown, if there is one: [name, table].
 const codeTable = (sheet) => tablesOf(sheet).find(([, { code }]) => code);

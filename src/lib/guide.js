@@ -21,8 +21,13 @@ export function readInline(line) {
   return parts;
 }
 
+const LISTS = [
+  ['list', /^- /m],
+  ['steps', /^\d+\. /m],
+];
+
 // Returns the blocks in order: { type: 'title' | 'heading' | 'text', text } or
-// { type: 'list', items }.
+// { type: 'list' | 'steps', items }, where steps have numbers.
 export function readGuide(file) {
   const blocks = file
     .replace(/\r\n?/g, '\n')
@@ -34,12 +39,13 @@ export function readGuide(file) {
     if (heading) {
       return { type: marks === '#' ? 'title' : 'heading', text: heading };
     }
-    if (block.startsWith('- ')) {
+    for (const [type, mark] of LISTS) {
+      if (block.search(mark) !== 0) continue;
       const items = block
-        .slice(2)
-        .split(/\n- /)
-        .map((item) => item.replace(/\s*\n\s*/g, ' '));
-      return { type: 'list', items };
+        .split(mark)
+        .slice(1)
+        .map((item) => item.trim().replace(/\s*\n\s*/g, ' '));
+      return { type, items };
     }
     return { type: 'text', text: block.replace(/\s*\n\s*/g, ' ') };
   });

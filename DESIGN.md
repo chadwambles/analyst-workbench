@@ -571,7 +571,7 @@ The live site has "From SQL" only, and nothing there tells of the other directio
 |---|---|
 | Empty state | "I have SQL", filled, and "I have a question", plain. Then the samples, import and restore, as in every tool |
 | Sidebar | "New", named "New translation", is a `Menu` with two choices: "I have SQL", with "Read what it does in plain words" under it, and "I have a question", with "Get the SQL" |
-| After either | The page of that direction, with the title ready to type over. The list shows no direction, because the status says it |
+| After either | The page of that direction, with the title ready to type over. On a phone the focus is on the page, so the keyboard stays away. The list shows no direction, because the status says it |
 
 ### The two sides
 
