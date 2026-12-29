@@ -355,6 +355,7 @@ test('new checks take the kind that is missing and are ready to type in', async 
 test('a check can be written by keyboard alone', async ({ page }) => {
   await addButton(page).focus();
   await page.keyboard.press('Enter');
+  await expect(cell(page, 'Given', 1)).toBeFocused();
   for (const text of ['one', 'two', 'three']) {
     await page.keyboard.type(text);
     await page.keyboard.press('Enter');
