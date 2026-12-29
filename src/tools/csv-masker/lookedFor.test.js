@@ -706,6 +706,7 @@ describe('a hidden value', () => {
           'vlgarcia',
           'vlopez',
         ],
+        lasts: ['7014'],
         longest: 35,
       },
     ],
@@ -856,14 +857,7 @@ describe('a hidden value', () => {
       'id',
       '<x>: bPatel and zZork/TBD',
       {
-        keys: [
-          'bpatelandzzorktbd=id',
-          'tbdzzork=name',
-          'xbpatelandzzorktbd=id',
-          'zzorktbd=name',
-        ],
-        words: ['tbd', 'zzork'],
-        usernames: ['tbdz', 'tzzork', 'ztbd', 'zzorkt'],
+        keys: ['bpatelandzzorktbd=id', 'xbpatelandzzorktbd=id', 'zzorktbd=id'],
         longest: 18,
       },
     ],
@@ -1039,17 +1033,19 @@ describe('a hidden value', () => {
       {
         keys: [
           '21255501432125550187=phone',
+          '2125550143=phone',
+          '2125550187=phone',
           '2125550187visa7014=phone',
           'jwu21255501432125550187visa7014=phone',
           'jwu2125550143=phone',
           'jwu=name',
           'wuj=name',
         ],
-        ends: ['125550187=phone'],
-        tails: ['25550187', '5550187'],
+        ends: ['125550143=phone', '125550187=phone'],
+        tails: ['25550143', '25550187', '5550143', '5550187'],
         words: ['wu'],
         shortNames: ['jwu', 'wuj'],
-        lasts: ['0143', '0187'],
+        lasts: ['0143', '0187', '7014'],
         longest: 31,
       },
     ],
@@ -1130,6 +1126,7 @@ describe('a hidden value', () => {
           '21255501432125550187=phone',
           '21255501432125550187jwu=phone',
           '2125550143=phone',
+          '2125550187=phone',
         ],
         ends: ['125550143=phone', '125550187=phone'],
         tails: ['25550143', '25550187', '5550143', '5550187'],
@@ -1370,7 +1367,12 @@ describe('the names in a cell', () => {
     ],
     [
       'Garcia Lopez, Maria: 4111 1111 1111 1111; OKONKWO^^MARY',
-      [[['garcia'], ['lopez']], [['maria']], [['okonkwo', 'mary']]],
+      [
+        [['garcia'], ['lopez']],
+        [['maria']],
+        [['maria'], ['garcia'], ['lopez']],
+        [['okonkwo', 'mary']],
+      ],
     ],
   ])('%s', (text, expected) => {
     expect(namesIn(text)).toEqual(expected);

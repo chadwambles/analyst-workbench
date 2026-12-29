@@ -12,6 +12,7 @@ import {
   ENDS,
   looksLikeNames,
   namesIn,
+  NOBODY,
   TITLES,
 } from './names.js';
 import { plain, spaced, withoutPoint, wordsIn } from './plain.js';
@@ -153,7 +154,12 @@ const phonesAmongIds = (text) =>
 // "4539 1104 3090 9134 12/27" under "Card number", also without the right check digit.
 const CARD_NUMBER =
   /(?<!\d)(?:(?:\d{4}[ -]?){3}\d{4}|\d{4}[ -]?\d{6}[ -]?\d{5})(?!\d)/g;
-const phonesIn = (text) => (text.match(PHONES) ?? []).flatMap(runsOf);
+// "212-555-0143/212-555-0187".
+const BETWEEN_PHONES = /(?<=\d{4})\s?\/\s?(?=[(+\d])/;
+// Each once, because a long cell can have the same number thousands of times.
+const phonesIn = (text) => [
+  ...new Set((text.match(PHONES) ?? []).flatMap(runsOf)),
+];
 const numbersIn = (text, found) => [
   ...phonesIn(text).filter(
     (one) =>
@@ -175,12 +181,6 @@ const nameIn = (email) => {
     ? [parts.join(' ')]
     : [];
 };
-// These stand in for a person, and are in other columns as well.
-const NOBODY = new Set(
-  'unassigned tbd other others internal external admin administrator system guest vacant unknown various anonymous everyone nobody pending'.split(
-    ' ',
-  ),
-);
 const HOST = /https?:\/\/[^\s/?#]+/gi;
 const LINK = /https?:\/\/[^\s;|,<>"]+/gi;
 const SQUARE = /\[[^\]]*\]/g;
@@ -211,7 +211,7 @@ function piecesOf(text, found) {
           return parts.every((part) => partsOf(part).length > 1) ? parts : [];
         })
       : [];
-  return [
+  const all = [
     text,
     ...links,
     // "jwhitcombe" of https://example.com/in/jwhitcombe.
@@ -225,8 +225,10 @@ function piecesOf(text, found) {
     ...partedIn(without, found),
     ...partedIn(text, found),
     ...(text.match(NUMBERS[found] ?? /$^/) ?? []),
+    ...text.split(BETWEEN_PHONES).flatMap((one) => numbersIn(one, found)),
     ...numbersIn(text, found),
   ];
+  return [...new Set(all)];
 }
 // "John Q. Smith" is also "John Smith".
 const withoutInitials = (parts) => {
@@ -247,18 +249,37 @@ const CARD_END =
 // "**** 7014", "XXXX-7014", or only "7014" under "Card last 4".
 const CUT =
   /(?:(?<![*x\u2022#])[*x\u2022#]{2,}|(?<!\.)\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
+// The same with more behind it: "****7014 declined" and "Visa 7014 Mary Okonkwo".
+const CUTS =
+  /(?<![*x\u2022#\p{L}])[*x\u2022#]{2,}[\s.-]*(\d{4})(?![\p{L}\d])/giu;
+const CARD_ENDS =
+  /(?<!\p{L})(?:card|visa|mastercard|maestro|discover|amex|debit|credit)[\s#:.*-]{0,9}(\d{4})(?![\s.-]*\d|\p{L})/giu;
 const ONLY_LAST = /(?<!\p{L})(?:last|ending|end|cards?|ssn)(?!\p{L})/iu;
-const EXPIRY = /\s(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i;
+const EXPIRY = /[\s,]{1,3}(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i;
 // "7014" and "8822" of "Visa 7014 exp 12/27; MC ****8822", and the rest of the text.
 function cutEnds(text, typed) {
   const cut = [];
   const rest = [];
   for (const one of typed ? [text] : text.split(/[;|,\n&]|\s\/\s/)) {
-    const small = plain(one).trim().replace(EXPIRY, '');
+    const before = cut.length;
+    const small = [CUTS, ...(typed ? [] : [CARD_ENDS])].reduce(
+      (left, pattern) =>
+        left.replace(pattern, (_, end) => {
+          cut.push(end);
+          return ' ';
+        }),
+      plain(one).trim().replace(EXPIRY, ''),
+    );
     const end = (small.match(CUT) ?? small.match(CARD_END))?.[1];
     if (end) cut.push(end);
     // "4823917: ****7014".
-    rest.push(end ? small.replace(CUT, '').replace(CARD_END, '') : one);
+    rest.push(
+      end
+        ? small.replace(CUT, '').replace(CARD_END, '')
+        : before < cut.length
+          ? small
+          : one,
+    );
   }
   return { cut, rest: rest.join(' ; ') };
 }
@@ -271,7 +292,7 @@ const lastOf = (number) =>
     .match(/\d{5,}$/)?.[0]
     .slice(-LAST) ?? [];
 const CARD_AND_EXPIRY = new RegExp(
-  `${CARD_NUMBER.source}(?:\\s(?:exp\\.?\\s*)?\\d{1,2}/\\d{2,4}(?!\\d))?`,
+  `${CARD_NUMBER.source}(?:[\\s,]{1,3}(?:exp\\.?\\s*)?\\d{1,2}/\\d{2,4}(?!\\d))?`,
   'gi',
 );
 // 04261967 and 26041967.
@@ -287,7 +308,7 @@ function moreEnds(cell, ids) {
   const others = text.replace(CARD_AND_EXPIRY, ' ; ');
   // "212-555-0143/212-555-0187".
   const phones = others
-    .split(/(?<=\d{4})\s?\/\s?(?=[(+\d])/)
+    .split(BETWEEN_PHONES)
     .flatMap(phonesIn)
     .filter((one) => hasPhone(one) || SOCIAL.test(one));
   return [
@@ -298,12 +319,14 @@ function moreEnds(cell, ids) {
     ),
   ].flatMap(lastOf);
 }
-const endsIn = (cell, found, name, typed) => {
+const endsIn = (cell, found, name, typed, isRest) => {
   // "4539 1104 3090 9134 12/27" ends in 9134.
   const text = cell.replace(CARD_AND_EXPIRY, withoutExpiry);
   const small = plain(text).trim();
-  const { cut, rest } = cutEnds(text, typed);
-  if (cut.length > 0) return [...cut, ...endsIn(rest, found, name, typed)];
+  const { cut, rest } = isRest ? { cut: [] } : cutEnds(text, typed);
+  if (cut.length > 0) {
+    return [...cut, ...endsIn(rest, found, name, typed, true)];
+  }
   if (/^\d{4}$/.test(small) && ONLY_LAST.test(spaced(name))) {
     return [small];
   }
@@ -593,14 +616,20 @@ const asUsual = (text) =>
       );
 // "OKONKWO^MARY 4823917", and "4823917^OKONKWO^MARY". What is behind a number in one
 // of its parts is no name.
+// "4823917^^^HOSP^PI" is an ID with where it is from, and "4823917^^OKONKWO^MARY" has
+// a name.
+const ID_OF_SYSTEM = /(?<![^~])(\d+)\^{3}[^~]*/g;
 const namesOfSystem = (text) =>
-  text.split('~').flatMap((one) => {
-    const [last, ...rest] = one
-      .split('^')
-      .map((part) => part.replace(/\d.*$/s, '').trim())
-      .filter((part) => /\p{L}/u.test(part) && !NO_NAME.test(part));
-    return rest.length > 0 ? [`${last}, ${rest.join(' ')}`] : [];
-  });
+  text
+    .replace(ID_OF_SYSTEM, '')
+    .split('~')
+    .flatMap((one) => {
+      const [last, ...rest] = one
+        .split('^')
+        .map((part) => part.replace(/\d.*$/s, '').trim())
+        .filter((part) => /\p{L}/u.test(part) && !NO_NAME.test(part));
+      return rest.length > 0 ? [`${last}, ${rest.join(' ')}`] : [];
+    });
 // "jwhitcombe;bpatel" and "jwhitcombe / 4823917" under "Usernames".
 const isWord = (one) => NO_NAMES.has(plain(one)) || EVERYDAY.has(plain(one));
 function listIn(text) {
@@ -754,12 +783,14 @@ export function addValue(hidden, cell, column) {
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
   // "born 26 Apr 1967 Okonkwo, Mary" under "Owner".
   if (isPeople && text.length <= MOST_LETTERS && /\d/.test(text)) {
-    addBeside(text, found, hidden);
+    addBeside(text.replace(ID_OF_SYSTEM, '$1 '), found, hidden);
   }
   // In a column of names, a web address can be somebody's page.
   const others =
     found === 'email' && /\d/.test(text) ? withoutBirth(text) : text;
-  const own = isPeople ? text : others.replace(HOST, ' ');
+  const own = isPeople
+    ? text.replace(ID_OF_SYSTEM, '$1 ')
+    : others.replace(HOST, ' ');
   for (const units of spellings(own).flatMap(namesIn)) {
     if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {

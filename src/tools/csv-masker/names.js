@@ -98,7 +98,9 @@ export function namesIn(text) {
   const [, last, first] =
     outside.trim().match(/^([^\s/]+)\s?\/\s?([^\s/]+)$/) ?? [];
   const both = last ? [...unitsIn(first), ...unitsIn(last)] : [];
-  if (both.length > 0) names.push(both);
+  if (both.length > 0 && !both.some((unit) => NOBODY.has(unit.join('')))) {
+    names.push(both);
+  }
   for (const [at, one] of all.entries()) {
     // "Ann and Raj Patel" are two people with one last name.
     const alone = unitsIn(one);
@@ -106,7 +108,10 @@ export function namesIn(text) {
     if (alone.length === 1 && isLong(alone[0]) && next.length > 1) {
       names.push([alone[0], next.at(-1)]);
     }
-    const pieces = one.split(/:|\s[-\u2013\u2014]\s|\s{3,}/);
+    // "Garcia Lopez, Maria: 212-555-0143" has one piece with a name.
+    const pieces = one
+      .split(/:|\s[-\u2013\u2014]\s|\s{3,}/)
+      .filter((piece) => /\p{L}/u.test(piece));
     for (const piece of pieces) {
       const parts = piece
         .split(',')
@@ -141,6 +146,12 @@ export function namesIn(text) {
 }
 
 const TITLED = /(?<!\p{L})(?:mr|mrs|ms|miss|mx|dr|prof)(?!\p{L})/iu;
+// These stand in for a person, and are in other columns as well.
+export const NOBODY = new Set(
+  'unassigned tbd other others internal external admin administrator system guest vacant unknown various anonymous everyone nobody pending'.split(
+    ' ',
+  ),
+);
 // Two to four words with only letters, in a column that may have names. Also "J
 // Thornbury" and "Mr Thornbury". text: where the units are from.
 export const looksLikeNames = (units, text) =>
