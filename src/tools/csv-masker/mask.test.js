@@ -1,4 +1,4 @@
-/* global process */
+import process from 'node:process';
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { sheet } from './logic.js';

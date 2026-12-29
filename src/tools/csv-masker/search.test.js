@@ -1,4 +1,4 @@
-/* global process */
+import process from 'node:process';
 import { expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { hiddenIn, showsOne } from './search.js';
