@@ -337,3 +337,22 @@ test('the headings are tall enough, without numbers', async ({ page }) => {
     new Set(NAMES),
   );
 });
+
+test('Enter on a tool opens it, also right after a press on its heading', async ({
+  page,
+}) => {
+  await page.goto('/tools/risk-log/sample');
+  await showList(page);
+  // The mouse doesn't scroll to it on a phone.
+  await heading(page, 'SQL').scrollIntoViewIfNeeded();
+  const { place } = await pressHeading(page, 'SQL');
+  await isOpen(page, 'SQL', true);
+  // Safari says that Enter was pressed in the middle of the tool, and that can be where
+  // the pointer is. The other browsers don't, so the test says it for them.
+  await link(page, 'Query checker').dispatchEvent('click', {
+    detail: 0,
+    clientX: place[0],
+    clientY: place[1],
+  });
+  await expect(page).toHaveURL('/tools/query-checker');
+});
