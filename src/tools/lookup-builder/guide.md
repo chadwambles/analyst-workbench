@@ -31,7 +31,7 @@ The tool can't see it either, because pasted cells don't say. So it asks. Put =I
 You get up to three. For most tables they give the same. When one gives something else in a row, the page says so.
 
 - **XLOOKUP** is the newest, and the easiest to read. It needs Excel 2021 or newer, Microsoft 365, or Google Sheets.
-- **INDEX with MATCH** works in every version of Excel and in Google Sheets. If other people open your file, take this one.
+- **INDEX with MATCH** works in Google Sheets and in every version of Excel. With a text for "nothing found" it needs Excel 2013 or newer. If other people open your file, take this one.
 - **VLOOKUP** is the one everybody knows. It can't look to the left, so sometimes it isn't there.
 
 ## Steps are something else

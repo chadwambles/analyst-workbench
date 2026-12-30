@@ -52,9 +52,17 @@ const ASK = {
   order: () =>
     'Which comes first in a date such as 3/4/2027, the day or the month?',
 };
+// Rows under the last row of the range are not in the formula either.
+function withinRange(item, pasted) {
+  if (!pasted.second || !isFilled(item.lastRow ?? '')) return pasted;
+  const most = endOf(item) - startOf(item.secondCell).row + 1;
+  const { second } = pasted;
+  return { ...pasted, second: { ...second, rows: second.rows.slice(0, most) } };
+}
+
 // What to ask about the columns to match, also what is answered already.
-export function questions(item, tables) {
-  const columns = columnsToMatch(item, tables);
+export function questions(item, pasted) {
+  const columns = columnsToMatch(item, withinRange(item, pasted));
   return ['first', 'second'].flatMap((table) =>
     (columns[table]?.asks ?? []).map((kind) => ({
       table,
@@ -116,17 +124,7 @@ function patternOf(text) {
 // [{ value, back }], where back null is #VALUE!.
 export function workOut(item, pasted) {
   const brought = columnsOf(item, 'second').filter(isBrought);
-  // Rows under the last row of the range are not in the formula either.
-  const inRange = isFilled(item.lastRow ?? '')
-    ? endOf(item) - startOf(item.secondCell).row + 1
-    : undefined;
-  const tables = {
-    ...pasted,
-    second: pasted.second && {
-      ...pasted.second,
-      rows: pasted.second.rows.slice(0, inRange),
-    },
-  };
+  const tables = withinRange(item, pasted);
   const { first, second, unclear } = columnsToMatch(item, tables);
   if (!first || !second || brought.length === 0) return null;
   if (first.isOpen || second.isOpen) return null;
@@ -178,6 +176,7 @@ export function workOut(item, pasted) {
     if (isError(value))
       return {
         ...about,
+        key: `error ${value.trim().toUpperCase()}`,
         state: 'none',
         times: 0,
         back: places.map(() => value.trim()),
@@ -263,6 +262,8 @@ export function workOut(item, pasted) {
     type === steps[0].type &&
     number < steps[0].key;
   if (isSteps && !isApart) {
+    const wrongOnes = missing.filter(({ value }) => isError(value));
+    if (wrongOnes.length > 0) findings.push(say.noMatch(valuesOf(wrongOnes)));
     const below = missing.filter(isBelow);
     if (below.length > 0)
       findings.push(say.belowFirst(valuesOf(below), isFilled(item.none)));
@@ -281,8 +282,8 @@ export function workOut(item, pasted) {
   if (goesUp) {
     const seen = new Set();
     for (const { state, value, key, at, back } of rows) {
-      if (state !== 'found' || seen.has(key)) continue;
-      seen.add(key);
+      if (state !== 'found' || seen.has(`${key} ${value}`)) continue;
+      seen.add(`${key} ${value}`);
       const gives = backFrom(byKey.get(sameKey(inList[at[0]])).at(-1));
       if (JSON.stringify(gives) !== JSON.stringify(back))
         others.push({ value, back: gives });
@@ -292,8 +293,8 @@ export function workOut(item, pasted) {
   if (isFilled(item.none)) {
     const seen = new Set();
     for (const { value, state, key, back } of rows) {
-      if (!back.some((one) => one === '#N/A') || seen.has(key + value))
-        continue;
+      const isHidden = back.includes('#N/A') && item.none.trim() !== '#N/A';
+      if (!isHidden || seen.has(key + value)) continue;
       seen.add(key + value);
       if (state !== 'nothing')
         others.push({

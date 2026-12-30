@@ -84,8 +84,8 @@ const tool = toolFor(sheet, {
     ],
     lines: [
       'Nothing in it,Excel,Exact,A2,,,,,,A2,,,,,,,,,,,,,,Paste the first table,1',
-      `"Price, all",Excel,Exact,A2,Code,A,,,Prices,A2,ID,A,,,'10,Price,B,"not ""there""",,'=Fine,,,,,2`,
-      `"Price, all",Excel,Exact,A2,Code,A,,,Prices,A2,ID,A,,,'10,Name,C,"not ""there""",,'=Fine,,,,,2`,
+      `"Price, all",Excel,Exact,A2,Code,A,,,Prices,A2,ID,A,,,'10,Price,B,"not ""there""",,'=Fine,,,,Look at what was found,2`,
+      `"Price, all",Excel,Exact,A2,Code,A,,,Prices,A2,ID,A,,,'10,Name,C,"not ""there""",,'=Fine,,,,Look at what was found,2`,
     ],
   },
   skill: 'build-lookup',
@@ -614,7 +614,9 @@ test('no formula shows while a cell is not a cell, and the last row can be highe
   await field(page, 'Last row of the list').fill('3');
   await field(page, 'Last row of the list').press('Tab');
   await expect(
-    page.getByText('The list starts at row 5, so this has to be 5 or more.'),
+    page
+      .getByText('The list starts at row 5, so this has to be 5 or more.')
+      .first(),
   ).toBeVisible();
 });
 

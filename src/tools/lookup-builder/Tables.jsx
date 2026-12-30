@@ -7,7 +7,7 @@ import { unfoldAround } from '../../lib/goToField.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { columnsOf, pastedEnd } from './formulas.js';
 import {
-  cellProblem,
+  firstCellProblem,
   rowProblem,
   secondCellProblem,
   sheet,
@@ -221,7 +221,7 @@ export default function Tables({ item, set, tables, read, take, startsOpen }) {
           <div className={styles.two}>
             {text('firstCell', cell, firstCell, {
               name: `${cell}, in the first table`,
-              problem: cellProblem(item.firstCell),
+              problem: firstCellProblem(item),
             })}
           </div>
         </Table>

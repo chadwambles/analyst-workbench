@@ -417,6 +417,8 @@ function placeProblem(item) {
       ['firstCell', !isCell(item.firstCell) && WHERE.first],
       ['secondCell', !isCell(item.secondCell) && WHERE.second],
       ['secondCell', outside(item)],
+      ['firstCell', outside(item, 'first')],
+      ['lastRow', lastRowWrong(item)],
       ['lastRow', !hasPlaces(item) && WHERE.last],
     ].find(([, problem]) => problem) ?? [];
   return part ? { part, words } : null;
@@ -476,7 +478,7 @@ const rules = fromGaps(
     },
     {
       status: STATUS.look,
-      when: (item) => isUnchecked(item) && !isFilled(item.keep),
+      when: isUnchecked,
       ask: "The rows weren't checked since the last change. Paste both tables again, and see what has no match.",
       action: 'Go to the first table',
       goTo: { part: 'first-again' },
@@ -511,10 +513,11 @@ export function counts(item) {
 
 // The formula is only right when both cells are, and when the list has a last row.
 const isRow = (text) => /^[1-9]\d{0,6}$/.test(text.trim());
-export const hasPlaces = ({ firstCell, secondCell, secondRows, lastRow }) =>
-  isCell(firstCell) &&
-  isCell(secondCell) &&
-  (secondRows !== '' || isRow(lastRow));
+export const hasPlaces = (item) =>
+  isCell(item.firstCell) &&
+  isCell(item.secondCell) &&
+  (item.secondRows !== '' || isFilled(item.lastRow)) &&
+  lastRowWrong(item) === null;
 const WHERE = {
   first:
     'In which cell is the first row of the first table, under the headings? Write one cell, such as A2.',
@@ -523,11 +526,13 @@ const WHERE = {
   last: 'In which row does the list in the second table end? The formula needs it.',
 };
 // A list that doesn't fit on a sheet from its first cell on.
-function outside(item) {
-  const { row, column } = startOf(item.secondCell);
-  return column + columnsOf(item, 'second').length > MOST_COLUMNS_OF_SHEET ||
-    row + Math.max(1, Number(item.secondRows)) - 1 > MOST_ROWS_OF_SHEET
-    ? `From ${item.secondCell.trim().toUpperCase()} on, the second table doesn't fit on a sheet.`
+function outside(item, which = 'second') {
+  const cell = item[`${which}Cell`];
+  const rows = which === 'second' ? item.secondRows : item.rows;
+  const { row, column } = startOf(cell);
+  return column + columnsOf(item, which).length > MOST_COLUMNS_OF_SHEET ||
+    row + Math.max(1, Number(rows)) - 1 > MOST_ROWS_OF_SHEET
+    ? `From ${cell.trim().toUpperCase()} on, the ${which} table doesn't fit on a sheet.`
     : null;
 }
 // What is wrong with a cell or a row that was typed, or null.
@@ -545,15 +550,24 @@ export const sheetProblem = (item) =>
   isNoSheet(item) ? NOT_A_SHEET : areOnTop(item) ? ON_TOP : null;
 export const secondCellProblem = (item) =>
   cellProblem(item.secondCell) ?? outside(item);
-export function rowProblem(item) {
-  const { lastRow, secondCell, secondRows } = item;
+export const firstCellProblem = (item) =>
+  cellProblem(item.firstCell) ?? outside(item, 'first');
+// A last row that can't be one, or null.
+function lastRowWrong({ lastRow, secondCell }) {
   if (!isFilled(lastRow)) return null;
   if (!isRow(lastRow)) return 'Write the number of a row, such as 91.';
   if (Number(lastRow) > MOST_ROWS_OF_SHEET)
     return 'A sheet has 1,048,576 rows.';
   const { row } = startOf(secondCell);
-  if (Number(lastRow) < row)
-    return `The list starts at row ${row}, so this has to be ${row} or more.`;
+  return Number(lastRow) < row
+    ? `The list starts at row ${row}, so this has to be ${row} or more.`
+    : null;
+}
+export function rowProblem(item) {
+  const { lastRow, secondRows } = item;
+  if (!isFilled(lastRow)) return null;
+  const wrong = lastRowWrong(item);
+  if (wrong) return wrong;
   const end = pastedEnd(item);
   return secondRows !== '' && Number(lastRow) < end
     ? `The rows you pasted go down to ${end}. Those under row ${Number(lastRow)} don't count now.`
@@ -567,7 +581,10 @@ export function foundWords(item) {
   const words = {
     apart: () =>
       `${item.find} is of another kind in the two tables, so nothing matches.`,
-    kinds: () => 'A column to match has both numbers and text.',
+    kinds: () =>
+      [item.findKind, item.matchKind].includes('date')
+        ? 'A column to match has text between its dates.'
+        : 'A column to match has both numbers and text.',
     order: () => "The steps don't go up.",
     space: (count) =>
       `${many(count, 'value has', 'values have')} a space too many.`,

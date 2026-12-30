@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import {
+  hasPlaces,
   nextStep,
   rowProblem,
   secondCellProblem,
@@ -51,7 +52,8 @@ describe('Ready is only for what was checked', () => {
     const away = withChoice(ready, { find: 'Other' }, {});
     const back = withChoice(away, { find: 'ID' }, {});
     expect(sheet.status(back)).toBe(STATUS.look);
-    expect(sheet.status({ ...back, keep: 'It was fine' })).toBe(STATUS.ready);
+    // A reason was about other rows.
+    expect(sheet.status({ ...back, keep: 'It was fine' })).toBe(STATUS.look);
   });
   test('an imported lookup never had rows, and is', () => {
     const none = { rows: '', secondRows: '', noMatch: '', twice: '' };
@@ -140,4 +142,64 @@ test('dates in both orders: it asks which, and the other one is a text', () => {
   const { rows, findings } = workOut(said, tables);
   expect(rows.map(({ state }) => state)).toEqual(['none', 'found']);
   expect(findings[0].words).toContain('1 of the 2 values');
+});
+
+// What the reviewer found in the repairs.
+describe('after the repairs', () => {
+  test('the questions are about the rows above the last one', () => {
+    const second = table(
+      ['ID', 'Back'],
+      ['3/4/2027', 'a'],
+      ['5/4/2027', 'b'],
+      ['13/4/2027', 'c'],
+    );
+    const first = table(['ID'], ['3/4/2027']);
+    const kinds = { findKind: 'date', matchKind: 'date', findOrder: 'day' };
+    const all = build(first, second, kinds);
+    expect(sheet.status(all)).toBe(STATUS.ready);
+    // Only 13/4 showed that the day comes first.
+    const cut = withFound({ ...all, lastRow: '3' }, { first, second });
+    expect(sheet.status(cut)).toBe(STATUS.kind);
+    expect(nextStep(cut).goTo).toEqual({ part: 'matchOrder' });
+  });
+  test('with steps, an error in the first table is named', () => {
+    const first = table(['ID'], ['100'], ['#N/A'], ['#REF!']);
+    const second = table(['ID', 'Back'], ['0', 'a'], ['50', 'b']);
+    const kinds = { findKind: 'number', matchKind: 'number', mode: 'steps' };
+    const item = build(first, second, kinds);
+    expect(sheet.status(item)).toBe(STATUS.look);
+    const { findings } = workOut(item, { first, second });
+    expect(findings.map(({ values }) => values)).toContainEqual([
+      '#N/A',
+      '#REF!',
+    ]);
+  });
+  test.each(['5', '9999999'])('a last row of %s can not be', (lastRow) => {
+    const none = { rows: '', secondRows: '', noMatch: '', twice: '' };
+    const item = {
+      ...build(FIRST, GOOD, { secondCell: 'C10' }),
+      ...none,
+      other: '',
+      lastRow,
+    };
+    expect(sheet.status(item)).toBe(STATUS.fix);
+    expect(nextStep(item)).toMatchObject({ goTo: { part: 'lastRow' } });
+    expect(hasPlaces(item)).toBe(false);
+  });
+  test('a first table that does not fit on a sheet', () => {
+    const item = build(FIRST, GOOD, { firstCell: 'XFD2' });
+    expect(nextStep(item)).toMatchObject({ goTo: { part: 'firstCell' } });
+  });
+  test('each way to write a step that is there twice is named', () => {
+    const first = table(['ID'], ['5000'], ['5,000']);
+    const second = table(['ID', 'Back'], ['5000', 'a'], ['5000', 'b']);
+    const kinds = { findKind: 'number', matchKind: 'number', mode: 'steps' };
+    const { others } = workOut(build(first, second, kinds), { first, second });
+    expect(others.map(({ value }) => value)).toEqual(['5000', '5,000']);
+  });
+  test('#N/A as the text for nothing found makes no difference', () => {
+    const first = table(['ID'], ['q']);
+    const item = build(first, GOOD, { none: '#N/A' });
+    expect(workOut(item, { first, second: GOOD }).others).toEqual([]);
+  });
 });
