@@ -5,8 +5,14 @@ import { fits, known, likelyMeant } from '../../lib/formula/functions.js';
 import { inside, readFormula } from '../../lib/formula/read.js';
 import { WORDS } from '../../lib/formula/words.js';
 import { cutText } from '../../lib/cutText.js';
+import {
+  bare,
+  insideOut,
+  numberSame,
+  remember,
+  typedValue,
+} from '../../lib/formula/tree.js';
 import { knownPlaces } from './traps.js';
-import { bare, insideOut, numberSame, remember, typedValue } from './tree.js';
 
 const LONGEST = 60;
 const DOESNT_KNOW =

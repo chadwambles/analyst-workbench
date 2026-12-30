@@ -151,6 +151,8 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #N/A | The value has a sign with a meaning | VLOOKUP, HLOOKUP or MATCH | Does the value have ~, ? or * in it? | Put ~ in front of that sign |
 | #N/A | The ranges don't have the same size | A calculation with two ranges | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
 | #N/A | FILTER found nothing | FILTER, for Google Sheets | Is there a row that fits all conditions? | Change the condition |
+| #N/A | The LAMBDA isn't used | LAMBDA without its values behind it, for Google Sheets | Does the LAMBDA have its values behind it, as in =LAMBDA(x,x+1)(5)? | Put the values behind it |
+| #N/A | No number is there twice | MODE | Is there a number that is in the range more than once? | Correct the range, or use another function |
 | #REF! | A cell, row, column or sheet was deleted | The formula has #REF! in it | Which cell was there? An older copy of the file shows it | Type the right cell in place of #REF! |
 | #REF! | The number of the column or row is larger than the range | VLOOKUP, HLOOKUP or INDEX with a typed number. In Google Sheets, HLOOKUP gives #VALUE! for this | Count the columns of the range, or the rows for HLOOKUP and the first number of INDEX. The tool counts them when it can: "The range has 2 columns, and the formula asks for column 3." | Make the range wider, or the number smaller |
 | #REF! | It was copied past the edge of the sheet | The formula has #REF! in it | Was the formula copied up or to the left? | Copy it from a cell further away, or put $ in it |
@@ -163,7 +165,7 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #VALUE! | The text to find isn't there | FIND or SEARCH | Is the text in the cell, with the same capital letters for FIND? | Use SEARCH, or check first with ISNUMBER |
 | #VALUE! | The ranges don't have the same size | SUMIFS, COUNTIFS, AVERAGEIFS, SUMPRODUCT, FILTER or XLOOKUP, for Excel. For Google Sheets the tool says that the error can be another one | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
 | #VALUE! | A cell only looks empty | A calculation with a cell | Does =LEN(A2) give more than 0? Then there is a space in it. Or is there a formula in it that gives ""? That is a text too | Empty the cell with Delete, or let the formula give 0 |
-| #VALUE! | The number of the column is below 1, or the value is too long | VLOOKUP or MATCH | Is the column number 0 or negative? Does =LEN(A2) give more than 255? | Correct the number, or look for a shorter part |
+| #VALUE! | The number of the column is below 1, or the value is too long | VLOOKUP, HLOOKUP or MATCH | Is the column number 0 or negative? Does =LEN(A2) give more than 255? | Correct the number, or look for a shorter part |
 | #VALUE! | The other file is closed | SUMIF, SUMIFS, COUNTIF or COUNTIFS with another file, for Excel | Does it work when that file is open? | Open it, or use SUMPRODUCT |
 | #VALUE! | It needs to be entered as an array | A range in a calculation, for Excel 2019 or older | Does it work when you press Ctrl+Shift+Enter? | Enter it that way |
 | #NAME? | A function is misspelled, or isn't in this program | A function that the tool doesn't know | Is MYTAX the right name? "Did you mean" shows when a known name is close | Correct the name |
@@ -179,8 +181,8 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #NUM! | The first date is after the last one | DATEDIF | Which date is later? | Put the earlier date first |
 | #NUM! | The root or the power isn't possible | SQRT, POWER, LN, LOG or `^` | Is the number below zero? For LN and LOG, 0 isn't possible either | Check why it is negative |
 | #NUM! | It asks for more than there is | LARGE or SMALL | How many numbers are in the range? | Ask for a place that exists |
-| #NUM! | The part of a percentile isn't between 0 and 1 | PERCENTILE | Does it say 90? | Write 0.9 or 90% |
-| #NUM! | It can't find an answer | IRR, XIRR or RATE | Is there at least one amount in and one out? | Correct the amounts, or give it a first guess |
+| #NUM! | The part of a percentile isn't between 0 and 1 | PERCENTILE, PERCENTILE.INC or PERCENTILE.EXC | Does it say 90? | Write 0.9 or 90% |
+| #NUM! | It can't find an answer | IRR, XIRR or RATE | Is there at least one amount in and one out? For XIRR, are there as many dates as amounts, and is none before the first one? | Correct the amounts, or give it a first guess |
 | #NUM! | The number is too large, or the date isn't possible | Always | Calculate the inner parts one at a time. Which one is very large, or has a year below 0 or over 9999? | Correct that part. A year such as 1850 gives no error in Excel: it becomes 3750 |
 | #NULL! | There is a space in place of a comma or a colon | A space between two ranges | Look at the space between A1:A9 and C1:C9. Was a comma meant? | Type the comma, or the colon |
 | #SPILL! | Something is in the way | Always | Select the cell. The dashed line shows where the answers go. Is a cell in it filled? | Empty those cells |
@@ -189,9 +191,10 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #SPILL! | It doesn't fit on the sheet, or its size keeps changing | A function that gives a list | Is the formula near the last row or column? Does it have RANDARRAY or RANDBETWEEN inside SEQUENCE? | Move it up or to the left, or fix the size |
 | #SPILL! | It uses a whole column | A range such as A:A where one cell is asked | Did you mean only the cell on the same row? | Write A2, or @A:A |
 | #CALC! | FILTER found nothing | FILTER without its third part | Is there a row that fits the condition? | Change the condition, or say what should show in the third part |
-| #CALC! | A list inside a list, or a LAMBDA that isn't used | LAMBDA, or a function that gives a list inside another one | Does each part give one value? Does the LAMBDA have its values behind it, as in =LAMBDA(x,x+1)(5)? | Work it out in two cells |
+| #CALC! | A list inside a list, or a LAMBDA that isn't used | LAMBDA without its values behind it, or a function that gives a list inside BYROW, BYCOL, MAP or MAKEARRAY | Does each part give one value? Does the LAMBDA have its values behind it, as in =LAMBDA(x,x+1)(5)? | Work it out in two cells |
 | #ERROR! | Something isn't closed, or a sign is missing | Always | The tool names the place when it finds it | Correct it there |
 | #ERROR! | The sign between the parts is the wrong one | Always | Does another formula in this file use ; or ,? | Use the same one. In Google Sheets it follows the country in File, then Settings |
+| #ERROR! | There is a space in place of a comma or a colon | A space between two ranges | Look at the space between A1:A9 and C1:C9. Was a comma meant? | Type the comma, or the colon |
 | ##### | The column is too narrow | Always | Make the column wider: double-click the line on the right of its letter | That was it |
 | ##### | A date or time is negative | Always | Set the cell to Number. Is it below zero? | Put the earlier date first |
 | Circular | The formula uses its own cell | Always | In which cell is the formula? Is that cell in one of its ranges? The tool checks it when you fill in "In cell" | Take the cell out of the range |

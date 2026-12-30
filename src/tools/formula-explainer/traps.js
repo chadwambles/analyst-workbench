@@ -3,7 +3,13 @@
 import { cutText } from '../../lib/cutText.js';
 import { fits, isIn, known, likelyMeant } from '../../lib/formula/functions.js';
 import { inside, readFormula } from '../../lib/formula/read.js';
-import { bare, insideOut, numberSame, remember, typedValue } from './tree.js';
+import {
+  bare,
+  insideOut,
+  numberSame,
+  remember,
+  typedValue,
+} from '../../lib/formula/tree.js';
 
 export const TRAPS = [
   {

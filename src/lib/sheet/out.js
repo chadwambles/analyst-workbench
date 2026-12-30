@@ -54,11 +54,13 @@ const isPlainNumber = (text) =>
 
 // { key, label, isReference } for toCsv. A name that two tables share is one column.
 export function csvColumns(sheet) {
+  const fields = Object.values(sheet.fields);
   const shapes = [
     { name: sheet.column },
-    ...Object.values(sheet.fields),
+    ...fields.filter(({ isLast }) => !isLast),
     ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
     ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
+    ...fields.filter(({ isLast }) => isLast),
     // The words of a dropdown are the tool's own.
   ].map((shape) => (shape.choices ? { ...shape, isOurs: true } : shape));
   const worked = [

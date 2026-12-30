@@ -1,6 +1,6 @@
 // What the explanation and the traps both need of a formula that is read. Nothing here
 // calls itself: a sum of thousands of parts is thousands deep.
-import { inside, plain } from '../../lib/formula/read.js';
+import { inside, plain } from './read.js';
 
 // Every node, what is worked out first comes first, and from left to right.
 export function insideOut(tree) {

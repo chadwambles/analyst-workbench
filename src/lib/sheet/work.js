@@ -43,6 +43,7 @@
 //                             goesToo: the row goes when that other row is deleted
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
+// isLast: a field whose place in the CSV is behind the tables.
 // isNeeded: a row can't be imported without it.
 // isNew: a part that came later. Work saved before it opens with it empty. A field or a
 // table can be new too.

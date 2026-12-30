@@ -737,7 +737,7 @@ Choose the error, paste the formula, and get what to check first. It finds the c
 
 | # | Step | Done when |
 |---|---|---|
-| 71.1 | The causes for each error, tests first, by `spec-tester`, with the shared reader | Each cause has a formula that shows it and one that doesn't |
+| 71.1 ✅ | The causes for each error, tests first, by `spec-tester`, with the shared reader | Each cause has a formula that shows it and one that doesn't |
 | 71.2 | Checking, the cause and what fixed it | IFERROR and IFNA are nowhere on the page before the cause is known, unless they are in the formula |
 | 71.3 | The screen, on the shared engine, after `ui-designer` designed it: the error, the formula and the causes to tick off. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 71.4 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
