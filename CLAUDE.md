@@ -57,6 +57,7 @@ src/
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
     sql/                                          Reading SQL: its pieces, its statements and its lines. For the query checker and the SQL translator
+    formula/                                      Reading a formula of Excel or Google Sheets, and the functions it knows. For the Spreadsheets tools
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the sidebar
