@@ -86,6 +86,8 @@ export default function File({ item, take, takeNew, say }) {
     const result = await lookInto(file, isWanted);
     if (!result || !isWanted()) return;
     reading.current = null;
+    // Or the same words are not read out for the next file.
+    say('');
     // Somebody can have gone on with something else meanwhile.
     const isHere =
       document.activeElement === document.body ||

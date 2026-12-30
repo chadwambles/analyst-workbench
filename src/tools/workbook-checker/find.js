@@ -1,7 +1,13 @@
 // The 12 things that the tool looks for in a workbook. Rule R10 in
 // specs/workbook-checker.md.
 import { allNodes, readFormula } from '../../lib/formula/read.js';
-import { isWithin, lettersOf, readRange, showSigns } from './cells.js';
+import {
+  isWithin,
+  lettersOf,
+  readPlace,
+  readRange,
+  showSigns,
+} from './cells.js';
 import { moved } from './formulas.js';
 
 export const MOST_OF_A_KIND = 60;
@@ -100,11 +106,13 @@ function fixedNumbers(tree, formula) {
   for (const node of nodes) {
     if (node.type !== 'sign' || !'*/+-'.includes(node.sign)) continue;
     for (const side of [node.left, node.right]) {
-      let own = side;
+      // 1.05 in A2*1.05^3 stands beside the * too.
+      let own = side.sign === '^' ? side.left : side;
       let isPercentage = false;
       while (['group', 'before', 'percent'].includes(own.type)) {
         if (own.type === 'percent') isPercentage = true;
         own = own.of;
+        if (own.sign === '^') own = own.left;
       }
       if (own.type !== 'number') continue;
       if (!isPercentage && ORDINARY.has(own.value)) continue;
@@ -252,6 +260,25 @@ function inPlaceOf(formula, usual) {
   return `${short(formula)}${INSTEAD}${short(usual)}`;
 }
 
+// The cells that a formula names in its own sheet, one by one.
+const ONE_CELL = /(?<![\w.!:$])\$?([A-Z]{1,3})\$?(\d+)(?![\w.!:(])/g;
+const cellsNamed = (formula) =>
+  [
+    ...formula
+      .replace(IN_QUOTES, '""')
+      .replace(/'(?:[^']|'')*'!\S*/g, '')
+      .matchAll(ONE_CELL),
+  ].map(([, letters, row]) => readPlace(letters + row));
+// Shipping under the lines of an invoice: the formula would only have empty cells of its
+// own row, and the ones around it don't.
+function needsNothing(sheet, cell, formula, way) {
+  const line = way === DOWN ? 'row' : 'column';
+  const own = cellsNamed(formula).filter((at) => at?.[line] === cell[line]);
+  return (
+    own.length > 0 && own.every(({ row, column }) => !sheet.at(row, column))
+  );
+}
+
 // 1. Between cells with the same formula, or right after them. There have to be more
 // formulas than typed numbers, or it isn't clear which of them is the exception.
 function* findTyped(finder, way, isDone) {
@@ -273,7 +300,13 @@ function* findTyped(finder, way, isDone) {
     // A column of its own next to formulas that run sideways.
     const isInput = (one) =>
       way === SIDEWAYS &&
-      [-1, 1].some((step) => finder.isTyped(next(sheet, one, across, step)));
+      [-1, 1].some((step) => {
+        const beside = next(sheet, one, across, step);
+        return (
+          finder.isTyped(beside) &&
+          finder.isCopied(next(sheet, beside, way, -1))
+        );
+      });
     if (run.some(isInput)) continue;
     run.forEach((one, index) => {
       const steps = index + 1;
@@ -282,9 +315,27 @@ function* findTyped(finder, way, isDone) {
         way.rows * steps,
         way.columns * steps,
       );
+      if (
+        needsNothing(sheet, one, formula, way) &&
+        !needsNothing(sheet, before, before.formula, way)
+      )
+        return;
       finder.say('typed', one, before.key, formula, String(one.value));
     });
   }
+}
+
+// A subtotal with plus signs, such as =D2+D3+D4: cells of its own column or row, and
+// nothing else.
+function isAdded(cell, way) {
+  if (!/^=[\s$A-Z\d+]+$/.test(cell.formula)) return false;
+  const line = way === DOWN ? 'column' : 'row';
+  const own = cellsNamed(cell.formula);
+  return (
+    own.length > 1 &&
+    own.length === cell.formula.split('+').length &&
+    own.every((at) => at?.[line] === cell[line])
+  );
 }
 
 // 2. With more of the same on both sides than there are of these.
@@ -309,7 +360,7 @@ function* findDiffering(finder, way, isDone) {
       finder.countSame(after, way, 1, least) < least
     )
       continue;
-    if (finder.isTotal(cell)) continue;
+    if (finder.isTotal(cell) || isAdded(cell, way)) continue;
     // Its column has a formula of its own, and isn't a copy of the ones beside it.
     const isOwnColumn = (one) =>
       way === SIDEWAYS &&
@@ -361,7 +412,7 @@ function leftOut(words, numbers, name) {
 }
 // A column with this above it has names for the rows, and no amounts.
 const NAMES_ROWS =
-  /^(#|nr|no|id|row|line|year|month|week|day|number|code|order|key)\b|\b(id|nr|no|number|code|key)\.?$/i;
+  /^#|^(customer|client|invoice|account|employee|staff|store|room|item|product|article|sku|ticket|case)$|^(nr|no|id|row|line|year|month|week|day|number|code|order|key)\b|\b(id|nr|no|number|code|key)\.?$/i;
 function headingOf(finder, column) {
   if (!finder.firstTexts) {
     finder.firstTexts = new Map();
@@ -371,6 +422,41 @@ function headingOf(finder, column) {
   }
   return finder.firstTexts.get(column) ?? '';
 }
+// Profit is =B2-B5: a formula that uses the number and the total apart from each other, so
+// the number isn't one that the total forgot.
+function isUsedWith(finder, number, total) {
+  if (!finder.usedIn) {
+    finder.usedIn = new Map();
+    for (const { hasFormula, formula } of finder.cells) {
+      if (!hasFormula) continue;
+      const own = new Set(
+        cellsNamed(formula).flatMap((at) =>
+          at ? [`${at.row} ${at.column}`] : [],
+        ),
+      );
+      if (own.size < 2) continue;
+      for (const at of own) {
+        if (!finder.usedIn.has(at)) finder.usedIn.set(at, []);
+        finder.usedIn.get(at).push(own);
+      }
+    }
+  }
+  const at = ({ row, column }) => `${row} ${column}`;
+  return (finder.usedIn.get(at(total)) ?? []).some((own) =>
+    own.has(at(number)),
+  );
+}
+// Weeks, days or rooms above their columns: the first of its column, with one more or one
+// less beside it.
+const isCounter = (sheet, cell) =>
+  !cell.hasFormula &&
+  Number.isInteger(cell.value) &&
+  !sheet.at(cell.row - 1, cell.column) &&
+  (NAMES_ROWS.test(sheet.at(cell.row, cell.column - 1)?.text.trim() ?? '') ||
+    [-1, 1].some((step) => {
+      const beside = sheet.at(cell.row, cell.column + step);
+      return beside?.isNumber && beside.value === cell.value + step;
+    }));
 const isHere = ({ type, kind, sheet, file }) =>
   type === 'ref' && ['cell', 'range'].includes(kind) && !sheet && !file;
 function* findShortTotals(finder) {
@@ -410,12 +496,22 @@ function* findShortTotals(finder) {
         const run = [];
         for (
           let at = next(sheet, edge, way, step);
-          at?.isNumber && at !== cell && !finder.isTotal(at) && !isCounted(at);
+          at?.isNumber &&
+          at !== cell &&
+          (!at.isDate || cell.isDate) &&
+          !finder.isTotal(at) &&
+          !isCounted(at) &&
+          !isUsedWith(finder, at, cell);
           at = next(sheet, at, way, step)
         )
           run.push(at);
         // 2027 on top of a column, or in front of a row.
-        if (step === -1 && run.length > 0 && isYear(run.at(-1))) run.pop();
+        if (
+          step === -1 &&
+          run.length > 0 &&
+          (isYear(run.at(-1)) || (isDown && isCounter(sheet, run.at(-1))))
+        )
+          run.pop();
         if (
           step === -1 &&
           !isDown &&
@@ -463,19 +559,24 @@ function* findErrors(finder) {
   }
 }
 
-// 5. 007 is a code. Over 15 digits a real number loses the last ones.
+// 5. 007 is a code. Over 15 digits a real number loses the last ones. "1,250", "$40", "12%"
+// and "(500)" are numbers to Excel too.
+const NUMBER = /^-?[$€£¥]?-?(0|[1-9]\d*|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?%?$/;
 const isNumberText = (cell) =>
   Boolean(cell?.text) &&
   !cell.hasFormula &&
-  /^-?(0|[1-9]\d*)(\.\d+)?$/.test(cell.text.trim()) &&
+  NUMBER.test(cell.text.trim().replace(/^\((.*)\)$/, '$1')) &&
   cell.text.replace(/\D/g, '').length <= 15;
+// 02139, 10235B or AB-1023: then the others in that column are codes as well.
+const CODE = /^(0\d+|\d{4,}[a-z]|[a-z]{1,4}-?\d{2,})$/i;
 function* findTexts(finder) {
   const { sheet, cells } = finder;
   const columns = new Map();
   for (const cell of cells) {
     if (finder.isTurn()) yield;
     let own = columns.get(cell.column);
-    if (!own) columns.set(cell.column, (own = { hasNumber: false, texts: [] }));
+    if (!own) columns.set(cell.column, (own = { texts: [] }));
+    if (CODE.test(cell.text.trim())) own.hasCode = true;
     if (cell.isNumber) own.hasNumber = true;
     else if (isNumberText(cell) && !finder.owners.has(cell)) {
       const isHeading =
@@ -485,8 +586,8 @@ function* findTexts(finder) {
       if (!isHeading) own.texts.push(cell);
     }
   }
-  for (const { hasNumber, texts } of columns.values())
-    if (hasNumber || texts.length >= 3)
+  for (const { hasNumber, hasCode, texts } of columns.values())
+    if (!hasCode && (hasNumber || texts.length >= 3))
       for (const cell of texts)
         finder.say('text', cell, '', '', cell.text.trim());
 }

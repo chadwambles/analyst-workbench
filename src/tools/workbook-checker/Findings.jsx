@@ -6,7 +6,14 @@ import Sign from '../../components/Sign.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import { KINDS, MOST_OF_A_KIND } from './find.js';
 import { countsOf, groupsOf, isAnswered, leftOutOf } from './groups.js';
-import { listForOwner, noteOf, sayWhole, titleOf } from './say.js';
+import {
+  isToFix,
+  listForOwner,
+  noteOf,
+  plural,
+  sayWhole,
+  titleOf,
+} from './say.js';
 import styles from './WorkbookChecker.module.css';
 
 // With fewer, two filters are only two more things to press.
@@ -129,9 +136,12 @@ export default function Findings(props) {
       }
     >
       {versions && <p>{versions}</p>}
-      {all.length > 0 && list === '' && (
+      {/* Always one line, or the list moves up under the pointer at the first answer. */}
+      {all.length > 0 && (
         <p className={styles.small}>
-          Nothing has to be fixed, so there is no list to copy.
+          {list === ''
+            ? 'Nothing has to be fixed, so there is no list to copy.'
+            : `${plural(item.findings.filter(isToFix).length, 'thing')} to fix in the list for the owner.`}
         </p>
       )}
       {!isChecked && (

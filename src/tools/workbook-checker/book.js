@@ -152,6 +152,8 @@ export function nameOfFile(target) {
 
 const inQuotes = (name) => name.replaceAll("'", "''");
 const QUOTED = /("(?:[^"]|"")*")/;
+// Excel saves a name of the workbook itself as [0]!Rate.
+const OWN_NAME = /(?<![\w.\]])\[0\]!/g;
 const FROM_FILE =
   /'\[(\d+)\]((?:[^']|'')*)'!|\[(\d+)\]([^\s!'"()+*/,;=<>&^[\]{}-]*)!/g;
 function shown(formula, links) {
@@ -166,16 +168,20 @@ function shown(formula, links) {
           .replace(/_xlfn\.SINGLE\(([^()]*)\)/g, '@$1')
           .replace(/_xl(?:fn|ws|pm)\./g, '');
       if (own.includes('['))
-        own = own.replace(FROM_FILE, (all, one, quoted, two, plain) => {
-          const file = links[Number(one ?? two) - 1];
-          if (!file) return all;
-          const sheet = quoted ?? plain;
-          // A name of the other file, such as Prices.xlsx!Rate.
-          const words = sheet ? `[${inQuotes(file)}]${sheet}` : inQuotes(file);
-          return quoted !== undefined || /[^\w.[\]]/.test(words)
-            ? `'${words}'!`
-            : `${words}!`;
-        });
+        own = own
+          .replace(OWN_NAME, '')
+          .replace(FROM_FILE, (all, one, quoted, two, plain) => {
+            const file = links[Number(one ?? two) - 1];
+            if (!file) return all;
+            const sheet = quoted ?? plain;
+            // A name of the other file, such as Prices.xlsx!Rate.
+            const words = sheet
+              ? `[${inQuotes(file)}]${sheet}`
+              : inQuotes(file);
+            return quoted !== undefined || /[^\w.[\]]/.test(words)
+              ? `'${words}'!`
+              : `${words}!`;
+          });
       return own;
     })
     .join('');
@@ -226,6 +232,43 @@ async function readOutside(file, ids, links) {
     names.push(name);
   }
   return names;
+}
+
+// For each style of a cell, whether it shows a number as a date or a time.
+const DATE_STYLES = [
+  [14, 22],
+  [27, 36],
+  [45, 47],
+  [50, 58],
+];
+const isDateFormat = (format) =>
+  /[dmyhs]/i.test(
+    format
+      .split(';')[0]
+      .replace(/"[^"]*"|\\.|_.|\*.|\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, ''),
+  ) && !/general/i.test(format);
+async function readDateStyles(file, path) {
+  const styles = [];
+  if (!path || !file.has(path)) return styles;
+  const xml = await file.read(path);
+  const own = new Map();
+  let isInCells = false;
+  while (xml.next()) {
+    if (xml.name === 'cellXfs') isInCells = xml.type === 'open';
+    if (xml.type !== 'open') continue;
+    if (xml.name === 'numFmt')
+      own.set(
+        Number(xml.attribute('numFmtId')),
+        isDateFormat(xml.attribute('formatCode') ?? ''),
+      );
+    else if (xml.name === 'xf' && isInCells) {
+      const id = Number(xml.attribute('numFmtId') ?? 0);
+      styles.push(
+        own.get(id) ?? DATE_STYLES.some(([from, to]) => id >= from && id <= to),
+      );
+    }
+  }
+  return styles;
 }
 
 async function readTexts(file, path) {
@@ -369,7 +412,7 @@ async function readFilter(file, path, sheet) {
 }
 
 async function readSheet(file, path, sheet, about) {
-  const { texts, marks, outside, counted, onTurn } = about;
+  const { texts, marks, dates, outside, counted, onTurn } = about;
   const xml = await file.read(path);
   const shared = new Map();
   const hiddenRows = [];
@@ -387,7 +430,7 @@ async function readSheet(file, path, sheet, about) {
     column = at?.column ?? column + 1;
     const kind = xml.attribute('t') ?? 'n';
     const mark = marks[Number(xml.attribute('vm')) - 1];
-    const cell = { row, column };
+    const cell = { row, column, isDate: dates[xml.attribute('s') ?? 0] };
     let saved;
     let hasFormula = false;
     while (xml.next() && !(xml.type === 'close' && xml.name === 'c')) {
@@ -474,13 +517,13 @@ async function readBook(file, onTurn) {
   const about = await readWorkbook(file, path);
   if (about.sheets.length === 0) throw new FileProblem('damaged');
   const outside = await readOutside(file, about.outside, links);
-  const textPath = [...links.values()].find(
-    ({ kind }) => kind === 'sharedStrings',
-  )?.path;
-  const texts = await readTexts(file, textPath);
+  const pathTo = (wanted) =>
+    [...links.values()].find(({ kind }) => kind === wanted)?.path;
+  const texts = await readTexts(file, pathTo('sharedStrings'));
+  const dates = await readDateStyles(file, pathTo('styles'));
   const marks = await readMarks(file, links);
   const counted = { cells: 0, formulas: 0, unsaved: 0, isCut: false };
-  const shared = { texts, marks, outside, counted, onTurn };
+  const shared = { texts, marks, dates, outside, counted, onTurn };
 
   const sheets = [];
   let partly = null;

@@ -190,7 +190,7 @@
   text-align: left;
   cursor: pointer;
 }
-.line:hover {
+.line:hover:not(.isOpen) {
   background: var(--ground);
 }
 .line:focus-visible {
@@ -212,7 +212,6 @@
 }
 /* What tells it from the others of its kind, such as 1.07. */
 .note {
-  margin-left: var(--space-2);
   color: var(--ink-3);
   font-size: var(--text-small);
   font-weight: 400;
@@ -246,7 +245,9 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-2) 0 var(--space-4) var(--space-5);
+  /* Room for the ring around it. */
+  margin-right: calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) var(--space-4) var(--space-5);
   overflow-wrap: anywhere;
 }
 .open:focus-visible {
@@ -280,10 +281,6 @@
 .way button {
   flex: none;
   margin-right: -10px;
-}
-.way code {
-  font-family: var(--font-code);
-  font-size: var(--text-small);
 }
 .press [aria-pressed='true'] {
   background: var(--pick);
@@ -320,6 +317,10 @@
     .list > section > ul > li:not(.more) {
       display: contents;
     }
+    /* The name of a kind is long, and the name of a sheet short. */
+    .filters {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
     .filters,
     .kind,
     .line,
@@ -335,6 +336,7 @@
       grid-row: 1/-1;
       grid-column: 2;
       align-self: start;
+      margin-right: 0;
       padding: 0;
     }
     .title {

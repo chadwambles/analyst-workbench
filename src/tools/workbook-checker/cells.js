@@ -39,12 +39,14 @@ export const isWithin = ({ row, column }, { top, left, bottom, right }) =>
   row >= top && row <= bottom && column >= left && column <= right;
 
 // A cell. value: the number, text, or true or false that was saved. error: such as
-// "#N/A". A formula that other cells share is worked out when it is asked for.
+// "#N/A". isDate: a number that is shown as a date or a time. A formula that other cells share is worked out when it is asked for.
 class Cell {
   #formula;
   #key;
   #shared;
-  constructor({ row, column, formula = '', shared, value, error = '' }) {
+  constructor(parts) {
+    const { row, column, formula = '', shared, value, error = '' } = parts;
+    this.isDate = Boolean(parts.isDate);
     this.row = row;
     this.column = column;
     this.value = value;

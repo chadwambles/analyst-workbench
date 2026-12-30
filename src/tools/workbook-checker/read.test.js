@@ -1180,3 +1180,33 @@ describe('AC-11: a file that is only partly read', () => {
     expect(cut.sheets.at(-1).name).toBe('S200');
   });
 });
+
+describe('what formula-checker found in real files', () => {
+  test('a name of the workbook itself is no link, as Excel saves =Test.xlsx!Rate', async () => {
+    const book = await openRows(
+      oneRow(1, '<c r="A1"><f>[0]!Rate*2</f><v>4</v></c>'),
+    );
+    expect(formulaAt(book, 'A1')).toBe('=Rate*2');
+    expect(found(book, 'link')).toEqual([]);
+  });
+  test('a number that is shown as a date or a time is one', async () => {
+    const styles = `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;days&quot; 0.00"/><numFmt numFmtId="166" formatCode="[h]:mm"/></numFmts><cellStyleXfs count="1"><xf numFmtId="14"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="166"/></cellXfs></styleSheet>`;
+    const book = await openRows(
+      oneRow(
+        1,
+        [0, 1, 2, 3, 4]
+          .map((nr) => `<c r="${'ABCDE'[nr]}1" s="${nr}"><v>5</v></c>`)
+          .join(''),
+      ),
+      {
+        extra: [['styles', 'styles', 'styles.xml']],
+        more: { 'xl/styles.xml': styles },
+      },
+    );
+    expect(
+      ['A1', 'B1', 'C1', 'D1', 'E1'].map(
+        (place) => cellAt(book.sheets[0], place).isDate,
+      ),
+    ).toEqual([false, true, true, false, true]);
+  });
+});

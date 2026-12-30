@@ -131,18 +131,23 @@ export default function WorkbookChecker(props) {
     const next =
       one.answer === '' && nextIn(shown, one.id, ({ id }) => ids.includes(id));
     if (value === '' || !next) {
+      const isLast =
+        value !== '' && !nextIn(shown, one.id, ({ id }) => ids.includes(id));
       flushSync(() => {
         apply();
         setTogether([]);
         setSaid(
           value === ''
             ? 'Not answered.'
-            : nextIn(shown, one.id, ({ id }) => ids.includes(id))
-              ? ''
-              : 'All of these have an answer.',
+            : isLast
+              ? 'All of these have an answer.'
+              : '',
         );
       });
-      focusAnswer(value || one.answer);
+      // One Enter too many would take the last answer back.
+      if (isLast && one.answer === '')
+        find('[data-finding]').focus({ preventScroll: true });
+      else focusAnswer(value || one.answer);
       return;
     }
     openOne(next.id, topOf(one.id), apply);
@@ -233,7 +238,7 @@ export default function WorkbookChecker(props) {
     if (
       event.detail > 1 &&
       performance.now() - answeredAt.current < SECOND_CLICK &&
-      event.target.closest('[data-finding]')
+      event.target.closest('[data-finding], [data-line]')
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -285,6 +290,7 @@ export default function WorkbookChecker(props) {
           openLine={(id) => {
             const isSame = open?.id === id;
             if (isSame && isWide) return;
+            answeredAt.current = performance.now();
             openOne(isSame ? null : id, topOf(id));
           }}
           copyList={(text) => copy(text, 'list')}

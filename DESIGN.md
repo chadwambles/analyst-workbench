@@ -685,26 +685,26 @@ Your rows and your question on the left, and what you get on the right. What to 
 
 ## The workbook checker
 
-"The file" and "What is kept" beside each other, and under them what was found over the whole width: the list on the left, the open finding on the right. What to notice: first how many findings are left to look at, then the open one, then its two answers. The two sides and the phone are those of the lookup builder. On a phone a finding opens under its own line.
+"The file" and "What is kept" beside each other, and under them what was found over the whole width: the list on the left, the open finding on the right. What to notice: first how many findings are left to look at, then the open one, then its two answers. The two sides and the phone are those of the lookup builder, and a window under 600px tall has one side. On a phone a finding opens under its own line.
 
 | Part | How it looks |
 |---|---|
-| "The file" | A `FileButton` and, with a file, one line with its name, its sheets, its formulas and the day it was checked. Always under it, that the file is never changed. A folded list says which 12 things it looks for |
-| "What is kept" | Folded, with one line that the file isn't saved and the formulas are. Open, a check box for the values of cells |
+| "The file" | A `FileButton` and, with a file, one line with its name, its sheets and its formulas, and under it the day it was checked. Before the first file it says that the file is never changed |
+| "What is kept" | One line that the file isn't saved and the formulas are, and a check box for the values of cells. Open next to "The file". In one column it is folded once there are findings. The first export asks once, because formulas go along |
 | "What was found" | A 14px, 600 heading for each kind with its number, and one line for each finding with only its own cell, what tells it from the others in 13px `--ink-3`, and its answer at the end. With an answer the cell is `--ink-3` too. The open one is on `--pick` in 600. No orange here, because a list full of it says nothing. From 11 findings on there are two dropdowns to filter |
-| The open finding | Its name, what is in the cell, what it should be going by the cells around it, and why it matters. Then "It's fine" and "Has to be fixed", which look the same, because neither is the better answer. "Why is it fine?" comes after the first one |
+| The open finding | Its name, what is wrong and why it matters, the formula it should be going by the cells around it, and how to get there. What is in the cell only shows when values are kept. Then "It's fine" and "Has to be fixed", which look the same, because neither is the better answer. "Why is it fine?" comes after the first one |
 | "All 6 like this" | A `Menu` under the answers, with the same two |
-| After an answer | The next one opens in the same place, so the pointer can stay where it is. The second half of a double click does nothing |
+| After an answer | The next one opens in the same place, so the pointer can stay where it is. The second half of a double click does nothing. After a reason there is "Next finding". After the last answer the focus goes to the finding itself, so one Enter too many takes nothing back. The line under that heading always has words, so nothing moves up at the first answer |
 
 | State | What shows |
 |---|---|
-| Nothing yet | The button, the 12 things, and one line where the findings come |
+| Nothing yet | The button, and one line where the findings come |
 | Reading | "Reading your workbook..." and "Stop" in the place of the button. The page still works |
 | Refused | A `--warn-ink` line under the button. What was there stays |
-| Partly read | A "!" with what wasn't read, above the findings |
-| A newer version | What is new comes first with "New". What was fixed has "Gone", in `--ink-3` |
+| Partly read | A "!" with what wasn't read, in "The file" |
+| A newer version | What is new comes first with "New". What was fixed leaves the list for a folded "Gone in this version" at the end. One with an answer that wasn't found has "not found again", and "It was fixed" beside its answers |
 | Another workbook | A question with three plain buttons, under the button |
-| Nothing found | "The tool found none of its 12 things. That doesn't mean that the numbers are right.", and the folded list of the 12 |
+| Nothing found | "The tool found none of its 12 things. That doesn't mean that the numbers are right.", and the folded list of the 12. A filter that gives nothing has "Show all 60" |
 
 ## The SQL translator
 

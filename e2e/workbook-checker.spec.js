@@ -489,7 +489,13 @@ test('an answer that is pressed again is taken back', async ({ page }) => {
     'aria-pressed',
     'true',
   );
-  await expect(answer(page, 'Has to be fixed')).toBeFocused();
+  // One Enter too many after the last one takes nothing back.
+  await expect(open(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(answer(page, 'Has to be fixed')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await answer(page, 'Has to be fixed').click();
   await expectStatus(page, STATUS.look);
 });
@@ -608,6 +614,9 @@ test('AC-26: before the first export the page says what is in it, once', async (
   );
   await notice.getByRole('button', { name: 'Cancel' }).click();
   await expect(notice).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Export', exact: true }),
+  ).toBeFocused();
   expect(await copied(page, 'Copy as Markdown')).toContain(
     '| A number typed over a formula | Prices | D14 |',
   );
@@ -823,3 +832,25 @@ test.describe('the live site', () => {
 test('AC-59: the samples show every status', ({ page }) => check.samples(page));
 test('AC-60: samples and own workbooks stay apart', ({ page }) =>
   check.ownApart(page));
+
+test('the first answer moves nothing, and Enter in a word that is still made stays there', async ({
+  page,
+}) => {
+  await mine(page, [
+    finding('text', 'Prices', 'B4'),
+    finding('text', 'Prices', 'B8'),
+  ]);
+  const button = answer(page, 'Has to be fixed');
+  const was = await button.boundingBox();
+  await button.click();
+  await expect(line(page, 'Prices, B4')).toContainText('To fix');
+  if (!isPhone(page)) expect((await button.boundingBox()).y).toBe(was.y);
+  await line(page, 'Prices, B4').click();
+  await answer(page, "It's fine").click();
+  await why(page).fill('Kept');
+  await why(page).dispatchEvent('keydown', {
+    key: 'Enter',
+    isComposing: true,
+  });
+  await expect(open(page)).toHaveAttribute('aria-label', /B4/);
+});

@@ -53,7 +53,9 @@ export default function Finding(props) {
         </h4>
         <div className={styles.what}>
           <p>
-            {capital(said)}.{finding.gone === 'lost' && LOST}
+            {capital(said)}
+            {/[!?]$/.test(said) ? '' : '.'}
+            {finding.gone === 'lost' && LOST}
           </p>
           <p>{KINDS[finding.kind].why}</p>
         </div>
@@ -138,6 +140,8 @@ export default function Finding(props) {
         <div
           data-fields
           onKeyDown={(event) => {
+            // The Enter that ends a word in Japanese or Chinese is a part of that word.
+            if (event.nativeEvent.isComposing) return;
             if (event.key !== 'Enter' || event.repeat) return;
             event.preventDefault();
             if (finding.why.trim() && hasOpen) goNext();

@@ -29,6 +29,8 @@ const SAY = {
   },
   error({ detail }) {
     const [error] = inTwo(detail, ' in =');
+    if (error === '#REF!' && detail.slice(error.length).includes('#REF!'))
+      return 'the formula points to a cell that was deleted, #REF!';
     return error ? `there is an error, ${error}` : 'there is an error';
   },
   text: ({ count }) =>
@@ -111,13 +113,20 @@ const THEN = {
     'Copy the formula from the cell next to it, or ask why somebody typed a number.',
   differs: () => 'Compare it with the formula next to it.',
   total: () => 'Make the range longer, or ask why the total leaves this out.',
-  error: () => 'Look for the cell where the error starts.',
-  text: () => 'Choose Convert to Number at the sign beside the cell.',
+  error: ({ detail }) =>
+    / in =.*#REF!/.test(detail)
+      ? 'It points to a cell that was deleted. Write the formula again, or ask what it was.'
+      : 'Look for the cell where the error starts.',
+  text: () =>
+    'Choose Convert to Number at the sign beside the cell. Leave it when it is a code.',
   fixed: () =>
     'Put the number in a cell of its own with a name next to it, and use that cell.',
   link: () =>
-    'Ask if that file is still used. Data, Edit Links shows them all.',
-  volatile: () => 'Ask if the answer should change from day to day.',
+    'Ask if that file is still used. Data, Workbook Links shows the files. In older versions it is Data, Edit Links.',
+  volatile: ({ detail }) =>
+    /\b(TODAY|NOW|RAND|RANDBETWEEN|RANDARRAY)\b/.test(inTwo(detail, ' in =')[0])
+      ? 'Ask if the answer should change from day to day.'
+      : 'It makes a large file slow. Ask if it can be done another way, such as with INDEX.',
   rows: ({ detail, place }) =>
     detail.includes('filter')
       ? 'Choose Data, Clear to show everything.'
@@ -131,13 +140,13 @@ export function whatToDo(finding, { isHiddenSheet = false } = {}) {
       ? `The menu of Excel doesn't show this sheet. In Excel, ${SHOW_VERY_HIDDEN}.`
       : `In Excel, ${SHOW_SHEET}.`;
   if (kind === 'macros')
-    return 'Ask who made them and what they do, before you choose Enable Content.';
+    return 'Ask who made them and what they do, before you let them run.';
   if (kind === 'manual')
     return 'In Excel, press F9 to calculate. Formulas, Calculation Options, Automatic turns it on.';
   if (!place || !sheet)
     return kind === 'link' && detail.includes(' in the name ')
       ? 'In Excel, choose Formulas, Name Manager, and look at that name.'
-      : 'In Excel, choose Data, Edit Links to see where it is.';
+      : 'It can be in a name, a chart or a shape. In Excel, look in Formulas, Name Manager first.';
   const go = `press Ctrl+G and type ${goPlace(finding)}.`;
   const then = THEN[kind](finding);
   if (!isHiddenSheet) return `In Excel, ${go} ${then}`;

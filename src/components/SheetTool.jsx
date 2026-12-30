@@ -566,7 +566,7 @@ export default function SheetTool({
             <Button variant="quiet" once onClick={ask.onAgree}>
               {ask.words}
             </Button>
-            <Button variant="quiet" onClick={() => setAsk(null)}>
+            <Button variant="quiet" onClick={closeTelling}>
               Cancel
             </Button>
           </Notice>
@@ -584,12 +584,17 @@ export default function SheetTool({
 
   const start = (make) => open(make(sheets.createItem(sheet, newId(), now())));
   const newItem = (parts) => start((own) => ({ ...own, ...parts }));
+  // Back to the button that asked.
+  function closeTelling() {
+    flushSync(() => setAsk(null));
+    exportRef.current?.querySelector('button')?.focus();
+  }
   // Exports only after the visitor read what is in them.
   function withTelling(words, says, run) {
     if (!says || told.current.has(says)) return run();
     const onAgree = () => {
       told.current.add(says);
-      setAsk(null);
+      closeTelling();
       run();
     };
     return setAsk({ id: newId(), message: says, words, onAgree });
