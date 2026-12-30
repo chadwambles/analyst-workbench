@@ -7,6 +7,8 @@ import { isSame, runAll } from './engines.js';
 const LATER = [
   ...['truth', 'moving', 'version', 'signsbetween', 'texts', 'slow'],
   'likehidden',
+  // Found by checking the finished converter.
+  ...['codes', 'nodate', 'heading', 'root', 'onlyempty'],
 ];
 const bare = (text) => text.replace(/\s+/g, '');
 
@@ -40,9 +42,12 @@ export function checkWords(question) {
   if (expected && !expected.map(bare).includes(bare(made.text)))
     wrong.push(`It gives ${made.text}, and not ${expected.join(' or ')}`);
   const ids = made.differs.map(({ id }) => id);
+  // MySQL gives an empty value for a root of less than 0, and doesn't stop.
+  if (ids.includes('root')) ids.push('badrow');
   const unsaid = differs.filter((id) => !ids.includes(id));
   if (unsaid.length > 0) wrong.push(`It doesn't say ${unsaid.join(', ')}`);
   const known = [...differs, ...maybe, ...LATER];
+  if (ids.includes('root')) known.push('badrow');
   const extra = ids.filter((id) => !known.includes(id));
   if (extra.length > 0) wrong.push(`It says ${extra.join(', ')} too`);
   return wrong;

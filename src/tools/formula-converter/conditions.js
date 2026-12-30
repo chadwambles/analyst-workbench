@@ -1,6 +1,6 @@
 // The conditions of SUMIFS and its like, such as ">=100" or "N*". R10 in
 // specs/formula-converter.md. x: the column, as it is written.
-import { refuse, twoKinds } from './refuse.js';
+import { refuse, twoKinds, WHY } from './refuse.js';
 
 const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)(%?)$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -191,8 +191,7 @@ export function conditionOf({
     });
   }
   // A code such as 100 in a column with texts: a sheet finds the number and the text.
-  if (kind === 'text' && number !== null)
-    refuse(node, twoKinds('number', 'text'));
+  if (kind === 'text' && number !== null) refuse(node, WHY.codes);
   note('case');
   note('spaces');
   const isEqual = how === '=' || how === '<>';

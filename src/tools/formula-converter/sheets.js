@@ -48,6 +48,25 @@ const CALCULATES = [
 
 // Whether something is calculated with a range, outside a function that does that anyway.
 function hasListCalculation(tree) {
+  // LET(a,A2:A4,SUM(a*2)): the name is a range too.
+  const ranges = new Set(
+    allNodes(tree)
+      .filter(({ type, name }) => type === 'call' && name === 'LET')
+      .flatMap(({ parts }) =>
+        parts.flatMap((part, at) =>
+          at % 2 === 0 && parts[at + 1] && isManyCells(parts[at + 1])
+            ? [bare(part).name?.toLowerCase()]
+            : [],
+        ),
+      ),
+  );
+  const isMany = (node) => {
+    const one = bare(node);
+    return (
+      isManyCells(one) ||
+      (one.type === 'name' && ranges.has(one.name.toLowerCase()))
+    );
+  };
   const left = [tree];
   while (left.length > 0) {
     const node = left.pop();
@@ -60,7 +79,7 @@ function hasListCalculation(tree) {
       (node.type === 'call' && TAKES_ONE.includes(node.name))
         ? parts
         : (ONE_PART[node.name] ?? []).map((index) => parts[index]);
-    if (ones.some((one) => one && isManyCells(one))) return true;
+    if (ones.some((one) => one && isMany(one))) return true;
     left.push(...parts);
   }
   return false;
@@ -350,6 +369,16 @@ export function toSheet({ tree, text, to, decimalComma }) {
         break;
       case 'ARRAYFORMULA':
         return all[0];
+      case 'INDEX': {
+        // Google Sheets gives the whole row, and Excel needs a 0 for that.
+        const range = rangeOf(parts[0]);
+        const isBlock =
+          range?.type === 'ref' &&
+          range.start.column !== range.end.column &&
+          range.start.row !== range.end.row;
+        if (parts.length !== 2 || !isBlock) break;
+        return `${asTyped(node).slice(0, -1)}${between}0)`;
+      }
       case 'ROUND':
       case 'ROUNDUP':
       case 'ROUNDDOWN':
@@ -357,7 +386,10 @@ export function toSheet({ tree, text, to, decimalComma }) {
       case 'FLOOR':
       case 'IFERROR': {
         if (parts.length > 1) break;
-        const second = { CEILING: '1', FLOOR: '1', IFERROR: '""' }[name] ?? '0';
+        // The empty answer of IFERROR counts as 0 in a calculation.
+        const empty = isInSum.has(node) ? '0' : '""';
+        const second =
+          { CEILING: '1', FLOOR: '1', IFERROR: empty }[name] ?? '0';
         return `${asTyped(node).slice(0, -1)}${between}${second})`;
       }
       default:
@@ -413,6 +445,15 @@ export function toSheet({ tree, text, to, decimalComma }) {
 
   function one(node) {
     if (node.type === 'ref' || node.type === 'table') return reference(node);
+    if (
+      node.type === 'list' &&
+      to === 'excel' &&
+      inside(node).some((part) => ['ref', 'table', 'call'].includes(part.type))
+    )
+      refuse(
+        node,
+        "Excel can't put ranges together in { }. Use HSTACK or VSTACK, in Excel 2024 or newer.",
+      );
     if (node.type === 'before' && node.sign === '@')
       refuse(
         node,
@@ -445,6 +486,16 @@ export function toSheet({ tree, text, to, decimalComma }) {
   const isBraces = tree.type === 'array';
   const start = isBraces ? tree.of : tree;
   const nodes = insideOut(start);
+  const SUMS = ['+', '-', '*', '/', '^'];
+  const isInSum = new Set(
+    nodes
+      .filter(
+        ({ type, sign }) =>
+          type === 'percent' ||
+          (['sign', 'before'].includes(type) && SUMS.includes(sign)),
+      )
+      .flatMap((node) => inside(node).map(bare)),
+  );
   // What is refused is named from left to right.
   let first = null;
   for (const node of nodes) {
@@ -470,6 +521,7 @@ export function toSheet({ tree, text, to, decimalComma }) {
   if (decimalComma) found.add('signsbetween');
 
   let version = null;
+  let isByColumn = false;
   if (to === 'excel') {
     const needed = [isList || has(start, 'ARRAYFORMULA') ? '2021' : ''];
     for (const [, name] of words
@@ -481,6 +533,8 @@ export function toSheet({ tree, text, to, decimalComma }) {
     // A pattern with a group needs a part that only Microsoft 365 has.
     version = AGES.findLast((age) => needed.includes(age)) ?? null;
     if (version) found.add('version');
+    isByColumn =
+      needed[0] !== '' && !needed.slice(1).some((age) => AGES.includes(age));
   }
-  return { text: `=${words}`, found, version };
+  return { text: `=${words}`, found, version, isByColumn };
 }

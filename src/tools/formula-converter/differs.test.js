@@ -64,7 +64,7 @@ const LINES = [
   [
     'empty',
     'Empty cells',
-    "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0",
+    "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0",
   ],
   [
     'zero',
@@ -99,12 +99,12 @@ const LINES = [
   [
     'norows',
     'A total without rows',
-    'A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. The other totals give 0, as in a sheet',
+    'A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'norule',
     'No rule fits',
-    'A sheet gives #N/A. This gives NULL, or BLANK in DAX',
+    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'rows',
@@ -129,7 +129,7 @@ const LINES = [
   [
     'nothing',
     'A lookup that finds nothing',
-    'A sheet gives #N/A. This gives NULL, or BLANK in DAX',
+    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'spaces',
@@ -209,8 +209,11 @@ describe('R12, AC-18: each line shows when it applies, and not when it does not'
         ['=MOD(C2,D2)', '=INT(C2)'],
         ['=MOD(B2,I2)', '=INT(B2)', '=C2*D2', '=ROUND(C2,1)'],
       ],
-      ['badrow', SQL, ['=SQRT(C2)', '=C2^2'], ['=C2*2', '=ABS(C2)']],
+      ['badrow', SQL, ['=C2^2'], ['=C2*2', '=ABS(C2)']],
+      ['badrow', ['postgresql', 'sqlserver'], ['=SQRT(C2)'], []],
       ['badrow', ['dax'], [], ['=SQRT(C2)', '=C2^2']],
+      ['root', ['mysql', 'dax'], ['=SQRT(C2)'], ['=C2^2', '=ABS(C2)']],
+      ['root', ['postgresql', 'sqlserver'], [], ['=SQRT(C2)']],
       [
         'whole',
         ['postgresql', 'sqlserver'],
@@ -383,7 +386,7 @@ describe('R12: what a line says', () => {
     empty: ['=B2*C2', 'mysql'],
     zero: ['=B2/C2', 'mysql'],
     decimals: ['=INT(C2)', 'mysql'],
-    badrow: ['=SQRT(C2)', 'mysql'],
+    badrow: ['=C2^2', 'mysql'],
     whole: ['=B2/C2', 'postgresql'],
     weekday: ['=WEEKDAY(E2)', 'mysql'],
     rounding: ['=ROUND(C2,2)', 'mysql'],

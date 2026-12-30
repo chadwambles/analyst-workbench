@@ -54,7 +54,11 @@ function work(item) {
         text: made.text,
         result: made.text,
         shape: 'sheet',
-        differs: differencesOf(withHidden(made.found, [formula]), made.version),
+        differs: differencesOf(
+          withHidden(made.found, [formula]),
+          made.version,
+          made.isByColumn,
+        ),
       };
     }
     const made = toDatabase({ tree, text: formula, item, decimalComma });

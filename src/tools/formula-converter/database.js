@@ -122,7 +122,7 @@ const withTwoRows = (tree, cells) =>
 
 // Every total and lookup in the formula has to be about the same rows.
 export function toDatabase({ tree, text, item, decimalComma }) {
-  const { to } = item;
+  const { from: source, to } = item;
   const write = writerFor(to);
   checkParts(tree);
 
@@ -160,7 +160,7 @@ export function toDatabase({ tree, text, item, decimalComma }) {
     if (row !== node.start.row) refuse(withTwoRows(tree, byRow), WHY.above);
   }
 
-  const setting = { write, to, text, known, tree, decimalComma };
+  const setting = { source, write, to, text, known, tree, decimalComma };
   // Once to see what is in it, and once to write it that way.
   const seen = pass(setting, { mode: 'where', hasRow: false });
   const isBoth = seen.hasRow && seen.totals.length > 0;
@@ -197,7 +197,7 @@ export function toDatabase({ tree, text, item, decimalComma }) {
 // One time through the formula. mode: how a total with conditions is written: with a
 // WHERE behind it, with a CASE in it, or with OVER for each row.
 function pass(setting, { mode, hasRow: wasRow }) {
-  const { write, to, text, known, tree, decimalComma } = setting;
+  const { write, source, to, text, known, tree, decimalComma } = setting;
   const found = new Set();
   // PostgreSQL counts the spaces at the end, as a sheet does.
   const note = (id) => {
@@ -462,7 +462,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       'condition',
       `${held(one, JOIN)} ${sign} ${write.text('')}`,
       COMPARE,
-      one,
+      { canFail: one.canFail },
     );
   }
 
@@ -724,6 +724,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
       case 'AND':
       case 'OR': {
         const all = parts.map((part) => condition(part, name));
+        const isMaybeEmpty = (part) => {
+          const info = columnCell(part);
+          return info && !info.isOpen && canBeEmpty(info);
+        };
+        if (parts.every(isMaybeEmpty)) note('onlyempty');
         const tight = name === 'AND' ? AND : OR;
         if (all.length === 1) return all[0];
         const sign = name === 'AND' ? write.and : write.or;
@@ -793,7 +798,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
         });
       }
       case 'SQRT':
-        if (write.isSql) note('badrow');
+        note(write.isSql && to !== 'mysql' ? 'badrow' : 'root');
         return made('number', `SQRT(${number(first).text})`, ATOM, {
           canFail: true,
         });
@@ -868,6 +873,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
         const day = parts.map((part) => typedValue(look(part)));
         if (parts.some(isLeftOut) || !isRealDate(...day))
           refuse(node, WHY.noEqual);
+        if (source === 'excel' && day[0] === 1900 && day[1] < 3)
+          note('olddates');
         return made('date', write.date(...day), ATOM);
       }
       case 'YEAR':
@@ -936,6 +943,10 @@ function pass(setting, { mode, hasRow: wasRow }) {
     const [what, ...rest] = node.parts;
     const last = rest.length % 2 === 1 ? rest.at(-1) : null;
     const isTrue = typedValue(what) === true;
+    const cell = columnCell(what);
+    if (cell && !cell.isOpen && canBeEmpty(cell))
+      for (let at = 0; at + 1 < rest.length; at += 2)
+        if (typedText(rest[at]) === '') refuse(node, WHY.emptySwitch);
     const cases = [];
     for (let at = 0; at + 1 < rest.length; at += 2)
       cases.push([rest[at], rest[at + 1]]);
@@ -1054,6 +1065,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
   // One column of a sheet, with what is known of it.
   function rangeOf(node, part, why = null) {
     const one = look(part);
+    if (one.type === 'sign') return refuse(node, WHY.byColumn);
     if (!isRef(one)) return refuse(node, WHY.list);
     if (isCell(one)) {
       const isSum =
@@ -1112,6 +1124,10 @@ function pass(setting, { mode, hasRow: wasRow }) {
       .map(({ start, end }) => `${start.row}:${end.row}`);
     if (new Set(rows).size > 1) refuse(node, WHY.sizes);
   }
+
+  // A:A and A1:A500 have the heading in them.
+  const hasHeading = ({ type, start }) =>
+    type === 'ref' && (start.row === null || start.row === 1);
 
   function addTotal(node, info, condition_ = '') {
     addTable(node, info.table, info.isOpen);
@@ -1174,10 +1190,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
       );
     }
     if (name === 'COUNTUNIQUE') {
-      const { info } = rangeOf(node, parts[0]);
+      const { info, node: range } = rangeOf(node, parts[0]);
       const x = written(info);
       addTotal(node, info);
       note('rows');
+      if (hasHeading(range)) note('heading');
       if (kindOf(info) === 'text') {
         note('case');
         note('spaces');
@@ -1196,6 +1213,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
     let conditions = '';
     let over = null;
     let own;
+    // With a condition such as "North" the heading doesn't fit.
+    let countsHeading = true;
     if (name in WITH_CONDITIONS) {
       const [kindOfTotal, range, first] = WITH_CONDITIONS[name];
       what = kindOfTotal;
@@ -1204,6 +1223,9 @@ function pass(setting, { mode, hasRow: wasRow }) {
       for (let at = first; at < (isOne ? 2 : parts.length); at += 2)
         tests.push([parts[at], parts[at + 1]]);
       const columns = tests.map(([part]) => rangeOf(node, part, name));
+      countsHeading = tests.every(([, given]) =>
+        /^(?:<>.*|=?)$/s.test(typedText(given) ?? 'x'),
+      );
       const place =
         range === null
           ? isOne && !isLeftOut(parts[2])
@@ -1236,6 +1258,9 @@ function pass(setting, { mode, hasRow: wasRow }) {
     addTotal(node, info, write.isSql ? conditions : '');
     note('rows');
     if (what === 'AVERAGE') note('norows');
+    if (conditions && ['MIN', 'MAX'].includes(what) && isDate(kind))
+      note('nodate');
+    if (isCount && countsHeading && hasHeading(own.node)) note('heading');
     const isNumber = isCount || what === 'COUNT';
     return made(
       isNumber ? 'whole' : what === 'AVERAGE' ? kind && 'number' : kind,
@@ -1266,6 +1291,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
         if (kindOf(info) === 'text') {
           note('case');
           note('spaces');
+          note('codes');
         }
         over.push(written(info));
         return '';
@@ -1373,6 +1399,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       refuse(node, WHY.wholeRows);
     addTotal(node, info);
     note('rows');
+    if (hasHeading(range)) note('heading');
     const x = written(info);
     const more = { isInt: true };
     if (!isUnique)

@@ -1,5 +1,8 @@
 // What will behave differently: R12 in specs/formula-converter.md. In the order in which
 // they show. says: the short sentence of the bottom bar.
+// What goes on without an error in the rest of the formula.
+const LONGER =
+  'In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error';
 const LINES = [
   {
     id: 'hidden',
@@ -23,7 +26,7 @@ const LINES = [
     id: 'empty',
     name: 'Empty cells',
     words:
-      "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0",
+      "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0",
     example: '5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.',
     says: 'Empty cells count here as they do in the sheet.',
   },
@@ -33,7 +36,7 @@ const LINES = [
     words:
       'This works in every version of Excel, also with empty cells, but it is slow for more than some thousands of rows',
     example:
-      'In Excel 2021 or newer you can use ROWS(UNIQUE(FILTER(range,range<>""))). Do that also when a cell can have *, ? or ~.',
+      'In Excel 2021 or newer you can use ROWS(UNIQUE(FILTER(range,range<>""))). Do that also when a cell can have *, ? or ~, starts with < or >, is a code such as 007 or has more than 15 digits.',
     says: 'This gets slow with thousands of rows.',
   },
   {
@@ -69,6 +72,22 @@ const LINES = [
     says: 'One row with an error stops the whole query here.',
   },
   {
+    id: 'root',
+    name: 'The root of less than 0',
+    words:
+      'A sheet shows #NUM!. MySQL gives `NULL`, and an IF then takes its last answer. In DAX it is an error',
+    example: 'SQRT of -1 is #NUM! in a sheet, and an empty value in MySQL.',
+    says: 'The root of less than 0 gives something else here.',
+  },
+  {
+    id: 'onlyempty',
+    name: 'AND and OR of empty cells',
+    words:
+      'When all of the cells are empty, a sheet shows #VALUE!. Here AND is true then, and OR is false',
+    example: 'AND of two empty cells is #VALUE! in a sheet.',
+    says: 'AND of only empty cells is true here, and an error in a sheet.',
+  },
+  {
     id: 'whole',
     name: 'Whole numbers',
     words:
@@ -95,15 +114,22 @@ const LINES = [
   {
     id: 'norows',
     name: 'A total without rows',
-    words:
-      'A sheet gives #DIV/0!. This gives `NULL`, or `BLANK` in DAX. The other totals give 0, as in a sheet',
+    words: `A sheet gives #DIV/0!. This gives \`NULL\`, or \`BLANK\` in DAX. A sum or a count gives 0, as in a sheet. ${LONGER}`,
     example: 'The average of no rows is an empty value here.',
     says: 'An average without rows gives an empty value here, and no error.',
   },
   {
+    id: 'nodate',
+    name: 'A date without rows',
+    words:
+      'The first or last date of no rows is 0 in a sheet, and that is before every other date. This gives `NULL`, or `BLANK` in DAX. In a longer formula an IF can then take its last answer',
+    example: 'MAXIFS of a region without orders shows 0 in a sheet.',
+    says: 'A date without rows is an empty value here, and 0 in a sheet.',
+  },
+  {
     id: 'norule',
     name: 'No rule fits',
-    words: 'A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX',
+    words: `A sheet gives #N/A. This gives \`NULL\`, or \`BLANK\` in DAX. ${LONGER}`,
     example: 'IFS(B2>100,"big") for 5 is an empty value here.',
     says: 'When no rule fits, you get an empty value here, and no error.',
   },
@@ -123,6 +149,14 @@ const LINES = [
     says: 'This takes all rows of the table, and not only those of the range.',
   },
   {
+    id: 'heading',
+    name: 'The heading',
+    words:
+      'This range starts in the first row, so a sheet can count the heading too, and with a whole column also every empty cell under the list. Here only the rows of the table count. Was there a "-1" for the heading? Take it off',
+    example: '=COUNTA(A:A)-1 is 8 for 8 orders in a sheet, and 7 here.',
+    says: 'A sheet can count the heading here, and a table has none.',
+  },
+  {
     id: 'moving',
     name: 'A range that moves',
     words:
@@ -137,6 +171,15 @@ const LINES = [
       "In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells",
     example: 'A cell with P* finds P-01 in Excel, and only P* here.',
     says: 'A cell with * or ? finds only itself here.',
+  },
+  {
+    id: 'codes',
+    name: 'Codes that look like numbers',
+    words:
+      'COUNTIF and SUMIFS see 007 and 7 as the same, and two numbers that differ after 15 digits too. A cell with `*`, `?` or `~`, or one that starts with `<`, `>` or `=`, counts others than itself. Here each text only counts itself',
+    example:
+      '007 and 7 are counted as two of the same in a sheet, and not here.',
+    says: 'Codes such as 007 and 7 are the same in a sheet, and not here.',
   },
   {
     id: 'patterns',
@@ -164,7 +207,7 @@ const LINES = [
   {
     id: 'nothing',
     name: 'A lookup that finds nothing',
-    words: 'A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX',
+    words: `A sheet gives #N/A. This gives \`NULL\`, or \`BLANK\` in DAX. ${LONGER}`,
     example: 'A product that is not in the list has an empty value here.',
     says: 'A lookup that finds nothing gives an empty value here.',
   },
@@ -219,7 +262,7 @@ const LINES = [
 ];
 
 // found: the ids that apply. version: the first Excel that can do this.
-export const differencesOf = (found, version) =>
+export const differencesOf = (found, version, isByColumn = false) =>
   LINES.filter(({ id }) => found.has(id)).map((line) =>
     line.id === 'version'
       ? {
@@ -228,6 +271,11 @@ export const differencesOf = (found, version) =>
             version === '365'
               ? 'This works only in Excel of Microsoft 365'
               : `This works in Excel ${version} or newer, and in Microsoft 365`,
+          // An older one takes the cell on the same row.
+          ...(isByColumn && {
+            example:
+              'An older one can show an error, or only use the cell on the same row.',
+          }),
         }
       : line,
   );

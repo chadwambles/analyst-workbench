@@ -69,6 +69,13 @@ export const WHY = {
     'The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty.',
   sizes:
     "These ranges don't start and end at the same row, so a sheet gives an error or takes other rows.",
+  // SUM(B2:B9*C2:C9)
+  byColumn:
+    'This calculates with whole columns first. For the total of two columns, use SUMPRODUCT(B2:B9,C2:C9).',
+  emptySwitch:
+    'SWITCH doesn\'t see an empty cell as "" in a sheet. Use IF with ="" for that one.',
+  codes:
+    'COUNTIF and SUMIFS see 100 and "100" as the same, and 007 and 7 too. In a database a text only equals itself. Is this column a number?',
   typedNumber:
     'This has to be a typed number of 0 or more here, because a database does something else below 0.',
   fewColumns: 'The table has fewer columns than this asks for.',
