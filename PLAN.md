@@ -815,7 +815,7 @@ Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. I
 
 | # | Step | Done when |
 |---|---|---|
-| 77.1 | `formula-checker` writes the 150 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
+| 77.1 ✅ | `formula-checker` writes the 150 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
 | 77.2 | Between Excel and Google Sheets, tests first, by `spec-tester` | LibreOffice gives the same for both, where it has the function |
 | 77.3 | To SQL: which column each cell is, a row or a total, and the queries | Each query gives the same as the formula on the databases that the tests can run. The page names only those |
 | 77.4 | To DAX, with a line that nobody ran it | Ten examples for the product owner to try in Power BI |
