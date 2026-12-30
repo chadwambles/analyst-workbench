@@ -136,3 +136,33 @@ jobs:
             e2e/pictures/*.png
             test-results
           retention-days: 14
+
+  # Formulas, calculated by a real program. The LibreOffice of Ubuntu itself is too old
+  # for some functions, so this one is from the makers.
+  office:
+    name: Formulas in LibreOffice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          for try in 1 2 3; do
+            sudo dpkg --configure -a
+            sudo add-apt-repository -y ppa:libreoffice/ppa &&
+              sudo apt-get update -q &&
+              sudo timeout -k 10 300 apt-get install -yq --no-install-recommends libreoffice-calc &&
+              exit 0
+          done
+          exit 1
+      # 24.8 is the first with XLOOKUP, LET and FILTER.
+      - run: |
+          soffice --version
+          dpkg --compare-versions "$(soffice --version | cut -d' ' -f2)" ge 24.8
+      - run: npm run office
+        env:
+          OFFICE: soffice

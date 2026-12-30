@@ -21,6 +21,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 | `npm run e2e` | Browser tests (Playwright), run on a fresh build of the site as it is published |
 | `npm run lint` | ESLint and Prettier check |
 | `npm run check` | Lint, logic tests and build together. Run before every commit |
+| `npm run office` | Has a real spreadsheet program calculate the formulas of the Spreadsheets tools. Needs `OFFICE=soffice`, or `OFFICE=excel` on a computer with Excel. GitHub runs it with LibreOffice |
 | `npm run mutation` | Mutation tests (Stryker). They break the code in small ways and check that a test notices. See `docs/mutation-tests.md` |
 | `npm run milestone` | Everything above and the run on GitHub, with one report at the end. Needs a clean, pushed branch. Takes 15 to 45 minutes |
 
@@ -62,6 +63,8 @@ src/
     resources.js  The guides and templates listed on their pages
     saved.js      Finds how each tool describes its saved work
     needs.js      The words people use for what each tool does
+    spreadsheets.previews.js   The Spreadsheets group, which only previews have
+    files.previews.js          The files of every tool. files.live.js names those the live site leaves out
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
@@ -88,9 +91,12 @@ specs/            One spec per tool. The spec is the source of truth. New ones s
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   variants.js keeps out of the live site what only previews have: `x.previews.js` has a
-                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL
+                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL,
+                  and the Spreadsheets group
                   offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
+                  office/ makes a workbook, has LibreOffice or Excel calculate it and reads
+                  the answers. Its tests are called *.office.js
                   criteria.js finds the criteria in a spec, for the tests and the milestone report
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
