@@ -1,0 +1,258 @@
+{
+  "errors": [
+    {
+      "id": "sample-1",
+      "title": "Price is missing for new products",
+      "program": "excel",
+      "error": "na",
+      "cell": "",
+      "formula": "=VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)",
+      "cause": "New products have an ID that is text, and the price list has numbers",
+      "fix": "Made the IDs in the export numbers",
+      "checks": [
+        {
+          "id": "sample-1-check-1",
+          "cause": "not-in-list",
+          "result": "no",
+          "note": "Ctrl+F finds it"
+        },
+        {
+          "id": "sample-1-check-2",
+          "cause": "number-or-text",
+          "result": "yes",
+          "note": "ISNUMBER says FALSE in A2"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Department of a new colleague",
+      "program": "excel",
+      "error": "ref",
+      "cell": "",
+      "formula": "=VLOOKUP(D2,Staff!$A$2:$B$60,3,FALSE)",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Total of an order line",
+      "program": "excel",
+      "error": "value",
+      "cell": "",
+      "formula": "=B2*C2+D2",
+      "cause": "",
+      "fix": "",
+      "checks": [
+        {
+          "id": "sample-3-check-1",
+          "cause": "text-as-number",
+          "result": "no",
+          "note": "D2 shows 0 with +0"
+        },
+        {
+          "id": "sample-3-check-2",
+          "cause": "other-cell",
+          "result": "no",
+          "note": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Average price per piece",
+      "program": "excel",
+      "error": "div0",
+      "cell": "",
+      "formula": "=E2/F2",
+      "cause": "Orders that are not packed yet have no pieces",
+      "fix": "",
+      "checks": [
+        {
+          "id": "sample-4-check-1",
+          "cause": "divide",
+          "result": "yes",
+          "note": "F2 is empty for orders that are not packed yet"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Members per club",
+      "program": "excel",
+      "error": "spill",
+      "cell": "",
+      "formula": "=UNIQUE(A2:A90)",
+      "cause": "",
+      "fix": "",
+      "checks": [
+        {
+          "id": "sample-5-check-1",
+          "cause": "in-the-way",
+          "result": "no",
+          "note": "Nothing is in the cells below"
+        },
+        {
+          "id": "sample-5-check-2",
+          "cause": "in-table",
+          "result": "no",
+          "note": ""
+        },
+        {
+          "id": "sample-5-check-3",
+          "cause": "merged",
+          "result": "no",
+          "note": ""
+        },
+        {
+          "id": "sample-5-check-4",
+          "cause": "no-space",
+          "result": "no",
+          "note": "Row 4 of the sheet"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Days between two visits",
+      "program": "excel",
+      "error": "num",
+      "cell": "",
+      "formula": "=DATEDIF(B2,C2,\"d\")",
+      "cause": "The year of the second visit was typed wrong",
+      "fix": "Corrected the year, and asked for a check on the form",
+      "checks": [
+        {
+          "id": "sample-6-check-1",
+          "cause": "dates-turned",
+          "result": "yes",
+          "note": "C2 is a year too early"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Sum of the room hire",
+      "program": "excel",
+      "error": "name",
+      "cell": "",
+      "formula": "=SUMM(B2:B40)",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Hours worked this week",
+      "program": "excel",
+      "error": "hashes",
+      "cell": "",
+      "formula": "",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Total at the bottom of the list",
+      "program": "excel",
+      "error": "circular",
+      "cell": "D20",
+      "formula": "=SUM(D2:D20)",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Sales in the north",
+      "program": "excel",
+      "error": "",
+      "cell": "",
+      "formula": "=SUMIFS(C2:C10,A2:A11,\"North\")",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Tickets that are still open",
+      "program": "excel",
+      "error": "na",
+      "cell": "",
+      "formula": "",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Late or on time",
+      "program": "sheets",
+      "error": "error",
+      "cell": "",
+      "formula": "=IF(A2>5;\"late\";\"on time\"",
+      "cause": "",
+      "fix": "",
+      "checks": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Stock of a part",
+      "program": "excel",
+      "error": "na",
+      "cell": "",
+      "formula": "=IFERROR(VLOOKUP(A2,Stock!A2:C80,2,FALSE),NA())",
+      "cause": "",
+      "fix": "",
+      "checks": [
+        {
+          "id": "sample-13-check-1",
+          "cause": "list-moved",
+          "result": "yes",
+          "note": "Row 30 looks in A31:C109"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Total shows as text",
+      "program": "sheets",
+      "error": "text",
+      "cell": "",
+      "formula": "=SUM(A1:A9)",
+      "cause": "An apostrophe in front of the formula",
+      "fix": "",
+      "checks": [
+        {
+          "id": "sample-14-check-1",
+          "cause": "set-to-text",
+          "result": "no",
+          "note": ""
+        },
+        {
+          "id": "sample-14-check-2",
+          "cause": "sign-in-front",
+          "result": "yes",
+          "note": "There was an apostrophe"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-2"
+}

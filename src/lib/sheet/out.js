@@ -94,6 +94,7 @@ const named = (sheet, item, shapes, holder, toName = ({ name }) => name) =>
   Object.entries(shapes).map(([part, shape]) => [
     toName(shape),
     wordsOf(sheet, item, shape, holder[part]),
+    shape,
   ]);
 
 // One row for each row of each table. An item without any gets a row of its own.
@@ -206,9 +207,10 @@ export function toMarkdown(sheet, item) {
   const lines = Object.fromEntries(all.filter(([, one]) => !one.isCode));
   const steps = sheet.worked?.steps?.(item) ?? [];
   const fields = [
-    ...named(sheet, item, lines, item).map(([name, words]) => [
+    // A "#" behind the name of a line starts no heading, as in the error #N/A.
+    ...named(sheet, item, lines, item).map(([name, words, { choices }]) => [
       name,
-      keepSpaces(words),
+      choices ? keepSpaces(words).replace(/^\\#/, '#') : keepSpaces(words),
     ]),
     ...(sheet.worked?.isOnlyInCsv
       ? []

@@ -33,6 +33,7 @@ import { expect, test } from './test.js';
 //   cell(page): where the rows are typed, when they are no table on the page
 //   main: the field that is typed in, for a tool where that is no table. The rows of a
 //     test are its text then, and table and label are left out
+//   filled: a value for the column that a file has to have, when =1 isn't one
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
@@ -110,7 +111,10 @@ export function toolFor(sheet, t) {
   const [first] = Object.keys(parts);
   // The column that every CSV needs, with something in it.
   const needed = sheet.required ? `,${sheet.required}` : '';
-  const filled = sheet.required ? ',=1' : '';
+  const filled = sheet.required ? `,${t.filled ?? '=1'}` : '';
+  // The same for a file that already has the column of the first part.
+  const isOther = sheet.required && sheet.required !== parts[first].name;
+  const [alsoNeeded, alsoFilled] = isOther ? [needed, filled] : ['', ''];
   const path = `/tools/${t.id}`;
   const saved = `aw:${t.id}:v1`;
   const Start = `Start your first ${item}`;
@@ -696,7 +700,8 @@ export function toolFor(sheet, t) {
     async excelFile(page) {
       await page.goto(path);
       await openImport(page);
-      const text = `${parts[first].name};${column.toUpperCase()}\r\n"Café\ntwo";Sales\r\n`;
+      const semi = (words) => words.replace(',', ';');
+      const text = `${parts[first].name};${column.toUpperCase()}${semi(alsoNeeded)}\r\n"Café\ntwo";Sales${semi(alsoFilled)}\r\n`;
       await chooseCsv(page, Buffer.from(text, 'latin1'));
       await press(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue('Sales');
@@ -709,12 +714,18 @@ export function toolFor(sheet, t) {
       await page.goto(path);
       await openImport(page);
       const { name } = parts[first];
-      await chooseCsv(page, `${column},${name}\nOne,a, b\nTwo,c\n`);
+      await chooseCsv(
+        page,
+        `${column}${alsoNeeded},${name}\nOne${alsoFilled},a, b\nTwo${alsoFilled},c\n`,
+      );
       await expect(cannotAdd(page)).toHaveText([
         'OneRow 2 has text after its last column. Put quotes around a text with a comma in it.',
       ]);
       await press(page, 'Choose something else');
-      await chooseCsv(page, `${column},,${name},color\nOne,lost,a,red\n`);
+      await chooseCsv(
+        page,
+        `${column}${alsoNeeded},,${name},color\nOne${alsoFilled},lost,a,red\n`,
+      );
       const panel = importPanel(page, items);
       await expect(panel).toContainText(
         'There is text under a column with no heading. It will not be imported.',

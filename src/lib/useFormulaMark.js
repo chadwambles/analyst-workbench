@@ -3,8 +3,8 @@ import { useState } from 'react';
 const NONE = [];
 
 // What is marked in a formula, one thing at a time: { id, marks }, with marks as
-// [{ from, to }]. went: { marks } or { at }, from a button that goes to a part or a
-// character of the formula. See goTo in SheetTool. text: the formula. In another text the
+// [{ from, to }]. went: { marks, place } or { at }, from a button that goes to a part or a
+// character of the formula. place: the id of what it went to. See goTo in SheetTool. text: the formula. In another text the
 // places mean nothing, so the mark goes when it changes.
 export function useFormulaMark(went, text) {
   const [last, setMarked] = useState(null);
@@ -30,7 +30,7 @@ export function useFormulaMark(went, text) {
   }
   if (went !== seen) {
     setSeen(went);
-    if (went?.marks) mark('went', went.marks);
+    if (went?.marks?.length > 0) mark(went.place ?? 'went', went.marks);
     else if (went?.at !== undefined) setShow({ at: went.at });
   }
 
@@ -39,6 +39,7 @@ export function useFormulaMark(went, text) {
     marks: marked?.marks ?? NONE,
     said: marked || last === null ? said : '',
     show,
+    set: mark,
     // The same one again takes it away.
     press(id, marks) {
       if (marked?.id !== id) return mark(id, marks);

@@ -76,7 +76,7 @@ const countWords = ({ item, items }, number) =>
 //     { line, part } for a line in a field, whose place goes to Show as went,
 //     { part, at } for a character in a field, and { part, marks } for a field with a part
 //     of the formula it is about, which both go to Show as went,
-//     { place } for something that isn't a field, by its data-place,
+//     { place } for something that isn't a field, by its data-place, also with marks,
 //     or { press } for the words on a button of the tool's own, or its data-press
 //   starts: [{ words, hint, parts }], the ways to start one, when a button that only
 //     says "Start your first list" isn't enough. parts: what it starts with
@@ -266,7 +266,11 @@ export default function SheetTool({
         )
         ?.click();
     }
-    if (goTo.place) return goToPlace(editorRef.current, goTo.place);
+    if (goTo.place) {
+      goToPlace(editorRef.current, goTo.place);
+      if (goTo.marks) setWent({ marks: goTo.marks, place: goTo.place });
+      return;
+    }
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {

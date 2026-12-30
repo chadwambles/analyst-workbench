@@ -173,7 +173,7 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #NAME? | A text has no quotes | A name that isn't a cell or a function | Is Paid a text? Or a name that someone made for a range? | Write "Paid" |
 | #NAME? | A named range was deleted or is misspelled | A name that isn't a cell or a function | Look in the list of names: Formulas, then Name Manager. In Google Sheets: Data, then Named ranges | Correct the name, or make it again |
 | #NAME? | The name of a sheet has no quotes | A name with ! behind it, or next to one | Does the sheet have a space or a number in its name? | Write 'My sheet'!A1 |
-| #NAME? | An add-in is off | A function that the tool doesn't know, for Excel | Did this function come with an add-in or a macro? | Turn it on: File, Options, Add-ins |
+| #NAME? | An add-in is off | A function that the tool doesn't know, for Excel | Did this function come with an add-in or a macro? | Turn it on in File, Options, Add-ins |
 | #NAME? | The colon is missing in a range | A name such as A1A9 | Should it be A1:A9? | Add the colon |
 | #NAME? | The quotes are curly | A curly quote in the formula | Was it copied from a document or a website? | Type the quotes again |
 | #DIV/0! | The number you divide by is 0 or empty | `/`, MOD, QUOTIENT | Look at B2. Is it 0 or empty? | Fill it in. If it may be empty, say what should show then: =IF(B2=0,"",A2/B2). That "" is a text, so a calculation with + that uses this cell gives #VALUE! |

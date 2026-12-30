@@ -17,6 +17,7 @@ export const tools = [
     description:
       'Find out why a formula shows an error, before you hide the error',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'lookup-builder',

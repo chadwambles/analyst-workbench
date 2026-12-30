@@ -201,8 +201,8 @@ export function expected(item) {
   const { divide, average } = examplesOf(item);
   if (!divide && !average) return null;
   return [
-    divide && `If an empty cell is normal here, check for it: ${divide}.`,
-    average && `If no row is normal here, count first: ${average}.`,
+    divide && `If an empty cell is normal here, check for it: \`${divide}\`.`,
+    average && `If no row is normal here, count first: \`${average}\`.`,
     HIDES,
   ]
     .filter(Boolean)

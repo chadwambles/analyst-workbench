@@ -805,6 +805,19 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'formula-error',
+    [
+      'name',
+      'for',
+      'error',
+      'in cell',
+      'formula',
+      'the cause',
+      'what fixed it',
+    ],
+    'Excel,Google Sheets',
+  ],
+  [
     'definition-of-done',
     [
       'checklist',

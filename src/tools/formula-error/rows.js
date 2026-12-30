@@ -103,7 +103,7 @@ export const ROWS = [
           about: moves,
           ask: `Does ${say(moves[0])} still start at the first row of the list, in the last row with this formula?`,
           check: `Look at ${and(cut3(moves).map(say))} in the last row where the formula is. Does it still start at the first row of the list?`,
-          fix: `Put $ in the range: ${withFixed(say(moves[0]))}.`,
+          fix: `Put $ in the range: \`${withFixed(say(moves[0]))}\`.`,
         }
       );
     },
@@ -596,7 +596,7 @@ export const ROWS = [
         unknown.length > 0 && {
           about: unknown.map(nameOnly),
           check: `Did ${called(unknown[0])} come with an add-in or a macro?`,
-          fix: 'Turn it on: File, Options, Add-ins.',
+          fix: 'Turn it on in File, Options, Add-ins.',
         }
       );
     },
@@ -905,7 +905,7 @@ export const ROWS = [
     name: 'The column is too narrow',
     find: always(
       'Make the column wider: double-click the line on the right of its letter. Do the numbers show now?',
-      'Leave the column this wide.',
+      'Nothing else is needed.',
       'Do the numbers show when the column is wider?',
     ),
   },
@@ -1089,7 +1089,7 @@ function ownCell({ refs, say, formula, calls }, _, cell) {
     return {
       about: [],
       check: `${called} isn't in a range of this formula. Look at the next cause.`,
-      fix,
+      fix: '',
     };
   const here = within.filter(({ sheet }) => !sheet);
   const isSum = calls('SUM').some(
@@ -1099,7 +1099,7 @@ function ownCell({ refs, say, formula, calls }, _, cell) {
     about: here.length > 0 ? here : within,
     check:
       here.length > 0
-        ? `${called} is in ${say(here[0])}, so the formula ${isSum ? 'adds up' : 'uses'} its own answer.`
+        ? `${called} is in \`${say(here[0])}\`, so the formula ${isSum ? 'adds up' : 'uses'} its own answer.`
         : `${called} is in ${say(within[0])}. Is the formula on that sheet? Then it uses its own answer.`,
     fix,
   };
@@ -1113,6 +1113,10 @@ function comesFrom({ refs, tables, say }) {
   const words = [...new Set(cells.map(say))];
   return {
     about: cells,
+    ask:
+      words.length > MOST
+        ? undefined
+        : `Does ${words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`} show the same error?`,
     check: `Does one of these cells show the same error? Look at ${words.length > MOST ? `${words.slice(0, MOST).join(', ')} and the others` : and(words)}.`,
     fix: 'Solve that cell first. This one follows.',
   };

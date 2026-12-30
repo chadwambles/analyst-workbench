@@ -583,6 +583,24 @@ The formula on the left, and what the tool makes of it on the right. What to not
 | Several formulas, or too long | A line in `--warn-ink` under the box |
 | Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
 
+## The formula error helper
+
+What someone sees and the formula on the left, and where to look on the right. What to notice: first what to check now, then the formula, then the other causes. The sides, the formula box and the phone are those of the formula explainer.
+
+| Part | How it looks |
+|---|---|
+| "What you see" | "Error" with its meaning under it, then "For" and "In cell" side by side. "In cell" is only there for a circular reference, or when it is filled in. Its place stays empty |
+| "Likely causes" | A `ResultBox` with a line for each cause, `--press` tall, that opens. The next one to check is open, on `--ground`, its name 600. In it: what to check, how to fix it in `--ink-3`, then "This is it", "Not this" and "Show in the formula" on one line |
+| An answered cause | "Not this" folds it, in `--ink-3`. "This is it" keeps it open with a check sign, and its fix in `--ink`. "What you saw" comes only after an answer. Folded, it is one 13px line |
+| "What it was" | A heading with "The cause" and "What fixed it" |
+
+| State | What shows |
+|---|---|
+| No error, or no formula | One line that says what to give first |
+| It can't be read | The causes, and a line in `--warn-ink` that says where it stops. The first cause says it for #NAME?, #ERROR! and a formula that shows as text |
+| No cause fits | "The tool knows no cause that fits this formula." |
+| Solved | Every cause folded |
+
 ## The SQL translator
 
 What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.

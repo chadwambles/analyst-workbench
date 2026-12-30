@@ -467,11 +467,11 @@ describe('R11: an error that is expected', () => {
   test.each([
     [
       '=A2/B2',
-      'If an empty cell is normal here, check for it: =IF(B2=0,"",A2/B2).',
+      'If an empty cell is normal here, check for it: `=IF(B2=0,"",A2/B2)`.',
     ],
     [
       '=AVERAGE(B2:B9)',
-      'If no row is normal here, count first: =IF(COUNT(B2:B9)=0,"",AVERAGE(B2:B9)). IFERROR hides every error, also the next one that nobody expects.',
+      'If no row is normal here, count first: `=IF(COUNT(B2:B9)=0,"",AVERAGE(B2:B9))`. IFERROR hides every error, also the next one that nobody expects.',
     ],
   ])('#DIV/0! and %s', (formula, words) => {
     const item = errorOf({ error: 'div0', formula, cause: 'Empty' });

@@ -15,6 +15,9 @@ export function goToPlace(page, place) {
   unfoldAround(button);
   if (button.matches('[data-fold][aria-expanded="false"]')) button.click();
   button.focus();
+  // What just opened under it, too. The button wins when both don't fit.
+  const whole = button.closest('[data-whole]');
+  if (whole) showWhole(whole);
   showWhole(button);
 }
 

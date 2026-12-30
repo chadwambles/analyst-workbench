@@ -105,9 +105,12 @@ function finished({ id, name }, { about, check, fix, ask }, facts) {
   return { id, name, ask: ask ?? questionIn(check), check, fix, parts, marks };
 }
 
-function listCauses({ program, error, formula, cell }) {
+// An error that this program doesn't show keeps the causes of the one that does.
+function listCauses({ program: chosen, error, formula, cell }) {
   const isEmpty = !formula.trim();
   if (!ERRORS[error] || (isEmpty && error !== 'hashes')) return [];
+  const { programs } = ERRORS[error];
+  const program = programs.includes(chosen) ? chosen : programs[0];
   const facts = lookAt(formula, program);
   const found = [];
   const add = (row, cause) => {
