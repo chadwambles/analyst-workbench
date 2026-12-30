@@ -302,6 +302,8 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
 | `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
 | `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
+| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it |
+| `FormulaPart` | A step of a formula: its number, 13px `--ink-3` in a 24px column, and its code, 13px, with a 1px `--field-line` underline. A press marks it in the `FormulaBox`, with the same mark on both. `useFormulaMark` keeps one marked at a time, and says so to a screen reader |
 
 ### Buttons and menus
 
@@ -558,6 +560,28 @@ Each of the three takes the place of the page and its bar, as the `ImportPanel` 
 - **A slide** is the paper with 96px on all sides. A 28px mark, the dates at 36px in the quiet color, the title at 72px, 600, the detail at 40px, and the lane at the foot at 32px. The title goes down to 40px, the rest to 28px, the detail first. The cover has the title at 96px, down to 56px, the first and last date and the number of events.
 
 **The web page** has the title at 22px, the same controls with "Show today" in place of "Look" and a dropdown of the device for the layout, and the paper with its legend and the lines under it, without "Not on the timeline". The paper is as tall as the window allows, at least 400px. It uses the values above, and the font of the device, so it measures the text again when it opens. There is no table, so the box has only "Close", and in the layouts with the details in view events are plain text. "Show today" is left out when today is outside the dates. On paper, and without scripts, it is a list on white: the dates at 160px, then the title, lane and detail, with a 3px line in the color of the event before each and the eras as headings on their color.
+
+## The formula explainer
+
+The formula on the left, and what the tool makes of it on the right. What to notice: first the formula, then what it does, then the one thing that is next.
+
+| Room for the page | Sides |
+|---|---|
+| 900px and up | Two, 9 and 11 parts, 32px between them. The formula and its fields stay in view, 16px from the top |
+| Less | One column, 24px between the parts. Only the box with the formula stays at the top, above the steps |
+
+| Part | How it looks |
+|---|---|
+| "The formula" | A 16px heading with "Copy" at its end, a `FormulaBox`, and under it "It stays in this browser, and is never calculated." Then "For" and "Version" side by side, also at 390px, and "Will you copy it to other cells?" under them. For Google Sheets the place of "Version" stays empty, so nothing moves |
+| "What it does" | A `ResultBox`: one sentence, then a numbered list of `FormulaPart`s with their words under them, 24px in. A press anywhere on a step marks its part. More than 60 steps show after "Show the other 14 steps" |
+| "What was found" | A `ResultBox` with each part once in code, and under it each finding: its name, 14px, 600, `--warn-ink`, why it matters, what to check and "Why that's fine". With a reason, all of it but the reason is `--ink-3`. Nothing folds or moves |
+
+| State | What shows |
+|---|---|
+| No formula | The example in the box. On the right: "Paste a formula, and read here what it does." |
+| It can't be read | "Nothing is explained until the formula can be read." The reason is said once, in the `NextBar`, and its place has the box around it. "What was found" isn't there |
+| Several formulas, or too long | A line in `--warn-ink` under the box |
+| Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
 
 ## The SQL translator
 

@@ -167,6 +167,13 @@ test('a choice in two letter cases is one choice', () => {
   expect(found).toHaveLength(1);
 });
 
+test('a line that looks like a heading stays in the formula', () => {
+  for (const formula of ['\n## ', '="a\n## b"', '```\n# x']) {
+    const { found } = fromText(sheet, toMarkdown(sheet, itemOf({ formula })));
+    expect(found.map(({ value }) => value.formula)).toEqual([formula]);
+  }
+});
+
 test('a numbered note is named, and a step is not', () => {
   const text = (line) => `## Mine\n\n\`\`\`\n=TODAY()\n\`\`\`\n\n${line}\n`;
   expect(

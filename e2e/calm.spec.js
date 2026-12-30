@@ -15,6 +15,7 @@ const SCREENS = [
   { path: '/tools/vendor-scorecard/sample', most: 19 },
   { path: '/tools/capacity-planner/sample', most: 19 },
   { path: '/tools/process-map/sample', most: 26 },
+  { path: '/tools/formula-explainer/sample', most: 18 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];

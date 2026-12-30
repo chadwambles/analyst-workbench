@@ -20,7 +20,7 @@ import { askedOf } from './rules.previews.js';
 import { MOST_QUESTION } from './shape.previews.js';
 import { linesWords } from './shown.js';
 import { useMark } from './useMark.js';
-import { useRest } from './useRest.js';
+import { useRest } from '../../lib/useRest.js';
 import { useStill } from './useStill.js';
 
 const EXAMPLE = 'total sales by region since March';

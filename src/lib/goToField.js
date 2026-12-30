@@ -28,6 +28,9 @@ export function goToLine(field, line) {
   field.scrollLeft = 0;
 }
 
+// Puts the cursor in front of a character. The field scrolls to it by itself.
+export const goToCharacter = (field, at) => field.setSelectionRange(at, at);
+
 // Puts the cursor in a field of the page. fieldId: the id of the row or the item, and
 // the part. What the field waits in unfolds first: its row, or its section.
 export function goToField(page, fieldId) {

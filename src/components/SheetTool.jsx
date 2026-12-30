@@ -10,7 +10,12 @@ import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
-import { goToField, goToLine, goToPlace } from '../lib/goToField.js';
+import {
+  goToCharacter,
+  goToField,
+  goToLine,
+  goToPlace,
+} from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -69,6 +74,8 @@ const countWords = ({ item, items }, number) =>
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
 //     { line, part } for a line in a field, whose place goes to Show as went,
+//     { part, at } for a character in a field, and { part, marks } for a field with a part
+//     of the formula it is about, which both go to Show as went,
 //     { place } for something that isn't a field, by its data-place,
 //     or { press } for the words on a button of the tool's own, or its data-press
 //   starts: [{ words, hint, parts }], the ways to start one, when a button that only
@@ -120,7 +127,7 @@ export default function SheetTool({
   const [importing, setImporting] = useState(false);
   // The download that has a page of its own, while it is open: { Show, was }.
   const [page, setPage] = useState(null);
-  // The line of a field that a button went to: { line }.
+  // What a button went to in a field: { line }, { at } or { marks }.
   const [went, setWent] = useState(null);
 
   // The last delete, paste or import, while it can be undone: { id, message,
@@ -265,6 +272,11 @@ export default function SheetTool({
       goToLine(document.activeElement, goTo.line);
       setWent({ line: goTo.line });
     }
+    if (goTo.at !== undefined) {
+      goToCharacter(document.activeElement, goTo.at);
+      setWent({ at: goTo.at });
+    }
+    if (goTo.marks) setWent({ marks: goTo.marks });
   }
 
   function handleMoveRow(table, id, place) {

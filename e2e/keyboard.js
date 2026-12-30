@@ -13,8 +13,14 @@ export const readFocus = (page) =>
     const active = document.activeElement;
     if (active === document.body) return null;
     // Some fields show the ring on the box around them.
-    const ringed = [active, active.parentElement].find(
-      (element) => getComputedStyle(element).outlineStyle === 'solid',
+    const ringed = [
+      active,
+      active.parentElement,
+      active.closest('[data-ring]'),
+      active.querySelector('code'),
+    ].find(
+      (element) =>
+        element && getComputedStyle(element).outlineStyle === 'solid',
     );
     const label = active.labels?.[0]?.textContent.trim();
     const heading = document.getElementById(

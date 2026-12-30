@@ -31,6 +31,8 @@ import { expect, test } from './test.js';
 //   heading, text: of the first screen. samples: how many
 //   csvName
 //   cell(page): where the rows are typed, when they are no table on the page
+//   main: the field that is typed in, for a tool where that is no table. The rows of a
+//     test are its text then, and table and label are left out
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
@@ -98,12 +100,17 @@ export async function pasteText(page, text) {
 
 export function toolFor(sheet, t) {
   const { key, item, items, untitled, column } = sheet;
-  const { row, rows, limit, parts } = {
-    ...sheet.tables[t.table],
-    row: sheet.tables[t.table].item,
-    rows: sheet.tables[t.table].items,
-  };
+  const { row, rows, limit, parts } = t.main
+    ? { parts: { [t.main]: sheet.fields[t.main] } }
+    : {
+        ...sheet.tables[t.table],
+        row: sheet.tables[t.table].item,
+        rows: sheet.tables[t.table].items,
+      };
   const [first] = Object.keys(parts);
+  // The column that every CSV needs, with something in it.
+  const needed = sheet.required ? `,${sheet.required}` : '';
+  const filled = sheet.required ? ',=1' : '';
   const path = `/tools/${t.id}`;
   const saved = `aw:${t.id}:v1`;
   const Start = `Start your first ${item}`;
@@ -193,20 +200,24 @@ export function toolFor(sheet, t) {
     await title(page).press('Enter');
   }
 
+  // The test data maker has a field that is called "rows" too.
+  const rowsOf = (own, index) =>
+    (Array.isArray(own.rows) ? own.rows : []).map((one, at) =>
+      newRow(
+        sheet,
+        t.table,
+        `i${index}-${at}`,
+        typeof one === 'string' ? { [first]: one } : one,
+      ),
+    );
   // Items with these rows: [{ title, rows: [text or parts], ...fields }].
   const make = (all) =>
     all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
       title: name,
-      // The test data maker has a field that is called "rows" too.
-      [t.table]: (Array.isArray(rest.rows) ? rest.rows : []).map((one, at) =>
-        newRow(
-          sheet,
-          t.table,
-          `i${index}-${at}`,
-          typeof one === 'string' ? { [first]: one } : one,
-        ),
-      ),
+      ...(t.main
+        ? { [t.main]: rest.rows?.[0] ?? '' }
+        : { [t.table]: rowsOf(rest, index) }),
       ...Object.fromEntries(
         Object.entries(rest).filter(
           ([part, value]) => part !== 'rows' || !Array.isArray(value),
@@ -257,8 +268,8 @@ export function toolFor(sheet, t) {
   }
   const skillFile = async () =>
     textFor(await readFile(`src/tools/${t.id}/SKILL.md`, 'utf8'), t.isLive);
-  const THREE = `${column}\nOne\nTwo\nThree\n`;
   const ABC = ['One', 'Two', 'Three'];
+  const THREE = `${column}${needed}\n${ABC.map((name) => `${name}${filled}\n`).join('')}`;
 
   const check = {
     async first(page) {
@@ -652,9 +663,9 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await chooseCsv(page, 'thing,kind\nOne,count\n');
       await expect(alert(page)).toHaveText(
-        `The file has no "${column}" column. Nothing was added.`,
+        `The file has no "${sheet.required ?? column}" column. Nothing was added.`,
       );
-      await chooseCsv(page, `${column}\n`);
+      await chooseCsv(page, `${column}${needed}\n`);
       await expect(alert(page)).toHaveText(
         `There are no ${items} in the file. Nothing was added.`,
       );
@@ -669,7 +680,10 @@ export function toolFor(sheet, t) {
       await page.goto(path);
       await openImport(page);
       const long = 'x'.repeat(81);
-      await chooseCsv(page, `${column}\nGood\n${long}\n`);
+      await chooseCsv(
+        page,
+        `${column}${needed}\nGood${filled}\n${long}${filled}\n`,
+      );
       await expect(canAdd(page)).toHaveText([/^Good/]);
       await expect(cannotAdd(page)).toHaveText([
         `${long}The title is 81 characters. The limit is 80.`,
@@ -686,7 +700,9 @@ export function toolFor(sheet, t) {
       await chooseCsv(page, Buffer.from(text, 'latin1'));
       await press(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue('Sales');
-      await expect(cell(page, 1)).toHaveValue('Café two');
+      await expect(cell(page, 1)).toHaveValue(
+        parts[first].isCode ? 'Café\ntwo' : 'Café two',
+      );
     },
 
     async strayText(page) {
@@ -726,7 +742,7 @@ export function toolFor(sheet, t) {
       };
       for (const change of [
         () => title(page).fill('typed'),
-        () => addRow(page).click(),
+        () => (t.main ? cell(page).fill('typed') : addRow(page).click()),
       ]) {
         await importThree();
         await change();
@@ -896,18 +912,23 @@ export function toolFor(sheet, t) {
       await title(page).focus();
       await keyboard.press('ControlOrMeta+a');
       await keyboard.type('Typed');
-      await addRow(page).focus();
-      await keyboard.press('Enter');
+      if (t.main) await cell(page).focus();
+      else {
+        await addRow(page).focus();
+        await keyboard.press('Enter');
+      }
       await expect(cell(page, 1)).toBeFocused();
       await keyboard.type('First');
       await keyboard.press('Tab');
       await go('Copy as Markdown');
       await expect(status(page)).toContainText('Copied.');
-      await go(`Delete ${row} 1`);
-      await expect(cell(page, 1)).toHaveCount(0);
-      await page.waitForTimeout(200); // Nobody presses the next key sooner.
-      await keyboard.press('ControlOrMeta+z');
-      await expect(cell(page, 1)).toHaveValue('First');
+      if (!t.main) {
+        await go(`Delete ${row} 1`);
+        await expect(cell(page, 1)).toHaveCount(0);
+        await page.waitForTimeout(200); // Nobody presses the next key sooner.
+        await keyboard.press('ControlOrMeta+z');
+        await expect(cell(page, 1)).toHaveValue('First');
+      }
       await go(`Delete ${item}`);
       await expect(page.getByRole('button', { name: Start })).toBeVisible();
       await page.waitForTimeout(200);
@@ -928,7 +949,15 @@ export function toolFor(sheet, t) {
       const all = Object.entries(sheet.tables).map(([name, table]) => [
         name,
         [0, 1].map((at) =>
-          newRow(sheet, name, `${name}${at}`, longest(table.parts)),
+          newRow(sheet, name, `${name}${at}`, {
+            // A choice that can't be left empty.
+            ...Object.fromEntries(
+              Object.entries(table.parts)
+                .filter(([, shape]) => shape.isNeeded && shape.choices)
+                .map(([part, shape]) => [part, Object.keys(shape.choices)[0]]),
+            ),
+            ...longest(table.parts),
+          }),
         ),
       ]);
       await start(page, [

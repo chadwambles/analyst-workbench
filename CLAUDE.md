@@ -42,6 +42,7 @@ src/
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
     QueryBox.jsx, CodeLines.jsx     A field for a query with line numbers, and lines of a query to read
+    FormulaBox.jsx, FormulaPart.jsx     A field for a formula that can mark its parts, and a step that marks one
     Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
     NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
@@ -52,7 +53,7 @@ src/
     questionWords.js                              Leading words, for the interview planner and the survey checker
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
     dropped.js                                    What a dragged file is, and what to say about it
-    useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
+    useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js, useRest.js, useFormulaMark.js   How the screens behave
     cutText.js                                    Cutting text to its limit
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits

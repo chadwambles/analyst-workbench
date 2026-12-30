@@ -29,7 +29,10 @@ test('every tool is listed, in its place, and available', () => {
     'workbook-checker',
     'formula-converter',
   ]);
-  expect(inPreviews.map(({ id }) => id)).toEqual(['csv-masker']);
+  expect(inPreviews.map(({ id }) => id)).toEqual([
+    'csv-masker',
+    'formula-explainer',
+  ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',
     '/tools/test-case-generator',

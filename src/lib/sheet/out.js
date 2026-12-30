@@ -225,7 +225,14 @@ export function toMarkdown(sheet, item) {
     fields.join('\n'),
     code &&
       isFilled(item[code]) &&
-      codeText({ language: '', toText: (text) => text }, item[code]),
+      codeText(
+        {
+          // A line that looks like a heading could make import see another item.
+          language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
+          toText: (text) => text,
+        },
+        item[code],
+      ),
     steps
       .map((words, index) => `${index + 1}. ${keepSpaces(words)}`)
       .join('\n'),

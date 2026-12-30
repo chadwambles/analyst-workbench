@@ -693,7 +693,8 @@ function insideLongBlocks(lines) {
 
 // The lines, where each code block is one { code: text }. A block around everything, as
 // AI agents write, only loses its fences.
-function withCode(lines, { language } = {}) {
+// item: what out.js calls a block of a field, when its text has a line like a heading.
+function withCode(lines, { language } = {}, item) {
   const all = [];
   // Whether the item that is being read has no code yet.
   let needsCode = false;
@@ -705,7 +706,7 @@ function withCode(lines, { language } = {}) {
       continue;
     }
     const [, , words] = markOf(line);
-    const isMine = lower(words) === language;
+    const isMine = lower(words) === (language ?? item);
     const end = endOf(lines, at);
     const inside = end === -1 ? null : lines.slice(at + 1, end);
     // Without a language it is the code too, unless it holds a whole item.
@@ -740,7 +741,7 @@ export function fromText(sheet, text) {
   const typed = text.replace(/\r\n?/g, '\n').split('\n');
   const own = codeOf(sheet);
   const read = own ? insideLongBlocks(typed) : insideCodeBlocks(typed);
-  if (own) read.lines = withCode(read.lines, own[1].code);
+  if (own) read.lines = withCode(read.lines, own[1].code, sheet.item);
   const sections = [];
   let { leftOut } = read;
   for (const line of read.lines) {

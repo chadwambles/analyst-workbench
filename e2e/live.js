@@ -21,7 +21,11 @@ export function wordsOnlyIn(isTheirs) {
       /\.(jsx?|json|md)$/.test(path) &&
       !/(\.test\.js|[\\/]test[A-Z]\w+\.\w+)$/.test(path),
   );
-  const others = textIn(all.filter((path) => !isTheirs(path)));
+  const others = textIn([
+    ...all.filter((path) => !isTheirs(path)),
+    // sw.js is made of these.
+    ...filesIn('scripts/offline'),
+  ]);
   const preview = textIn(textFiles('dist-e2e'));
   const theirs = textIn(all.filter(isTheirs));
   const phrases = new Set(theirs.match(/[A-Za-z][A-Za-z ,]{11,}/g));

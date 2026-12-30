@@ -9,6 +9,7 @@ export const tools = [
     description:
       'Read in plain words what a formula does, and which traps are in it',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'formula-error',

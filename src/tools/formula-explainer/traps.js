@@ -1,5 +1,6 @@
 // The 11 traps of R12 in specs/formula-explainer.md, and a function that nobody knows.
 // Each is a written rule about how the formula is built. Nothing is calculated.
+import { cutText } from '../../lib/cutText.js';
 import { fits, isIn, known, likelyMeant } from '../../lib/formula/functions.js';
 import { inside, readFormula } from '../../lib/formula/read.js';
 import { bare, insideOut, numberSame, remember, typedValue } from './tree.js';
@@ -614,12 +615,13 @@ function walk(tree, same, options, find) {
 }
 
 // What a finding is called in a sentence and on a button: the function, or its words.
-const calledOf = (node, part) =>
-  node.type === 'call'
-    ? node.name
-    : part.length > 30
-      ? `${part.slice(0, 30)}...`
-      : part;
+const MOST_CALLED = 40;
+function calledOf(node, part) {
+  const words = node.type === 'call' ? node.name : part;
+  return words.length > MOST_CALLED
+    ? `${cutText(words, MOST_CALLED - 3)}...`
+    : words;
+}
 
 const OTHER_PARTS = {
   why: 'It has too many or too few parts for this program, so it gives an error there.',
