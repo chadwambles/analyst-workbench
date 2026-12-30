@@ -7,6 +7,8 @@ import {
 } from '../../../scripts/office/calculate.js';
 import { makeWorkbook } from '../../../scripts/office/workbook.js';
 import { createItem } from '../../lib/sheet/work.js';
+import closed from './accuracy/closed.json';
+import open from './accuracy/open.json';
 import { formulasFor } from './formula.js';
 import { sheet } from './logic.js';
 import { answerFor, totalOf } from './result.js';
@@ -246,4 +248,61 @@ test('AC-18: a label gives what the page says', () => {
 
 test('AC-19 and AC-21: a total gives what the page says', () => {
   expect(wrongIn(times(120, (nr) => randomSet('total', nr)))).toEqual([]);
+});
+
+// The 120 questions of R14, with the answers that were written before this tool existed.
+const [FORMULA, NESTED] = ['Y', 'Z'];
+const down = (place, by) =>
+  place.replace(/(?<=[A-Z])\d+$/i, (row) => `${Number(row) + by}`);
+const firstOf = (range) => range.replaceAll('$', '').split(':')[0];
+function madeQuestion({ set: given, rows, others = {}, total }) {
+  const set = setOf(given);
+  const cells = {};
+  const expected = {};
+  for (const [place, cell] of Object.entries(others)) put(cells, place, cell);
+  rows.forEach((row, by) => {
+    row.cells.forEach((cell, at) =>
+      put(cells, down(firstOf(set.columns[at].cell), by), cell),
+    );
+    if (set.add) put(cells, down(firstOf(set.add), by), row.add);
+    if (set.kind === 'total') return;
+    const move = (answer, kind) =>
+      kind === 'cell' && !set.sameCell ? down(answer, by) : answer;
+    const formulas = formulasFor({
+      ...set,
+      columns: set.columns.map((own) => ({ ...own, cell: down(own.cell, by) })),
+      rules: set.rules.map((rule) => ({
+        ...rule,
+        answer: move(rule.answer, rule.answerKind),
+      })),
+      otherwise: move(set.otherwise, set.otherwiseKind),
+    });
+    formulas.forEach(({ formula }, nr) => {
+      const place = `${[FORMULA, NESTED][nr]}${by + 2}`;
+      cells[place] = { formula };
+      // R9: what no rule covers is FALSE in IF. An error in a cell stays that error.
+      const isLeft = row.rule === null && !row.cells.some((one) => one?.error);
+      expected[place] = nr === 1 && isLeft ? false : row.gives;
+    });
+  });
+  if (set.kind === 'total') {
+    cells[`${FORMULA}2`] = { formula: formulasFor(set)[0].formula };
+    expected[`${FORMULA}2`] = total;
+  }
+  return { cells, expected };
+}
+
+test('AC-25: the 120 questions, calculated', () => {
+  const all = [...open, ...closed];
+  expect(all).toHaveLength(120);
+  const made = all
+    .filter(({ noFormula }) => !noFormula)
+    .map((question) => ({ name: question.id, ...madeQuestion(question) }));
+  const [found] = calculateAll([
+    makeWorkbook(made.map(({ name, cells }) => ({ name, cells }))),
+  ]);
+  const wrong = made.flatMap(({ name, expected }) =>
+    differences(expected, found[name]).map((words) => `${name} ${words}`),
+  );
+  expect(wrong).toEqual([]);
 });

@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
-import questions from './accuracy/open.json';
+import closed from './accuracy/closed.json';
+import open from './accuracy/open.json';
 import { emptyGets, never, twoFit, uncovered } from './cover.js';
 import { formulasFor } from './formula.js';
 import { sheet } from './logic.js';
 import { answerFor, counts, totalOf } from './result.js';
 
-// The 60 open questions of R14. The other half stays closed until step 73.6, and no
-// test may read it before then.
+// The 120 questions of R14. Half of them stayed closed until step 73.6.
+const questions = [...open, ...closed];
 
 const withIds = (rows) => rows.map((row, nr) => ({ id: `r${nr}`, ...row }));
 const setOf = ({ set }) => ({
@@ -60,8 +61,8 @@ function kindOf({ columns, rules }, cells) {
     .join(', ');
 }
 
-test('there are 60 questions', () => {
-  expect(questions).toHaveLength(60);
+test('there are 120 questions', () => {
+  expect(questions).toHaveLength(120);
   expect(labels.length).toBeGreaterThan(0);
   expect(totals.length).toBeGreaterThan(0);
 });
