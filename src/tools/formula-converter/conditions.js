@@ -2,7 +2,7 @@
 // specs/formula-converter.md. x: the column, as it is written.
 import { refuse, twoKinds, WHY } from './refuse.js';
 
-const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)(%?)$/;
+const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(%?)$/i;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTHS = [
   ...['January', 'February', 'March', 'April', 'May', 'June', 'July'],

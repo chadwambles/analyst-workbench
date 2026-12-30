@@ -178,7 +178,10 @@ export function toDatabase({ tree, text, item, decimalComma }) {
   const found = made.found;
   if (
     cells.some(
-      ({ key }) => !known.get(key).isValue && known.get(key).empties !== 'no',
+      ({ key }) =>
+        !known.get(key).isValue &&
+        known.get(key).empties !== 'no' &&
+        (write.isSql || !lookups.has(key)),
     )
   )
     found.add('empty');
@@ -325,6 +328,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
         : write.text('');
     if (kind === '') return made('', x, ATOM);
     return made(kind, `COALESCE(${x}, ${instead})`, ATOM, {
+      ...(kind === 'whole' && { raw: x }),
       isInt: kind === 'whole',
     });
   }
@@ -626,6 +630,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       else all.push(node);
     }
     let canFail = false;
+    let isExact = false;
     const parts = all.map((node) => {
       const info = columnCell(node);
       const kind = info ? kindOf(info) : value(node).kind;
@@ -638,10 +643,13 @@ function pass(setting, { mode, hasRow: wasRow }) {
       const one = value(node);
       if (one.kind === 'whole' && !one.isInt) refuse(node, WHY.joined);
       canFail ||= one.canFail;
+      isExact ||= one.isExact;
+      if (one.raw) return to === 'mysql' ? `COALESCE(${one.raw}, '')` : one.raw;
       return write.isSql ? one.text : held(one, JOIN);
     });
     return made('text', write.joined(parts), write.isSql ? ATOM : JOIN, {
       canFail,
+      isExact,
     });
   }
 
@@ -674,6 +682,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
     );
   }
 
+  // raw: the same without the 0 for an empty number. In a text an empty cell is empty.
+  const rawOf = ({ raw, text: own }) => raw ?? own;
   // several: IFS and SWITCH, which DAX writes as SWITCH, also with one case.
   function choose(node, pairs, last, several = false) {
     const answers = [
@@ -682,17 +692,21 @@ function pass(setting, { mode, hasRow: wasRow }) {
     ].map(answer);
     const more = together(node, answers);
     if (!last) note('norule');
-    const texts = answers.map(({ text: own }) => own);
-    return made(
-      more.kind,
+    const withTexts = (texts) =>
       write.choose(
         pairs.map(([when], at) => [when.text, texts[at]]),
         last ? texts.at(-1) : null,
         several,
-      ),
+      );
+    return made(
+      more.kind,
+      withTexts(answers.map(({ text: own }) => own)),
       ATOM,
       {
         ...more,
+        ...(answers.some(({ raw }) => raw) && {
+          raw: withTexts(answers.map(rawOf)),
+        }),
         canFail: more.canFail || !last || pairs.some(([when]) => when.canFail),
       },
     );
@@ -1027,12 +1041,12 @@ function pass(setting, { mode, hasRow: wasRow }) {
         refuse(name, 'This name is there twice. Give each its own.');
       const one = look(own);
       if (isRef(one)) {
-        names.set(key, { node: one });
+        names.set(key, { node: one, isOfRow: isOfRow(one) });
         continue;
       }
       const own_ = value(own);
       if (write.isSql || mode === 'case') {
-        names.set(key, { value: own_ });
+        names.set(key, { value: own_, isOfRow: isOfRow(own) });
         continue;
       }
       let short = name.name.replace(/\W/g, '_');
@@ -1050,6 +1064,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
           ...asAnswer(own_),
           ...{ text: short, tight: ATOM, typed: undefined },
         },
+        isOfRow: isOfRow(own),
       });
     }
     const result = asAnswer(value(last));
@@ -1518,17 +1533,22 @@ function pass(setting, { mode, hasRow: wasRow }) {
     return found_;
   }
 
+  // Whether a part has a cell of the row in it, also through a name of LET.
+  const isOfRow = (node) =>
+    allNodes(node).some((one) => {
+      if (one.type === 'name')
+        return names.get(one.name.toLowerCase())?.isOfRow ?? false;
+      return isRef(one) && isCell(one) && !infoOf(one).isValue;
+    });
   function lookup(node, caught) {
     const { what, key, result, instead = null, hasSigns } = searchOf(node);
     const isSigned = allNodes(what).some(
       ({ type, value: typed }) => type === 'text' && /[*?~]/.test(typed),
     );
     if (isSigned && hasSigns) refuse(node, WHY.search);
-    hasRow = false;
     const cell = columnCell(what);
     const one = value(what);
-    if (!hasRow && !cell) refuse(node, WHY.typedLookup);
-    hasRow = true;
+    if (!isOfRow(what)) refuse(node, WHY.typedLookup);
     const kind = kindOf(key);
     const isNumbers = isNumeric(one.kind) && isNumeric(kind);
     const isDates = isDate(one.kind) && isDate(kind);
@@ -1562,6 +1582,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
     const more = { ...together(node, answers), canFail: !other };
 
     if (!write.isSql) {
+      if (canBeEmpty(result)) note('foundempty');
       const parts = [
         written(result),
         written(key),
@@ -1604,12 +1625,19 @@ function pass(setting, { mode, hasRow: wasRow }) {
         : write.text('');
     const isOpen = canBeEmpty(result) && own !== '';
     if (!other && !isOpen) return made(more.kind, x, ATOM, more);
-    const shown = isOpen ? `COALESCE(${x}, ${fallback})` : x;
+    const withTexts = (instead_, shown) =>
+      `CASE WHEN ${write.isEmpty(written(key, alias))} THEN ${instead_} ELSE ${shown} END`;
     return made(
       more.kind,
-      `CASE WHEN ${write.isEmpty(written(key, alias))} THEN ${other ? answers[1].text : 'NULL'} ELSE ${shown} END`,
+      withTexts(
+        other ? answers[1].text : 'NULL',
+        isOpen ? `COALESCE(${x}, ${fallback})` : x,
+      ),
       ATOM,
-      more,
+      {
+        ...more,
+        raw: withTexts(other ? rawOf(answers[1]) : 'NULL', x),
+      },
     );
   }
 

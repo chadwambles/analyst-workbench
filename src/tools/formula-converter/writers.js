@@ -108,7 +108,8 @@ const WRITERS = {
     round: (x, n) => `ROUND(CAST(${x} AS decimal(38, 10)), ${n})`,
     wholeNumber: (n) => n,
     addDays: (x, n) => `DATEADD(day, ${n}, ${x})`,
-    takeDays: (x, n) => `DATEADD(day, ${isWhole(n) ? -n : `-${n}`}, ${x})`,
+    takeDays: (x, n) =>
+      `DATEADD(day, ${isWhole(n) ? -n : n.startsWith('-') ? `-(${n})` : `-${n}`}, ${x})`,
     between: (later, earlier) => `DATEDIFF(day, ${earlier}, ${later})`,
     // LEN doesn't count spaces at the end.
     length: (x) => `LEN(${x} + '.') - 1`,

@@ -251,9 +251,14 @@ export function placesIn({ formula, from }) {
   );
 }
 
-// The words of a cell without its $, for finding it again after a change.
-export const plainRef = (ref) =>
-  ref.replaceAll('$', '').replace(/\s/g, '').toLowerCase();
+// The words of a cell without its $, for finding it again after a change. A $ or a space in
+// the name of a sheet or a column belongs to the name.
+export const plainRef = (ref) => {
+  const typed = ref.trim().toLowerCase();
+  if (typed.includes('[')) return typed;
+  const at = typed.lastIndexOf('!') + 1;
+  return typed.slice(0, at) + typed.slice(at).replace(/[$\s]/g, '');
+};
 
 // lost: rows of a moment ago, while somebody is still typing in the formula.
 // idFor: the id for a row that isn't there yet.

@@ -241,7 +241,11 @@ export function changed(item, parts, lost) {
     next.table !== item.table ||
     JSON.stringify(next.refs) !== JSON.stringify(item.refs);
   if (!isOther) return next;
-  const keep = next.to !== item.to && hasMore(item, next) ? '' : next.keep;
+  // While a cell has no column yet, nobody knows what will differ.
+  const isNew =
+    next.to !== item.to &&
+    (convert(next).missing !== '' || hasMore(item, next));
+  const keep = isNew ? '' : next.keep;
   return { ...next, keep, tested: 'no', testedNote: '' };
 }
 

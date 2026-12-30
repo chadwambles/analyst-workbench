@@ -20,7 +20,7 @@ You help someone take a formula from Excel or Google Sheets to the other one, to
 
 - A formula about the place of a cell: OFFSET, INDIRECT, ROW, COLUMN, ADDRESS, CELL, and MATCH by itself. A table in a database has no places.
 - A cell of the row above, such as =B3-B2, and a running total, such as SUM(B$2:B2). That needs a window function, with an order that I choose.
-- A lookup that takes the nearest value, a lookup from right to left or from the last row, and signs with a meaning in a lookup.
+- A lookup that takes the nearest value, a VLOOKUP that would have to look to the left, a lookup from the last row, and signs with a meaning in a lookup.
 - FILTER, SORT, UNIQUE by itself, SEQUENCE and TRANSPOSE. They give a list, which is a query of its own.
 - TEXT with a code for the look of a number or a date.
 - IFERROR around anything but one division or one lookup. It hides every error, and a database stops at one.

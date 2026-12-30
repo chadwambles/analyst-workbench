@@ -2,7 +2,7 @@
 // Only what changes is changed: the rest of the formula stays as it was typed.
 import { fits, known } from '../../lib/formula/functions.js';
 import { allNodes, inside } from '../../lib/formula/read.js';
-import { lettersOf } from './cells.js';
+import { isCondition, lettersOf } from './cells.js';
 import { bare, insideOut, typedValue } from '../../lib/formula/tree.js';
 import { refuse } from './refuse.js';
 
@@ -33,54 +33,78 @@ const TAKES_ONE =
   REGEXREPLACE`.split(/\s+/);
 // The part with one value to find, or with one condition.
 const ONE_PART = {
-  VLOOKUP: [0],
+  VLOOKUP: [0, 2],
+  HLOOKUP: [0, 2],
   XLOOKUP: [0],
   MATCH: [0],
   XMATCH: [0],
+  LARGE: [1],
+  SMALL: [1],
   COUNTIF: [1],
   SUMIF: [1],
   AVERAGEIF: [1],
 };
+// Functions that give a list. INDEX and OFFSET can.
+const GIVES_LIST =
+  `FILTER UNIQUE SORT SORTBY SEQUENCE TRANSPOSE TOCOL TOROW HSTACK VSTACK
+  CHOOSECOLS CHOOSEROWS WRAPCOLS WRAPROWS TAKE DROP TEXTSPLIT SPLIT ARRAYFORMULA`.split(
+    /\s+/,
+  );
+const givesList = ({ type, name, parts }) =>
+  type === 'call' &&
+  (GIVES_LIST.includes(name) ||
+    (name === 'OFFSET' && parts.length > 3) ||
+    (name === 'INDEX' &&
+      parts
+        .slice(1, 3)
+        .some((one) => bare(one).type === 'empty' || typedValue(one) === 0)));
 const CALCULATES = [
   ...['+', '-', '*', '/', '^', '&'],
   ...['=', '<>', '<', '>', '<=', '>='],
 ];
 
-// Whether something is calculated with a range, outside a function that does that anyway.
-function hasListCalculation(tree) {
-  // LET(a,A2:A4,SUM(a*2)): the name is a range too.
-  const ranges = new Set(
-    allNodes(tree)
-      .filter(({ type, name }) => type === 'call' && name === 'LET')
-      .flatMap(({ parts }) =>
-        parts.flatMap((part, at) =>
-          at % 2 === 0 && parts[at + 1] && isManyCells(parts[at + 1])
-            ? [bare(part).name?.toLowerCase()]
-            : [],
-        ),
-      ),
-  );
+// The parts that take one value, so that a list in them gives a list.
+function onesOf(node) {
+  const { type, name, sign } = node;
+  const parts = inside(node);
+  if (type === 'percent' || type === 'before') return parts;
+  if (type === 'sign') return CALCULATES.includes(sign) ? parts : [];
+  if (type !== 'call') return [];
+  if (TAKES_ONE.includes(name)) return parts;
+  if (/IFS$/.test(name))
+    return parts.filter((_, index) => isCondition(name, index));
+  return (ONE_PART[name] ?? []).map((index) => parts[index]).filter(Boolean);
+}
+// Says of a part of the formula whether it is more than one value.
+function listFinder(tree) {
+  const ranges = new Set();
   const isMany = (node) => {
     const one = bare(node);
     return (
       isManyCells(one) ||
-      (one.type === 'name' && ranges.has(one.name.toLowerCase()))
+      givesList(one) ||
+      (one.type === 'name' && ranges.has(one.name.toLowerCase())) ||
+      (one.type === 'call' && one.name === 'LET' && isMany(one.parts.at(-1))) ||
+      onesOf(one).some(isMany)
     );
   };
+  // LET(a,A2:A4,SUM(a*2)): the name is a range too.
+  for (const { type, name, parts } of allNodes(tree))
+    if (type === 'call' && name === 'LET')
+      for (let at = 0; at + 1 < parts.length; at += 2)
+        if (isMany(parts[at + 1]))
+          ranges.add(bare(parts[at]).name?.toLowerCase());
+  return isMany;
+}
+
+// Whether something is calculated with a range, outside a function that does that anyway.
+function hasListCalculation(tree, isMany) {
   const left = [tree];
   while (left.length > 0) {
     const node = left.pop();
     if (node.type === 'call' && TAKES_RANGES.includes(node.name)) continue;
-    const parts = inside(node);
-    const ones =
-      node.type === 'percent' ||
-      node.type === 'before' ||
-      (node.type === 'sign' && CALCULATES.includes(node.sign)) ||
-      (node.type === 'call' && TAKES_ONE.includes(node.name))
-        ? parts
-        : (ONE_PART[node.name] ?? []).map((index) => parts[index]);
-    if (ones.some((one) => one && isMany(one))) return true;
-    left.push(...parts);
+    if (onesOf(node).some(isMany)) return true;
+    left.push(...inside(node));
   }
   return false;
 }
@@ -141,6 +165,7 @@ export function toSheet({ tree, text, to, decimalComma }) {
   const between = decimalComma ? ';' : ',';
   const nextColumn = decimalComma ? '\\' : ',';
   const made = new Map();
+  const isMany = listFinder(tree);
   const get = (node) => made.get(node);
   const join = (...parts) => parts.join(between);
   // The words of a node, with those of its parts put in their places.
@@ -211,6 +236,16 @@ export function toSheet({ tree, text, to, decimalComma }) {
           'What VALUE gives depends on the country of the sheet. The date and number fixer makes a formula for this.',
           { name: true },
         );
+      case 'SUMIFS':
+      case 'AVERAGEIFS':
+      case 'MINIFS':
+      case 'MAXIFS':
+        if (onesOf(node).some(isMany))
+          refuse(
+            node,
+            `Google Sheets only uses the first value of a list here. Write one ${name} for each value.`,
+          );
+        break;
       case 'CONCAT':
         if (parts.some(isManyCells))
           return `TEXTJOIN(${join('""', 'FALSE', ...all)})`;
@@ -510,7 +545,7 @@ export function toSheet({ tree, text, to, decimalComma }) {
   if (first) throw first;
 
   let words = get(start);
-  const isList = hasListCalculation(start);
+  const isList = hasListCalculation(start, isMany);
   if (to === 'sheets' && (isBraces || isList)) words = `ARRAYFORMULA(${words})`;
 
   for (const { type, name, parts, isOwn } of nodes) {

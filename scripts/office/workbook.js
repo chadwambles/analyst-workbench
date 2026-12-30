@@ -38,7 +38,6 @@ const IN_FRONT = {
     'REGEXEXTRACT',
     'REGEXTEST',
     'REGEXREPLACE',
-    'REGEXTEST',
     'SEQUENCE',
     'SORTBY',
     'STDEV.S',

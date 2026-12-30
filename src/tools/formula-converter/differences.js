@@ -212,6 +212,15 @@ const LINES = [
     says: 'A lookup that finds nothing gives an empty value here.',
   },
   {
+    id: 'foundempty',
+    name: 'A lookup that finds an empty cell',
+    words:
+      'In a sheet it counts as 0, or as an empty text behind &. This gives `BLANK`, the same as when nothing is found, and a calculation with only `BLANK`s stays `BLANK`',
+    example:
+      'With no price for a product, 2 times its price is 0 in a sheet, and empty in Power BI.',
+    says: 'A lookup that finds an empty cell gives an empty value here.',
+  },
+  {
     id: 'spaces',
     name: 'Spaces at the end',
     words:
