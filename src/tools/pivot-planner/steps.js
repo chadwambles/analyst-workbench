@@ -1,7 +1,7 @@
 // The question in words, what goes where, and how to make the pivot table. R8 and R12 in
 // specs/pivot-planner.md. The names of the menus are those of the English programs.
 import { isFilled } from '../../lib/sheet/work.js';
-import { roundedShare } from './pivot.js';
+import { decimalsIn, showCell, showNumber, showShare } from './numbers.js';
 import {
   hasFilter,
   isCount,
@@ -27,15 +27,6 @@ export const partsOf = (words) =>
     return [{ words: name, isNamed: true }, ...(rest ? [{ words: rest }] : [])];
   });
 
-// A number as the page shows it.
-export const showNumber = (number) =>
-  number.toLocaleString(
-    'en-US',
-    Math.abs(number) < 1
-      ? { maximumSignificantDigits: 3 }
-      : { maximumFractionDigits: 2 },
-  );
-export const showShare = (share) => `${roundedShare(share).toFixed(1)}%`;
 const isShownWhole = (number) =>
   Number(showNumber(number).replaceAll(',', '')) ===
   Number(number.toPrecision(15));
@@ -142,10 +133,15 @@ const DATES = {
 const isDateColumn = (item, name) =>
   item.columns.find((column) => column.name === name)?.kind === 'date';
 
-function inExcel(item, counted) {
+function inExcel(item, counted, result) {
   const by = mark(rowsBy(item));
   const side = sideBySide(item);
   const steps = [
+    ...(result?.notes.includes('gap')
+      ? [
+          'Take out the empty rows between your rows first. Excel can stop at one.',
+        ]
+      : []),
     item.kind === 'different'
       ? 'Click in your rows, and choose Insert, PivotTable. Check "Add this data to the Data Model", and choose OK.'
       : 'Click in your rows. Choose Insert, PivotTable, and then OK.',
@@ -176,11 +172,13 @@ function inExcel(item, counted) {
     );
   if (item.largest === 'yes' && !isOverTime(item))
     steps.push(
-      'Right-click a grand total at the end of a row, choose Sort, and then Sort Largest to Smallest.',
+      isFilled(side)
+        ? 'Right-click a grand total at the end of a row, choose Sort, and then Sort Largest to Smallest.'
+        : 'Right-click a number, but not the grand total. Choose Sort, and then Sort Largest to Smallest.',
     );
   return steps;
 }
-function inSheets(item, counted) {
+function inSheets(item, counted, result) {
   const side = sideBySide(item);
   const steps = [
     'Select all cells, with the headings. Choose Insert, Pivot table, and then Create.',
@@ -197,7 +195,7 @@ function inSheets(item, counted) {
   );
   if (hasFilter(item))
     steps.push(
-      `Next to Filters, choose Add, and then ${mark(item.filter)}. Under "Filter by values", check only ${mark(item.keepOnly)}.`,
+      `Next to Filters, choose Add, and then ${mark(item.filter)}. Under "Filter by values", check only ${mark(item.keepOnly)}${result?.notes.includes('filter-case') ? ', in each way that it is written' : ''}.`,
     );
   if (item.largest === 'yes' && !isOverTime(item))
     steps.push(
@@ -221,10 +219,24 @@ function lastStep(item, result) {
       : `The share of ${mark(largest.label)} should be ${mark(showShare(largest.total))}. Does yours say the same?`;
   }
   const { total } = result;
-  const said = mark(showNumber(total ?? 0));
+  // With the decimals of the table, or somebody sees two numbers for one total.
+  const said = mark(showCell(total ?? 0, item, decimalsIn(result)));
   if (result.notes.includes('sheets-differ'))
     return `The grand total here is ${said}. Google Sheets can say another number, because it leaves out empty cells and can count capital letters apart.`;
   return `The grand total should be ${isShownWhole(total ?? 0) ? '' : 'about '}${said}. Does yours say the same?`;
+}
+
+// A sheet reads 3/4/2027 in the way of its own country, and the grand total is the same.
+const DAYS = ['March 4', 'April 3'];
+function orderStep(item) {
+  if (!isOverTime(item) || item.step === 'year') return [];
+  const { order } = item.columns.find(({ name }) => name === item.date) ?? {};
+  const own = order === 'open' ? item.order : order;
+  if (!['dmy', 'mdy'].includes(own)) return [];
+  const [right, wrong] = own === 'mdy' ? DAYS : DAYS.toReversed();
+  return [
+    `Compare one ${item.step} too, and not only the total. Your sheet has to read 3/4/2027 as ${right}. With the settings of another country it reads ${wrong}.`,
+  ];
 }
 
 // The steps in words, without numbers in front. result: from pivotOf, or null without rows.
@@ -258,13 +270,14 @@ export function markedSteps(item, result) {
           `Add a column to your rows with the heading ${mark(ONES)} and a 1 in each row. A pivot table skips empty cells when it counts, and every column has some.`,
         ]
       : []),
-    ...(isExcel(item) ? inExcel : inSheets)(item, counted),
+    ...(isExcel(item) ? inExcel : inSheets)(item, counted, result),
+    ...orderStep(item),
     lastStep(item, result),
   ];
 }
 // Whether a line of a file is one of these, and no note of somebody.
 export const isStep = (text) =>
-  /^(?:First give column|Give column|Add a column to your rows|Click in your rows|Select all cells|Drag|Right-click a|If Excel grouped|Next to (?:Rows|Columns|Values|Filters)|Under|Check the grand total)\s?\b/.test(
+  /^(?:First give column|Give column|Add a column to your rows|Click in your rows|Select all cells|Drag|Right-click a|If Excel grouped|Next to (?:Rows|Columns|Values|Filters)|Under|Compare one|Take out the empty rows|Check the grand total)\s?\b/.test(
     text,
   );
 export const stepsFor = (item, result) => markedSteps(item, result).map(plain);

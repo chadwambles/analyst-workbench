@@ -518,3 +518,23 @@ test('R11: more than one, in the order of the table', () => {
     'large',
   ]);
 });
+
+test('a code is also found in what is counted and in the filter', () => {
+  const table = tableOf('Region|Store|Amount', ['North|0012|1', 'North|12|2']);
+  const words = 'Set the column to Text before you paste, or 0012 becomes 12.';
+  const different = {
+    ...EACH,
+    kind: 'different',
+    value: 'Store',
+    by: 'Region',
+  };
+  expect(find(table, different)).toEqual([
+    { finding: 'code', column: 'Store', words },
+  ]);
+  const filtered = { ...EACH, by: 'Region', filter: 'Store', keepOnly: '0012' };
+  expect(find(table, filtered)).toEqual([
+    { finding: 'code', column: 'Store', words },
+  ]);
+  // The other store isn't kept, and nothing happens to 12.
+  expect(find(table, { ...filtered, keepOnly: '12' })).toEqual([]);
+});

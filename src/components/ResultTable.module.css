@@ -211,6 +211,12 @@
     max-height: 292px;
   }
 
+  /* It stays in view, so a long heading would cover the numbers. */
+  .totals th:first-child .top {
+    max-width: 120px;
+    overflow-wrap: anywhere;
+  }
+
   .name {
     max-width: 120px;
   }

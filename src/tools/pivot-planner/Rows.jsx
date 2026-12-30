@@ -84,7 +84,8 @@ function Columns({ item, setUse }) {
   );
 }
 
-// R7. take(table, name) puts the rows in the pivot. lost: the names of the columns that the
+// R7. take(table, name) puts the rows in the pivot, and says whether a field was emptied.
+// lost: the names of the columns that the
 // question had and that aren't in them.
 export default function Rows(props) {
   const { item, table, name, lost, take, setUse, startsOpen, onRead } = props;
@@ -106,10 +107,16 @@ export default function Rows(props) {
     setAsked(null);
     setProblem('');
   }
+  // On a phone it can be folded, and then nobody sees what is said in it.
+  const open = () =>
+    placeRef.current
+      .querySelector('[data-fold]')
+      .closest('[aria-expanded="false"]')
+      ?.click();
   function keep(own, read) {
     close();
     if (boxRef.current) boxRef.current.value = '';
-    take(read, own);
+    if (take(read, own)) open();
   }
   function keepOrAsk(own, read) {
     setProblem('');
@@ -117,8 +124,10 @@ export default function Rows(props) {
       columns: read.columns.map((column) => column.name),
       rows: read.rows,
     });
-    if (isData) setAsked({ name: own, table: read });
-    else keep(own, read);
+    if (isData) {
+      open();
+      setAsked({ name: own, table: read });
+    } else keep(own, read);
   }
   const goToButton = () =>
     placeRef.current
@@ -157,6 +166,7 @@ export default function Rows(props) {
                 {
                   words: 'Paste rows',
                   onPick() {
+                    open();
                     flushSync(() => setIsPasting(true));
                     boxRef.current.focus();
                   },
@@ -168,9 +178,9 @@ export default function Rows(props) {
         readInSteps={readInSteps}
         sayFailed={(words) => {
           setAsked(null);
-          setProblem(
-            words && `${words}${hasColumns ? ' Nothing changed.' : ''}`,
-          );
+          if (words) open();
+          const isSaid = !hasColumns || words.includes('Nothing was');
+          setProblem(words && `${words}${isSaid ? '' : ' Nothing changed.'}`);
         }}
         keep={keepOrAsk}
         onKept={(isHere) => {
@@ -280,8 +290,12 @@ export default function Rows(props) {
           )}
           <p className={styles.small}>{SAVED}</p>
         </div>
+        {hasColumns && (
+          <div className={styles.columns}>
+            <Columns key={item.opened} item={item} setUse={setUse} />
+          </div>
+        )}
       </OpenCsv>
-      {hasColumns && <Columns key={item.opened} item={item} setUse={setUse} />}
     </div>
   );
 }

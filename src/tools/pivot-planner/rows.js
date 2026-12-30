@@ -79,9 +79,11 @@ export const wordsOf = (name) =>
     .toLowerCase()
     .split(/[^\p{L}\p{N}%]+/u)
     .filter(Boolean);
-const IDS = new Set(['id', 'no', 'number', 'code', 'key', 'zip']);
+const IDS = new Set(
+  'id no number code key zip postcode phone telephone mobile sku'.split(' '),
+);
 const RATES = new Set(
-  'average avg rate % percent percentage share ratio per'.split(' '),
+  'average avg rate pct % percent percentage share ratio per'.split(' '),
 );
 const AMOUNTS = new Set(
   'amount amounts total sum sales revenue cost costs price value quantity qty paid fee budget balance hours weight units count orders'.split(
@@ -94,7 +96,10 @@ const saysRate = (words) =>
 
 function usedAs(name, kind, { filled, all, isWhole, isYear, hasShare }) {
   const words = wordsOf(name);
-  if (IDS.has(words.at(-1))) return kind === 'date' ? '' : 'id';
+  // "Total number" is an amount, and "Order #" has a number for each.
+  const isId =
+    (IDS.has(words.at(-1)) && words[0] !== 'total') || /#\s*$/.test(name);
+  if (isId) return kind === 'date' ? '' : 'id';
   if (kind === 'code') return 'id';
   if (kind !== 'number') return '';
   if (isYear && words.includes('year')) return 'category';

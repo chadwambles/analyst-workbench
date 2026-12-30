@@ -3,7 +3,8 @@
 import { toCells } from '../../lib/export.js';
 import { isCount, isOverTime, measureOf, sideBySide } from './question.js';
 import { dateOrder, placeOf } from './rows.js';
-import { countedColumn, showNumber, showShare } from './steps.js';
+import { showShare } from './numbers.js';
+import { countedColumn } from './steps.js';
 
 const MOST_LINES = 3;
 const MOST_NAMES = 10;
@@ -101,29 +102,6 @@ export function orderQuestion({ date }, table) {
 
 // ---- The result ----
 
-// How many decimals the numbers of a result have, up to 2. All of them get as many, so 3,387.00
-// stands level with 3,954.75.
-export function decimalsIn({ rows, totals, total }) {
-  const decimals = (number) =>
-    number === null ? 0 : (showNumber(number).split('.')[1]?.length ?? 0);
-  const most = [
-    total,
-    ...totals,
-    ...rows.flatMap((row) => [row.total, ...row.values]),
-  ].reduce((all, number) => Math.max(all, decimals(number)), 0);
-  return Math.min(most, 2);
-}
-export const showCell = (number, item, decimals) => {
-  if (number === null) return '';
-  if (item.kind === 'share') return showShare(number);
-  // One that would become 0.00 keeps its own digits.
-  if (number !== 0 && Math.abs(number) < 0.1) return showNumber(number);
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-};
-
 // At most three, or nobody reads them.
 export function linesUnder(item, { rows, notes }) {
   const isExcel = item.program === 'excel';
@@ -136,7 +114,7 @@ export function linesUnder(item, { rows, notes }) {
     isOverTime(item) &&
       item.step !== 'year' &&
       isExcel &&
-      `Excel shows the year and the ${item.step} under each other. Without Years it would put ${item.step === 'quarter' ? 'the first quarter' : 'March'} of all years together.`,
+      `Excel shows the year${item.step === 'day' ? ', the month' : ''} and the ${item.step} under each other. Without Years it would put ${item.step === 'quarter' ? 'the first quarter' : 'March'} of all years together.`,
     isOverTime(item) &&
       item.step === 'month' &&
       !isExcel &&
@@ -162,6 +140,7 @@ export function linesUnder(item, { rows, notes }) {
       'A sheet turns 0012 into 12 when it opens the file, and then two codes can become one.',
     has('names-order') &&
       isExcel &&
+      item.largest !== 'yes' &&
       'Excel puts days and months in the order of the week and the year.',
   ];
   return lines.filter(Boolean).slice(0, MOST_LINES);

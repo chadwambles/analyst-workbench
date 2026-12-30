@@ -19,15 +19,27 @@ function Finding({ keep, words, setWhy, countDifferent }) {
   const { id, why, finding } = keep;
   const isKept = why.trim() !== '';
   const hasField = isOpen || why !== '';
+  const canCount = ['ids', 'twice'].includes(finding);
   const name = `${LABEL}, ${words}`;
   return (
     <li className={isKept ? styles.calm : ''}>
       <Sign name="found" />
       <div>
         <p>{words}</p>
-        {!isKept && (
+        {hasField && (
+          <TextField
+            label={LABEL}
+            name={name}
+            fieldId={`${id}-why`}
+            prompt="such as: I asked the owner of the file"
+            limit={sheet.tables.keeps.parts.why.limit}
+            value={why}
+            onChange={(value) => setWhy(id, value)}
+          />
+        )}
+        {!isKept && (canCount || !hasField) && (
           <div className={styles.press}>
-            {['ids', 'twice'].includes(finding) && (
+            {canCount && (
               <Button variant="small" once onClick={() => countDifferent(keep)}>
                 Count the different ones
               </Button>
@@ -45,17 +57,6 @@ function Finding({ keep, words, setWhy, countDifferent }) {
               </Button>
             )}
           </div>
-        )}
-        {hasField && (
-          <TextField
-            label={LABEL}
-            name={name}
-            fieldId={`${id}-why`}
-            prompt="such as: I asked the owner of the file"
-            limit={sheet.tables.keeps.parts.why.limit}
-            value={why}
-            onChange={(value) => setWhy(id, value)}
-          />
         )}
       </div>
     </li>

@@ -1,7 +1,7 @@
 // How a pivot looks in a CSV and in Markdown. Exports and Import in specs/pivot-planner.md. A
 // finding is named in words, and in the CSV it is on the row of its column.
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
-import { hasFilter, isOverTime } from './question.js';
+import { hasFilter, isOverTime, rowsBy, sideBySide } from './question.js';
 import { NAME } from './rows.js';
 
 export const FINDINGS = {
@@ -89,6 +89,14 @@ export function formatsFor({ fields, tables }, { again }) {
     if (columns.length > tables.columns.limit)
       return problem(
         `There are ${columns.length} columns. The limit is ${tables.columns.limit}.`,
+      );
+    const places = [rowsBy(next), sideBySide(next), next.filter].filter(
+      isFilled,
+    );
+    const twicePlaced = places.find((own, at) => places.indexOf(own) !== at);
+    if (next.kind && twicePlaced)
+      return problem(
+        `"${short(twicePlaced)}" is there twice. A pivot table can have a column in one place only: for each, side by side, or only where.`,
       );
     if (!isFilled(next.filter)) next.keepOnly = '';
     const keeps = [];

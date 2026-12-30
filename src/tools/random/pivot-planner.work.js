@@ -1,6 +1,7 @@
 import { randomWork } from '../../lib/sheet/random.js';
 import { FINDINGS } from '../pivot-planner/files.js';
 import { nextStep, sheet, withoutRows } from '../pivot-planner/logic.js';
+import { apart } from '../pivot-planner/question.js';
 
 // A pivot as the tool can have it without its rows: the question goes by the names of the
 // columns, and no two of those are the same. What only the page knows doesn't go into files.
@@ -28,7 +29,7 @@ function possible(item) {
     return [{ ...keep, finding, column, gone: '' }];
   });
   const filter = pick(item.filter);
-  return withoutRows({
+  const own = {
     ...item,
     value: pick(item.value),
     by: pick(item.by),
@@ -44,7 +45,14 @@ function possible(item) {
     opened: '',
     columns,
     keeps,
-  });
+  };
+  // A column is in one place of the table.
+  return withoutRows(
+    ['kind', 'by', 'date', 'across', 'filter'].reduce(
+      (all, place) => apart(all, { [place]: all[place] }),
+      own,
+    ),
+  );
 }
 
 export const {

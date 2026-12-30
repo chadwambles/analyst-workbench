@@ -83,6 +83,17 @@ function textsIn(table, item, name) {
 const groupsIn = (item) => [
   ...new Set([rowsBy(item), sideBySide(item)].filter(isFilled)),
 ];
+// Where a code that becomes another one gives a wrong number: also in what is counted and
+// in the filter.
+const codedIn = (item) => [
+  ...new Set(
+    [
+      ...groupsIn(item),
+      item.kind === 'different' ? item.value : '',
+      item.filter,
+    ].filter(isFilled),
+  ),
+];
 const sum = (map, isIt) =>
   [...map].reduce((all, [text, times]) => all + (isIt(text) ? times : 0), 0);
 
@@ -207,15 +218,20 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
   for (const name of groups) {
     const empty = sum(texts(name), (text) => text.trim() === '');
     if (empty === 0) continue;
+    // Excel puts them under "<" and the first date, once the dates are in groups.
+    const end =
+      isOverTime(item) && name === item.date && item.program === 'excel'
+        ? ', and in Excel above the first date'
+        : '';
     add(
       'empty',
       name,
       empty === 1
-        ? `1 row has no ${name}. It is in (blank).`
-        : `${say(empty)} rows have no ${name}. They are together in (blank).`,
+        ? `1 row has no ${name}. It is in (blank)${end}.`
+        : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.`,
     );
   }
-  for (const name of groups) {
+  for (const name of codedIn(item)) {
     const isCode = (text) => kindOf(name)(text) === 'code';
     const code = [...texts(name).keys()].find(isCode)?.trim();
     if (code)
@@ -287,7 +303,7 @@ export function findingsWithoutRows(item, known) {
   for (const name of groups)
     if (columnOf(name).cells === 'gaps' || wasFound('empty', name))
       add('empty', name);
-  for (const name of groups)
+  for (const name of codedIn(item))
     if (columnOf(name).kind === 'code' || wasFound('code', name))
       add('code', name);
   for (const name of groups) if (wasFound('space', name)) add('space', name);

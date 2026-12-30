@@ -5,18 +5,12 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import { isOrderOpen } from './logic.js';
 import { BLANK } from './pivot.js';
+import { decimalsIn, showCell } from './numbers.js';
 import styles from './PivotPlanner.module.css';
 import { isOverTime, missingIn, rowsBy } from './question.js';
 import { moreWords, shownOf } from './shown.js';
 import { planOf } from './steps.js';
-import {
-  decimalsIn,
-  hasSides,
-  linesUnder,
-  NO_SHARES,
-  resultCells,
-  showCell,
-} from './words.js';
+import { hasSides, linesUnder, NO_SHARES, resultCells } from './words.js';
 
 const SPACE = 'data-result';
 
@@ -28,10 +22,10 @@ function waitFor(item, table, result) {
   if (isOrderOpen(item))
     return table
       ? 'The numbers come once you say which comes first.'
-      : 'Say which comes first and open the file again, to see the numbers.';
+      : 'Say which comes first and open the rows again, to see the numbers.';
   if (!table)
     return Number(item.size) > 0
-      ? 'The numbers are gone, because your rows are never saved. Open the file again to see them.'
+      ? 'The numbers are gone, because your rows are never saved. Open them again to see the numbers.'
       : 'Open your rows to see the numbers.';
   if (!result)
     return `The dates in ${item.date} can't be put in order, because some have the day first and others the month.`;

@@ -101,6 +101,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
     if (gone.length > 0) changeAll(make, words);
     else change(make);
     setSaid(gone.length > 0 ? '' : words);
+    return gone.length > 0;
   }
   // Until their fields have another column.
   const lostNames =
@@ -114,13 +115,15 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
         ]
       : [];
 
+  // When something was pressed that makes the parts under it move up.
+  const answeredAt = useRef(0);
   function choose(own) {
+    answeredAt.current = performance.now();
     flushSync(() => set({ kind: own }));
     focusField(item.id, missingIn(apart(item, { kind: own })) ?? 'kind');
   }
   // What was under the question moves up. The second half of a double click would be on a
   // dropdown.
-  const answeredAt = useRef(0);
   function skipSecond(event) {
     if (event.detail < 2 || event.timeStamp - answeredAt.current > DOUBLE_CLICK)
       return;
@@ -152,6 +155,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
       ),
     }));
   function countDifferent({ column }) {
+    answeredAt.current = performance.now();
     const parts = { kind: 'different', value: column };
     const next = apart(item, parts);
     const missing = missingIn(next);

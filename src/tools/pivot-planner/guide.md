@@ -54,7 +54,7 @@ Or somebody forgot. Find out which, and write it down. Next month someone will a
 
 ## Check it, once
 
-This tool works out the same table in your browser. The last step tells you the grand total. Yours says the same? Done. It doesn't? Then something in your sheet isn't what it looks like, and you found it before your manager did.
+This tool works out the same table in your browser. The last step tells you the grand total. Yours says the same? Look at one row too, and you're done. It doesn't? Then something in your sheet isn't what it looks like, and you found it before your manager did.
 
 ## Your rows stay with you
 

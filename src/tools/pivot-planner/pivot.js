@@ -189,6 +189,8 @@ export function pivotOf(
   let hasCase = false;
   let hasBlankOne = false;
   let isOther = false;
+  // How the value of the filter is written.
+  const kept = new Set();
   function spell(place, { key, rank }, text) {
     if (rank !== 1) return;
     const own = text.trimEnd();
@@ -207,6 +209,7 @@ export function pivotOf(
   for (const cells of table.rows) {
     const text = (index) => cells[index] ?? '';
     if (isKept && !isKept(text(filterAt))) continue;
+    if (isKept) kept.add(text(filterAt).trim());
     const amount =
       valueAt === -1 || oneOf ? null : amountIn(table, valueAt, text(valueAt));
     let one = null;
@@ -272,6 +275,8 @@ export function pivotOf(
     'no-share': isShare && !total,
     rounded: isShare && Boolean(total) && shares !== 1000,
     case: hasCase,
+    'filter-case': kept.size > 1,
+    gap: Boolean(table.hasGap),
     'names-order': areNames(own) || areNames(sides),
     code: isCode(rowName) || (sideAt !== -1 && isCode(side)),
   }).flatMap(([id, isThere]) => (isThere ? [id] : []));

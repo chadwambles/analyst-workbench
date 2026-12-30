@@ -12,10 +12,14 @@ const memory = createMemory();
 export function* readInSteps(text) {
   const read = yield* tableInSteps(text);
   if (read.problem) return read;
-  return yield* prepareInSteps({
+  const table = yield* prepareInSteps({
     headings: read.headings,
     rows: read.rows.map(({ cells }) => cells),
   });
+  // Whether there are empty rows between the others.
+  const hasGap =
+    read.rows.at(-1).number - read.headingsNumber > read.rows.length;
+  return { ...table, hasGap };
 }
 
 // name: of the file, or '' for rows that were pasted.

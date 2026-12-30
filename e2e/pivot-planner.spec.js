@@ -116,10 +116,11 @@ const tool = toolFor(sheet, {
     'Say what the grand total should be',
   ],
   example: { title: 'Sales by region', detail: '4 columns, 1 finding.' },
-  stops: () => [
+  stops: (page) => [
     'Your rows',
     'Open other rows',
-    'What is this column?',
+    // On a small screen it is in "Your rows", which is folded there.
+    ...(page.viewportSize().width > 1100 ? ['What is this column?'] : []),
     'Your question',
     'What do you want to know?',
     'Show the',
@@ -282,6 +283,54 @@ test('AC-6: a first row that looks like data is asked about before it is saved',
   await press(page, 'Use it as headings');
   await expect(rows(page)).toContainText('1 row and 2 columns, pasted.');
   await expect(ask(page)).toBeFocused();
+});
+
+test('on a phone, other rows open the part that is folded', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/tools/pivot-planner/sample');
+  await page.getByText('Sales by region and year').first().click();
+  const heading = page.getByRole('button', { name: 'Your rows', exact: true });
+  await expect(heading).toHaveAttribute('aria-expanded', 'false');
+  await press(page, 'Open other rows');
+  await press(page, 'Paste rows');
+  await expect(heading).toHaveAttribute('aria-expanded', 'true');
+  await expect(box(page)).toBeFocused();
+});
+
+test('AC-19: a double click on a count changes nothing else', async ({
+  page,
+}) => {
+  await start(page, VISITS);
+  await askFor(page, 'How much for each', {
+    'of which column': 'Customer ID',
+    'for each': 'Page',
+  });
+  const count = page.getByRole('button', { name: 'Count the different ones' });
+  const { x, y, width, height } = await count.boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
+  await expect(
+    page.getByRole('button', { name: 'The result', exact: true }),
+  ).toHaveAttribute('aria-expanded', 'true');
+  await expect(result(page).getByRole('table')).toBeVisible();
+});
+
+test('AC-26: the field of a reason stays in its place', async ({ page }) => {
+  await start(page, VISITS);
+  await askFor(page, 'How much for each', {
+    'of which column': 'Customer ID',
+    'for each': 'Page',
+  });
+  await found(page)
+    .getByRole('button', { name: /^That's fine because/ })
+    .click();
+  const why = found(page).getByLabel(/^That's fine because/);
+  const top = () => why.evaluate((own) => own.getBoundingClientRect().top);
+  const before = await top();
+  await page.keyboard.type('x');
+  await expect(why).toHaveValue('x');
+  expect(Math.abs((await top()) - before)).toBeLessThan(1);
 });
 
 test('AC-7: a file over a limit is not read, and a line says the limit', async ({
@@ -921,7 +970,7 @@ test('AC-47: a file saved by Excel imports', async ({ page }) => {
   await page.goto('/tools/pivot-planner');
   await press(page, 'Import pivots');
   const text =
-    'is;ONLY WHERE;NAME;of;for each;question;column;kind\r\n"Café\ntwo";État;Ventes;Année;État;how much for each;État;Text\r\n';
+    'is;ONLY WHERE;NAME;of;for each;question;column;kind\r\n"Café\ntwo";État;Ventes;Année;Année;how much for each;État;Text\r\n';
   await chooseCsv(page, Buffer.from(text, 'latin1'));
   await press(page, 'Add 1 pivot');
   await expect(field(page, 'Name of the pivot')).toHaveValue('Ventes');

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { sheet, withRows } from './logic.js';
+import { pivotOf } from './pivot.js';
 import { prepare } from './rows.js';
 import { inWords, stepsFor } from './steps.js';
 
@@ -297,3 +298,78 @@ test.each(inBoth([[FULL], [TIME], [SHARE], [DIFFERENT]]))(
     expect(inWords(saved)).toBe(inWords(item));
   },
 );
+
+describe('what a sheet can read in another way', () => {
+  const steps = (headings, rows, parts, more = {}) => {
+    const table = { ...prepare({ headings, rows }), ...more };
+    const item = withRows(
+      { ...createItem(sheet), columns: [], ...parts },
+      table,
+    );
+    return stepsFor(item, pivotOf(table, item));
+  };
+  const time = { kind: 'time', value: 'Amount', date: 'Day', step: 'month' };
+
+  test.each([
+    ['13/4/2027', '', 'April 3', 'March 4'],
+    ['4/13/2027', '', 'March 4', 'April 3'],
+    ['3/4/2027', 'dmy', 'April 3', 'March 4'],
+    ['3/4/2027', 'mdy', 'March 4', 'April 3'],
+  ])('%s, answered "%s"', (day, order, right, wrong) => {
+    expect(
+      steps(['Day', 'Amount'], [[day, '1']], { ...time, order }),
+    ).toContain(
+      `Compare one month too, and not only the total. Your sheet has to read 3/4/2027 as ${right}. With the settings of another country it reads ${wrong}.`,
+    );
+  });
+  test('nothing is said of 2027-04-13, or by year', () => {
+    const own = (day, step) =>
+      steps(['Day', 'Amount'], [[day, '1']], { ...time, step }).join(' ');
+    expect(own('2027-04-13', 'month')).not.toContain('Compare one');
+    expect(own('13/4/2027', 'year')).not.toContain('Compare one');
+  });
+  test('Google Sheets keeps each way that the value is written', () => {
+    const parts = {
+      kind: 'each',
+      program: 'sheets',
+      value: 'Amount',
+      by: 'Region',
+      filter: 'Status',
+      keepOnly: 'Paid',
+    };
+    const own = (second) =>
+      steps(
+        ['Region', 'Status', 'Amount'],
+        [
+          ['North', 'Paid', '1'],
+          ['North', second, '2'],
+        ],
+        parts,
+      ).join(' ');
+    expect(own('paid')).toContain(
+      'check only Paid, in each way that it is written.',
+    );
+    expect(own('Paid')).toContain('check only Paid.');
+  });
+  test('Excel can stop at an empty row', () => {
+    const parts = { kind: 'each', value: 'Amount', by: 'Region' };
+    const own = (more) =>
+      steps(['Region', 'Amount'], [['North', '1']], parts, more)[0];
+    expect(own({ hasGap: true })).toBe(
+      'Take out the empty rows between your rows first. Excel can stop at one.',
+    );
+    expect(own({})).toBe(
+      'Click in your rows. Choose Insert, PivotTable, and then OK.',
+    );
+  });
+  test('the last step has the decimals of the table', () => {
+    const parts = { kind: 'each', value: 'Amount', by: 'Region' };
+    const rows = [
+      ['North', '1.25'],
+      ['South', '1.25'],
+    ];
+    expect(steps(['Region', 'Amount'], rows, parts).at(-1)).toBe(
+      'The grand total should be 2.50. Does yours say the same?',
+    );
+  });
+});
