@@ -34,12 +34,15 @@ function afterCopy(isDate, left) {
       : `The ${count(left)} that are left go along as text, so your sheet doesn't change them.`;
   return [
     first,
-    `${goes} Excel follows that. In another program: Set the empty column to Text first. Then paste, and change only the clean ones back.`,
+    `${goes} Excel follows that.`,
+    'In another program than Excel: Set the empty column to Text first. Then paste, and change only the clean ones back.',
   ];
 }
 
 // R11.
-export default function Clean({ item, found, question, isPasted, copy, say }) {
+// goPaste opens the place where the values can be pasted again.
+export default function Clean(props) {
+  const { item, found, question, isPasted, copy, say, goPaste } = props;
   const [show, setShow] = useState('iso');
   const [comma, setComma] = useState(false);
   // What was copied, to say what to do with it until something changes.
@@ -54,6 +57,13 @@ export default function Clean({ item, found, question, isPasted, copy, say }) {
               ? 'Paste the column again to copy the clean values.'
               : 'They come once you say if these are dates or numbers.'}
         </p>
+        {isPasted && item.kind && (
+          <div>
+            <Button variant="small" onClick={goPaste}>
+              Paste them here again
+            </Button>
+          </div>
+        )}
       </ResultBox>
     );
   const { counts, rows } = found;

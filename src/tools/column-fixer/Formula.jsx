@@ -27,6 +27,12 @@ function lineFor(item) {
 }
 
 // R12. rested: the item once the typing rests.
+// What a new list has to have in common with this one.
+const still = ({ kind, order }) =>
+  kind === 'date' && order
+    ? `the ${order === 'mdy' ? 'month' : 'day'} still comes first`
+    : 'it is written the same way';
+
 export default function Formula({ item, rested, found, question, set, copy }) {
   const waits = question
     ? 'The formula comes once the question is answered.'
@@ -51,7 +57,7 @@ export default function Formula({ item, rested, found, question, set, copy }) {
       heading="The formula"
       hint={
         formula
-          ? `Put it in row ${/\d+$/.exec(at)[0]} of an empty column, and copy it down.`
+          ? `Put it in row ${/\d+$/.exec(at)[0]} of an empty column, and copy it down. You can use it for a new list too, as long as ${still(rested)}.`
           : undefined
       }
     >

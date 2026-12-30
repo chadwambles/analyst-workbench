@@ -31,6 +31,7 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
   const values = useValues(item);
   // In one column, one with nothing missing opens with its result in view.
   const [startsFolded, setStartsFolded] = useState(false);
+  const [asksPaste, setAsksPaste] = useState(0);
   const wasReady = useRef(nextStep(item) === null);
   useLayoutEffect(() => {
     if (wasReady.current && frameRef.current.clientWidth < TWO_SIDES)
@@ -134,6 +135,14 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
     fieldOf(openQuestion(next) ? 'ask' : id)?.focus();
   }
 
+  // The fold with the box can be closed.
+  function goPaste() {
+    flushSync(() => setAsksPaste((times) => times + 1));
+    const box = fieldOf('values');
+    if (box) return box.focus();
+    fieldOf('again').click();
+  }
+
   const parts = { item, values, found, question, isPasted, set };
   return (
     <div className={styles.frame} ref={frameRef}>
@@ -141,7 +150,8 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
         <div className={styles.side} key={`${startsFolded}`}>
           <Column
             {...parts}
-            startsOpen={!startsFolded}
+            key={asksPaste}
+            startsOpen={!startsFolded || asksPaste > 0}
             take={takeValues}
             answer={answer}
             chooseAgain={(id, value) =>
@@ -162,7 +172,7 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
         </div>
         <div className={styles.side}>
           {isPasted && kind && <Left {...parts} />}
-          <Clean {...parts} copy={copy} say={setSaid} />
+          <Clean {...parts} copy={copy} say={setSaid} goPaste={goPaste} />
           {isPasted && kind && (
             <Formula {...parts} rested={{ ...item, cell }} copy={copy} />
           )}

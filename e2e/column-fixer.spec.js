@@ -112,6 +112,7 @@ const tool = toolFor(sheet, {
     'Left as they are',
     'Leave them because',
     'The clean values',
+    'Paste them here again',
     'The formula',
     'For',
     'First cell',
@@ -504,6 +505,24 @@ test('AC-23, AC-24: the clean values are copied line by line, and what is left a
   await expect(clean(page)).toContainText(
     'Set the empty column to Text first. Then paste, and change only the clean ones back.',
   );
+});
+
+test('after a refresh, the clean values bring the box to paste in', async ({
+  page,
+}) => {
+  await start(page);
+  await paste(page, '3/4/2027\n14/3/2027');
+  await page.waitForTimeout(700);
+  await page.reload();
+  await press(page, 'Paste them here again');
+  const box = page.getByRole('textbox', {
+    name: 'Paste the column here, one value on each line',
+  });
+  await expect(box).toBeFocused();
+  // Also when the column is folded.
+  await press(page, 'The column');
+  await press(page, 'Paste them here again');
+  await expect(box).toBeFocused();
 });
 
 test('AC-23: dates and numbers can be copied for a sheet that writes them another way', async ({
