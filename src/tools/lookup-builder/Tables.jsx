@@ -15,7 +15,7 @@ import {
 } from './logic.js';
 import { named } from './found.js';
 import styles from './LookupBuilder.module.css';
-import { hasNoHeadings } from './tables.js';
+import { hasNoHeadings } from '../../lib/columnNames.js';
 
 const NAMES = {
   first: 'The table that gets the formula',

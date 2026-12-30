@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from './Button.jsx';
 import { useDropPlace } from './dropPlaces.js';
 import FileButton from './FileButton.jsx';
+import Menu from './Menu.jsx';
 import ResultBox from './ResultBox.jsx';
 import { inTurns } from '../lib/inTurns.js';
 import { isTyping } from '../lib/isTyping.js';
@@ -18,6 +19,9 @@ import { MOST_BYTES, PROBLEMS } from '../lib/readCsv.js';
 // that. isHere: the focus is still here, so it can go on to the next part.
 // dropWords: what is said over the box while a file is dragged over the page.
 // opened: what to say about a file that was opened before. children: more in the box.
+// ref: gets { readText(text) }, for rows that were pasted. They are read as a file without a
+// name. others: more choices beside the file, as in Menu. The button is
+// a menu then, with fileWords for the file. startsOpen and summary: as in ResultBox.
 export default function OpenCsv({
   heading = 'The file',
   hint,
@@ -28,6 +32,11 @@ export default function OpenCsv({
   sayFailed,
   opened,
   dropWords = 'Drop it to open the file',
+  others,
+  fileWords,
+  startsOpen,
+  summary,
+  ref,
   children,
 }) {
   const [rows, setRows] = useState(null);
@@ -45,6 +54,10 @@ export default function OpenCsv({
       reading.current = null;
     };
   }, []);
+
+  useImperativeHandle(ref, () => ({
+    readText: (text) => read({ status: 'ok', text, name: '' }),
+  }));
 
   useDropPlace({
     words: dropWords,
@@ -110,11 +123,18 @@ export default function OpenCsv({
     setWasStopped(true);
   }
 
+  const file = {
+    accept: '.csv,.tsv,.txt,text/csv,text/plain',
+    limit: MOST_BYTES,
+    onRead: read,
+  };
   return (
     <div ref={boxRef}>
       <ResultBox
         heading={heading}
         hint={hint}
+        startsOpen={startsOpen}
+        summary={summary}
         actions={
           <>
             {isReading && (
@@ -122,14 +142,16 @@ export default function OpenCsv({
                 Stop
               </Button>
             )}
-            <FileButton
-              variant="quiet"
-              accept=".csv,.tsv,.txt,text/csv,text/plain"
-              limit={MOST_BYTES}
-              onRead={read}
-            >
-              {label}
-            </FileButton>
+            {others ? (
+              <Menu
+                label={label}
+                choices={[{ words: fileWords, ...file }, ...others]}
+              />
+            ) : (
+              <FileButton variant="quiet" {...file}>
+                {label}
+              </FileButton>
+            )}
           </>
         }
       >

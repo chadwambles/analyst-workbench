@@ -6,6 +6,8 @@
 //   rows: { [table]: { [name]: (item, row) => text } }
 //   isOnlyInCsv: the fields are not in Markdown
 //   steps: (item) => [text]                      a numbered list, only in Markdown
+//   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
+//     has a colon in it
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';

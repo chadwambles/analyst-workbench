@@ -1,10 +1,8 @@
 // Reading the two tables that a visitor pastes. R7 in specs/lookup-builder.md. Their rows
 // stay in the page, and are never saved.
 import { cutText } from '../../lib/cutText.js';
-import { looksLikeData } from '../../lib/columnNames.js';
 import { readCells } from '../../lib/import.js';
 import { rowsOf } from '../../lib/readCsv.js';
-import { readValue } from '../../lib/readValue.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { letterOf } from './columns.js';
 
@@ -99,25 +97,3 @@ export function readTable(pasted, which, other = null) {
     Array.from({ length: width }, (_, index) => cells[index] ?? '');
   return { columns: namesFor(wide(headings)), rows: rows.map(wide) };
 }
-
-// Whether the first row of a table is probably no row with headings. They are saved. A year
-// or a week can be a heading, next to one in words.
-const isNumber = (text) => readValue(text).kind === 'number';
-const isYearOrWeek = (text) =>
-  /^(?:19|20)\d\d$/.test(text) || /^[1-9]$|^[1-4]\d$|^5[0-3]$/.test(text);
-// P-01 above P-02, or an account number above another: letters and digits in the same places
-// as in the row under it.
-const shapeOf = (text) =>
-  /\d/.test(text) && /\p{L}/u.test(text)
-    ? text.trim().replace(/\p{L}/gu, 'a').replace(/\d/g, '9')
-    : null;
-const isLikeNext = (name, index, rows) => {
-  const next = rows.find((cells) => isFilled(cells[index] ?? ''));
-  const shape = shapeOf(name);
-  return shape !== null && next !== undefined && shape === shapeOf(next[index]);
-};
-export const hasNoHeadings = ({ columns, rows = [] }) =>
-  columns.some((name, index) => isLikeNext(name, index, rows)) ||
-  looksLikeData({ headings: columns }) ||
-  columns.every(isNumber) ||
-  columns.some((name) => isNumber(name) && !isYearOrWeek(name));

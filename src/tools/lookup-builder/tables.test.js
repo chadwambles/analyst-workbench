@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { sheet, withFound, withTable } from './logic.js';
-import { hasNoHeadings, readTable } from './tables.js';
+import { hasNoHeadings } from '../../lib/columnNames.js';
+import { readTable } from './tables.js';
 
 const newItem = () => createItem(sheet, 'l1', '2027-05-20T09:00:00.000Z');
 const namesOf = (item, which) =>

@@ -13,7 +13,7 @@ import {
   withTable,
 } from './logic.js';
 import { questions, workOut } from './match.js';
-import { hasNoHeadings } from './tables.js';
+import { hasNoHeadings } from '../../lib/columnNames.js';
 
 const table = (columns, ...rows) => ({ columns, rows });
 const GOOD = table(['ID', 'Back'], ['a', '1'], ['b', '2']);

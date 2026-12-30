@@ -561,6 +561,13 @@ function readHeader(sheet, cells, underHeading) {
     : best;
 }
 
+// A line of the numbered list that the tool worked out.
+const isStep = ({ worked }, line) => {
+  const [, step] = /^\s*\d+[.)]\s(.*)$/s.exec(line) ?? [];
+  if (step === undefined) return false;
+  return worked.isStep?.(step) ?? /:\s/.test(step);
+};
+
 // lines: what is under one heading of an item.
 function itemFromLines(sheet, heading, lines) {
   const names = [
@@ -649,7 +656,7 @@ function itemFromLines(sheet, heading, lines) {
       else if (
         sheet.worked?.steps &&
         Object.keys(rows).length === 0 &&
-        /^\s*\d+[.)]\s.*:\s/.test(line)
+        isStep(sheet, line)
       )
         continue;
       else
