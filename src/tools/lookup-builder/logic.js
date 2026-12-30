@@ -630,9 +630,10 @@ export const sheet = {
     steps: (item) =>
       (hasPlaces(item) && !isNoSheet(item) ? formulasFor(item) : []).flatMap(
         ({ name, formulas }) =>
-          formulas.map(
-            ({ id, formula }) => `${name}, with ${FORMULAS[id]}: ${formula}`,
-          ),
+          formulas.map(({ id, formula }) => ({
+            words: `${name}, with ${FORMULAS[id]}`,
+            code: formula,
+          })),
       ),
   },
 };

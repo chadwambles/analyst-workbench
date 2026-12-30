@@ -145,6 +145,17 @@ describe('Markdown', () => {
     ]);
   });
 
+  test.each([
+    ['=A1<2', '`=A1<2`'],
+    ['="`"', '``="`"``'],
+    ['`=1``', '``` `=1`` ```'],
+  ])('a step with code keeps every sign: %j', (code, own) => {
+    const more = { ...sums, worked: { steps: () => [{ words: 'A_b', code }] } };
+    const text = toMarkdown(more, sum('1+1'));
+    expect(text).toContain(`\n1. A\\_b: ${own}\n`);
+    expect(fromText(more, text).found.map(short)).toEqual([good('1+1')]);
+  });
+
   const STEPS = '## Total\n\n```\n1+1\n```\n\n';
   test.each(['1. Read it: 3', '  12) Read: 3', '3.  Read, and more: 3'])(
     'a step is left out: %j',

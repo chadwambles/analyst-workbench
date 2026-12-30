@@ -207,6 +207,19 @@ const isUntouched = ({ fields }, item) =>
     ([part, { start = '' }]) => item[part].trim() === start,
   );
 
+// A formula is code, so what somebody copies from the text has no "\" in it.
+function stepText(step) {
+  if (typeof step === 'string') return keepSpaces(step);
+  const { words, code } = step;
+  const most = Math.max(
+    0,
+    ...[...code.matchAll(/`+/g)].map(([own]) => own.length),
+  );
+  const fence = '`'.repeat(most + 1);
+  const space = /^`|`$/.test(code) ? ' ' : '';
+  return `${keepSpaces(words)}: ${fence}${space}${code}${space}${fence}`;
+}
+
 // One item, for the clipboard, also when it is not ready.
 export function toMarkdown(sheet, saved) {
   const item = forFiles(sheet, saved);
@@ -245,9 +258,7 @@ export function toMarkdown(sheet, saved) {
         },
         item[code],
       ),
-    steps
-      .map((words, index) => `${index + 1}. ${keepSpaces(words)}`)
-      .join('\n'),
+    steps.map((step, index) => `${index + 1}. ${stepText(step)}`).join('\n'),
     ...filled.map((table) => tableText(sheet, item, table)),
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&

@@ -19,12 +19,12 @@ import { expect, test } from './test.js';
 const GOOD = readFileSync('src/tools/lookup-builder/SKILL.md', 'utf8').match(
   /```\w*\n(## [\s\S]*?\n)```/,
 )[1];
-const FORMULAS = `1. Price, with XLOOKUP: =XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$C$2:$C$90,"not found")
-2. Price, with INDEX with MATCH: =IFNA(INDEX(Prices!$C$2:$C$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")
-3. Price, with VLOOKUP: =IFNA(VLOOKUP(B2,Prices!$A$2:$C$90,3,FALSE),"not found")
-4. Supplier, with XLOOKUP: =XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$D$2:$D$90,"not found")
-5. Supplier, with INDEX with MATCH: =IFNA(INDEX(Prices!$D$2:$D$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")
-6. Supplier, with VLOOKUP: =IFNA(VLOOKUP(B2,Prices!$A$2:$D$90,4,FALSE),"not found")
+const FORMULAS = `1. Price, with XLOOKUP: \`=XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$C$2:$C$90,"not found")\`
+2. Price, with INDEX with MATCH: \`=IFNA(INDEX(Prices!$C$2:$C$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")\`
+3. Price, with VLOOKUP: \`=IFNA(VLOOKUP(B2,Prices!$A$2:$C$90,3,FALSE),"not found")\`
+4. Supplier, with XLOOKUP: \`=XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$D$2:$D$90,"not found")\`
+5. Supplier, with INDEX with MATCH: \`=IFNA(INDEX(Prices!$D$2:$D$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")\`
+6. Supplier, with VLOOKUP: \`=IFNA(VLOOKUP(B2,Prices!$A$2:$D$90,4,FALSE),"not found")\`
 `;
 // The tool puts its formulas between the choices and the table.
 const WHOLE = GOOD.replace(
