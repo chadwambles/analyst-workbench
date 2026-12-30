@@ -186,6 +186,17 @@ const or = (numbers) =>
     .map((number) => `rule ${number}`)
     .join(', ')
     .replace(/, (?=[^,]*$)/, ' or ');
+// Between 10 and 5 can't be.
+function crossed(set, rule) {
+  for (const [at, { kind }] of set.columns.entries()) {
+    const { op, a: low, b: high } = conditionAt(rule, at);
+    const isDay = kind === 'date';
+    const size = isDay ? daysOf : Number;
+    if (op === 'between' && size(low) > size(high))
+      return `, because ${low.trim()} is ${isDay ? 'after' : 'more than'} ${high.trim()}`;
+  }
+  return '';
+}
 // R10: the rules that no case gets to.
 export function never(set) {
   const { cases } = workOut(set);
@@ -198,7 +209,7 @@ export function never(set) {
         {
           number,
           by: [],
-          words: `Rule ${number} is never reached. Nothing can fit it.`,
+          words: `Rule ${number} never fits${crossed(set, set.rules[index])}.`,
         },
       ];
     if (own.some(({ bits }) => lowest(bits) === index)) return [];
@@ -305,7 +316,8 @@ export function emptyGets(set) {
       const rule = lowest(both);
       if (!SIZES.includes(conditions[rule].op)) continue;
       const isSize = kind !== 'text';
-      const gets = `so it gets ${sayAnswer(set.rules[rule], true)}.`;
+      // With another column, that one has to fit too.
+      const gets = `so it ${set.columns.length > 1 ? 'can get' : 'gets'} ${sayAnswer(set.rules[rule], true)}.`;
       return {
         rule: numberOf(set, rule),
         at,

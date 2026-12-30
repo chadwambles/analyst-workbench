@@ -159,7 +159,10 @@ function answer({ answer: words, answerKind }, set, write) {
 
 // Whether a range has more than one column.
 const isWide = (cell) => {
-  const [from, to = from] = cell.replaceAll('$', '').match(/[A-Z]+(?=\d)/gi);
+  const [from, to = from] = cell
+    .replace(/^.*!/, '')
+    .replaceAll('$', '')
+    .match(/[A-Z]+/gi);
   return from.toUpperCase() !== to.toUpperCase();
 };
 

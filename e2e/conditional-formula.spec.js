@@ -633,6 +633,39 @@ test('a deleted column takes its conditions along, and Undo brings them back', a
   await expect.poll(first).toBe('=IFS(C2="North","x",TRUE,"y")');
   await press(page, 'Undo');
   await expect.poll(first).toBe(both);
+  // The focus is in the column that came back, and not on the whole page.
+  await expect(page.locator('main')).not.toBeFocused();
+  await expect(field(page, 'Column, column 1')).toBeFocused();
+});
+
+test('nothing moves under the hands while a value or a reason is typed', async ({
+  page,
+}) => {
+  await label(page, {
+    rules: [SIZES[1], rule('r2', 'Large', is('least', '100'))],
+  });
+  const reason = field(page, "That's fine because");
+  const top = async (one) => Math.round((await one.boundingBox()).y);
+  await reason.scrollIntoViewIfNeeded();
+  await reason.focus();
+  const before = await top(reason);
+  await page.keyboard.type('None');
+  await expect(callout(page)).toHaveCount(0);
+  expect(await top(reason)).toBe(before);
+
+  const value = field(page, 'Value of Total, rule 2');
+  // Rule 1 has everything under 100, so "is 5" never comes.
+  await choice(page, 'Condition on Total, rule 2').selectOption('is');
+  await value.fill('');
+  // What is asked about an empty one is there before the place is measured.
+  await expect(callout(page)).toContainText('behind "is"');
+  const place = await top(value);
+  await page.keyboard.type('5');
+  await expect(callout(page)).toContainText('Rule 2 is never reached.');
+  expect(await top(value)).toBe(place);
+  await expect(rules(page)).not.toContainText('Never reached.');
+  await field(page, 'Otherwise').focus();
+  await expect(rules(page)).toContainText('Never reached.');
 });
 
 test('AC-28: a refresh keeps the work and the open rule set', ({ page }) =>

@@ -39,6 +39,10 @@ export default function Columns({ item, change, changeAll, rows }) {
   const columns = columnsIn(item);
   // Only when the rule set opens. Nothing folds while somebody works.
   const [startsOpen] = useState(() => columnGap(item) !== null);
+  // An empty first column has its fields in view, also on a phone.
+  const [openId] = useState(() =>
+    columns.length === 1 && !isFilled(columns[0].cell) ? columns[0].id : null,
+  );
   const summary = item.columns
     .map(
       ({ name, kind, cell }) =>
@@ -56,6 +60,7 @@ export default function Columns({ item, change, changeAll, rows }) {
           checks={columns}
           columns={looks(isTotal(item))}
           newId={rows.newId}
+          startsOpenId={openId}
           full={columns.length >= limit && FULL}
           question={({ cell }) => {
             const ask = isFilled(cell) && cellProblem(item, cell);

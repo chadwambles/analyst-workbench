@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { aboutAnswers, answerWords, readAnswerWords } from './files.js';
 import { formulasFor } from './formula.js';
-import { coveredWords, notesFor } from './notes.js';
-import { counts } from './result.js';
+import { emptyGets, never } from './cover.js';
+import { counts as bar } from './logic.js';
+import { coveredWords, inWords, notesFor } from './notes.js';
+import { counts, readsAs, totalOf } from './result.js';
 
 const column = (name, kind, cell) => ({ id: name, name, kind, cell });
 const FREE = { op: 'any', a: '', b: '' };
@@ -155,4 +157,130 @@ test('a count without one day takes the day off every cell of the range', () => 
     )[0].formula;
   expect(own('A2:B9')).toMatch(/^=ROWS\(A2:B9\)\*COLUMNS\(A2:B9\)-COUNTIFS/);
   expect(own('A2:A9')).toMatch(/^=ROWS\(A2:A9\)-COUNTIFS/);
+});
+
+describe('what formula-checker found', () => {
+  test.each([
+    ['MAR1', 'a date'],
+    ['March 2027', 'a date'],
+    ['1-Mar', 'a date'],
+    ['3/4', 'a date'],
+    ['10:30', 'a time'],
+    ['3 PM', 'a time'],
+    ['5%', 'a number'],
+    ['$5', 'a number'],
+    ['1,000', 'a number'],
+    ['(5)', 'a number'],
+    ['1 1/2', 'a number'],
+    ['#N/A', 'an error'],
+    ['true', 'TRUE or FALSE'],
+    ['May', null],
+    ['Maria 7', null],
+    ['North 5', null],
+    ['1.2.3', null],
+    ['12h', null],
+  ])('a sheet can read %s as %s', (text, kind) => {
+    expect(readsAs(text)).toBe(kind);
+  });
+  test.each([
+    ['is', 'MAR1', 'MAR1', true],
+    ['not', 'MAR1', 'MAR1', true],
+    ['not', '5%', '5%', true],
+    ['is', '#N/A', '#N/A', false],
+    ['is', '#N/A', { error: '#N/A' }, true],
+    ['not', '#N/A', '#N/A', true],
+    ['not', '#N/A', { error: '#N/A' }, false],
+    ['is', '1234567890123456', '1234567890123457', true],
+    ['is', '1234567890123456', '1234567890123556', false],
+  ])('"%s %s" with %j: %s', (op, a, cell, isCounted) => {
+    expect(counts(total('text', [op, a]), [cell])).toBe(isCounted);
+  });
+  test('it says so', () => {
+    const said = (op, a) => words(total('text', [op, a])).join(' ');
+    expect(said('is', 'MAR1')).toContain('"MAR1" can also count a date');
+    expect(said('not', 'MAR1')).toContain('MAR1 as a text still counts');
+    expect(said('is', '#N/A')).toContain('counts the cells with that error');
+    expect(said('not', '#N/A')).toContain('only leaves out cells with that');
+    expect(words(total('number', ['not', '90']))).toContain(
+      'A cell with 90 as a text counts too.',
+    );
+  });
+  test('SUM takes an error in a row that is left out', () => {
+    const own = total('date', ['not', '2027-03-04']);
+    const rows = [
+      { cells: [{ date: 46450 }], add: { error: '#N/A' } },
+      { cells: [{ date: 46451 }], add: 4 },
+    ];
+    expect(totalOf(own, rows)).toEqual({ error: '#N/A' });
+    expect(words(own).join()).toContain('still shows as the answer');
+  });
+  const count = (condition, cell, kind = 'text') =>
+    total(kind, condition, {
+      total: 'count',
+      columns: [column('Region', kind, cell)],
+    });
+  test('A:A has a heading and empty cells too', () => {
+    expect(words(count(['filled'], 'A:A')).join()).toContain('the heading can');
+    expect(words(count(['not', 'North'], 'A:A')).join()).toContain(
+      'the heading and the empty cells',
+    );
+    expect(words(count(['any'], 'A:A')).join()).toContain('the empty cells');
+    expect(words(count(['is', 'North'], 'A:A'))).toEqual([]);
+    expect(formulasFor(count(['any'], 'A:A'))[0].formula).toBe('=ROWS(A:A)');
+    expect(
+      formulasFor(count(['not', '2027-03-04'], 'A:A', 'date'))[0].formula,
+    ).toMatch(/^=ROWS\(A:A\)-COUNTIFS/);
+  });
+  test('ranges that start in different rows', () => {
+    const own = total('number', ['over', '1'], { add: 'C3:C10' });
+    expect(words(own).join()).toContain('start in different rows');
+    expect(words({ ...own, add: 'C2:C9' })).toEqual([]);
+  });
+  test('$A$2 stays the same when it is copied', () => {
+    const own = (cell) =>
+      set({
+        otherwise: 'x',
+        otherwiseKind: 'text',
+        columns: [column('Total', 'number', cell)],
+        rules: [rule('a', ['over', '5'])],
+      });
+    expect(words(own('$A$2')).join()).toContain('every row gets the same');
+    expect(words(own('$A2'))).toEqual([]);
+  });
+  test('a text gets an answer for its own reason', () => {
+    const own = set({
+      rules: [rule('No', ['blank']), rule('Yes', ['filled'])],
+    });
+    expect(coveredWords(own)).toMatch(/A text gets "Yes"\.$/);
+  });
+  test('with two columns, an empty cell can get the answer', () => {
+    const own = set({
+      columns: [
+        column('Price', 'number', 'A2'),
+        column('Region', 'text', 'B2'),
+      ],
+      rules: [rule('a', ['under', '10'], ['is', 'X'])],
+    });
+    expect(emptyGets(own).words).toContain('so it can get "a"');
+  });
+});
+
+describe('what ui-designer found', () => {
+  test('the bar counts what the page lists', () => {
+    const own = set({
+      rules: [rule('a', ['under', '5']), rule('b', ['under', ''])],
+    });
+    expect(bar(own)[1].count).toBe(2);
+    expect(bar(set({ rules: [rule('b', ['under', ''])] }))[1].count).toBe(0);
+  });
+  test('a condition that is left from numbers keeps its words', () => {
+    const about = { column: { kind: 'text' }, op: 'over', a: '100', b: '' };
+    expect(inWords(about)).toBe('over 100');
+  });
+  test('a rule that nothing fits says why', () => {
+    const own = set({ rules: [rule('a', ['between', '10', '5'])] });
+    expect(never(own)[0].words).toBe(
+      'Rule 1 never fits, because 10 is more than 5.',
+    );
+  });
 });

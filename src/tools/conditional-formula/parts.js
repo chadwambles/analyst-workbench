@@ -91,7 +91,9 @@ export function cellProblem(set, cell) {
   if (isTotal(set))
     return readRange(cell)
       ? null
-      : `"${cell.trim()}" isn't a range. Write it as A2:A500, or A:A.`;
+      : /^.*[A-Z]\$?\d+:\$?[A-Z]+$/i.test(cell.trim())
+        ? `"${cell.trim()}" has no last row. Write it as A2:A500, or A:A.`
+        : `"${cell.trim()}" isn't a range. Write it as A2:A500, or A:A.`;
   return readCell(cell)
     ? null
     : `"${cell.trim()}" isn't one cell. Write the first one, such as A2.`;

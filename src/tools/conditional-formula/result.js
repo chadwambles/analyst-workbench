@@ -1,7 +1,13 @@
 // What a row gets, in the way of a spreadsheet. R7, R8, R11 and R12 in
 // specs/conditional-formula.md. Tried in Excel on 30 December 2026.
 import { daysOf, LAST_DAY } from './conditions.js';
-import { conditionAt, isTotal, otherwiseOf, rulesOf } from './parts.js';
+import {
+  conditionAt,
+  isTotal,
+  leavesOutDay,
+  otherwiseOf,
+  rulesOf,
+} from './parts.js';
 
 const isError = (cell) => typeof cell === 'object' && Boolean(cell?.error);
 // null for an empty cell, a number, a text, or true or false.
@@ -60,18 +66,56 @@ export function fits(kind, condition, cell) {
   return op === 'not' ? !isIn : isIn;
 }
 
+// A sheet keeps 15 digits, and makes zeros of the others.
+function cut(text) {
+  const [digits, power = ''] = text.split(/(?=e)/i);
+  let count = 0;
+  const own = [...digits].map((sign) => {
+    if (!/\d/.test(sign)) return sign;
+    if (count > 0 || sign !== '0') count += 1;
+    return count > 15 ? '0' : sign;
+  });
+  return own.join('') + power;
+}
 export const asNumber = (text) =>
   /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(text)
-    ? Number(text)
+    ? Number(cut(text))
     : null;
+// What SUMIFS and the others can read a text as, in words, or null. Which ones depends on
+// the language of the sheet. These are the ones of an English Excel.
+const ERROR = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/i;
+const MONTH =
+  /(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(tember)?|oct(ober)?|nov(ember)?|dec(ember)?)/i;
+export function readsAs(text) {
+  const own = text.trim();
+  if (ERROR.test(own)) return 'an error';
+  if (/^(true|false)$/i.test(own)) return 'TRUE or FALSE';
+  if (/^\d{1,2}(:\d{2}){1,2}(\s*[ap]m?)?$|^\d{1,2}\s*[ap]m$/i.test(own))
+    return 'a time';
+  if (
+    /^\d{1,4}[/-]\d{1,2}([/-]\d{1,4})?$/.test(own) ||
+    (MONTH.test(own) && /^(?=.*\d)[\d\s,/-]*$/.test(own.replace(MONTH, '')))
+  )
+    return 'a date';
+  return asNumber(own) !== null ||
+    /^[-+$(\s]*\d[\d,]*(\.\d*)?[%)\s]*$/.test(own) ||
+    /^-?\d+ \d+\/\d+$/.test(own)
+    ? 'a number'
+    : null;
+}
+
 // Whether a cell counts for a condition of SUMIFS, COUNTIFS and AVERAGEIFS. Only a number
 // has a size there, and 90 as a text is the same as 90.
 function isCounted(kind, condition, cell) {
   const { op, a } = condition;
   const value = plain(cell);
   if (op === 'any') return true;
+  if (kind === 'text' && ['is', 'not'].includes(op) && ERROR.test(a.trim())) {
+    const isIt = isError(cell) && cell.error === a.trim().toUpperCase();
+    return op === 'is' ? isIt : !isIt;
+  }
   if (op === 'not') {
-    const isSize = kind !== 'text' || asNumber(a) !== null;
+    const isSize = kind !== 'text' || readsAs(a) !== null;
     // "<>90" only leaves out a real 90. The text "90" counts.
     if (isSize && typeof value === 'string') return true;
     return !isCounted(kind, { ...condition, op: 'is' }, cell);
@@ -133,7 +177,9 @@ export const counts = (set, cells) =>
 export function totalOf(set, rows) {
   const own = rows.filter(({ cells }) => counts(set, cells));
   if (set.total === 'count') return own.length;
-  const wrong = own.find(({ add }) => isError(add));
+  // SUM takes every row, also the ones that are taken off again.
+  const taken = leavesOutDay(set) ? rows : own;
+  const wrong = taken.find(({ add }) => isError(add));
   if (wrong) return wrong.add;
   const numbers = own
     .map(({ add }) => plain(add))

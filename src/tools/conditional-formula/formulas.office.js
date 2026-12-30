@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import {
   calculateAll,
   differences,
+  isExcel,
 } from '../../../scripts/office/calculate.js';
 import { makeWorkbook } from '../../../scripts/office/workbook.js';
 import { createItem } from '../../lib/sheet/work.js';
@@ -305,4 +306,50 @@ test('AC-25: the 120 questions, calculated', () => {
     differences(expected, found[name]).map((words) => `${name} ${words}`),
   );
   expect(wrong).toEqual([]);
+});
+
+// Which texts are read as something else depends on the program and its language. This is
+// an English Excel.
+test.runIf(isExcel)('R11: a text that Excel reads as something else', () => {
+  const texts = [
+    'MAR1',
+    'March 2027',
+    '5%',
+    '$5',
+    '10:30',
+    '1,000',
+    '(5)',
+    '007',
+  ];
+  const cells = {};
+  const expected = {};
+  [...texts, '#N/A', '1234567890123456'].forEach((text, nr) => {
+    const row = nr + 1;
+    put(cells, `A${row}`, text);
+    put(cells, `B${row}`, { error: '#N/A' });
+    put(cells, `C${row}`, '1234567890123457');
+    ['A', 'B', 'C'].forEach((letter, at) => {
+      ['is', 'not'].forEach((op, down) => {
+        const own = setOf({
+          kind: 'total',
+          total: 'count',
+          columns: [
+            {
+              id: 'c',
+              name: 'Code',
+              kind: 'text',
+              cell: `${letter}${row}:${letter}${row}`,
+            },
+          ],
+          rules: [{ ...randomRule([], 0), op1: op, a1: text, answer: '' }],
+        });
+        const place = `${'FGHIJK'[at * 2 + down]}${row}`;
+        cells[place] = { formula: formulasFor(own)[0].formula };
+        const cell = [text, { error: '#N/A' }, '1234567890123457'][at];
+        expected[place] = totalOf(own, [{ cells: [cell] }]);
+      });
+    });
+  });
+  const [found] = calculateAll([makeWorkbook([{ name: 'S', cells }])]);
+  expect(differences(expected, found.S)).toEqual([]);
 });

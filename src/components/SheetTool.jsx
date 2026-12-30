@@ -101,6 +101,17 @@ const countWords = ({ item, items }, number) =>
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does.
 // }
+// The first row that a change of everything took away.
+function rowThatIsBack(before, item) {
+  const rows = Object.values(before).filter(Array.isArray).flat();
+  const isThere = new Set(
+    Object.values(item ?? {})
+      .filter(Array.isArray)
+      .flatMap((all) => all.map(({ id }) => id)),
+  );
+  return rows.find(({ id }) => id && !isThere.has(id))?.id ?? null;
+}
+
 export default function SheetTool({
   toolId,
   sheet,
@@ -440,7 +451,7 @@ export default function SheetTool({
     );
     clearFocusTargets();
     // Focus goes to the row that came back.
-    setNewRowId(held?.row.id ?? null);
+    setNewRowId(held?.row.id ?? (before ? rowThatIsBack(before, item) : null));
     setNewPart(undefined);
     setUndoable(null);
     openEditor();

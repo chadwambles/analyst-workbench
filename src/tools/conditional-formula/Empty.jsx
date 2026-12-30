@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import { TextField } from '../../components/FormField.jsx';
@@ -15,8 +16,10 @@ export default function Empty({ item, done, set, change }) {
   const found =
     done.rules.length === item.rules.length ? emptyGets(done) : null;
   const isAsked = Boolean(found?.isSize);
-  const isKept = isFilled(item.keep);
-  if (!found && !isKept) return null;
+  // Nothing moves while somebody types a reason, so it counts once they leave the field.
+  const [atFocus, setAtFocus] = useState(null);
+  const isKept = atFocus ?? isFilled(item.keep);
+  if (!found && !isKept && atFocus === null) return null;
 
   function handleAdd() {
     const id = newId();
@@ -28,7 +31,8 @@ export default function Empty({ item, done, set, change }) {
     find()?.focus();
   }
 
-  if (!isAsked && !isKept) return <p className={styles.small}>{found.words}</p>;
+  if (!isAsked && !isKept && atFocus === null)
+    return <p className={styles.small}>{found.words}</p>;
   return (
     <section className={styles.empty} aria-label="Empty cells" data-fields>
       <h3 className={styles.name}>Empty cells</h3>
@@ -45,7 +49,11 @@ export default function Empty({ item, done, set, change }) {
           </Button>
         </div>
       )}
-      <div className={styles.reason}>
+      <div
+        className={styles.reason}
+        onFocus={() => setAtFocus(isFilled(item.keep))}
+        onBlur={() => setAtFocus(null)}
+      >
         <TextField
           label="That's fine because"
           fieldId={`${item.id}-keep`}

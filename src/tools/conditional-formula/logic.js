@@ -12,6 +12,7 @@ import {
   columnGap,
   conditionAt,
   conditionGap,
+  finished,
   isTotal,
   leavesOutDay,
   otherwiseOf,
@@ -296,11 +297,16 @@ const rules = fromGaps(
 );
 export const { nextStep } = rules;
 
+// As on the page: the rules that are finished count.
+function notCovered(set) {
+  const done = finished({ ...set, columns: columnsIn(set) });
+  return done.rules.length > 0 ? uncoveredCount(done) : 0;
+}
 // R4. With "Otherwise", nothing is left. A total has nothing to cover.
 export function counts(set) {
   const own = countOf('rules', set.rules.length, 'rule');
   if (isTotal(set)) return [own];
-  const left = otherwiseOf(set) ? 0 : uncoveredCount(set);
+  const left = otherwiseOf(set) ? 0 : notCovered(set);
   return [own, countOf('uncovered', left, 'not covered', 'not covered')];
 }
 
@@ -314,7 +320,7 @@ export const sheet = {
     isOnlyInCsv: true,
     fields: {
       'not covered': (set) =>
-        isTotal(set) || otherwiseOf(set) ? '' : String(uncoveredCount(set)),
+        isTotal(set) || otherwiseOf(set) ? '' : String(notCovered(set)),
       formula: (set) => formulasFor(set)[0]?.formula ?? '',
     },
     steps: (set) =>

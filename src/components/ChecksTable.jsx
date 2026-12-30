@@ -334,7 +334,35 @@ const Row = memo(function Row({
         />
       </span>
     );
-  const questions = JSON.parse(asked).filter(({ part }) => part !== typed);
+  // One that waits comes when nothing is typed in the row.
+  const questions = JSON.parse(asked).filter(
+    ({ part, waits }) => part !== typed && !(waits && typed),
+  );
+  // On a phone it comes under the conditions, so the field above it never moves.
+  const isUnder =
+    isStacked && isOpen && line.some(({ condition }) => condition);
+  const asks = questions.map(({ part, ask, answers = [], isWrong }) => (
+    <div
+      key={part}
+      role={isUnder ? undefined : 'cell'}
+      className={styles.question}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span className={`${styles.ask} ${isWrong ? styles.wrong : ''}`}>
+        {ask}
+      </span>
+      {answers.map((answer) => (
+        <Button
+          key={answer}
+          variant="quiet"
+          once
+          onClick={() => on.current.answer(check.id, part, answer)}
+        >
+          {answer}
+        </Button>
+      ))}
+    </div>
+  ));
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -452,28 +480,7 @@ const Row = memo(function Row({
           ))}
         </div>
       )}
-      {questions.map(({ part, ask, answers = [], isWrong }) => (
-        <div
-          key={part}
-          role="cell"
-          className={styles.question}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <span className={`${styles.ask} ${isWrong ? styles.wrong : ''}`}>
-            {ask}
-          </span>
-          {answers.map((answer) => (
-            <Button
-              key={answer}
-              variant="quiet"
-              once
-              onClick={() => on.current.answer(check.id, part, answer)}
-            >
-              {answer}
-            </Button>
-          ))}
-        </div>
-      ))}
+      {!isUnder && asks}
       {isSingle && !isStacked && line.some(calendars) && (
         <div role="cell" className={styles.waiting}>
           {line.map(calendars)}
@@ -498,6 +505,7 @@ const Row = memo(function Row({
               ))}
             {line.map(calendars)}
           </div>
+          {isUnder && asks}
           {!isSingle && (
             <div className={styles.rowActions}>
               {shown
@@ -626,10 +634,12 @@ function skipSecondClick(first) {
 // main: the column that a closed row shows on a phone, if that isn't the first.
 // question(check): what has to be asked about a row, as [{ part, ask, answers }], or
 // nothing. An answer goes in that part. Without answers it only says something, and with
-// isWrong that is a warning. While they type in it, that waits until the visitor has left the field.
+// isWrong that is a warning. While they type in it, that waits until the visitor has left the
+// field, and with waits until they have left any field of the row.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
+// startsOpenId: a row that is unfolded from the start on a phone, such as an empty first one.
 // onChange gets the row's id, the part that changed and its new value.
 // children: more buttons beside the one that adds a row.
 // last: a line under the rows that isn't one: { words, label, fieldId, value, prompt,
@@ -648,6 +658,7 @@ export default function ChecksTable({
   kinds,
   columns: ownColumns,
   newId,
+  startsOpenId,
   focusPart = ownColumns[0].part,
   main,
   full,
@@ -744,7 +755,11 @@ export default function ChecksTable({
       partsIn(column).includes(focusPart) || column.text?.part === focusPart,
   );
   const isOpen = (id) =>
-    isSingle ? isStacked : (opened[id] ?? (id === newId && isFocusHidden));
+    isSingle
+      ? isStacked
+      : (opened[id] ??
+        ((id === newId && isFocusHidden) ||
+          (id === startsOpenId && room.isStacked)));
   // It stays open when another row is new.
   const wasNew = useRef(null);
   useEffect(() => {

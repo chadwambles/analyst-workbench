@@ -39,8 +39,10 @@ export default function ResultTable({
     rows.some(({ cells }) => isList(cells[index])),
   );
   // A quiet cell, such as "not found", goes with the column that it is in.
+  // In a tight table, the whole column is on one side.
   const isOnRight = (words, index, quietAt) =>
     !hasList[index] &&
+    (!isTight || alignedAt[index]) &&
     (isAligned(words) || (alignedAt[index] && isIn(quietAt, index)));
 
   return (

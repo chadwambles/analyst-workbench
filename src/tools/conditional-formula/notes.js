@@ -6,11 +6,13 @@ import { emptyGets, uncoveredCount } from './cover.js';
 import {
   conditionAt,
   isTotal,
+  leavesOutDay,
   otherwiseOf,
   readCell,
+  readRange,
   rulesOf,
 } from './parts.js';
-import { answerFor, asNumber, fits } from './result.js';
+import { answerFor, asNumber, fits, readsAs } from './result.js';
 
 const SIZES = ['is', 'under', 'most', 'over', 'least', 'between'];
 const MANY = 7;
@@ -24,7 +26,8 @@ const conditionsOf = (set) =>
   );
 export const inWords = ({ column, op, a, b }) =>
   [
-    OPS[op][column.kind],
+    // One that is left from another kind of column.
+    OPS[op][column.kind] ?? OPS[op].number,
     ['any', 'blank', 'filled'].includes(op) ? '' : a.trim(),
     op === 'between' ? `and ${b.trim()}` : '',
   ]
@@ -34,17 +37,18 @@ export const inWords = ({ column, op, a, b }) =>
 // Whether SUMIFS and the others read this text as something else.
 function readAs(text, op) {
   const own = text.trim();
-  const isOther =
-    /^(true|false)$/i.test(own) ||
-    /^\d+[/-]\d+([/-]\d+)?$/.test(own) ||
-    asNumber(own) !== null;
-  if (!isOther) return null;
+  const kind = readsAs(own);
+  if (!kind) return null;
+  if (kind === 'an error')
+    return op === 'not'
+      ? `"is not ${own}" only leaves out cells with that error, and not the text.`
+      : `"${own}" counts the cells with that error, and not the text.`;
   if (op === 'not')
     return `"is not ${own}" only leaves out a real ${/^[tf]/i.test(own) ? own.toUpperCase() : 'number or date'}. A cell with ${own} as a text still counts.`;
   if (/^(true|false)$/i.test(own))
     return `"${own}" only counts a real ${own.toUpperCase()}, and not a text.`;
-  if (/^\d+[/-]\d+([/-]\d+)?$/.test(own))
-    return `"${own}" can also count a date, because a sheet can read it as one.`;
+  if (asNumber(own) === null)
+    return `"${own}" can also count ${kind}, because a sheet can read it as one.`;
   return own.replace(/\D/g, '').length > 15
     ? `"${own}" is a long code. In a total, a sheet reads it as a number and only looks at the first 15 digits.`
     : `"${own}" is read as a number in a total, so it also counts ${Number(own)}, as a number or written in another way.`;
@@ -74,13 +78,52 @@ function totalNotes(set) {
           column.kind === 'text' && ['is', 'not'].includes(op),
       )
       .map(({ a, op }) => readAs(a, op)),
+    ...all
+      .filter(({ column, op }) => column.kind === 'number' && op === 'not')
+      .map(({ a }) => `A cell with ${a.trim()} as a text counts too.`),
+    set.total === 'sum' &&
+      leavesOutDay(set) &&
+      'An error in a row that is left out still shows as the answer.',
+    wholeColumn(set, all),
+    shifted(set),
   ];
+}
+// A:A has the heading and a million empty cells too.
+function wholeColumn(set, all) {
+  const whole = set.columns
+    .map(({ cell }) => cell.trim())
+    .find((cell) => readRange(cell)?.isWhole);
+  if (!whole) return null;
+  const has = (...ops) => all.some(({ op }) => ops.includes(op));
+  const isEmpty =
+    has('blank', 'not') || (all.length === 0 && set.total === 'count');
+  const extra = [
+    (has('filled', 'not') || all.length === 0) && 'the heading',
+    isEmpty && 'the empty cells under your rows',
+  ].filter(Boolean);
+  return set.total === 'count' && extra.length > 0
+    ? `${whole} is the whole column, so ${extra.join(' and ')} can count too. Write where your rows are, such as A2:A500.`
+    : null;
+}
+function shifted(set) {
+  const all = [
+    ...set.columns.map(({ cell }) => cell),
+    ...(set.total === 'count' ? [] : [set.add]),
+  ].map((cell) => ({ cell: cell.trim(), range: readRange(cell) }));
+  const [first, ...others] = all.filter(({ range }) => range);
+  const other = others.find(
+    ({ range }) => range.first.row !== first.range.first.row,
+  );
+  return other
+    ? `${first.cell} and ${other.cell} start in different rows, so a row goes with a value from another row. Is that what you want?`
+    : null;
 }
 function labelNotes(set) {
   const cells = [...set.rules, otherwiseOf(set)]
     .filter((one) => one?.answerKind === 'cell' && readCell(one.answer))
     .map(({ answer }) => answer.trim().toUpperCase());
   const [cell] = cells;
+  const fixed = set.columns.find(({ cell: own }) => /\$\d+$/.test(own.trim()));
   const number = conditionsOf(set).find(
     ({ column, op, a }) =>
       column.kind === 'text' &&
@@ -89,6 +132,8 @@ function labelNotes(set) {
   );
   return [
     cell && set.program === 'excel' && `When ${cell} is empty, Excel shows 0.`,
+    fixed &&
+      `${fixed.cell.trim()} stays the same when you copy the formula, so every row gets the same answer. Take out the $ in front of the row to copy it down.`,
     number &&
       `"${number.a.trim()}" is a text here. A cell with the number ${Number(number.a)} is something else.`,
     set.columns.length === 1 &&
@@ -144,10 +189,14 @@ export function coveredWords(set) {
   const line = `${KINDS[kind]}, and an empty cell, gets an answer.`;
   if (kind === 'text') return line;
   const { rule, gives } = answerFor(set, ['n/a']);
+  const isSize =
+    rule === 'otherwise' ||
+    (rule !== null &&
+      !['filled', 'any'].includes(conditionAt(set.rules[rule - 1], 0).op));
   return `${line} ${
     rule === null
       ? 'A text fits no rule, so it gets #N/A.'
-      : `A text gets ${sayGives(gives)}, because it counts as larger than every ${kind}.`
+      : `A text gets ${sayGives(gives)}${isSize ? `, because it counts as larger than every ${kind}` : ''}.`
   }`;
 }
 export const isKept = ({ keep }) => isFilled(keep);

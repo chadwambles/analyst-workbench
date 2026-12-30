@@ -14,7 +14,7 @@ import {
 import styles from './ConditionalFormula.module.css';
 import { sayGives } from './notes.js';
 import { conditionAt, isTotal, numberOf, rulesOf } from './parts.js';
-import { answerFor, counts, tryRows } from './result.js';
+import { answerFor, counts, readsAs, tryRows } from './result.js';
 
 const LONG = 7;
 const PROMPTS = {
@@ -123,6 +123,8 @@ export default function TryIt({ done }) {
           .map((rule) => conditionAt(rule, text))
           .find(({ op }) => ['is', 'not'].includes(op))
           .a.trim();
+  // In a total, 007 with a space behind it is still the number 7.
+  const isOther = named && !(isSum && readsAs(named));
   const said = sentence(done, own);
   return (
     <ResultBox
@@ -136,10 +138,11 @@ export default function TryIt({ done }) {
         isLong={rows.length > LONG}
         isTight
       />
-      {named && (
+      {isOther && (
         <p className={styles.small}>
           A space at the end makes it another text: &quot;{short(named)}
-          &nbsp;&quot; isn&apos;t {short(named)}.
+          &nbsp;&quot; isn&apos;t {short(named)}
+          {named.length > 40 ? '' : '.'}
         </p>
       )}
       <div className={styles.own} data-fields>

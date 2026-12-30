@@ -4,13 +4,7 @@ import ChecksTable from '../../components/ChecksTable.jsx';
 import { changeRow, isFilled, isFull, moveRow } from '../../lib/sheet/work.js';
 import { PLACE, useRowPlaces } from '../../lib/useRowPlaces.js';
 import styles from './ConditionalFormula.module.css';
-import {
-  conditionProblem,
-  isFor,
-  OPS,
-  shiftDate,
-  valuesOf,
-} from './conditions.js';
+import { conditionProblem, isFor, OPS, valuesOf } from './conditions.js';
 import { never } from './cover.js';
 import { columnsIn, newRule, otherwiseProblem, sheet } from './logic.js';
 import { inWords } from './notes.js';
@@ -32,8 +26,8 @@ const PROMPTS = {
   date: 'such as 2027-03-04',
   text: 'such as: North',
 };
-const startKind = ({ answer }) =>
-  readAnswer(answer) === 'number' ? 'number' : 'text';
+// The line under the rule says it when it is something else than it seems.
+const startKind = ({ answerKind }) => answerKind;
 
 // The conditions of a kind, and one that is left from another kind, out of sight.
 const optionsFor = (kind, part) => {
@@ -110,28 +104,16 @@ function wrongIn(rule, columns, isSum) {
     const ask = answerProblem(rule.answer, rule.answerKind);
     if (ask) all.push({ part: 'answer', ask });
   }
-  return all.map((one) => ({ ...one, isWrong: true }));
+  return all
+    .filter(({ ask }, nr) => all.findIndex((one) => one.ask === ask) === nr)
+    .map((one) => ({ ...one, isWrong: true }));
 }
 
 // The line of a rule that is never reached, without its number.
 const neverWords = ({ words, number }) =>
   words
-    .replace(
-      `Rule ${number} is never reached. Nothing can fit it.`,
-      'Never fits.',
-    )
+    .replace(`Rule ${number} never`, 'Never')
     .replace(`Rule ${number} is never`, 'Never');
-// Between 10 and 5 can't be.
-function crossed(rule, columns) {
-  for (const [at, column] of columns.entries()) {
-    const { op, a, b } = conditionAt(rule, at);
-    if (op !== 'between' || conditionProblem(column, op, a, b)) continue;
-    const isDay = column.kind === 'date';
-    if (isDay ? shiftDate(a, 0) > shiftDate(b, 0) : Number(a) > Number(b))
-      return `Never fits, because ${a.trim()} is ${isDay ? 'after' : 'more than'} ${b.trim()}.`;
-  }
-  return null;
-}
 
 function Otherwise(item, change) {
   const { otherwise, otherwiseKind, id } = item;
@@ -255,8 +237,10 @@ export default function Rules({ item, done, change, rows }) {
         ? [
             {
               part: 'never',
-              ask: crossed(rule, columns) ?? neverWords(found),
+              ask: neverWords(found),
               isWrong: true,
+              // Half a number can make it so.
+              waits: true,
             },
           ]
         : []),
