@@ -72,7 +72,8 @@ const inLink = (text) =>
 export const placesIn = (text) =>
   [...inLink(text).matchAll(TOKEN)].flatMap(({ 0: raw, index }) => {
     // "0111x22" is the end of a phone number with its extension.
-    const [, digits, rest] = raw.match(/^(\d{4,})((?:x|ext)\d+)$/i) ?? [];
+    const [, digits, rest] =
+      raw.match(/^(\d{4,})((?:x|ext)\d+\p{L}*)$/iu) ?? [];
     const placed = (piece, from) =>
       wordsIn(piece).map((word) => ({ word, from, to: from + piece.length }));
     return digits

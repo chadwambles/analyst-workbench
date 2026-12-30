@@ -20,7 +20,8 @@ const LINKS_BETWEEN = new Set('al ben do le lo san van'.split(' '));
 // Only from the start of a word, because a long cell would take seconds otherwise.
 export const EMAIL =
   /(?<![^\s<>()[\]:;,"'\\])[^\s<>()[\]:;,"'\\]+@[^\s<>()[\]:;,"'\\]+/g;
-const MOST_UNITS = 6;
+// "Juan Carlos de la Cruz y Martinez" has seven.
+const MOST_UNITS = 10;
 // "O Brien" is also O'Brien, and "Mac Donald" is also MacDonald.
 export const STARTS = new Set('o d l mc mac'.split(' '));
 // What stands next to a number or an address, and is no name.
@@ -50,6 +51,31 @@ const unitsIn = (text) =>
 const isLong = (words) => words.join('').length > 1;
 const longOnes = (units) => units.filter(isLong).length;
 
+const BRACKETS = /<[^>]*>|\([^)]*\)|\[[^\]]*\]/g;
+const NEXT_ONE = /[\d;:|/&,]|\band\b/i;
+// "Mary Okonkwo" of "Mary (Mimi) Okonkwo", as text. In "Ann Lee (VIP) Bo Yang (VIP)" two
+// people stand next to each other, and in "Okonkwo, Mary (VIP) Pell, Ann" too.
+export const acrossBrackets = (text) =>
+  text.split('\n').flatMap((line) => {
+    const sides = line
+      .replace(EMAIL, ' ')
+      .split(BRACKETS)
+      .filter((side) => side.trim() !== '');
+    return sides.slice(1).flatMap((next, at) => {
+      const before = sides[at].split(NEXT_ONE);
+      const after = next.split(NEXT_ONE);
+      const both = [before.at(-1), after[0]];
+      const [one, two] = both.map((side) => unitsIn(side).length);
+      const isOne = one === 1 || two === 1 || sides.length === 2;
+      const areTwo =
+        sides[at].at(-both[0].length - 1) === ',' &&
+        next[both[1].length] === ',';
+      return isOne && !areTwo && one > 0 && two > 0
+        ? [both.map((side) => side.trim()).join(' ')]
+        : [];
+    });
+  });
+
 // The names in a cell of a column with names, each as units: a unit is a list of words
 // that belong together.
 export function namesIn(text) {
@@ -57,19 +83,24 @@ export function namesIn(text) {
     ([, round, square]) => unitsIn((round ?? square).replace(EMAIL, ' ')),
   );
   const outside = text
-    .replace(/<[^>]*>|\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(BRACKETS, ' ')
     .replace(EMAIL, ' ')
     // Numbers stand next to a name, and never in one.
     .replace(
       /(?<![\p{L}\d])[+\d][\d\s().\-/\u2010-\u2013]*(?![\p{L}\d])/gu,
       ', ',
     );
-  const names = inBrackets.filter((units) => longOnes(units) > 0);
+  const names = [...inBrackets, ...acrossBrackets(text).map(unitsIn)].filter(
+    (units) => longOnes(units) > 0,
+  );
   const all = outside.split(/[;|\n/&]|\band\b/i);
   // "Okonkwo/Ifeoma" is one name too.
   const [, last, first] =
     outside.trim().match(/^([^\s/]+)\s?\/\s?([^\s/]+)$/) ?? [];
-  if (last) names.push([...unitsIn(first), ...unitsIn(last)]);
+  const both = last ? [...unitsIn(first), ...unitsIn(last)] : [];
+  if (both.length > 0 && !both.some((unit) => NOBODY.has(unit.join('')))) {
+    names.push(both);
+  }
   for (const [at, one] of all.entries()) {
     // "Ann and Raj Patel" are two people with one last name.
     const alone = unitsIn(one);
@@ -77,7 +108,10 @@ export function namesIn(text) {
     if (alone.length === 1 && isLong(alone[0]) && next.length > 1) {
       names.push([alone[0], next.at(-1)]);
     }
-    const pieces = one.split(/:|\s[-\u2013\u2014]\s|\s{3,}/);
+    // "Garcia Lopez, Maria: 212-555-0143" has one piece with a name.
+    const pieces = one
+      .split(/:|\s[-\u2013\u2014]\s|\s{3,}/)
+      .filter((piece) => /\p{L}/u.test(piece));
     for (const piece of pieces) {
       const parts = piece
         .split(',')
@@ -85,6 +119,12 @@ export function namesIn(text) {
         .filter((units) => units.length > 0);
       const [first, second, ...rest] = parts;
       if (!first) continue;
+      // "Okonkwo, Mary, Patel, Raj". "Patel" can also be all there is of a name.
+      for (let at = 0; parts.length > 3 && at < parts.length - 1; at += 2) {
+        const [last, own] = [parts[at], parts[at + 1]];
+        if (last.length === 1 || own.length === 1)
+          names.push([...own, ...last]);
+      }
       if (second && longOnes(first) === 1 && first.length === 1) {
         // "Okonkwo, Mary".
         names.push([...second, ...first]);
@@ -106,6 +146,12 @@ export function namesIn(text) {
 }
 
 const TITLED = /(?<!\p{L})(?:mr|mrs|ms|miss|mx|dr|prof)(?!\p{L})/iu;
+// These stand in for a person, and are in other columns as well.
+export const NOBODY = new Set(
+  'unassigned tbd other others internal external admin administrator system guest vacant unknown various anonymous everyone nobody pending'.split(
+    ' ',
+  ),
+);
 // Two to four words with only letters, in a column that may have names. Also "J
 // Thornbury" and "Mr Thornbury". text: where the units are from.
 export const looksLikeNames = (units, text) =>

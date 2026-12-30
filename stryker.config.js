@@ -20,6 +20,8 @@ export default {
     '!src/lib/sheet/random.js',
   ],
   coverageAnalysis: 'perTest',
+  // On top of one and a half times what the tests need. mutation.js gives some tools more.
+  timeoutMS: Number(process.env.PATIENCE ?? 5000),
   ignoreStatic: true,
   reporters: ['clear-text', 'json'],
   clearTextReporter: { logTests: false, allowColor: false },

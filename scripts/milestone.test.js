@@ -60,7 +60,16 @@ test('the score counts what no test runs, and rounds down', () => {
     found: 2,
     missed: 1,
     untried: 1,
+    late: 1,
     score: 66.6,
+  });
+  // Where a wrong rule can hurt somebody, running out of time isn't noticing.
+  expect(scoreOf({ files }, true)).toEqual({
+    found: 1,
+    missed: 2,
+    untried: 1,
+    late: 1,
+    score: 33.3,
   });
   files['b.js'].mutants.push({ status: 'NoCoverage' });
   expect(scoreOf({ files }).score).toBe(50);
