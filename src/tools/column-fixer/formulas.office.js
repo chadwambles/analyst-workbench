@@ -349,11 +349,17 @@ function wrongIn(columns) {
   const books = times(Math.ceil(all.length / 40), (nr) =>
     all.slice(nr * 40, nr * 40 + 40),
   );
+  // CHAR(160) depends on the language of the computer in LibreOffice, so it gets the
+  // other hidden space.
+  const inCell = (cell) =>
+    isExcel || typeof cell !== 'string'
+      ? cell
+      : cell.replaceAll('\u00a0', '\u202f');
   const sheetOf = ({ cells, formulaAt }, nr) => ({
     name: `S${nr}`,
     cells: Object.fromEntries(
       cells.flatMap(([cell], down) => [
-        ...(cell === null ? [] : [[`A${down + 2}`, cell]]),
+        ...(cell === null ? [] : [[`A${down + 2}`, inCell(cell)]]),
         [`C${down + 2}`, { formula: formulaAt(down + 2) }],
       ]),
     ),
