@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { expect, test } from 'vitest';
+import { hasNoHeadings } from '../../lib/columnNames.js';
 import { csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { createItem } from '../../lib/sheet/work.js';
 import { areOnTop, formulasFor } from './formulas.js';
@@ -24,7 +25,7 @@ import {
 import { questions, resultCells, suggested, toShow, workOut } from './match.js';
 import samples from './sample.json';
 import sampleRows from './sampleRows.js';
-import { hasNoHeadings, readTable } from './tables.js';
+import { readTable } from './tables.js';
 
 const APPROVED = new URL('./said.txt', import.meta.url);
 const NOW = '2027-05-20T09:00:00.000Z';
@@ -440,7 +441,8 @@ test.each([
   ['54', 'week', true],
   ['1899', 'week', true],
   ['P-01', 'P-02', true],
-  ['P-01', 'P-2', false],
+  ['P-01', 'P-2', true],
+  ['P-01', 'PO-2', false],
 ])('whether %s above %s is no heading: %s', (name, next, isData) =>
   expect(hasNoHeadings(table([name, 'Price'], [next, '5']))).toBe(isData),
 );
