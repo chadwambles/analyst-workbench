@@ -63,5 +63,6 @@
   "lookup-builder": 88,
   "conditional-formula": 90,
   "column-fixer": 91,
+  "pivot-planner": 90,
   "formula": 88
 }

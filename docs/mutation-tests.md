@@ -496,3 +496,11 @@ What is left hasn't been gone through one by one. A real gap is which example ce
 - formula.js, how long a formula is in the last row of a sheet: a real gap. No test has a formula that is only too long there.
 
 What is left hasn't been gone through one by one.
+
+## Pivot planner
+
+`said.test.js` writes down what is found, the result and the steps for many tables, and `said.txt` has what was read and approved.
+
+- opened.js, the rows that are only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one.
