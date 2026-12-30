@@ -8,6 +8,7 @@ import {
   copied,
   extraWidth,
   field,
+  opened,
   press,
   toolFor,
   undo,
@@ -1042,6 +1043,7 @@ test('AC-58: everything works with only a keyboard', async ({ page }) => {
     await keyboard.press('Enter');
   };
   await press1(button(NEW));
+  await opened(page);
   await box(page).focus();
   await keyboard.type('Region,Amount');
   await keyboard.press('Enter');

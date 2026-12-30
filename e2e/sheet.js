@@ -40,6 +40,13 @@ import { expect, test } from './test.js';
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
+
+// On a phone, the page of an item takes the focus as it opens. A test that types sooner
+// than anyone could would have it taken away.
+export async function opened(page) {
+  if (isPhone(page))
+    await expect(page.getByRole('region', { name: 'Editor' })).toBeFocused();
+}
 // On a new page the site's font takes the place of another one, and a button can
 // move away right when it is pressed. So this waits for the fonts first.
 export async function press(page, name) {
@@ -949,6 +956,7 @@ export function toolFor(sheet, t) {
         await keyboard.press('Enter');
       };
       await go(Start);
+      await opened(page);
       await title(page).focus();
       await keyboard.press('ControlOrMeta+a');
       await keyboard.type('Typed');

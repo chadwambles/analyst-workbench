@@ -9,6 +9,7 @@ import {
   copied,
   extraWidth,
   field,
+  opened,
   press,
   toolFor,
   undo,
@@ -772,6 +773,7 @@ test('AC-56: everything works with only a keyboard', async ({ page }) => {
     await keyboard.press('Enter');
   };
   await press1(button('Start your first column'));
+  await opened(page);
   await box(page).focus();
   await keyboard.type('3/4/2027');
   await keyboard.press('Enter');

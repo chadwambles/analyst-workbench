@@ -7,6 +7,7 @@ import {
   extraWidth,
   field,
   isPhone,
+  opened,
   press,
   status,
   toolFor,
@@ -800,6 +801,7 @@ test('AC-54: everything works with only a keyboard', async ({ page }) => {
     await keyboard.press('Enter');
   };
   await go(button('Start your first rule set'));
+  await opened(page);
   await field(page, 'Column, column 1').focus();
   await keyboard.type('Total');
   await field(page, 'First cell, column 1').focus();

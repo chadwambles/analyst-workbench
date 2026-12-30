@@ -6,6 +6,7 @@ import {
   choice,
   copied,
   field,
+  opened,
   press,
   status,
   toolFor,
@@ -814,6 +815,7 @@ test('AC-55: everything works with only a keyboard', async ({ page }) => {
     await go(table(page, name).getByRole('button', { name: 'Use these rows' }));
   };
   await go(button('Start your first lookup'));
+  await opened(page);
   await box(page, FIRST).focus();
   await typeRows(FIRST, ORDERS);
   await typeRows(SECOND, PRICES);
