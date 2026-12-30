@@ -316,7 +316,8 @@ export const WORDS = {
     const number = x.is(0);
     const what =
       SUBTOTALS[number] ?? `what ${x.p(0)} says, such as 9 for adding up`;
-    const skips = `It skips ${SKIPPED[x.is(1)] ?? `what ${x.p(1)} says`}.`;
+    const isShown = x.is(1) % 2 === 0 ? ' Hidden rows count too.' : '';
+    const skips = `It skips ${SKIPPED[x.is(1)] ?? `what ${x.p(1)} says`}.${isShown}`;
     // From 14 on, the last part says which one.
     return number >= 14 && x.has(3)
       ? `gives ${what} of ${x.p(2)}, and ${x.p(3)} says which. ${skips}`

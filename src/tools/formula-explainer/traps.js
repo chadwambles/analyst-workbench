@@ -42,7 +42,7 @@ export const TRAPS = [
   {
     id: 'never',
     name: 'This part is never reached',
-    why: 'The first condition that fits wins, so this answer never shows.',
+    why: 'An earlier condition already takes every value that fits here, and the first one that fits wins. So this answer never shows.',
     check: 'Put the strictest condition first.',
     ask: (what) => `The answer for ${what} is never reached.`,
   },
@@ -57,7 +57,7 @@ export const TRAPS = [
   {
     id: 'always',
     name: 'It recalculates all the time',
-    why: "The answer can change without anyone changing the sheet. Many of them make a file slow. INDIRECT also doesn't follow when a cell or a sheet gets another place or name.",
+    why: 'The answer can change without anyone changing the sheet. Many of them make a file slow.',
     check:
       'Is the answer meant to change? If not, type the date, or keep the value.',
     ask: (what) => `${what} recalculates all the time.`,
@@ -127,7 +127,7 @@ const MODES = {
   XLOOKUP: { match: 4, search: 5 },
   XMATCH: { match: 2, search: 3 },
 };
-function isNear({ name, parts }) {
+function isNearMatch({ name, parts }) {
   if (name === 'LOOKUP') return true;
   const modes = MODES[name];
   if (!modes) return false;
@@ -135,8 +135,12 @@ function isNear({ name, parts }) {
   if (!match) return Boolean(modes.isNearWithout);
   const mode = typedValue(match);
   if (modes.isNearWithout) return mode === true || (mode && mode !== '');
-  if (mode === 1 || mode === -1) return true;
-  const search = parts[modes.search];
+  return mode === 1 || mode === -1;
+}
+// A search in halves needs a list that is in order.
+function isNear(node) {
+  if (isNearMatch(node)) return true;
+  const search = node.parts[MODES[node.name]?.search];
   return Boolean(search) && Math.abs(typedValue(search)) === 2;
 }
 
@@ -265,16 +269,27 @@ function factsOf(condition, isTrue, same) {
   }
   return facts;
 }
-function isNeverTrue(condition, facts, same) {
-  if (facts.includes(ALWAYS)) return true;
+// null, 'taken' when an earlier condition has all of its values, or 'apart' when it can't
+// be true together with one around it.
+function whyNeverTrue(condition, facts, same) {
+  if (facts.includes(ALWAYS)) return 'taken';
   const own = valuesOf(condition, same);
-  if (!own) return false;
-  return facts.some(
-    ({ cell, takes, isTrue }) =>
-      cell === own.cell &&
-      (isTrue ? areApart(own.takes, takes) : isWithin(own.takes, takes)),
-  );
+  if (!own) return null;
+  const known = facts.filter(({ cell }) => cell === own.cell);
+  if (known.some((one) => !one.isTrue && isWithin(own.takes, one.takes)))
+    return 'taken';
+  return known.some((one) => one.isTrue && areApart(own.takes, one.takes))
+    ? 'apart'
+    : null;
 }
+const ZERO = { low: 0, high: 0, hasLow: true, hasHigh: true };
+// Whether a condition around it says that a cell isn't 0.
+const isNeverZero = (cell, facts) =>
+  facts.some(
+    (one) =>
+      one.cell === cell &&
+      (one.isTrue ? areApart(ZERO, one.takes) : isWithin(ZERO, one.takes)),
+  );
 
 // The functions that give a list back for a list, so what is in them is still a part of
 // the list that a lookup needs.
@@ -472,7 +487,8 @@ const isMissing = (node, { program, version }) => {
   );
 };
 
-// Goes through the formula from the outside in, and gives each find(id, node). same: see
+// Goes through the formula from the outside in, and gives each find(id, node, reason).
+// 'safe' is no trap: a part that is divided by, and can't be 0 there. same: see
 // numberSame, by cell.
 function walk(tree, same, options, find) {
   const { program, copied, decimalComma } = options;
@@ -495,6 +511,8 @@ function walk(tree, same, options, find) {
     if (isMissing(node, options)) find('missing', node);
     if (about.needsList && moves(node, copied, program)) find('moves', node);
     const divisor = divisorOf(node);
+    if (divisor && isNeverZero(same.get(divisor), about.facts))
+      find('safe', divisor);
     if (
       divisor &&
       !about.isGuarded &&
@@ -548,8 +566,8 @@ function walk(tree, same, options, find) {
     const wordsIn = (part) => insideOut(part).map((one) => same.get(one));
     if (name === 'IF' && parts.length > 1) {
       const [condition, ...answers] = parts;
-      if (isNeverTrue(condition, about.facts, same))
-        find('never', bare(condition));
+      const never = whyNeverTrue(condition, about.facts, same);
+      if (never) find('never', bare(condition), never);
       // =IF(B2=0,"",A2/B2) keeps the 0 out of a division.
       const divisors = answers
         .flatMap(insideOut)
@@ -574,7 +592,8 @@ function walk(tree, same, options, find) {
       let { tested, checked, facts } = about;
       for (let index = 0; index < parts.length; index += 2) {
         const [condition, answer] = [parts[index], parts[index + 1]];
-        if (isNeverTrue(condition, facts, same)) find('never', bare(condition));
+        const never = whyNeverTrue(condition, facts, same);
+        if (never) find('never', bare(condition), never);
         const divisors = parts
           .slice(index + 1)
           .flatMap(insideOut)
@@ -627,12 +646,53 @@ const OTHER_PARTS = {
   why: 'It has too many or too few parts for this program, so it gives an error there.',
   check: 'Look up which parts it takes there.',
 };
+const TURNED_AWAY = {
+  why: "It can't be true together with the condition around it, so this answer never shows.",
+  check: 'Is one of the two numbers wrong, or is a sign the wrong way around?',
+};
+const IN_HALVES = {
+  name: 'The list has to be in order',
+  why: "It searches in halves. When the list isn't in order, it can miss a value that is there.",
+  check:
+    'Is the list in that order, and will it stay so? If not, leave out the last part.',
+};
+const ALWAYS_THERE = {
+  OFFSET: {
+    why: 'Excel works it out again at every change in the file, also when nothing that it uses has changed. Many of them make a file slow.',
+    check: "Can INDEX give the same range? That one doesn't do this.",
+  },
+  INDIRECT: {
+    why: "Excel works it out again at every change in the file. Many of them make a file slow. It also doesn't follow when a cell or a sheet gets another place or name.",
+    check: 'Can the formula name the cell or the sheet itself?',
+  },
+};
+const OTHER_ZERO =
+  'When it comes to 0, this gives #DIV/0!. An empty cell counts as 0.';
+const OWN_ROW = {
+  why: 'Only Excel can take the own row of a table, with @. Google Sheets gives an error.',
+  check: 'Write the cell itself, such as B2.',
+};
+// Why a function isn't there.
+function notThere(name, program, version) {
+  const { excel } = known(name);
+  if (program === 'sheets' || excel === null) {
+    const [here, there] = ['Google Sheets', 'Excel'];
+    const isSheets = program === 'sheets';
+    return {
+      why: `Only ${isSheets ? there : here} has it, so ${isSheets ? here : there} gives #NAME?.`,
+      check: 'Choose another function.',
+    };
+  }
+  return {
+    why: `It ${excel === '365' ? 'is only in Microsoft 365' : `came with Excel ${excel}`}, so Excel ${version} gives #NAME?. A file that was made in a newer version shows its last answer until it is calculated again.`,
+  };
+}
 const OTHER_FORM = {
   why: "Your program can't read this way of writing cells, so it gives an error there.",
   check: 'Write the cells in the way of your program.',
 };
 // The words of a finding, for the cases where those of the table don't fit.
-function wordsOf(trap, node, { program, version }) {
+function wordsOf(trap, node, { program, version }, reason) {
   if (trap.id === 'column' && node.name === 'HLOOKUP')
     return { ...trap, ...ROW_WORDS };
   if (
@@ -641,20 +701,42 @@ function wordsOf(trap, node, { program, version }) {
     node.start.row === node.end.row
   )
     return { ...trap, why: ONE_ROW };
+  if (trap.id === 'never' && reason === 'apart')
+    return { ...trap, ...TURNED_AWAY };
+  if (trap.id === 'near' && !isNearMatch(node))
+    return {
+      ...trap,
+      ...IN_HALVES,
+      ask: (what) => `${what} only works on a list that is in order.`,
+    };
+  if (trap.id === 'always') return { ...trap, ...ALWAYS_THERE[node.name] };
+  if (trap.id === 'zero' && !['ref', 'table', 'name'].includes(node.type))
+    return { ...trap, why: OTHER_ZERO };
   if (trap.id !== 'missing') return trap;
+  if (node.type === 'table') return { ...trap, ...OWN_ROW };
   if (node.type !== 'call') return { ...trap, ...OTHER_FORM };
-  return isIn(node.name, program, version) ? { ...trap, ...OTHER_PARTS } : trap;
+  return {
+    ...trap,
+    ...(isIn(node.name, program, version)
+      ? OTHER_PARTS
+      : notThere(node.name, program, version)),
+  };
 }
 
-// The conditions that are never true, each as its place.
-export const neverTrue = remember((text, options) => {
+// The example of a check, for a formula with ";" between its parts.
+const withSemicolons = (words) =>
+  words.replace(/IF\([^)]*\)/g, (example) => example.replaceAll(',', ';'));
+
+// What the explanation needs of this: the places of the conditions that are never true,
+// and of what is divided by and can't be 0 there.
+export const knownPlaces = remember((text, options) => {
   const { program = 'excel', version = '365' } = options;
   const { problem, tree, decimalComma } = readFormula(text, { program });
-  const places = new Set();
+  const places = { never: new Set(), safe: new Set() };
   if (problem) return places;
   const about = { program, version, copied: '', decimalComma };
   walk(tree, numberSame(tree, text, { byCell: true }), about, (id, node) => {
-    if (id === 'never') places.add(node.from);
+    places[id]?.add(node.from);
   });
   return places;
 });
@@ -666,14 +748,16 @@ function find(text, options) {
   const same = numberSame(tree, text);
   const found = new Map();
   const byCell = numberSame(tree, text, { byCell: true });
-  walk(tree, byCell, { program, version, copied, decimalComma }, (id, node) => {
+  const about = { program, version, copied, decimalComma };
+  walk(tree, byCell, about, (id, node, reason) => {
+    if (id === 'safe') return;
     const { from, to } = node;
     const key = `${id} ${same.get(node)}`;
     // The same words count once, with the first place.
     if (found.has(key) && found.get(key).from <= from) return;
     const trap = TRAPS[ORDER[id]];
     const part = text.slice(from, to);
-    const words = wordsOf(trap, node, { program, version });
+    const words = wordsOf(trap, node, about, reason);
     const called = calledOf(node, part);
     const like = id === 'unknown' ? likelyMeant(node.name) : [];
     found.set(key, {
@@ -687,8 +771,10 @@ function find(text, options) {
       check:
         like.length > 0
           ? `${words.check} Did you mean ${like.join(' or ')}?`
-          : words.check,
-      ask: trap.ask(called),
+          : decimalComma
+            ? withSemicolons(words.check)
+            : words.check,
+      ask: words.ask(called),
     });
   });
   return [...found.values()].toSorted(

@@ -6,14 +6,10 @@ import { expect, test } from 'vitest';
 import { explain } from '../explain.js';
 import { findTraps, TRAPS } from '../traps.js';
 
-const all = JSON.parse(
-  readFileSync(new URL('./open.json', import.meta.url), 'utf8'),
-);
-const questions = (all.questions ?? all).map((one) => [
-  one.id,
-  one.formula,
-  one,
-]);
+const questions = ['open.json', 'closed.json'].flatMap((name) => {
+  const all = JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+  return (all.questions ?? all).map((one) => [one.id, one.formula, one]);
+});
 
 test.each(questions)('%s: %s', (_, formula, question) => {
   const { problem, steps, unknown } = explain(formula, question);

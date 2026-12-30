@@ -728,7 +728,7 @@ Paste a formula and read in plain words what it does. This milestone also makes 
 | 70.5 ✅ | The explanation and the 11 traps, tests first | Each function has words. Each trap has three formulas that it flags and three that it leaves alone |
 | 70.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the formula, the steps that point at their part, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 70.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 70.8 | Open the closed half of the questions | Zero wrong answers |
+| 70.8 ✅ | Open the closed half of the questions | Zero wrong answers |
 | 70.9 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 71: Formula error helper

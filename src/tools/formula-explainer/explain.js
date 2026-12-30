@@ -5,7 +5,7 @@ import { fits, known, likelyMeant } from '../../lib/formula/functions.js';
 import { inside, readFormula } from '../../lib/formula/read.js';
 import { WORDS } from '../../lib/formula/words.js';
 import { cutText } from '../../lib/cutText.js';
-import { neverTrue } from './traps.js';
+import { knownPlaces } from './traps.js';
 import { bare, insideOut, numberSame, remember, typedValue } from './tree.js';
 
 const LONGEST = 60;
@@ -175,13 +175,48 @@ function sayCompare({ sign, left, right }, info) {
 }
 
 // A cell with the number 12 isn't the same as the text "12".
-function sayNumberText(one, other, words) {
+// isSame: it is compared with = or <>, and not with < or >.
+function sayNumberText(one, other, words, isSame) {
   const value = typedValue(one);
   if (typeof value !== 'string' || !/^-?\d+([.,]\d+)?$/.test(value)) return '';
   const about = bare(other);
-  return ['ref', 'table', 'name'].includes(about.type)
+  if (!['ref', 'table', 'name'].includes(about.type)) return '';
+  return isSame
     ? ` ${words(one)} is a text, so it is never the same as the number ${Number(value.replace(',', '.'))} in ${words(other)}.`
-    : '';
+    : ` ${words(one)} is a text, and a text counts as larger than every number, so every number in ${words(other)} is less than it.`;
+}
+
+// Not when a condition around it already says that it isn't 0.
+function sayZero(node, words, { isSafe }) {
+  if (typedValue(node)) return '';
+  return isSafe(node)
+    ? ` ${words} isn't 0 or empty here, because of the condition around it.`
+    : ` It gives #DIV/0! when ${words} is 0 or empty.`;
+}
+
+// Ranges such as $B$2:B2, right in this step.
+function sayGrows(node, text, info) {
+  const grow = inside(node)
+    .filter((one) => !info(one).isStep)
+    .flatMap(insideOut)
+    .filter(
+      ({ type, kind, start, end }) =>
+        type === 'ref' &&
+        kind === 'range' &&
+        start.rowFixed &&
+        !end.rowFixed &&
+        start.row <= end.row,
+    );
+  if (grow.length === 0) return '';
+  const names = [
+    ...new Set(grow.map(({ from, to }) => hide(text.slice(from, to)))),
+  ];
+  const [is, ends, it] =
+    names.length > 1
+      ? ['start', 'end', 'they take']
+      : ['starts', 'ends', 'it takes'];
+  const { row } = grow[0].start;
+  return ` Copied down, ${and(names)} still ${is} at row ${row} and ${ends} one row lower each time, so ${it} everything from row ${row} up to there.`;
 }
 
 // What a sign does, for its step.
@@ -203,7 +238,8 @@ function saySign(node, info) {
     const isText = [left, right].some((part) =>
       /\p{L}/u.test(String(bare(part).type === 'text' ? typedValue(part) : '')),
     );
-    return `gives TRUE when ${sayCompare(node, info)}, and otherwise FALSE.${isText && ['=', '<>'].includes(sign) ? ' Capital letters make no difference.' : ''}${sayNumberText(left, right, words) || sayNumberText(right, left, words)}`;
+    const isSame = ['=', '<>'].includes(sign);
+    return `gives TRUE when ${sayCompare(node, info)}, and otherwise FALSE.${isText && isSame ? ' Capital letters make no difference.' : ''}${sayNumberText(left, right, words, isSame) || sayNumberText(right, left, words, isSame)}`;
   }
   switch (sign) {
     case '+':
@@ -213,7 +249,7 @@ function saySign(node, info) {
     case '*':
       return `multiplies ${one} by ${other}${each}.`;
     case '/':
-      return `divides ${one} by ${other}${each}.${typedValue(right) ? '' : ` It gives #DIV/0! when ${other} is 0 or empty.`}`;
+      return `divides ${one} by ${other}${each}.${sayZero(right, other, info(node))}`;
     case '^':
       return `raises ${one} to the power ${other}.`;
     default:
@@ -228,7 +264,16 @@ function sayPlain(node, text, info) {
   switch (node.type) {
     case 'empty':
       return 'nothing';
+    case 'table':
+      return node.thisRow && node.table && node.columns.length === 1
+        ? `${own} (the ${node.columns[0]} of its own row in ${node.table})`
+        : own;
     case 'ref':
+      if (/:/.test(node.sheet ?? '') && !node.file) {
+        const [first, last] = node.sheet.split(':');
+        const cells = text.slice(node.from, node.to).split('!').at(-1);
+        return `${cells} of every sheet from ${hide(first)} up to and including ${hide(last)}`;
+      }
       return node.kind === 'spill'
         ? `${own} (everything that ${own.slice(0, -1)} fills)`
         : own;
@@ -431,8 +476,18 @@ function explainOnce(text, { program = 'excel' } = {}) {
   };
 
   const all = new Map();
-  const never = neverTrue(text, { program });
+  const { never, safe } = knownPlaces(text, { program });
   const isNever = (node) => never.has(bare(node).from);
+  // The same division can be there twice, and be safe in one place only.
+  const unsafe = new Set(
+    nodes
+      .filter(({ sign }) => sign === '/')
+      .map(({ right }) => bare(right))
+      .filter(({ from }) => !safe.has(from))
+      .map((node) => same.get(node)),
+  );
+  const isSafe = (node) =>
+    safe.has(bare(node).from) && !unsafe.has(same.get(bare(node)));
   const info = (node) => all.get(node);
   const sizes = new Map();
   const steps = [];
@@ -450,6 +505,7 @@ function explainOnce(text, { program = 'excel' } = {}) {
     const about = {
       isStep: own,
       isNever,
+      isSafe,
       isEach: Boolean(sizes.get(node)),
       hasSteps: own || inside(node).some((part) => info(part).hasSteps),
       isBeforePower: isMinus(node) && typedValue(node) !== undefined,
@@ -480,7 +536,7 @@ function explainOnce(text, { program = 'excel' } = {}) {
             ? node.written
             : node.name
           : node.type === 'apply'
-            ? 'LAMBDA'
+            ? 'use'
             : node.type === 'percent'
               ? '%'
               : isMinus(node) && isMinus(node.of)
@@ -489,7 +545,7 @@ function explainOnce(text, { program = 'excel' } = {}) {
       ...place,
       places: [place],
       written: about.written,
-      says: sayStep(node, info, program),
+      says: `${sayStep(node, info, program)}${sayGrows(node, text, info)}`,
     };
     steps.push(step);
     stepsByWords.set(same.get(node), { step, about });
