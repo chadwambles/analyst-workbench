@@ -33,12 +33,16 @@ const findingsOut = ({ keeps }) =>
     // A reason that isn't on the page would go along without the visitor knowing.
     .filter(({ gone }) => gone !== 'yes')
     .map((keep) => ({ ...keep, finding: FINDINGS[keep.finding] ?? '' }));
+const measureOut = ({ kind, measure }) => {
+  if (kind === 'different' && measure === 'sum') return '';
+  // A share is of a total or a count.
+  return kind === 'share' && measure !== 'count' ? 'sum' : measure;
+};
 // What says nothing about this question isn't there.
 const fieldsOut = (item) => ({
   ...item,
   step: isOverTime(item) || item.step !== 'month' ? item.step : '',
-  measure:
-    item.kind === 'different' && item.measure === 'sum' ? '' : item.measure,
+  measure: measureOut(item),
 });
 
 // again: works out what is found, without the rows.

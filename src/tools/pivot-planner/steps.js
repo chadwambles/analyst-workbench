@@ -133,10 +133,18 @@ const DATES = {
 const isDateColumn = (item, name) =>
   item.columns.find((column) => column.name === name)?.kind === 'date';
 
+const firstSteps = (result) => [
+  ...(result?.notes.includes('title')
+    ? [
+        'Take out what is above your headings first. A pivot table wants the headings in the first row.',
+      ]
+    : []),
+];
 function inExcel(item, counted, result) {
   const by = mark(rowsBy(item));
   const side = sideBySide(item);
   const steps = [
+    ...firstSteps(result),
     ...(result?.notes.includes('gap')
       ? [
           'Take out the empty rows between your rows first. Excel can stop at one.',
@@ -181,6 +189,7 @@ function inExcel(item, counted, result) {
 function inSheets(item, counted, result) {
   const side = sideBySide(item);
   const steps = [
+    ...firstSteps(result),
     'Select all cells, with the headings. Choose Insert, Pivot table, and then Create.',
     `Next to Rows, choose Add, and then ${mark(rowsBy(item))}.`,
   ];
@@ -214,9 +223,11 @@ function lastStep(item, result) {
       (one, row) => (one && (row.total ?? 0) <= (one.total ?? 0) ? one : row),
       null,
     );
-    return largest?.total == null
-      ? 'The total is zero, so there are no shares to compare with.'
-      : `The share of ${mark(largest.label)} should be ${mark(showShare(largest.total))}. Does yours say the same?`;
+    if (largest?.total == null)
+      return result.notes.includes('no-share')
+        ? 'The total is zero, so there are no shares to compare with.'
+        : 'There is no share to compare with here.';
+    return `The share of ${mark(largest.label)} should be ${mark(showShare(largest.total))}. Does yours say the same?`;
   }
   const { total } = result;
   if (total === null)

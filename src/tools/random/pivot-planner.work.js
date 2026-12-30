@@ -43,7 +43,8 @@ function possible(item) {
     filter,
     keepOnly: filter ? item.keepOnly.trim() : '',
     measure:
-      item.kind === 'different' && item.measure === 'count'
+      (item.kind === 'different' && item.measure === 'count') ||
+      (item.kind === 'share' && item.measure !== 'count')
         ? 'sum'
         : item.measure,
     size: '',

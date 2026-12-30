@@ -77,8 +77,10 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
 
   // After rows were read: what is asked for next, or the button that opens other ones.
   const itemRef = useRef(item);
+  const changeAllRef = useRef(changeAll);
   useLayoutEffect(() => {
     itemRef.current = item;
+    changeAllRef.current = changeAll;
   });
   function goToNext(goToButton) {
     const own = itemRef.current;
@@ -89,6 +91,8 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
     else goToButton();
   }
   function take(read, file) {
+    // What was chosen while a large file was read counts too.
+    const item = itemRef.current;
     const opened = keepRows(read, file);
     const lostValue =
       !lostIn(item, read).includes(item.filter) && !hasKept(item, read);
@@ -108,7 +112,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
       ),
       value: lostValue ? `${item.keepOnly.trim()} in ${item.filter}` : '',
     });
-    if (gone.length > 0) changeAll(make, words);
+    if (gone.length > 0) changeAllRef.current(make, words);
     else change(make);
     setSaid(gone.length > 0 ? '' : words);
     return gone.length > 0;

@@ -536,6 +536,9 @@ test('a code is also found in what is counted and in the filter', () => {
   expect(find(table, filtered)).toEqual([
     { finding: 'code', column: 'Store', words },
   ]);
-  // The other store isn't kept, and nothing happens to 12.
-  expect(find(table, { ...filtered, keepOnly: '12' })).toEqual([]);
+  // With 0012 as 12, a filter on 12 keeps both stores.
+  expect(find(table, { ...filtered, keepOnly: '12' })).toEqual([
+    { finding: 'code', column: 'Store', words },
+  ]);
+  expect(find(table, { ...filtered, keepOnly: '13' })).toEqual([]);
 });

@@ -19,7 +19,10 @@ export function* readInSteps(text) {
   // Whether there are empty rows between the others.
   const hasGap =
     read.rows.at(-1).number - read.headingsNumber > read.rows.length;
-  return { ...table, hasGap };
+  // A title there is left out here. Excel takes it for the headings.
+  const above = text.split(/\r\n?|\n/).slice(0, read.headingsNumber - 1);
+  const hasTitle = above.some((line) => /[^\s,;"]/.test(line));
+  return { ...table, hasGap, hasTitle };
 }
 
 // name: of the file, or '' for rows that were pasted.

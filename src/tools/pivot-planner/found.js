@@ -1,6 +1,6 @@
 // What gives a wrong or empty number. R11 in specs/pivot-planner.md.
 import { isFilled } from '../../lib/sheet/work.js';
-import { isModel, keptIn, pivotOf } from './pivot.js';
+import { isModel, isTextDate, keptIn, pivotOf } from './pivot.js';
 import {
   addsUp,
   hasFilter,
@@ -174,10 +174,13 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     const at = placeOf(table, item.date);
     let wrong = 0;
     let old = 0;
+    let asText = '';
     for (const row of table.rows) {
       const { kind, year } = cells.get(row[at] ?? '') ?? {};
       if (!['date', 'empty'].includes(kind)) wrong += 1;
       else if (year < 1900 && item.program === 'excel') old += 1;
+      else if (isTextDate(row[at] ?? '') && item.program === 'excel')
+        asText ||= row[at].trim();
     }
     if (dateOrder(table, item.date).isBoth && item.step !== 'year')
       add(
@@ -190,6 +193,12 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         'dates',
         item.date,
         `${many(old, 'date')} ${old === 1 ? 'is' : 'are'} before 1900. Excel reads ${old === 1 ? 'it' : 'them'} as text, and then it refuses to group by ${item.step}.`,
+      );
+    if (wrong === 0 && old === 0 && asText)
+      add(
+        'dates',
+        item.date,
+        `Excel reads ${asText} as text, and then it refuses to group by ${item.step}. The date and number fixer can help.`,
       );
     if (wrong > 0)
       add(
@@ -257,9 +266,19 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.${spaces ? ` ${spaces === empty ? 'Those have' : `${say(spaces)} of those ${spaces === 1 ? 'has' : 'have'}`} a space in that cell, and a pivot table makes a group of its own of them.` : ''}`,
     );
   }
+  // The texts of the filter are those of all rows.
+  const allTexts = (name) => textsIn(table, { ...item, filter: '' }, name);
   for (const name of codedIn(item)) {
     const isCode = (text) => kindOf(name)(text) === 'code';
-    const code = [...texts(name).keys()].find(isCode)?.trim();
+    // With 0012 as 12, a filter on 12 keeps it too.
+    const kept = item.keepOnly.trim();
+    const isKept = (text) =>
+      [text.trim(), asInSheet(text.trim())].includes(kept);
+    const own =
+      name === item.filter
+        ? [...allTexts(name).keys()].filter(isKept)
+        : [...texts(name).keys()];
+    const code = own.find(isCode)?.trim();
     if (code)
       add(
         'code',
@@ -267,8 +286,6 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         `Set the column to Text before you paste, or ${code} becomes ${asInSheet(code)}.`,
       );
   }
-  // The texts of the filter are those of all rows.
-  const allTexts = (name) => textsIn(table, { ...item, filter: '' }, name);
   for (const name of [...groups, item.filter].filter(isFilled)) {
     if (isOverTime(item) && name === item.date) continue;
     const isFilter = name === item.filter;
@@ -291,7 +308,7 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     add(
       'space',
       name,
-      `${cut(found.word)} is there twice, once with a space ${where}.${isFilter ? ' The filter keeps only one of them.' : ''} Take it out in your file, and open that again.`,
+      `${cut(found.word)} is there twice, once with a space ${where}.${isFilter ? ' The filter keeps only the one that is written as you chose it.' : ''} Take it out in your file, and open that again.`,
     );
   }
   const rows = result?.rows.length ?? 0;

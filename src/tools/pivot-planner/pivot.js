@@ -35,6 +35,19 @@ const STEPS = {
   quarter: ({ year, month }) => `${year}-Q${Math.ceil(month / 3)}`,
   year: ({ year }) => year,
 };
+// A date with a T in it, or with a time zone, is a text in Excel.
+export const isTextDate = (text) =>
+  text.includes(':') && /\dT\d|Z$|[+-]\d{2}:?\d{2}$/i.test(text.trim());
+const TIME = /(\d{1,2}):(\d{2})(?::(\d{2}))?\S*?(?: ?([AP])M)?$/i;
+// " 10:30" for a date with a time. Midnight is the date alone.
+function timeOf(text) {
+  const [, hours, minutes, seconds = '00', half] = TIME.exec(text.trim()) ?? [];
+  if (!hours) return '';
+  const isLate = half?.toLowerCase() === 'p';
+  const hour = half ? (Number(hours) % 12) + (isLate ? 12 : 0) : Number(hours);
+  const time = `${two(hour)}:${minutes}${seconds === '00' ? '' : `:${seconds}`}`;
+  return time === '00:00' ? '' : ` ${time}`;
+}
 const NONE = { key: '', label: BLANK, rank: 3 };
 
 // text => { key, label, rank, sortBy }. Cells with the same key are one group. The groups
@@ -47,8 +60,11 @@ function groupsOf(table, name, { step, order, withoutEnd }) {
   const make = (text) => {
     const cell = cells.get(text);
     if (cell.kind === 'empty') return NONE;
-    if (cell.kind === 'date' && (step || order !== null)) {
-      const label = STEPS[step ?? 'day'](dayOf(cell, order));
+    const isDate = cell.kind === 'date' && (step || !isTextDate(text));
+    if (isDate && (step || order !== null)) {
+      const day = STEPS[step ?? 'day'](dayOf(cell, order));
+      // Each time is a group of its own, until a pivot table groups the dates.
+      const label = step ? day : day + timeOf(text);
       return { key: `d${label}`, label, rank: 0, sortBy: label };
     }
     if (step) return { key: 'x', label: NO_DATE, rank: 2 };
@@ -80,8 +96,9 @@ const inOrder = (one, two) => {
 const createCount = () => ({
   rows: 0,
   amounts: 0,
-  // Amounts that aren't a number.
+  // Amounts that aren't a number, and those that are a date.
   texts: 0,
+  dates: 0,
   sum: 0,
   // What the computer lost in adding up, and how large the amounts are without their sign.
   lost: 0,
@@ -95,6 +112,7 @@ function add(count, amount, one) {
   count.rows += 1;
   if (one !== null) (count.different ??= new Set()).add(one);
   if (amount === undefined) count.texts += 1;
+  if (amount === DATE) count.dates += 1;
   if (typeof amount !== 'number') return;
   count.amounts += 1;
   const sum = count.sum + amount;
@@ -112,14 +130,17 @@ function sumOf({ sum, lost, size }) {
   const own = sum + lost;
   return Math.abs(own) <= size * 1e-15 ? 0 : own;
 }
+const DATE = 'date';
+const NO_NUMBER = { empty: null, date: DATE };
 const amountIn = (table, at, text) =>
-  numberIn(table, at, text) ??
-  (table.info[at].cells.get(text).kind === 'empty' ? null : undefined);
-// null when there are no rows, or no amounts among them.
+  numberIn(table, at, text) ?? NO_NUMBER[table.info[at].cells.get(text).kind];
+// null when there are no rows, or no amounts among them. A sheet adds up a date as a large
+// number, such as 46450, so there is no total to compare with one then.
 function resultOf(count, measure) {
   if (!count) return null;
   if (measure === 'count') return count.rows;
   if (measure === 'different') return count.different?.size ?? 0;
+  if (count.dates > 0 && ['sum', 'average'].includes(measure)) return null;
   // Excel adds up only texts to 0.
   if (count.amounts === 0)
     return measure === 'sum' && count.texts > 0 ? 0 : null;
@@ -286,11 +307,12 @@ export function pivotOf(
     'total-less': measure === 'different',
     'blank-one': hasBlankOne && item.program === 'excel',
     'sheets-differ': item.program === 'sheets' && (hasBlankOne || isOther),
-    'no-share': isShare && !total,
+    'no-share': isShare && total === 0,
     rounded: isShare && Boolean(total) && shares !== 1000,
     case: hasCase,
     'filter-case': kept.size > 1,
     gap: Boolean(table.hasGap),
+    title: Boolean(table.hasTitle),
     'names-order': areNames(own) || areNames(sides),
     code: isCode(rowName) || (sideAt !== -1 && isCode(side)),
   }).flatMap(([id, isThere]) => (isThere ? [id] : []));
@@ -323,9 +345,16 @@ export function keptIn(table, item) {
   const isExact = (text) =>
     small(withoutEnd ? text.trimEnd() : text) === wanted;
   const { cells } = table.info[placeOf(table, item.filter)];
+  // 5 and 5.00 are one number, and 3/4/2027 and 2027-03-04 one date.
+  const same = new Set(
+    [...cells.keys()]
+      .filter((text) => isIt(text) && group(text).rank === 0)
+      .map((text) => group(text).key),
+  );
   const hasExact = [...cells.keys()].some(isExact);
   return (text) =>
-    isIt(text) && (!hasExact || isExact(text) || text === text.trim());
+    same.has(group(text).key) ||
+    (isIt(text) && (!hasExact || isExact(text) || text === text.trim()));
 }
 // The values that a filter can keep, in order: up to most of them, or null when there are
 // more.
@@ -338,7 +367,10 @@ export function valuesIn(table, item, name, most) {
   const found = new Map();
   for (const cells of table.rows) {
     const own = group(cells[at] ?? '');
-    if (!found.has(own.key)) found.set(own.key, own);
+    // North with a space around it is no choice of its own: what is chosen has none.
+    const label = own.label.trim();
+    const key = own.rank === 1 ? `t${label.toLowerCase()}` : own.key;
+    if (!found.has(key)) found.set(key, { ...own, label });
     if (found.size > most) return null;
   }
   return [...found.values()].toSorted(inOrder).map(({ label }) => label);

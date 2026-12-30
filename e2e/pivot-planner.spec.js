@@ -1,6 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { fromText } from '../src/lib/sheet/in.js';
-import { toMarkdown } from '../src/lib/sheet/out.js';
 import { sheet, STATUS } from '../src/tools/pivot-planner/logic.js';
 import { LIVE } from './live.js';
 import {
@@ -22,8 +20,19 @@ import { expect, test } from './test.js';
 const GOOD = readFileSync('src/tools/pivot-planner/SKILL.md', 'utf8').match(
   /```\w*\n(## [\s\S]*?\n)```/,
 )[1];
-// The tool puts its steps between the choices and the tables.
-const WHOLE = toMarkdown(sheet, fromText(sheet, GOOD).found[0].value);
+// The tool puts its steps between the choices and the tables, and two spaces in an empty cell.
+const WHOLE = GOOD.replaceAll('| |', '|  |').replace(
+  'Status is Paid\n',
+  `Status is Paid
+
+1. Click in your rows. Choose Insert, PivotTable, and then OK.
+2. Drag Region to Rows.
+3. Drag Year to Columns.
+4. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
+5. Drag Status to Filters. Open it at the top of the table, and choose Paid.
+6. Check the grand total. Open the rows again, and the number to compare it with is here.
+`,
+);
 const column = (id, name, kind, use = '') => ({
   id,
   name,

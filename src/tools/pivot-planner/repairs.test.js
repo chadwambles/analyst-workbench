@@ -4,9 +4,11 @@ import { createItem } from '../../lib/sheet/work.js';
 import { csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { findingsFor } from './found.js';
 import { hasKept, sheet, withRows } from './logic.js';
-import { pivotOf } from './pivot.js';
+import { pivotOf, valuesIn } from './pivot.js';
 import { prepare } from './rows.js';
 import { stepsFor } from './steps.js';
+import { readInSteps } from './opened.js';
+import { fromText } from '../../lib/sheet/in.js';
 
 const tableOf = (heads, ...rows) => prepare({ headings: heads, rows });
 const itemOf = (parts) => ({
@@ -48,7 +50,7 @@ describe('a filter', () => {
     const own = { filter: 'Region', keepOnly: 'North' };
     expect(totals(NORTH, own)).toEqual([['a', 1], 1]);
     expect(words(NORTH, own)).toEqual([
-      'North is there twice, once with a space at the end. The filter keeps only one of them. Take it out in your file, and open that again.',
+      'North is there twice, once with a space at the end. The filter keeps only the one that is written as you chose it. Take it out in your file, and open that again.',
     ]);
     expect(words(NORTH, { ...own, keepOnly: 'South' })).toEqual([]);
   });
@@ -202,4 +204,121 @@ test('a reason that is no longer on the page is in no file', () => {
   expect(
     JSON.stringify(csvRows(sheet, { pivots: [other], selectedId: null })),
   ).not.toContain(why);
+});
+
+describe('what the review found, as a real Excel does it', () => {
+  test('a filter keeps the same number in each way that it is written', () => {
+    const table = tableOf(
+      ['Rating', 'Rep', 'Amount'],
+      ['5', 'a', '10'],
+      ['5.00', 'a', '20'],
+      ['6', 'b', '1'],
+    );
+    const own = { filter: 'Rating', keepOnly: '5' };
+    expect(totals(table, own)).toEqual([['a', 30], 30]);
+    expect(totals(table, { ...own, keepOnly: '5.00' })).toEqual([
+      ['a', 30],
+      30,
+    ]);
+    expect(valuesIn(table, itemOf(own), 'Rating', 9)).toEqual(['5', '6']);
+  });
+  const TIMES = tableOf(
+    ['Rep', 'Amount'],
+    ['2027-03-04 10:30', '1'],
+    ['2027-03-04 11:30', '2'],
+    ['2027-03-04 10:30:00', '4'],
+    ['2027-03-04 10:30 PM', '8'],
+    ['2027-03-04', '16'],
+    ['2027-03-04 0:00', '32'],
+    ['2027-03-04 10:30:15', '128'],
+  );
+  test('each time is a group of its own', () => {
+    expect(totals(TIMES, {})).toEqual([
+      ['2027-03-04', 48],
+      ['2027-03-04 10:30', 5],
+      ['2027-03-04 10:30:15', 128],
+      ['2027-03-04 11:30', 2],
+      ['2027-03-04 22:30', 8],
+      191,
+    ]);
+  });
+  test('over time the time of the day counts for nothing', () => {
+    const own = { kind: 'time', by: '', date: 'Rep', step: 'day' };
+    expect(totals(TIMES, own)).toEqual([['2027-03-04', 191], 191]);
+  });
+  test('a date with a T is a text, and Excel refuses to group it', () => {
+    const table = tableOf(
+      ['Rep', 'Amount'],
+      ['2027-03-04T10:30:00', '1'],
+      ['2027-03-05', '2'],
+    );
+    expect(totals(table, {})[1]).toEqual(['2027-03-04T10:30:00', 1]);
+    const own = { kind: 'time', by: '', date: 'Rep', step: 'month' };
+    expect(words(table, own)).toEqual([
+      'Excel reads 2027-03-04T10:30:00 as text, and then it refuses to group by month. The date and number fixer can help.',
+    ]);
+  });
+  test.each(['sum', 'average'])(
+    'dates have no %s to compare with',
+    (measure) => {
+      const table = tableOf(
+        ['Rep', 'Day'],
+        ['a', '2027-03-04'],
+        ['b', '2027-03-05'],
+      );
+      const own = { value: 'Day', measure };
+      expect(totals(table, own)).toEqual([['a', null], ['b', null], null]);
+      expect(stepsFor(itemOf(own), pivotOf(table, itemOf(own))).at(-1)).toBe(
+        'Check the grand total. There is no number to compare it with here.',
+      );
+      const share = { ...own, kind: 'share', measure: 'sum' };
+      expect(
+        stepsFor(itemOf(share), pivotOf(table, itemOf(share))).at(-1),
+      ).toBe('There is no share to compare with here.');
+    },
+  );
+  test('North with a space in front is no choice of its own', () => {
+    const table = tableOf(
+      ['Region', 'Rep', 'Amount'],
+      [' North', 'a', '1'],
+      ['North', 'a', '2'],
+    );
+    expect(valuesIn(table, itemOf({}), 'Region', 9)).toEqual(['North']);
+  });
+  test('headings that differ only in capital letters come back from a file', () => {
+    const table = tableOf(['Rep', 'Amount', 'amount'], ['a', '1', '2']);
+    const item = withRows(itemOf({ title: 'Mine' }), table);
+    expect(item.columns.map(({ name }) => name)).toEqual([
+      'Rep',
+      'Amount',
+      'amount (2)',
+    ]);
+    const back = fromText(sheet, toMarkdown(sheet, item));
+    expect(back.problem).toBe(undefined);
+    expect(back.found[0].value.columns).toHaveLength(3);
+  });
+  test('a share is of a total or a count, in files too', () => {
+    const item = itemOf({ kind: 'share', measure: 'average', title: 'Mine' });
+    expect(toMarkdown(sheet, item)).not.toContain('Average');
+  });
+  test('a title above the headings has to go first', () => {
+    const read = (text) => {
+      const steps = readInSteps(text);
+      let step = steps.next();
+      while (!step.done) step = steps.next();
+      return step.value;
+    };
+    const first = (text, program) => {
+      const item = itemOf({ by: 'Region', program });
+      return stepsFor(item, pivotOf(read(text), item))[0];
+    };
+    for (const program of ['excel', 'sheets']) {
+      expect(first('Sales 2027\nRegion,Amount\nNorth,1\n', program)).toMatch(
+        /^Take out what is above your headings first\./,
+      );
+      expect(first(',\n\nRegion,Amount\nNorth,1\n', program)).not.toMatch(
+        /^Take/,
+      );
+    }
+  });
 });

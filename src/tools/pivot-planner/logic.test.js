@@ -381,6 +381,9 @@ describe('R4: the counts', () => {
   });
 });
 
+// Without the ids, which are random and can have any four digits.
+const savedAs = (item) =>
+  JSON.stringify(item).replace(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/g, '');
 describe('AC-8: nothing that is saved holds a row or a result', () => {
   const SECRET = tableOf(
     'Region|Store|Amount|Customer ID|Day|Status',
@@ -406,7 +409,7 @@ describe('AC-8: nothing that is saved holds a row or a result', () => {
     ['different ones', { ...EACH, kind: 'different', value: 'Customer ID' }],
   ])('%s', (_, answers) => {
     const item = plan(SECRET, answers);
-    const saved = JSON.stringify({ ...item, updatedAt: '' });
+    const saved = savedAs({ ...item, updatedAt: '' });
     for (const value of VALUES) expect(saved).not.toContain(value);
     expect(saved).not.toContain('Paid');
     expect(item).toMatchObject({ ...answers, size: '4' });
@@ -415,14 +418,14 @@ describe('AC-8: nothing that is saved holds a row or a result', () => {
     const answers = { ...EACH, filter: 'Status', keepOnly: 'Paid' };
     const item = plan(SECRET, answers);
     expect(item.keepOnly).toBe('Paid');
-    const saved = JSON.stringify({ ...item, keepOnly: '', updatedAt: '' });
+    const saved = savedAs({ ...item, keepOnly: '', updatedAt: '' });
     for (const value of [...VALUES, 'Paid']) expect(saved).not.toContain(value);
   });
   test('an example of a date is a value of a row too', () => {
     const table = tableOf('Day|Amount', '7/8/2027|1', '9/10/2027|1');
     const item = plan(table, TIME);
     expect(sheet.status(item)).toBe('Say which comes first');
-    const saved = JSON.stringify({ ...item, updatedAt: '' });
+    const saved = savedAs({ ...item, updatedAt: '' });
     expect(saved).not.toMatch(/7\/8|8\/7|9\/10|10\/9|2027/);
   });
   test('of any rows', async () => {

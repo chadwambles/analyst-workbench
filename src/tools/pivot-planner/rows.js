@@ -28,18 +28,21 @@ export const isRepeated = (name, names) =>
   names.includes(/^(.+) \(\d+\)$/s.exec(name)?.[1]);
 
 function namesOf(headings) {
-  const names = new Set();
+  const names = [];
+  // Excel sees Amount and amount as one name too.
+  const used = new Set();
   for (const [index, heading] of headings.entries()) {
     const words = heading.trim().replace(/\s*[\r\n]+\s*/g, ' ');
     const first = cutText(words || `Column ${letterOf(index)}`, NAME);
     let name = first;
-    for (let number = 2; names.has(name); number += 1) {
+    for (let number = 2; used.has(name.toLowerCase()); number += 1) {
       const behind = ` (${number})`;
       name = cutText(first, NAME - behind.length) + behind;
     }
-    names.add(name);
+    used.add(name.toLowerCase());
+    names.push(name);
   }
-  return [...names];
+  return names;
 }
 
 // ---- One cell ----
