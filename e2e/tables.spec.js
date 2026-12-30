@@ -75,8 +75,9 @@ for (const { id, name } of withPages.filter(
         seen += await page.getByRole('main').getByRole('table').count();
         expect(await hidden(page), `item ${at + 1}`).toEqual([]);
       }
-      // A sample or two has nothing in it yet.
-      expect(seen).toBeGreaterThan(8);
+      // A sample or two has nothing in it yet. Of the lookups, five of twelve wait for
+      // something, and have no result.
+      expect(seen).toBeGreaterThan(id === 'lookup-builder' ? 6 : 8);
     });
   }
 }
