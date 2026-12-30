@@ -1,6 +1,6 @@
 # Status
 
-Updated 29 December 2026. Updated in the last commit of every milestone.
+Updated 30 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -10,11 +10,12 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-13 to 69 are finished. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. 68 gave the CSV masker the tests it was missing, and fixed what they found. 69 took away the white page that Chrome could show while a newer version of the site came. It waits on the branch `milestone-69`.
+13 to 70 are finished. 69 is live. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. 68 gave the CSV masker the tests it was missing, and fixed what they found. 69 took away the white page that Chrome could show while a newer version of the site came. 70 made the formula explainer, the first of eight tools for spreadsheets. It waits on the branch `milestone-70`, and 71 to 77 make the others, each on a branch of its own.
 
 ## What only previews have
 
 - **Words to SQL, the other half of the SQL translator:** type a question, list your tables, and get SQL for PostgreSQL, SQL Server or MySQL, with how each word was read. When something is unclear it asks, and gives no SQL. On questions it had never seen, 2 to 6 of every 100 still got a wrong answer at first. All of those are fixed and in the tests, but the next new question can still go wrong. No file of the live site has anything of it: `scripts/variants.js` leaves it out, and rule R23 in the spec says what the live site does with a file that has a question. A branch whose name ends in `-as-live` gets a preview like the live site. It needs a commit of its own, because Vercel builds a commit only once.
+- **The group "Spreadsheets", "Coming soon":** eight tools, of which the formula explainer is finished. No file of the live site has anything of it. The explainer takes a formula of Excel or Google Sheets apart, step by step, and names 11 traps. On questions it had never seen, it read 59 of 60 right and explained 49 of 60 at the first try. All of those are fixed and in the tests, but the next new formula can still show a sentence that is wrong. It never works out a value. It doesn't say when the same condition comes back in nested IFs, or when a SWITCH(TRUE, ...) is in a wrong order. It warns about dividing by zero in a few formulas that are safe, such as A2/MAX(B2,1).
 - **The CSV masker, "Coming soon":** it has a draft spec, and stays closed. Its mutation score is 93.3 and the floor is 92. A change that runs out of time doesn't count as noticed there, so the score is the same on a busy computer. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
@@ -29,11 +30,9 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Open decisions
 
-- When words to SQL opens
-- Two lines more under "Easy to miss" in the SQL translator, for the two gaps above. They change rule R10
+- When words to SQL opens. And two lines more under "Easy to miss" in the SQL translator, for the two gaps above. They change rule R10
 - When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, whether "Service Desk" in "Mary Okonkwo (Service Desk)" is a name, whether "mokonkwo" is found for "Okonkwo (Mary)", and whether a name next to "cell" or "ext 204" in a phone column is found. First, by hand: open a masked copy of a realistic file in Excel, and go through the matches on a real phone
-- A license for the public repo
-- When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
+- A license for the public repo. And when Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
 ## Not checked yet
 

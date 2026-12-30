@@ -276,6 +276,9 @@ const rank = (x) => {
   return `gives the place of ${x.p(0)} among the numbers of ${x.p(1)}. ${first} Equal numbers get the same place. It gives #N/A when the number isn't in the list.`;
 };
 
+// Behind "each", "every" or "the first": "each answer of step 1".
+const one = (x, index) => x.p(index).replace(/^the (?=answers? of)/, '');
+
 const howMany = (x, where) => {
   const count = x.has(1) ? x.is(1) : 1;
   const signs =
@@ -288,17 +291,17 @@ const howMany = (x, where) => {
 };
 
 const place = (x, cases) => {
-  const start = x.has(2) ? ` It starts looking at sign ${x.p(2)}.` : '';
-  return `gives the place of the first ${x.p(0)} in ${x.p(1)}, counted from 1, or #VALUE! when it isn't there.${start} ${cases}`;
+  const start = x.has(2) ? ` It starts looking at ${fromSign(x, 2)}.` : '';
+  return `gives the place of the first ${one(x, 0)} in ${x.p(1)}, counted from 1, or #VALUE! when it isn't there.${start} ${cases}`;
 };
 
 const between = (x, side) => {
   const which = given(x, 2) ? x.is(2) : 1;
-  const one =
+  const wanted =
     which === undefined
-      ? `the ${x.p(1)} that ${x.p(2)} says`
+      ? `the ${one(x, 1)} that ${x.p(2)} says`
       : which === 1
-        ? `the first ${x.p(1)}`
+        ? `the first ${one(x, 1)}`
         : which < 0
           ? `number ${-which} of ${x.p(1)}, counted from the end`
           : `number ${which} of ${x.p(1)}`;
@@ -318,7 +321,7 @@ const between = (x, side) => {
     isMissing,
     `${isMissing} ${x.p(4)} says whether the end of the text counts as one too.`,
   );
-  return `gives the text of ${x.p(0)} that comes ${side} ${one}. ${end}${x.is(3) ? ' Capital letters make no difference.' : ''}`;
+  return `gives the text of ${x.p(0)} that comes ${side} ${wanted}. ${end}${x.is(3) ? ' Capital letters make no difference.' : ''}`;
 };
 
 const answers = (x, from) =>
@@ -378,6 +381,23 @@ const onlyTexts = (x, name) =>
   !x.texts().some((text) => /^"(?:true|false)"$/i.test(text))
     ? `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because there is no condition in it, only ${x.count > 1 ? 'texts' : 'a text'}. ${name} takes comparisons, such as A2=${x.p(0)}.`
     : null;
+// IF("abc",1,0). Google Sheets may read "5" as a number, so nothing is said there.
+const noCondition = (x) => {
+  const text = x.is(0);
+  if (typeof text !== 'string' || /^(?:true|false)$/i.test(text)) return null;
+  if (x.inSheets && !/\p{L}/u.test(text)) return null;
+  return `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because ${x.p(0)} is a text and no condition.`;
+};
+// CEILING(4,-5) and FLOOR(4,-5).
+const belowZero = (x) =>
+  x.is(1) < 0 && !(x.is(0) <= 0)
+    ? ` It gives ${x.inSheets ? 'an error' : '#NUM!'} when ${x.p(0)} is above zero.`
+    : '';
+// "from sign 2", or "from the sign that step 1 gives".
+const fromSign = (x, index) =>
+  typeof x.is(index) === 'number'
+    ? `sign ${x.p(index)}`
+    : `the sign that ${x.p(index)} says`;
 // A kind that isn't there, for WEEKDAY and WEEKNUM.
 const noKind = (x, kinds) =>
   typeof x.is(1) === 'number' && !kinds.includes(x.is(1))
@@ -452,9 +472,9 @@ export const WORDS = {
     `gives what is left when ${x.p(0)} is divided by ${x.p(1)}. The answer has the sign of ${x.p(1)}. When that is 0, it gives #DIV/0!.`,
   ABS: (x) => `gives ${x.p(0)} without its minus sign.`,
   CEILING: (x) =>
-    `rounds ${x.p(0)} ${x.is(1) < 0 ? 'away from zero' : 'up'} to a multiple of ${x.has(1) ? x.p(1) : '1, because the last part is left out'}.`,
+    `rounds ${x.p(0)} ${x.is(1) < 0 ? 'away from zero' : 'up'} to a multiple of ${x.has(1) ? x.p(1) : '1, because the last part is left out'}.${belowZero(x)}`,
   FLOOR: (x) =>
-    `rounds ${x.p(0)} ${x.is(1) < 0 ? 'toward zero' : 'down'} to a multiple of ${x.has(1) ? x.p(1) : '1, because the last part is left out'}.`,
+    `rounds ${x.p(0)} ${x.is(1) < 0 ? 'toward zero' : 'down'} to a multiple of ${x.has(1) ? x.p(1) : '1, because the last part is left out'}.${belowZero(x)}`,
   SQRT: (x) =>
     `gives the square root of ${x.p(0)}, or #NUM! when that is below 0.`,
   POWER: (x) => `raises ${x.p(0)} to the power ${x.p(1)}.`,
@@ -501,6 +521,8 @@ export const WORDS = {
     `counts how many different values there are in ${all(x)}. Empty cells don't count.`,
 
   IF: (x) => {
+    const wrong = noCondition(x);
+    if (wrong) return wrong;
     const otherwise = x.has(2)
       ? x.isEmpty(2)
         ? `Otherwise it gives ${answer(x, 2)}, because the last part is empty.`
@@ -543,6 +565,7 @@ export const WORDS = {
     onlyTexts(x, 'OR') ??
     `gives TRUE when at least one of these is true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}${oneForAll(x)}`,
   NOT: (x) =>
+    noCondition(x) ??
     `turns it around: gives FALSE when ${x.when(0)}, and otherwise TRUE.`,
   XOR: (x) =>
     onlyTexts(x, 'XOR') ??
@@ -710,7 +733,7 @@ export const WORDS = {
   LEFT: (x) => howMany(x, 'first'),
   RIGHT: (x) => howMany(x, 'last'),
   MID: (x) =>
-    `gives ${typeof x.is(2) === 'number' ? many(x.is(2), 'sign') : `as many signs as ${x.p(2)} says`} of ${x.p(0)}, from sign ${x.p(1)}. The first sign is 1. The answer is a text, also when it looks like a number.`,
+    `gives ${typeof x.is(2) === 'number' ? many(x.is(2), 'sign') : `as many signs as ${x.p(2)} says`} of ${x.p(0)}, from ${fromSign(x, 1)}. The first sign is 1. The answer is a text, also when it looks like a number.`,
   LEN: (x) => `counts the signs of ${x.p(0)}, spaces too.`,
   TRIM: (x) =>
     `takes the extra spaces out of ${x.p(0)}: those in front, those behind and all but one between two words. A hard space, which often comes from a web page, ${x.inSheets ? 'can stay' : 'stays'}.`,
@@ -733,9 +756,9 @@ export const WORDS = {
         : 'Capital letters make no difference. A ? stands for any one sign, and a * for any text.',
     ),
   SUBSTITUTE: (x) =>
-    `puts ${x.p(2)} in the place of ${x.has(3) ? `number ${x.p(3)} of ` : 'every '}${x.p(1)} in ${x.p(0)}. Capital letters make a difference.`,
+    `puts ${x.p(2)} in the place of ${x.has(3) ? `number ${x.p(3)} of ` : 'every '}${x.has(3) ? x.p(1) : one(x, 1)} in ${x.p(0)}. Capital letters make a difference.`,
   REPLACE: (x) =>
-    `puts ${x.p(3)} in the place of ${typeof x.is(2) === 'number' ? many(x.is(2), 'sign') : `as many signs as ${x.p(2)} says`} of ${x.p(0)}, from sign ${x.p(1)}.`,
+    `puts ${x.p(3)} in the place of ${typeof x.is(2) === 'number' ? many(x.is(2), 'sign') : `as many signs as ${x.p(2)} says`} of ${x.p(0)}, from ${fromSign(x, 1)}.`,
   CONCATENATE: (x) => `joins ${all(x)} into one text.`,
   CONCAT: (x) => `joins ${all(x)} into one text, with nothing between them.`,
   TEXTJOIN: (x) =>
@@ -757,7 +780,7 @@ export const WORDS = {
   TEXTBEFORE: (x) => between(x, 'before'),
   TEXTAFTER: (x) => between(x, 'after'),
   TEXTSPLIT: (x) =>
-    `cuts ${x.p(0)} into parts${x.isEmpty(1) ? '' : ` at each ${x.p(1)}, and puts them next to each other`}${x.has(2) && !x.isEmpty(2) ? `${x.isEmpty(1) ? '' : ', and'} at each ${x.p(2)} for a new row` : ''}. ${choice(x, 3, 'Empty parts are left out.', 'Empty parts stay.', `${x.p(3)} says whether empty parts are left out.`)} Each part is a text, also when it looks like a number.`,
+    `cuts ${x.p(0)} into parts${x.isEmpty(1) ? '' : ` at each ${one(x, 1)}, and puts them next to each other`}${x.has(2) && !x.isEmpty(2) ? `${x.isEmpty(1) ? '' : ', and'} at each ${one(x, 2)} for a new row` : ''}. ${choice(x, 3, 'Empty parts are left out.', 'Empty parts stay.', `${x.p(3)} says whether empty parts are left out.`)} Each part is a text, also when it looks like a number.`,
   SPLIT: (x) =>
     `cuts ${x.p(0)} into parts, and puts them next to each other. It cuts at ${x.has(2) ? choice(x, 2, `each sign that is in ${x.p(1)}`, `the whole text ${x.p(1)}`, `each sign that is in ${x.p(1)}, or at the whole text, as ${x.p(2)} says`) : `each sign that is in ${x.p(1)}`}. ${x.has(3) ? choice(x, 3, 'Empty parts are left out.', 'Empty parts stay.', `${x.p(3)} says whether empty parts are left out.`) : 'Empty parts are left out.'}`,
   REGEXMATCH: (x) =>

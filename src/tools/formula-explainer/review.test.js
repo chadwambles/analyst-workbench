@@ -1,5 +1,6 @@
 // What reviews of the explanation and the traps found, each with the formula that showed
 // it.
+import process from 'node:process';
 import { expect, test } from 'vitest';
 import { fromCsv, fromText } from '../../lib/sheet/in.js';
 import { createItem } from '../../lib/sheet/work.js';
@@ -8,6 +9,9 @@ import { toCsv } from '../../lib/export.js';
 import { explain } from './explain.js';
 import { findingsOf, nextStep, setReason, sheet } from './logic.js';
 import { findTraps, movesIfCopied } from './traps.js';
+
+// The mutation tests run the code in a slower copy.
+const SLOWER = process.env.TOOL ? 10 : 1;
 
 const ids = (text, options) => findTraps(text, options).map(({ id }) => id);
 const itemOf = (parts) => ({
@@ -89,7 +93,7 @@ test('many quotes never stop the page', () => {
   const quotes = '"'.repeat(58);
   const start = performance.now();
   explain(`=CONCATENATE("${quotes}","${quotes}",'a"b'!A1)`);
-  expect(performance.now() - start).toBeLessThan(500);
+  expect(performance.now() - start).toBeLessThan(500 * SLOWER);
 });
 
 test.each(['=Sales[[#Totals],[Amount]]*1.21', '=(B2:B9 A5:D5)*2'])(
@@ -192,5 +196,5 @@ test('a formula with hundreds of findings and 60 reasons is not slow', () => {
   const start = performance.now();
   nextStep(item);
   sheet.status(item);
-  expect(performance.now() - start).toBeLessThan(500);
+  expect(performance.now() - start).toBeLessThan(500 * SLOWER);
 });

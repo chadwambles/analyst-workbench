@@ -455,3 +455,13 @@ Only the files beside `logic.js` are tried. The ones in `draw/`, where everythin
 - findings.js, workOut, an end before its start when a date can't be read: such a date is never before another one.
 - findings.js, longGap, two events that end on the same day, and two gaps that are the same: either one may be named, and no gap is flagged when two are the longest.
 - logic.js, eitherWords, badDateWords and badDateIn: an event without a year is asked about in noDate, so "A timeline needs a year" is never used here.
+
+## Formula explainer and its reader
+
+The reader in `src/lib/formula/` has a score of its own, and later tools for spreadsheets use it too. The tests of the explainer run for it as well, because `said.txt` has an approved text for every function.
+
+- tokens.js, where a text without an end is looked for up to its last letter: one step further finds nothing either.
+- tree.js, how many formulas are remembered: without it, only slower.
+- logic.js, the names of the counts: only React uses them.
+
+What is left hasn't been gone through one by one. Some of it is a real gap, mostly a condition in explain.js or traps.js for a formula that no test has.

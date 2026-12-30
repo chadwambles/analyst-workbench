@@ -45,6 +45,13 @@ function fingerprint(tool) {
   for (const path of [
     ...filesIn(folderOf(tool)),
     ...filesIn('src/lib'),
+    // Four tools read formulas with it, and one has tests of its words.
+    ...(tool.startsWith('formula') || tool === 'conditional-formula'
+      ? [
+          ...filesIn('src/lib/formula'),
+          ...filesIn('src/tools/formula-explainer'),
+        ]
+      : []),
     // A tool that doesn't use it is tried again too. That is only slower.
     ...(tool === SHARED ? [] : filesIn(folderOf(SHARED))),
     'stryker.config.js',

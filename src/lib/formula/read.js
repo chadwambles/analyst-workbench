@@ -438,7 +438,10 @@ function markNames(tree) {
       node.isOwn = true;
     }
     if (node.type !== 'call' || !['LET', 'LAMBDA'].includes(node.name)) {
-      if (node.type === 'call' && isOwn(names, node.name)) node.isOwn = true;
+      // LET(sum,LAMBDA(x,x*100),SUM(A1)) adds up: a function of the program always
+      // wins from a name. Tried in Excel.
+      if (node.type === 'call' && isOwn(names, node.name) && !known(node.name))
+        node.isOwn = true;
       for (const one of inside(node)) left.push([one, names]);
       continue;
     }

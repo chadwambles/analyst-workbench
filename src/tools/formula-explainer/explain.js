@@ -575,6 +575,8 @@ function sayOutermost(node, info, program) {
   if (!known(node.name))
     return `gives the answer of ${node.name}, a function that the tool doesn't know`;
   const x = factsOf(node, info, program);
+  // IF with only a text as its condition.
+  if (/^gives (?:#|an error, because)/.test(says)) return firstOf(says);
   const empty = x.inSheets ? 'nothing' : '0';
   const answer = (index) => (x.isEmpty(index) ? empty : x.p(index));
   const some = (pairs, say, end) =>

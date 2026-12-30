@@ -57,5 +57,7 @@
   "scope-line": 92,
   "quality-requirements": 94,
   "data-lineage": 89,
-  "timeline-builder": 83
+  "timeline-builder": 83,
+  "formula-explainer": 80,
+  "formula": 88
 }

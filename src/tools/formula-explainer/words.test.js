@@ -1,7 +1,11 @@
 // What a step says when a part is empty, is 1 for TRUE, or is in a cell. Found in
 // reviews, after explain.test.js was written.
+import process from 'node:process';
 import { describe, expect, test } from 'vitest';
 import { explain } from './explain.js';
+
+// The mutation tests run the code in a slower copy.
+const SLOWER = process.env.TOOL ? 10 : 1;
 
 const says = (formula, program = 'excel') =>
   explain(formula, { program }).steps.at(-1).says;
@@ -85,5 +89,5 @@ test('a sum of thousands of parts is explained', () => {
   const formula = `=${'1+'.repeat(4000)}1`;
   const start = performance.now();
   expect(explain(formula).steps).toHaveLength(4000);
-  expect(performance.now() - start).toBeLessThan(2000);
+  expect(performance.now() - start).toBeLessThan(2000 * SLOWER);
 });
