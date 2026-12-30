@@ -1,7 +1,7 @@
 # Spec: Formula explainer
 
 Tool id: `formula-explainer`
-Status: draft
+Status: approved 2026-12-29
 
 ## Purpose
 
@@ -419,7 +419,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your formulas" wi
 
 ## Decisions
 
-Chosen as the simplest option that fits the notes. Waiting for the product owner.
+Approved by the product owner on 29 December 2026.
 
 | Question | Choice |
 | --- | --- |

@@ -1,7 +1,7 @@
 # Spec: Workbook checker
 
 Tool id: `workbook-checker`
-Status: draft
+Status: approved 2026-12-29
 
 ## Purpose
 
@@ -406,7 +406,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your workbooks" w
 
 ## Decisions
 
-Chosen as the simplest option that fits the notes. Waiting for the product owner.
+Approved by the product owner on 29 December 2026.
 
 | Question | Choice |
 | --- | --- |
@@ -415,3 +415,4 @@ Chosen as the simplest option that fits the notes. Waiting for the product owner
 | How many findings? | 300, and at most 60 of a kind. Nobody goes through more, and what is left out is counted |
 | Which fixed numbers are left alone? | The ones for hours, days, months, percentages and thousands. A 1.07 is flagged |
 | Can a newer version be opened? | Yes. It isn't in the notes, but without it the answers would have to be given again |
+| A newer version, and formulas in the findings | Decided by the product owner: a newer version can be opened, and the formulas in the findings are saved. The page says so |

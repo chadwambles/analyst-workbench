@@ -1,7 +1,7 @@
 # Spec: Formula converter
 
 Tool id: `formula-converter`
-Status: draft
+Status: approved 2026-12-29
 
 ## Purpose
 
@@ -498,7 +498,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions"
 
 ## Decisions
 
-Chosen as the simplest option that fits the notes. Waiting for the product owner.
+Approved by the product owner on 29 December 2026.
 
 | Question | Choice |
 | --- | --- |
@@ -507,3 +507,4 @@ Chosen as the simplest option that fits the notes. Waiting for the product owner
 | When is it done? | When the visitor tried it. The tool can't |
 | Are lookups converted? | Yes, for an exact match, to a LEFT JOIN, with the warning about two matches |
 | Is TEXT converted? | No. The codes differ in every program, and a wrong month and minute look alike |
+| Where is the SQL tested? | Decided by the product owner: PostgreSQL as now, MySQL on GitHub, and SQL Server in a test database on the product owner's computer that is deleted afterward |

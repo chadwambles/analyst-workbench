@@ -1,7 +1,7 @@
 # Spec: Lookup builder
 
 Tool id: `lookup-builder`
-Status: draft
+Status: approved 2026-12-29
 
 ## Purpose
 
@@ -394,7 +394,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 
 ## Decisions
 
-Chosen as the simplest option that fits the notes. Waiting for the product owner.
+Approved by the product owner on 29 December 2026.
 
 | Question | Choice |
 | --- | --- |
@@ -402,3 +402,4 @@ Chosen as the simplest option that fits the notes. Waiting for the product owner
 | How does the tool know if 123 is a number or text? | It asks. A pasted cell can't tell |
 | How many rows? | 1,000 and 5,000. It says "small tables" in the notes, and this stays quick on a phone |
 | What shows when nothing is found? | #N/A, unless the visitor fills in a text. An empty cell would hide what is missing |
+| Saved rows | Decided by the product owner: names, choices and counts, and no rows |
