@@ -105,6 +105,12 @@ function finished({ id, name }, { about, check, fix, ask }, facts) {
   return { id, name, ask: ask ?? questionIn(check), check, fix, parts, marks };
 }
 
+// Which program the causes are for, when it isn't the chosen one.
+export const causesAreFor = ({ program, error }) => {
+  const programs = ERRORS[error]?.programs ?? [program];
+  return programs.includes(program) ? null : programs[0];
+};
+
 // An error that this program doesn't show keeps the causes of the one that does.
 function listCauses({ program: chosen, error, formula, cell }) {
   const isEmpty = !formula.trim();

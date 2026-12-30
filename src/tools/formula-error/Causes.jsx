@@ -4,7 +4,15 @@ import { goToField, goToPlace } from '../../lib/goToField.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import Cause from './Cause.jsx';
 import styles from './FormulaErrors.module.css';
-import { answer, causesFor, hides, nextCause } from './logic.js';
+import { CAUSES } from './causes.js';
+import {
+  answer,
+  causesFor,
+  hides,
+  nextCause,
+  spareFor,
+  whichProgram,
+} from './logic.js';
 
 const placeOf = (id) => `cause-${id}`;
 
@@ -55,7 +63,14 @@ export default function Causes({
     const changed = answer(item, id, result, '');
     const after = nextCause(changed);
     flushSync(() => {
-      change((own) => answer(own, id, result, ''));
+      const spare = spareFor(item, id);
+      const give = (own) => answer(own, id, result, '');
+      if (spare)
+        changeAll(
+          give,
+          `There is room for 20 answers. "${CAUSES[spare.cause]}" is taken away.`,
+        );
+      else change(give);
       setJustNot(result === 'no' ? id : null);
       open(id, result === 'yes');
       // The next one opens by itself, also when it was folded before.
@@ -108,6 +123,7 @@ export default function Causes({
     );
   return (
     <>
+      {whichProgram(item) && <p>{whichProgram(item)}</p>}
       {hidden && <p>{hidden}</p>}
       <ol ref={listRef} className={styles.causes}>
         {causes.map((cause) => (

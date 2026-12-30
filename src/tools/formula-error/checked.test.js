@@ -13,7 +13,9 @@ const ids = (...about) => causes(...about).map(({ id }) => id);
 
 test('every range that moves gets its $, not only the first one', () => {
   const { fix } = cause('list-moved', 'na', '=LOOKUP(A2,B2:B9,C2:C9)');
-  expect(fix).toBe('Put $ in each range: `$B$2:$B$9` and `$C$2:$C$9`.');
+  expect(fix).toBe(
+    'In the first row with this formula, put $ in each range: `$B$2:$B$9` and `$C$2:$C$9`. Then copy it down again.',
+  );
   expect(cause('list-moved', 'na', '=XLOOKUP(A2,B2:B9,C2:C9)').fix).toContain(
     '`$C$2:$C$9`',
   );
@@ -121,7 +123,9 @@ test('a bracket has no capital letter, and two texts have an order', () => {
     'value',
     '=MID(A2,FIND("(",A2)+1,FIND(")",A2)-FIND("(",A2)-1)',
   );
-  expect(check).toBe('Are "(" and ")" in A2, and in the right order?');
+  expect(check).toBe(
+    'Are "(" and ")" in A2, and in the right order? If not, this is it.',
+  );
   expect(fix).not.toContain('SEARCH');
   expect(cause('not-in-text', 'value', '=FIND("a",A2)').fix).toContain(
     'SEARCH',

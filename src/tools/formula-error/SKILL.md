@@ -71,6 +71,6 @@ Put what we found in one code block of four backticks, exactly like this, with n
 - "For" is "Excel" or "Google Sheets".
 - "Error" is one of the names in the first column above.
 - For a circular reference, add a line `- **In cell:** D20` with the cell the formula is in.
-- "Checked" is one of the causes above, in the same words. "Was it" is "Yes" or "No". Without any check, leave the table out.
+- "Checked" is one of the causes above, in the same words. "Was it" is "Yes" or "No". Each cause is there once. Without any check, leave the table out.
 - Never make up what I saw, the cause or what fixed it. Leave out a line that I haven't told you.
 - Keep the formula as I wrote it. Write | in the table as \|.

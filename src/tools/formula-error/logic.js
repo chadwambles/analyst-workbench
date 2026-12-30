@@ -4,7 +4,7 @@ import { newId } from '../../lib/ids.js';
 import { LIMITS } from '../../lib/formula/read.js';
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
-import { CAUSES, causesOf, ERRORS } from './causes.js';
+import { CAUSES, causesAreFor, causesOf, ERRORS } from './causes.js';
 import { factsOf } from './facts.js';
 import { examplesOf } from './rows.js';
 
@@ -81,8 +81,24 @@ export const causesFor = (item) =>
     answer: answerTo(item, cause.id),
   }));
 
-// The item with another answer. result: 'yes', 'no', or '' to take it away. In a full
-// list, an answer that fits nothing in this formula makes room.
+// The line above the causes of an error that the chosen program doesn't show.
+export function whichProgram(item) {
+  const other = causesAreFor(item);
+  return other && `So these are for ${shape.fields.program.choices[other]}.`;
+}
+
+// In a full list, an answer that fits nothing in this formula makes room for a new one.
+// The first without a note goes first.
+export function spareFor(item, id) {
+  const { checks } = item;
+  if (checks.length < shape.tables.checks.limit || answerTo(item, id))
+    return null;
+  const now = new Set(causesOf(item).map((one) => one.id));
+  const old = checks.filter((one) => !now.has(one.cause));
+  return old.find(({ note }) => !isFilled(note)) ?? old[0] ?? null;
+}
+
+// The item with another answer. result: 'yes', 'no', or '' to take it away.
 export function answer(item, id, result, note) {
   const old = answerTo(item, id);
   const words = CAUSES[id];
@@ -100,10 +116,7 @@ export function answer(item, id, result, note) {
       one === old ? { ...one, result, note } : one,
     );
   else {
-    const { limit } = shape.tables.checks;
-    const now = new Set(causesOf(item).map((one) => one.id));
-    const spare =
-      checks.length >= limit ? checks.find((one) => !now.has(one.cause)) : null;
+    const spare = spareFor(item, id);
     checks = [
       ...checks.filter((one) => one !== spare),
       newRow(shape, 'checks', newId(), { cause: id, result, note }),
@@ -221,8 +234,18 @@ export const hides = ({ formula, program }) =>
     ? 'IFERROR in this formula can hide the real error. Take it away while you look.'
     : null;
 
+// R13: a file by hand can have a cause twice, and only one of them could show.
+function refuse({ checks }) {
+  const seen = new Set();
+  const twice = checks.find(({ cause }) => seen.has(cause) || !seen.add(cause));
+  return twice
+    ? `"${CAUSES[twice.cause]}" is there twice. Keep one of them.`
+    : null;
+}
+
 export const sheet = {
   ...shape,
+  refuse,
   ready: STATUS.ready,
   status: rules.status,
   nothing: { words: 'Nothing checked yet.', when: () => true },

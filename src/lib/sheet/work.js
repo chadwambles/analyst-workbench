@@ -16,6 +16,8 @@
 //     order, when that is not simply all of them. width: how many columns were pasted
 //   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
 //     when that is not "No rows yet."
+//   refuse(item): why an import can't take this one, in words, or null. For what the
+//     tool itself never makes
 //   saysRow: the CSV says "line 1", also when there is one table
 //   hasNoRow: the CSV has no column for the number of a row
 //   required: the column that a CSV has to have, when that is not the title

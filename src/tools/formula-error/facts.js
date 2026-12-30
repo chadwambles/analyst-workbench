@@ -109,6 +109,16 @@ function look(formula, { program }) {
     calculations: nodes.filter(
       ({ type, sign }) => type === 'sign' && ARITHMETIC.includes(sign),
     ),
+    // What a node is in, the nearest first.
+    around(node) {
+      const found = [];
+      let one = parentOf.get(node.node ?? node);
+      while (one) {
+        found.push(one);
+        one = parentOf.get(one);
+      }
+      return found;
+    },
     // Whether something is in one of these functions, however deep.
     isIn(node, names) {
       let one = parentOf.get(node.node ?? node);

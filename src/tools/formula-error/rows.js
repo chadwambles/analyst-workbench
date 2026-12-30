@@ -43,6 +43,8 @@ const manyAnswers =
     !facts.givesOne && always(...words)();
 const CHECK_COLUMN = 'The date and number fixer can help with a column.';
 
+// Behind a question where "no" points at the cause. Without it, yes looks like "This is it".
+const NOT = ' If not, this is it.';
 const SIGN_IN_FRONT = 'There is a sign in front of =';
 // Every row of R9, in its order. find: what the cause is about in this formula, or
 // null when it can't be the cause. It gets the facts, and say(), which writes a part.
@@ -52,12 +54,19 @@ export const ROWS = [
     error: 'na',
     name: "The value isn't in the list",
     // LOOKUP always looks for a near match, so its value doesn't have to be there.
-    find: ({ lookups, value, list }) =>
-      lookups.some(({ name }) => name !== 'LOOKUP') && {
-        about: [value.node, list.node],
-        check: `Is ${value.words} really in ${list.place}? ${value.isDate ? 'A date with a time in the list is another value.' : 'Search there with Ctrl+F. Turn on "Match entire cell contents", or 12 is found in 1234 too.'}`,
-        fix: 'Add it to the list, or correct the value.',
-      },
+    find: ({ lookups, value, list, hasConditions, say }) =>
+      hasConditions
+        ? {
+            about: [list.node],
+            ask: 'Is there one row where every condition is true?',
+            check: `Find the row that you expect. Is every condition in ${say(list.node)} true in that row?${NOT}`,
+            fix: 'Correct the value that differs in that row. It can be a space too many, or a number that is text.',
+          }
+        : lookups.some(({ name }) => name !== 'LOOKUP') && {
+            about: [value.node, list.node],
+            check: `Is ${value.words} really in ${list.place}?${NOT} ${value.isDate ? 'A date with a time in the list is another value.' : 'Search there with Ctrl+F. Turn on "Match entire cell contents", or 12 is found in 1234 too. Not found, but you do see it there? Then look at "There is a space too many" first.'}`,
+            fix: 'Add it to the list, or correct the value.',
+          },
   },
   {
     id: 'near-left-out',
@@ -72,11 +81,12 @@ export const ROWS = [
     id: 'number-or-text',
     error: 'na',
     name: 'One is a number and the other is text',
-    find: ({ lookups, value }) =>
-      lookups.length > 0 && {
+    find: ({ lookups, value, hasConditions }) =>
+      lookups.length > 0 &&
+      !hasConditions && {
         about: [value.node],
         ask: `Does ${value.formula('ISNUMBER')} say the same as for that value in the list?`,
-        check: `Put ${value.formula('ISNUMBER')} next to the value, and the same for that value in the list. Are both the same?`,
+        check: `Put ${value.formula('ISNUMBER')} next to the value, and the same for that value in the list. Are both the same?${NOT}`,
         fix: `Make them the same kind. ${CHECK_COLUMN}`,
       },
   },
@@ -84,12 +94,13 @@ export const ROWS = [
     id: 'space',
     error: 'na',
     name: 'There is a space too many',
-    find: ({ lookups, value }) =>
+    find: ({ lookups, value, hasConditions }) =>
       lookups.length > 0 &&
+      !hasConditions &&
       !value.isDate && {
         about: [value.node],
-        check: `Does ${value.formula('LEN')} give the number of letters that you see? Do the same in the list. For a date it gives 5.`,
-        fix: 'Take the spaces out with TRIM. A hidden space from a website needs SUBSTITUTE with CHAR(160) too.',
+        check: `Does ${value.formula('LEN')} give the number of letters that you see? Do the same for that value in the list. For a date it gives 5. Is one of them too high? Then this is it.`,
+        fix: 'Take the spaces out with TRIM, on the side where LEN is too high. In the list, that is a new column with TRIM, whose values you paste over the old ones. A hidden space from a website needs SUBSTITUTE with CHAR(160) too.',
       },
   },
   {
@@ -113,8 +124,8 @@ export const ROWS = [
         moves.length > 0 && {
           about: moves,
           ask: `Does ${say(moves[0])} still start at the first row of the list, in the last row with this formula?`,
-          check: `Look at ${and(cut3(moves).map(say))} in the last row where the formula is. Does it still start at the first row of the list?`,
-          fix: `Put $ in ${moves.length > 1 ? 'each range' : 'the range'}: ${and(cut3(moves).map((node) => `\`${withFixed(say(node))}\``))}.`,
+          check: `Look at ${and(cut3(moves).map(say))} in the last row where the formula is. Does it still start at the first row of the list?${NOT}`,
+          fix: `In the first row with this formula, put $ in ${moves.length > 1 ? 'each range' : 'the range'}: ${and(cut3(moves).map((node) => `\`${withFixed(say(node))}\``))}. Then copy it down again.`,
         }
       );
     },
@@ -130,7 +141,7 @@ export const ROWS = [
       const side = name === 'HLOOKUP' ? 'row' : 'column';
       return {
         about: all.map(({ parts: [, range] }) => range),
-        check: `Is the ${side} you search the first one of ${parts[1] ? say(parts[1]) : 'the range'}?`,
+        check: `Is the ${side} you search the first one of ${parts[1] ? say(parts[1]) : 'the range'}?${NOT}`,
         fix: `Start the range at that ${side}, or use XLOOKUP or INDEX with MATCH.`,
       };
     },
@@ -160,7 +171,7 @@ export const ROWS = [
       const hasSwitch = all.some(({ name }) => name === 'SWITCH');
       return {
         about: all,
-        check: 'Which answer should this row get? Is there a rule for it?',
+        check: `Which answer should this row get? Is there a rule for it?${NOT}`,
         fix: [
           hasIfs && 'Add a last rule to IFS: TRUE and its answer.',
           hasSwitch && 'Add one more value at the end of SWITCH.',
@@ -226,7 +237,7 @@ export const ROWS = [
     find: ({ calls }) =>
       calls('FILTER').length > 0 && {
         about: calls('FILTER'),
-        check: 'Is there a row that fits all conditions?',
+        check: `Is there a row that fits all conditions?${NOT}`,
         fix: 'Change the condition.',
       },
   },
@@ -240,8 +251,7 @@ export const ROWS = [
       return (
         all.length > 0 && {
           about: all,
-          check:
-            'Does the LAMBDA have its values behind it, as in `=LAMBDA(x,x+1)(5)`?',
+          check: `Does the LAMBDA have its values behind it, as in \`=LAMBDA(x,x+1)(5)\`?${NOT}`,
           fix: 'Put the values behind it.',
         }
       );
@@ -257,7 +267,7 @@ export const ROWS = [
       const [range] = all[0].parts;
       return {
         about: all,
-        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once? MODE gives the one that is there most often.`,
+        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once?${NOT} MODE gives the one that is there most often.`,
         fix: 'Correct the range, or use another function, such as MEDIAN.',
       };
     },
@@ -309,7 +319,7 @@ export const ROWS = [
       return {
         about: all,
         ask: 'Does OFFSET go above row 1 or to the left of column A?',
-        check: `Count from ${from ? say(from) : 'the first cell'}${steps.length > 0 ? `: ${steps.join(' and ')}. Below zero is up, or to the left` : ''}. Is there still a cell?`,
+        check: `Count from ${from ? say(from) : 'the first cell'}${steps.length > 0 ? `: ${steps.join(' and ')}. Below zero is up, or to the left` : ''}. Is there still a cell?${NOT}`,
         fix: 'Make the number smaller, or start at a cell further away from the edge.',
       };
     },
@@ -337,7 +347,7 @@ export const ROWS = [
       return {
         about: all,
         ask: 'Is the text inside INDIRECT a real cell or sheet?',
-        check: `Calculate the text inside INDIRECT on its own${text ? `: ${say(text)}` : ''}. Is it a real cell or sheet?${isExcel ? ' If it is in another file, that file has to be open.' : ''}`,
+        check: `Calculate the text inside INDIRECT on its own${text ? `: ${say(text)}` : ''}. Is it a real cell or sheet?${NOT}${isExcel ? ' If it is in another file, that file has to be open.' : ''}`,
         fix: isExcel
           ? 'Correct the text, or open the file.'
           : 'Correct the text.',
@@ -418,7 +428,7 @@ export const ROWS = [
       const [{ call, range }] = all;
       return {
         about: all.map((one) => one.range),
-        check: `${called(call)} takes one cell in that place. Is ${say(range)} meant to be one cell?`,
+        check: `${called(call)} takes one cell in that place. Is ${say(range)} meant to be one cell?${NOT}`,
         fix: `Write one cell and copy the formula down. In Excel 2021 or newer, +${say(range)} works too.`,
       };
     },
@@ -487,7 +497,7 @@ export const ROWS = [
           : `Is ${texts[0]} in ${say(parts[1])}`;
       return {
         about: all,
-        check: `${what}${hasFind ? ', with the same capital letters' : ''}?`,
+        check: `${what}${hasFind ? ', with the same capital letters' : ''}?${NOT}`,
         fix: hasFind
           ? 'Use SEARCH, which takes any letter case, or check first with ISNUMBER.'
           : 'Check first with ISNUMBER.',
@@ -548,7 +558,7 @@ export const ROWS = [
         return {
           about: [range],
           ask: `Does ${say(range)} have a row ${number}?`,
-          check: `${say(range)} has ${count(rows, 'row')}, and the formula asks for row ${number}. Is that the row you want?`,
+          check: `${say(range)} has ${count(rows, 'row')}, and the formula asks for row ${number}. Is that the row you want?${NOT}`,
           fix: 'Make the range larger, or the number smaller.',
         };
       return {
@@ -659,7 +669,7 @@ export const ROWS = [
       const meant = likelyMeant(unknown[0].name);
       return {
         about: unknown.map(nameOnly),
-        check: `${names.length > 1 ? `Are ${and(names)} the right names?` : `Is ${names[0]} the right name?`}${meant.length > 0 ? ` Did you mean ${meant.join(' or ')}?` : ''}`,
+        check: `${names.length > 1 ? `Are ${and(names)} the right names?` : `Is ${names[0]} the right name?`}${NOT}${meant.length > 0 ? ` Did you mean ${meant.join(' or ')}?` : ''}`,
         fix: 'Correct the name.',
       };
     },
@@ -719,7 +729,7 @@ export const ROWS = [
       const isMany = words.length > 1;
       return {
         about: names,
-        check: `${isMany ? 'Are' : 'Is'} ${and(words)} in the list of names? Look in ${program === 'excel' ? 'Formulas, then Name Manager' : 'Data, then Named ranges'}.`,
+        check: `${isMany ? 'Are' : 'Is'} ${and(words)} in the list of names? Look in ${program === 'excel' ? 'Formulas, then Name Manager' : 'Data, then Named ranges'}.${NOT}`,
         fix: isMany
           ? 'Correct the names, or make them again.'
           : 'Correct the name, or make it again.',
@@ -764,6 +774,14 @@ export const ROWS = [
       const all = divisions(facts);
       if (all.length === 0) return null;
       const { say, wrote, between } = facts;
+      const zeros = all.filter((one) => typedValue(one.by) === 0);
+      if (zeros.length > 0)
+        return {
+          about: zeros.map((one) => one.by),
+          ask: 'Should it really divide by 0?',
+          check: `The formula divides by a typed 0, in ${say(zeros[0].whole)}. That always gives this error.`,
+          fix: 'Put the right number or cell there.',
+        };
       const [{ by, whole }] = all;
       const example = exampleOf(`${wrote(by)}=0`, whole, { wrote, between });
       const words = [...new Set(all.map((one) => say(one.by)))].slice(0, MOST);
@@ -787,7 +805,7 @@ export const ROWS = [
       const hasCondition = all.some((call) => call.name !== 'AVERAGE');
       return {
         about: all,
-        check: `Does ${range ? say(range) : 'the range'} have a number?${hasCondition ? ' Does a row fit the condition?' : ''} Numbers that are text don't count.`,
+        check: `Does ${range ? say(range) : 'the range'} have a number?${hasCondition ? ' Does a row fit the condition?' : ''}${NOT} Numbers that are text don't count.`,
         fix: `Correct the range${hasCondition ? ', the condition' : ''} or the numbers.`,
       };
     },
@@ -873,7 +891,7 @@ export const ROWS = [
       const share = all[0].parts[1];
       return {
         about: all,
-        check: `Is ${share ? say(share) : 'the second part'} between 0 and 1?`,
+        check: `Is ${share ? say(share) : 'the second part'} between 0 and 1?${NOT}`,
         fix: 'For 90 percent, write 0.9 or 90%.',
       };
     },
@@ -885,7 +903,7 @@ export const ROWS = [
     find: ({ calls }) =>
       calls('IRR', 'XIRR', 'RATE').length > 0 && {
         about: calls('IRR', 'XIRR', 'RATE'),
-        check: `Is there at least one amount in and one out?${calls('XIRR').length > 0 ? ' Are there as many dates as amounts, and is none before the first one?' : ''}`,
+        check: `Is there at least one amount in and one out?${calls('XIRR').length > 0 ? ' Are there as many dates as amounts, and is none before the first one?' : ''}${NOT}`,
         fix: 'Correct the amounts, or give it a first guess.',
       },
   },
@@ -988,7 +1006,7 @@ export const ROWS = [
       return (
         all.length > 0 && {
           about: all,
-          check: 'Is there a row that fits the condition?',
+          check: `Is there a row that fits the condition?${NOT}`,
           fix: isInner
             ? 'Change the condition.'
             : 'Change the condition, or say what should show in the third part.',
@@ -1009,7 +1027,7 @@ export const ROWS = [
       return (
         all.length > 0 && {
           about: all,
-          check: `Does each part give one value?${lambdas.length > 0 ? ' Does the LAMBDA have its values behind it, as in `=LAMBDA(x,x+1)(5)`?' : ''}`,
+          check: `Does each part give one value?${lambdas.length > 0 ? ' Does the LAMBDA have its values behind it, as in `=LAMBDA(x,x+1)(5)`?' : ''}${NOT}`,
           fix: [
             lambdas.length > 0 && 'Put the values behind the LAMBDA.',
             nested.length > 0 && 'Work it out in two cells.',
@@ -1159,7 +1177,7 @@ function exampleOf(condition, node, { wrote, between }) {
 }
 export function examplesOf({ program, formula }) {
   const facts = factsOf(formula, { program });
-  const [divide] = divisions(facts);
+  const divide = divisions(facts).find(({ by }) => typedValue(by) !== 0);
   const average = facts.calls('AVERAGE').find(({ parts }) => parts.length > 0);
   const range = average?.parts.map(facts.wrote).join(facts.between);
   return {
@@ -1169,16 +1187,38 @@ export function examplesOf({ program, formula }) {
   };
 }
 
-// What is divided by, unless it is a typed number other than 0: [{ by, whole }].
-const divisions = ({ signs, calls }) =>
-  [
+// Whether an IF around it already asks for 0: IF(B2=0,"",A2/B2) or IF(B2>0,A2/B2).
+function isGuarded({ by, whole }, { around, wrote }) {
+  const plain = (node) => wrote(node).replace(/[\s$]/g, '').toUpperCase();
+  const divisor = plain(bare(by));
+  return around(whole).some(({ type, name, parts }) => {
+    if (type !== 'call' || name !== 'IF' || parts.length < 2) return false;
+    const asked = plain(bare(parts[0]));
+    const isPart = (part) =>
+      part && part.from <= whole.from && whole.to <= part.to;
+    if ([`${divisor}=0`, `0=${divisor}`].includes(asked))
+      return isPart(parts[2]);
+    return (
+      [divisor, `${divisor}<>0`, `${divisor}>0`].includes(asked) &&
+      isPart(parts[1])
+    );
+  });
+}
+
+// What is divided by, unless it is a typed number other than 0, or an IF already asks for
+// 0: [{ by, whole }].
+const divisions = (facts) => {
+  const { signs, calls } = facts;
+  return [
     ...signs('/').map((whole) => ({ by: whole.right, whole })),
     ...calls('MOD', 'QUOTIENT').map((whole) => ({ by: whole.parts[1], whole })),
   ]
     .filter(
       ({ by }) => by && !(typeof typedValue(by) === 'number' && typedValue(by)),
     )
+    .filter((one) => !isGuarded(one, facts))
     .toSorted((one, two) => one.by.from - two.by.from);
+};
 
 // The range in a part, such as B2:B11 in B2:B11="x".
 function rangeIn(part) {
@@ -1235,7 +1275,8 @@ const asksWhere = ({ parent }) =>
   parent?.type === 'call' &&
   ['ROW', 'ROWS', 'COLUMN', 'COLUMNS'].includes(parent.name);
 
-function ownCell({ refs, say, formula, calls }, _, cell) {
+function ownCell(facts, _, cell) {
+  const { refs, say, formula, calls, tables, names } = facts;
   const fix = 'Take the cell out of the range.';
   if (!cell.trim())
     return {
@@ -1256,6 +1297,21 @@ function ownCell({ refs, say, formula, calls }, _, cell) {
   const within = refs.filter(
     (ref) => !ref.file && holds(ref, place) && !asksWhere(ref),
   );
+  // Which cells these stand for can't be seen in the formula.
+  const unseen = [
+    ...tables,
+    ...names,
+    ...refs.filter(({ kind }) => kind === 'spill'),
+    ...calls('INDIRECT', 'OFFSET'),
+  ];
+  if (within.length === 0 && unseen.length > 0) {
+    const words = cut3([...new Set(unseen.map(say))]);
+    return {
+      about: cut3(unseen),
+      check: `The tool can't see which cells ${and(words)} ${words.length > 1 ? 'stand' : 'stands'} for. Is ${called} one of them?`,
+      fix,
+    };
+  }
   if (within.length === 0)
     return {
       about: [],

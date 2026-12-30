@@ -13,5 +13,12 @@ export const {
   key,
   status,
   toMarkdown,
-} = randomWork(sheet, nextStep);
+} = randomWork(sheet, nextStep, (one) => ({
+  ...one,
+  // The tool has one answer for each cause.
+  checks: one.checks.filter(
+    ({ cause }, index, all) =>
+      all.findIndex((other) => other.cause === cause) === index,
+  ),
+}));
 export { nextStep };

@@ -319,6 +319,45 @@ test('AC-17: an answer can be taken back, and a note with it comes back too', as
   await expect(causes(page)).toContainText('It is there');
 });
 
+test('with 20 answers, one that does not fit makes room, says so, and comes back', async ({
+  page,
+}) => {
+  await startError(page, 'na', PRICE);
+  const now = causesOf({ program: 'excel', error: 'na', formula: PRICE });
+  const others = Object.keys(CAUSES)
+    .filter((id) => now.every((one) => one.id !== id))
+    .slice(0, 20);
+  await page.evaluate((ids) => {
+    const key = 'aw:formula-error:v1';
+    const work = JSON.parse(localStorage.getItem(key));
+    work.errors[0].checks = ids.map((cause, index) => ({
+      id: `c${index}`,
+      cause,
+      result: 'no',
+      note: `Note ${index}`,
+    }));
+    localStorage.setItem(key, JSON.stringify(work));
+  }, others);
+  await page.reload();
+  const saved = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('aw:formula-error:v1')).errors[0]
+          .checks,
+    );
+  const before = await saved();
+  expect(before).toHaveLength(20);
+  await answer(page, 'Not this', FIRST);
+  await expect(status(page)).toContainText(
+    `There is room for 20 answers. "${CAUSES[others[0]]}" is taken away.`,
+  );
+  await expect(async () =>
+    expect((await saved()).at(-1).cause).toBe('not-in-list'),
+  ).toPass();
+  await undo(page).click();
+  await expect(async () => expect(await saved()).toEqual(before)).toPass();
+});
+
 test('AC-18: "This is it" fills in the cause, and I can change it', async ({
   page,
 }) => {

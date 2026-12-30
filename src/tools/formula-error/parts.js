@@ -1,5 +1,6 @@
 // What the causes ask of a formula, and how they write its parts.
 import { isIn, known } from '../../lib/formula/functions.js';
+import { inside } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
 import { cutText } from '../../lib/cutText.js';
 import { oneLine } from '../../lib/sheet/in.js';
@@ -240,6 +241,23 @@ export function whyNotThere(name, program) {
   return isIn(name, 'excel', '2016') ? null : VERSIONS[own.excel];
 }
 
+const COMPARES = ['=', '<>', '<', '>', '<=', '>='];
+// Whether a list is what conditions give, row by row: (A2=B2:B9)*(D2=E2:E9), also in
+// INDEX(...,0). There is nothing to search for in the sheet then.
+function isTest(part) {
+  const node = bare(part);
+  if (node.type === 'call')
+    return node.name === 'INDEX'
+      ? Boolean(node.parts[0]) && isTest(node.parts[0])
+      : /^IS[A-Z]+$/.test(node.name);
+  if (COMPARES.includes(node.sign)) return true;
+  return node.type !== 'table' && inside(node).some(isTest);
+}
+const hasTest = ({ parts: [value, list] }) =>
+  Boolean(value && list) &&
+  [1, true].includes(typedValue(value)) &&
+  isTest(list);
+
 const DAYS_THEMSELVES = ['TODAY', 'NOW', 'DATE'];
 // Everything the rows ask about a formula.
 export function lookAt(formula, program) {
@@ -267,7 +285,8 @@ export function lookAt(formula, program) {
     return words ? `\`=${name}(${words})\`` : `${name} of the cell`;
   };
   const lookups = calls(...LOOKUPS);
-  const [first] = lookups;
+  // One with a list to search in goes first.
+  const first = lookups.find((call) => !hasTest(call)) ?? lookups[0];
   const [value, list] = first?.parts ?? [];
   const side = { VLOOKUP: 'column', HLOOKUP: 'row' }[first?.name];
   const noQuotes = sheetsWithoutQuotes(formula);
@@ -301,6 +320,7 @@ export function lookAt(formula, program) {
       node: list,
       place: `${side ? `the first ${side} of ` : ''}${list ? say(list) : 'the range'}`,
     },
+    hasConditions: lookups.length > 0 && lookups.every(hasTest),
     inCalculations: cellsInCalculations(facts),
     names: names.filter((node) => !isOfSheet(node)),
     looseNames: names.filter((node) => !node.sheet && !isOfSheet(node)),

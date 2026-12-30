@@ -286,6 +286,9 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
     item = { ...item, [table]: linked.rows };
   }
   item = settled(sheet, item);
+  // refuse(item): a reason of the tool's own, or null.
+  const refused = sheet.refuse?.(item);
+  if (refused) return sayNo(refused);
   const status = sheet.status(item);
   const words = tablesOf(sheet).map(([table, names]) =>
     count(names, item[table].length),
