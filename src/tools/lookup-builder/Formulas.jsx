@@ -7,6 +7,8 @@ import styles from './LookupBuilder.module.css';
 
 const OLDER =
   'In Excel 2019 or older this shows #NAME?. Do others open your file? Then INDEX with MATCH is safer.';
+const UNORDERED =
+  'The steps are out of order, so it can give something else than the result above.';
 const LANGUAGE =
   'An Excel in another language also has other names for its functions. This tool only knows the English ones.';
 
@@ -44,6 +46,9 @@ export default function Formulas({ item, result, set, copy }) {
       </ResultBox>
     );
   const others = result?.others ?? [];
+  const isUnordered = result?.findings.some(
+    ({ id, words }) => id === 'order' && !words.includes('there twice'),
+  );
   const rows = (result?.rows ?? []).filter(({ value }) =>
     others.some((one) => same(one.value, value)),
   ).length;
@@ -114,6 +119,9 @@ export default function Formulas({ item, result, set, copy }) {
                 {id === 'xlookup' && ` ${OLDER}`}
               </p>
               {isOther && <p className={styles.problem}>{told}</p>}
+              {id !== 'xlookup' && isUnordered && (
+                <p className={styles.problem}>{UNORDERED}</p>
+              )}
               {left.length > 0 && (
                 <p className={styles.small}>
                   {left.map(({ name }) => name).join(', ')}{' '}

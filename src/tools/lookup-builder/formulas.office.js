@@ -79,14 +79,34 @@ const CASES = {
       ['y', 1],
     ],
   },
+  'a step that is there twice, where XLOOKUP takes the first': {
+    find: [5, 7, 10, 12],
+    rows: [
+      [0, 'a'],
+      [5, 'b'],
+      [5, 'c'],
+      [10, 'd'],
+    ],
+    mode: 'steps',
+  },
+  'a last row above the end': {
+    find: ['a', 'c'],
+    rows: [
+      ['a', 1],
+      ['b', 2],
+      ['c', 3],
+    ],
+    lastRow: '3',
+  },
   'a sign with a meaning': {
-    find: ['A*', 'B?1', 'C~*', 'D-1'],
+    find: ['A*', 'B?1', 'C~*', 'D-1', 'e~f'],
     rows: [
       ['Apple', 1],
       ['B21', 2],
       ['C*', 3],
       ['A*', 4],
       ['D-1', 5],
+      ['ef', 6],
     ],
     none: 'none',
   },

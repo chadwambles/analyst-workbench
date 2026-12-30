@@ -47,12 +47,13 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
   const none = useRest(item.none, REST);
   const rested = { ...item, firstCell, secondCell, sheet, lastRow, none };
   const { columns, find, match, mode, program } = item;
-  const { findKind, findOrder, matchKind, matchOrder } = item;
+  const { findKind, findOrder, matchKind, matchOrder, secondRows } = item;
   const result = useMemo(() => {
     if (!first || !second) return null;
     const about = { columns, find, match, mode, program, none };
+    const list = { secondCell, secondRows, lastRow };
     return workOut(
-      { ...about, findKind, findOrder, matchKind, matchOrder },
+      { ...about, ...list, findKind, findOrder, matchKind, matchOrder },
       { first, second },
     );
   }, [
@@ -68,6 +69,9 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
     findOrder,
     matchKind,
     matchOrder,
+    secondCell,
+    secondRows,
+    lastRow,
   ]);
 
   const fieldOf = (part) =>
@@ -75,7 +79,11 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
       `[data-field-id="${CSS.escape(`${item.id}-${part}`)}"]`,
     );
   function set(part, value) {
-    change((own) => ({ ...own, [part]: value }));
+    const isRange = ['secondCell', 'lastRow'].includes(part);
+    change((own) => {
+      const next = { ...own, [part]: value };
+      return isRange ? withFound(next, { first, second }) : next;
+    });
   }
   const choose = (parts) =>
     change((own) => withChoice(own, parts, { first, second }));
@@ -109,7 +117,14 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
   }
   function handleSuggested({ first: one, second: two }) {
     flushSync(() => {
-      choose({ find: one, match: two });
+      choose({
+        find: one,
+        findKind: '',
+        findOrder: '',
+        match: two,
+        matchKind: '',
+        matchOrder: '',
+      });
       setSaid(`${one} is chosen in both tables.`);
     });
     const next = ['findKind', 'matchKind', 'bring'].map(fieldOf).find(Boolean);

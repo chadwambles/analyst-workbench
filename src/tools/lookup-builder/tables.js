@@ -24,7 +24,8 @@ export function namesFor(headings) {
   const names = [];
   for (const [index, heading] of headings.entries()) {
     const words = heading.trim().replace(/\s*[\r\n]+\s*/g, ' ');
-    const first = cutText(words || `Column ${letterOf(index)}`, NAME);
+    // Cut right behind a word, a space would be left.
+    const first = cutText(words || `Column ${letterOf(index)}`, NAME).trimEnd();
     let name = first;
     for (let times = 2; names.includes(name); times += 1) {
       const behind = ` (${times})`;

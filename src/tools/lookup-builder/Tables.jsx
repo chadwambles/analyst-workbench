@@ -30,6 +30,7 @@ function Table({ which, item, table, read, take, children }) {
   const problemId = useId();
   const boxRef = useRef(null);
   const againRef = useRef(null);
+  const askRef = useRef(null);
   const [isAgain, setIsAgain] = useState(false);
   const [hasTyped, setHasTyped] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -51,8 +52,13 @@ function Table({ which, item, table, read, take, children }) {
       return setProblem(found);
     }
     if (!hasNoHeadings(found)) return keep(found);
-    setProblem(null);
-    setAsked(found);
+    // The button that was pressed goes. After a paste, the focus stays in the box.
+    const isPressed = document.activeElement !== boxRef.current;
+    flushSync(() => {
+      setProblem(null);
+      setAsked(found);
+    });
+    if (isPressed) askRef.current.querySelector('button').focus();
   }
   function close() {
     flushSync(() => {
@@ -136,7 +142,7 @@ function Table({ which, item, table, read, take, children }) {
             </p>
           )}
           {asked && (
-            <div className={styles.ask}>
+            <div className={styles.ask} ref={askRef}>
               <p role="alert" className={styles.problem}>
                 The first row looks like data, not like headings. Headings are
                 saved, and rows never are.

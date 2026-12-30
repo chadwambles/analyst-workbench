@@ -3,7 +3,14 @@
 import { toCells } from '../../lib/export.js';
 import { readValue } from '../../lib/readValue.js';
 import { isFilled } from '../../lib/sheet/work.js';
-import { columnsOf, findCell, isBrought, matchCell } from './formulas.js';
+import {
+  columnsOf,
+  endOf,
+  findCell,
+  isBrought,
+  matchCell,
+  startOf,
+} from './formulas.js';
 import * as say from './found.js';
 import { columnOf, sameKey } from './values.js';
 
@@ -80,13 +87,14 @@ function stepsWrong(cells) {
   return null;
 }
 
-// What VLOOKUP and MATCH take for a text with * ? or ~ in it.
+// What VLOOKUP and MATCH take for a text with * ? or ~ in it. ~ goes, and what is behind it
+// is only a letter, also when that has no meaning: a~b finds ab.
 function patternOf(text) {
-  const parts = text.match(/~[*?~]|[\s\S]/gu) ?? [];
+  const parts = text.match(/~[\s\S]?|[\s\S]/gu) ?? [];
   const body = parts.map((part) => {
     if (part === '*') return '[^]*';
     if (part === '?') return '[^]';
-    const sign = /^~[*?~]$/.test(part) ? part[1] : part;
+    const sign = part.startsWith('~') ? part.slice(1) : part;
     return sign.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
   });
   return new RegExp(`^${body.join('')}$`, 'iu');
@@ -96,8 +104,19 @@ function patternOf(text) {
 // example, others }. good: a line when there is nothing to look at. example: for steps,
 // { value, step }. others: the rows for which VLOOKUP and MATCH give something else,
 // [{ value, back }], where back null is #VALUE!.
-export function workOut(item, tables) {
+export function workOut(item, pasted) {
   const brought = columnsOf(item, 'second').filter(isBrought);
+  // Rows under the last row of the range are not in the formula either.
+  const inRange = isFilled(item.lastRow ?? '')
+    ? endOf(item) - startOf(item.secondCell).row + 1
+    : undefined;
+  const tables = {
+    ...pasted,
+    second: pasted.second && {
+      ...pasted.second,
+      rows: pasted.second.rows.slice(0, inRange),
+    },
+  };
   const { first, second } = columnsToMatch(item, tables);
   if (!first || !second || brought.length === 0) return null;
   if (first.isOpen || second.isOpen) return null;
@@ -222,6 +241,25 @@ export function workOut(item, tables) {
   }
 
   const others = [];
+  // When a step is there twice, VLOOKUP and MATCH take the last one.
+  const goesUp =
+    isSteps &&
+    inList
+      .filter(({ type }) => type !== null)
+      .every(
+        ({ type, key }, at, all) =>
+          type !== 'text' && (at === 0 || key >= all[at - 1].key),
+      );
+  if (goesUp) {
+    const seen = new Set();
+    for (const { state, value, key, at, back } of rows) {
+      if (state !== 'found' || seen.has(key)) continue;
+      seen.add(key);
+      const gives = backFrom(byKey.get(sameKey(inList[at[0]])).at(-1));
+      if (JSON.stringify(gives) !== JSON.stringify(back))
+        others.push({ value, back: gives });
+    }
+  }
   if (item.program === 'excel') {
     const texts = rows.filter(({ type }) => type === 'text');
     const long = texts.filter(({ value }) => value.length > EXCEL_LIMIT);

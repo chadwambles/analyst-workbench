@@ -42,7 +42,7 @@ Sometimes you don't want an exact match. An amount of 12,500 falls in the band t
 
 You paste your rows in this page, and they stay in this page. They're never saved. Refresh, and they're gone. What stays is the name of each column, your choices, and how many values had no match.
 
-One thing to know: the names of the columns are saved. If your first row is data instead of headings, the tool asks before it takes it.
+One thing to know: the names of the columns are saved. If your first row looks like data instead of headings, the tool asks before it takes it. It can't always see that, so look at the names it shows.
 
 ## Keeping your work
 

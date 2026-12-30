@@ -267,7 +267,7 @@ export function askedOf(item) {
 const openQuestion = (item) => askedOf(item).find(({ answer }) => !answer);
 
 // The item with the columns of a table that was pasted. What was chosen stays for a column
-// with the same name, and what was found goes until it is worked out again.
+// with the same name, and what was found is worked out again in withFound.
 export function withTable(item, which, table) {
   const own = columnsOf(item, which);
   const names = namesFor(table.columns);
@@ -284,10 +284,16 @@ export function withTable(item, which, table) {
   // A higher last row that was typed stays. A lower one belongs to the rows of before.
   const isLow = Number(item.lastRow) <= pastedEnd({ ...item, secondRows });
   const part = which === 'first' ? 'find' : 'match';
+  const isThere = names.includes(item[part]);
+  const brought = own.filter(({ bring }) => bring === 'yes');
+  const isSame = isThere && brought.every(({ name }) => names.includes(name));
   return {
     ...item,
-    ...NO_FINDINGS,
-    [part]: names.includes(item[part]) ? item[part] : '',
+    // Until the other table is there too, what was found the last time still counts.
+    ...(isSame ? {} : NO_FINDINGS),
+    ...(isThere
+      ? {}
+      : { [part]: '', [`${part}Kind`]: '', [`${part}Order`]: '' }),
     ...(which === 'first'
       ? { rows: String(table.rows.length) }
       : { secondRows, lastRow: isLow ? '' : item.lastRow }),
@@ -469,18 +475,23 @@ export const hasPlaces = ({ firstCell, secondCell, secondRows, lastRow }) =>
 // What is wrong with a cell or a row that was typed, or null.
 export const cellProblem = (text) =>
   isCell(text) ? null : 'Write one cell, such as A2.';
-export function rowProblem({ lastRow, secondCell }) {
+export function rowProblem(item) {
+  const { lastRow, secondCell, secondRows } = item;
   if (!isFilled(lastRow)) return null;
   if (!isRow(lastRow)) return 'Write the number of a row, such as 91.';
   const { row } = startOf(secondCell);
-  return Number(lastRow) < row
-    ? `The list starts at row ${row}, so this has to be ${row} or more.`
+  if (Number(lastRow) < row)
+    return `The list starts at row ${row}, so this has to be ${row} or more.`;
+  const end = pastedEnd(item);
+  return secondRows !== '' && Number(lastRow) < end
+    ? `The rows you pasted go down to ${end}. Those under row ${Number(lastRow)} don't count now.`
     : null;
 }
 
 // What was found, once the rows are gone: as numbers, because no value is saved.
 export function foundWords(item) {
-  const codes = codesOf(item);
+  const codes = { twice: Number(item.twice), ...codesOf(item) };
+  const isAsked = codesOf(item);
   const words = {
     apart: () =>
       `${item.find} is of another kind in the two tables, so nothing matches.`,
@@ -498,7 +509,11 @@ export function foundWords(item) {
   };
   return Object.entries(words)
     .filter(([id]) => codes[id])
-    .map(([id, say]) => ({ id, words: say(codes[id]), needsReason: true }));
+    .map(([id, say]) => ({
+      id,
+      words: say(codes[id]),
+      needsReason: id in isAsked,
+    }));
 }
 
 export const sheet = {
