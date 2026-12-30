@@ -754,7 +754,7 @@ Say what to find and what to bring back, and get the formula. It shows which val
 | 72.3 ✅ | XLOOKUP, INDEX with MATCH and VLOOKUP, with the version each one needs | LibreOffice gives the same as the page in every cell |
 | 72.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: two tables, the choices, the result and the formulas. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 72.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 72.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+| 72.6 ✅ | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 73: Conditional formula builder
 

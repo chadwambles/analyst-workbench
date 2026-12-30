@@ -471,3 +471,11 @@ What is left hasn't been gone through one by one. Some of it is a real gap, most
 - causes.js, how many answers are remembered: without it, only slower. It also hides some tests. Only the first test of a formula is counted for the code behind it, so a sentence that a later test checks can be in the list as not noticed.
 - facts.js, how often a broken formula is closed: 20 is more than any test needs.
 - rows.js, an empty list in place of one with nothing in it for this formula: both are left out later.
+
+## Lookup builder
+
+`said.test.js` writes down everything the rules say about 90 pairs of tables and all the samples, and `said.txt` has what was read and approved. The tests that need a real spreadsheet program, `*.office.js`, are left out of what gets broken, in every tool.
+
+- pasted.js, the rows that are only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one. Most of it is in match.js, tables.js and values.js.
