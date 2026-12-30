@@ -60,7 +60,7 @@ export function fits(kind, condition, cell) {
   return op === 'not' ? !isIn : isIn;
 }
 
-const asNumber = (text) =>
+export const asNumber = (text) =>
   /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(text)
     ? Number(text)
     : null;
@@ -70,7 +70,12 @@ function isCounted(kind, condition, cell) {
   const { op, a } = condition;
   const value = plain(cell);
   if (op === 'any') return true;
-  if (op === 'not') return !isCounted(kind, { ...condition, op: 'is' }, cell);
+  if (op === 'not') {
+    const isSize = kind !== 'text' || asNumber(a) !== null;
+    // "<>90" only leaves out a real 90. The text "90" counts.
+    if (isSize && typeof value === 'string') return true;
+    return !isCounted(kind, { ...condition, op: 'is' }, cell);
+  }
   if (op === 'filled') return value !== null;
   if (isError(cell)) return false;
   if (op === 'blank') return value === null || value === '';

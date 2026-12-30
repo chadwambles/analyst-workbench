@@ -283,6 +283,14 @@ test('AC-9: moving a rule changes which one wins, with the mouse and the keyboar
     .poll(() => formulas(page))
     .toContain('=IFS(B2>=80,"Second",B2>=50,"First",TRUE,"None")');
   await expect(rules(page)).not.toContainText('Never reached');
+  // And back, with only the keyboard.
+  const place = choice(page, 'Place, rule 1');
+  await place.focus();
+  await page.keyboard.press('2');
+  await page.keyboard.press('Tab');
+  await expect
+    .poll(() => formulas(page))
+    .toContain('=IFS(B2>=50,"First",B2>=80,"Second",TRUE,"None")');
 });
 
 test('AC-10: a date with a time still fits the day itself', async ({
@@ -415,6 +423,10 @@ test('AC-17, AC-23: "Try it" has both sides of each limit, an empty cell and a t
   await expect(tries(page)).toContainText('It fits rule 2, so it gets');
   await own.fill('100');
   await expect(tries(page)).toContainText('No rule fits, so it gets');
+  // Written another way, it can be a number in the sheet.
+  await own.fill('1,200');
+  await expect(tries(page)).toContainText('Write it as 1200');
+  await expect(tries(page)).not.toContainText('so it gets');
 });
 
 test('AC-18: a label gives IFS and IF in IF, with the versions they need', async ({

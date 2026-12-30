@@ -157,6 +157,12 @@ function answer({ answer: words, answerKind }, set, write) {
   return text(words);
 }
 
+// Whether a range has more than one column.
+const isWide = (cell) => {
+  const [from, to = from] = cell.replaceAll('$', '').match(/[A-Z]+(?=\d)/gi);
+  return from.toUpperCase() !== to.toUpperCase();
+};
+
 // In COUNTIFS, a ~ only has a meaning when there is a * or a ? too.
 const literal = (words) =>
   /[*?]/.test(words) ? words.replace(/[~*?]/g, '~$&') : words;
@@ -207,9 +213,14 @@ function total(set, write) {
     .map(({ column, condition }) =>
       pairs(column, { ...condition, op: 'is' }, write),
     );
+  // COUNTIFS looks at every cell, also of a range of more than one column.
+  const cellsOf = (cell) =>
+    ['ROWS', ...(isWide(cell) ? ['COLUMNS'] : [])]
+      .map((name) => write.call(name, write.range(cell)))
+      .join('*');
   const every = () =>
     set.total === 'count'
-      ? write.call('ROWS', write.range(set.columns[0].cell))
+      ? cellsOf(set.columns[0].cell)
       : write.call(set.total === 'sum' ? 'SUM' : 'AVERAGE', ...add);
   const term = (parts) =>
     parts.length === 0

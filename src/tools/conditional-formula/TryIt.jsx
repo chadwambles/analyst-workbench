@@ -3,7 +3,14 @@ import { TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
-import { dateOf, daysOf, isDate, isNumber } from './conditions.js';
+import {
+  dateOf,
+  dateProblem,
+  daysOf,
+  isDate,
+  isNumber,
+  numberProblem,
+} from './conditions.js';
 import styles from './ConditionalFormula.module.css';
 import { sayGives } from './notes.js';
 import { conditionAt, isTotal, numberOf, rulesOf } from './parts.js';
@@ -48,8 +55,17 @@ const fitsWords = (set, rule) =>
       ? 'Otherwise'
       : `Rule ${numberOf(set, rule - 1)}`;
 
+// "1,200" can be a number in the sheet, and isn't one here.
+const problemIn = (text, kind) => {
+  if (kind === 'text' || !/\d/.test(text)) return null;
+  return kind === 'date' ? dateProblem(text) : numberProblem(text);
+};
 function sentence(set, typed) {
   if (typed.every((text) => !isFilled(text))) return null;
+  const problem = set.columns
+    .map(({ kind }, at) => problemIn(typed[at] ?? '', kind))
+    .find(Boolean);
+  if (problem) return problem;
   const cells = set.columns.map(({ kind }, at) =>
     toCell(typed[at] ?? '', kind),
   );

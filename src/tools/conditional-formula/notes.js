@@ -10,7 +10,7 @@ import {
   readCell,
   rulesOf,
 } from './parts.js';
-import { answerFor, fits } from './result.js';
+import { answerFor, asNumber, fits } from './result.js';
 
 const SIZES = ['is', 'under', 'most', 'over', 'least', 'between'];
 const MANY = 7;
@@ -32,13 +32,19 @@ export const inWords = ({ column, op, a, b }) =>
     .join(' ');
 
 // Whether SUMIFS and the others read this text as something else.
-function readAs(text) {
+function readAs(text, op) {
   const own = text.trim();
+  const isOther =
+    /^(true|false)$/i.test(own) ||
+    /^\d+[/-]\d+([/-]\d+)?$/.test(own) ||
+    asNumber(own) !== null;
+  if (!isOther) return null;
+  if (op === 'not')
+    return `"is not ${own}" only leaves out a real ${/^[tf]/i.test(own) ? own.toUpperCase() : 'number or date'}. A cell with ${own} as a text still counts.`;
   if (/^(true|false)$/i.test(own))
     return `"${own}" only counts a real ${own.toUpperCase()}, and not a text.`;
   if (/^\d+[/-]\d+([/-]\d+)?$/.test(own))
     return `"${own}" can also count a date, because a sheet can read it as one.`;
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(own)) return null;
   return own.replace(/\D/g, '').length > 15
     ? `"${own}" is a long code. In a total, a sheet reads it as a number and only looks at the first 15 digits.`
     : `"${own}" is read as a number in a total, so it also counts ${Number(own)}, as a number or written in another way.`;
@@ -67,7 +73,7 @@ function totalNotes(set) {
         ({ column, op }) =>
           column.kind === 'text' && ['is', 'not'].includes(op),
       )
-      .map(({ a }) => readAs(a)),
+      .map(({ a, op }) => readAs(a, op)),
   ];
 }
 function labelNotes(set) {
@@ -75,8 +81,16 @@ function labelNotes(set) {
     .filter((one) => one?.answerKind === 'cell' && readCell(one.answer))
     .map(({ answer }) => answer.trim().toUpperCase());
   const [cell] = cells;
+  const number = conditionsOf(set).find(
+    ({ column, op, a }) =>
+      column.kind === 'text' &&
+      ['is', 'not'].includes(op) &&
+      asNumber(a) !== null,
+  );
   return [
     cell && set.program === 'excel' && `When ${cell} is empty, Excel shows 0.`,
+    number &&
+      `"${number.a.trim()}" is a text here. A cell with the number ${Number(number.a)} is something else.`,
     set.columns.length === 1 &&
       set.columns[0].kind === 'number' &&
       set.rules.length > MANY &&
