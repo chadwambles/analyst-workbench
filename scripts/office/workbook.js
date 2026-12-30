@@ -46,6 +46,7 @@ const IN_FRONT = {
     'TEXTBEFORE',
     'TEXTJOIN',
     'TEXTSPLIT',
+    'UNICHAR',
     'UNIQUE',
     'XLOOKUP',
     'XMATCH',
