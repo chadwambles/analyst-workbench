@@ -15,6 +15,7 @@ import Button from './Button.jsx';
 import styles from './ChecksTable.module.css';
 import GrowingField from './GrowingField.jsx';
 import Sign from './Sign.jsx';
+import { skipSecondClick } from './skipSecondClick.js';
 
 // Whether two objects have the same values under the same names.
 const isSame = (a, b) =>
@@ -580,27 +581,6 @@ function Last({ words, label, fieldId, question, isStacked, ...field }) {
 }
 
 const PHONE = '(max-width: 699.98px)';
-
-// After a delete, something else is under the pointer, such as "Add a risk". The
-// second half of a double click does nothing there. Safari on a phone counts two quick
-// taps as two single ones, so there the time and the place say it.
-const SOON = 400;
-const NEAR = 24;
-function skipSecondClick(first) {
-  const isTouch = window.matchMedia('(pointer: coarse)').matches;
-  const isSecondTap = (event) =>
-    isTouch &&
-    event.detail > 0 &&
-    event.timeStamp - first.timeStamp < SOON &&
-    Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) <
-      NEAR;
-  const skip = (event) => {
-    if (event.detail <= 1 && !isSecondTap(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  document.addEventListener('click', skip, { capture: true, once: true });
-}
 
 // A table of checks or cases, in the tool's own words. A row is one line of fields to
 // type in. The number of a row unfolds it, for its other fields and "Delete".

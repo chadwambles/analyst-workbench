@@ -1,8 +1,14 @@
 // What no rule covers, which rule is never reached, and what an empty cell gets. R9 to R11
 // in specs/conditional-formula.md. Each column is cut into kinds of cells that every rule
 // treats the same: below, on and between the limits, each text, and an empty cell.
-import { dateOf, daysOf, LAST_DAY } from './conditions.js';
-import { conditionAt, isTotal, isWorkable, numberOf } from './parts.js';
+import { dateOf, daysOf, digitsOf, LAST_DAY } from './conditions.js';
+import {
+  conditionAt,
+  hasAnswer,
+  isTotal,
+  isWorkable,
+  numberOf,
+} from './parts.js';
 import { anotherText, fits, namedIn } from './result.js';
 
 // "Total" becomes "total", and "ID" stays.
@@ -70,7 +76,7 @@ function kindsOf(set, at) {
   const limits = [
     ...new Set(named.map((text) => (isDay ? daysOf(text) : Number(text)))),
   ].toSorted((one, two) => one - two);
-  const say = (limit) => (isDay ? dateOf(limit) : String(limit));
+  const say = (limit) => (isDay ? dateOf(limit) : digitsOf(limit));
   const [under, over] = isDay ? ['before', 'after'] : ['under', 'over'];
   const made = (value, words, alone = a(`${called} ${words}`)) => ({
     cell: isDay ? { date: value } : value,
@@ -238,7 +244,7 @@ export function never(set) {
 const sayCell = (cell) => {
   if (cell === null) return 'An empty cell';
   if (typeof cell === 'object') return dateOf(Math.floor(cell.date));
-  return typeof cell === 'number' ? String(cell) : quoted(cell);
+  return typeof cell === 'number' ? digitsOf(cell) : quoted(cell);
 };
 const sayAnswer = ({ answer, answerKind }, isQuoted) => {
   if (answerKind === 'cell') return `what is in ${answer.trim().toUpperCase()}`;
@@ -315,6 +321,8 @@ export function emptyGets(set) {
       if (both === 0) continue;
       const rule = lowest(both);
       if (!SIZES.includes(conditions[rule].op)) continue;
+      // Without an answer there is nothing to say yet.
+      if (!hasAnswer(set.rules[rule])) return null;
       const isSize = kind !== 'text';
       // With another column, that one has to fit too.
       const gets = `so it ${set.columns.length > 1 ? 'can get' : 'gets'} ${sayAnswer(set.rules[rule], true)}.`;

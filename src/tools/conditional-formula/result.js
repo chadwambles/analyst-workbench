@@ -3,6 +3,7 @@
 import { daysOf, LAST_DAY } from './conditions.js';
 import {
   conditionAt,
+  hasAnswer,
   isTotal,
   leavesOutDay,
   otherwiseOf,
@@ -144,6 +145,7 @@ const inUse = (set, rule) =>
 
 // What an answer is in the sheet. { cell } when nobody said what is in that cell.
 function valueOf({ answer, answerKind }, others) {
+  if (!hasAnswer({ answer, answerKind })) return { isOpen: true };
   if (answerKind === 'number') return Number(answer);
   if (answerKind !== 'cell') return answer;
   const cell = answer.trim();

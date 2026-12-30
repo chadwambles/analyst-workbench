@@ -1,7 +1,7 @@
 // What the visitor should know about the formula, one line each: [{ words, isWrong }]. R9 to
 // R13 in specs/conditional-formula.md. Tried in Excel on 30 December 2026.
 import { isFilled } from '../../lib/sheet/work.js';
-import { isDate, OPS } from './conditions.js';
+import { digitsOf, isDate, OPS } from './conditions.js';
 import { emptyGets, uncoveredCount } from './cover.js';
 import {
   conditionAt,
@@ -174,8 +174,9 @@ const KINDS = {
 };
 export const sayGives = (gives) => {
   if (gives?.error) return gives.error;
+  if (gives?.isOpen) return 'nothing yet';
   if (gives?.cell) return `what is in ${gives.cell}`;
-  return typeof gives === 'string' ? `"${gives}"` : String(gives);
+  return typeof gives === 'string' ? `"${gives}"` : digitsOf(gives);
 };
 // The line under "Not covered" when nothing is left.
 export function coveredWords(set) {

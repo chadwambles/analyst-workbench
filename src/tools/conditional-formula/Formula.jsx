@@ -3,12 +3,13 @@ import Folded from '../../components/Folded.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import styles from './ConditionalFormula.module.css';
-import { formulasFor, hasAnswer, rangesProblem, writeAll } from './formula.js';
+import { formulasFor, rangesProblem, writeAll } from './formula.js';
 import { notesFor } from './notes.js';
 import {
   columnGap,
   conditionGap,
   isTotal,
+  hasAnswer,
   leavesOutDay,
   otherwiseOf,
   readCell,
@@ -35,7 +36,7 @@ function waitsFor(set) {
     return set.total === 'count' || isFilled(set.add)
       ? 'The formula comes once the ranges have the same size.'
       : 'The formula comes once it has the numbers.';
-  if (leavesOutDay(set))
+  if (set.total === 'average' && leavesOutDay(set))
     return 'There is no formula for an average that leaves out one day.';
   return null;
 }

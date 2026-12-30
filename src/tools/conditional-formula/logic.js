@@ -2,11 +2,11 @@
 // what a row gets, cover.js what no rule covers, and formula.js makes the formulas.
 // src/lib/sheet/ holds, saves, exports and imports the rule sets.
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
-import { isFilled, newRow } from '../../lib/sheet/work.js';
+import { isFilled, isFull, newRow } from '../../lib/sheet/work.js';
 import { isFor, KINDS, OPS, sayInRule, valuesOf } from './conditions.js';
 import { emptyGets, never, uncovered, uncoveredCount } from './cover.js';
 import { aboutAnswers, formatsFor } from './files.js';
-import { formulasFor, hasAnswer, oddRange, rangesProblem } from './formula.js';
+import { formulasFor, oddRange, rangesProblem } from './formula.js';
 import {
   answerProblem,
   columnGap,
@@ -16,6 +16,7 @@ import {
   isTotal,
   leavesOutDay,
   otherwiseOf,
+  hasAnswer,
 } from './parts.js';
 
 export const STATUS = {
@@ -149,6 +150,8 @@ function rangePlace(set) {
     : { row: set.columns[odd].id, part: 'cell' };
 }
 const isLabel = (set) => !isTotal(set);
+const isEmptyOpen = (set) =>
+  isLabel(set) && !isFilled(set.keep) && Boolean(emptyGets(set)?.isSize);
 const toRule = (number) => `Go to rule ${number}`;
 const COLUMN_ASK =
   'Which column do the rules look at, and in which cell is its first value?';
@@ -285,8 +288,14 @@ const rules = fromGaps(
     },
     {
       status: STATUS.empty,
-      when: (set) =>
-        isLabel(set) && !isFilled(set.keep) && Boolean(emptyGets(set)?.isSize),
+      when: (set) => isEmptyOpen(set) && isFull(sheet, set, 'rules'),
+      ask: (set) => `${emptyGets(set).words} Say why it's fine.`,
+      action: 'Go to "Empty cells"',
+      goTo: { part: 'keep' },
+    },
+    {
+      status: STATUS.empty,
+      when: isEmptyOpen,
       ask: (set) =>
         `${emptyGets(set).words} Add a rule for empty cells, or say why it's fine.`,
       action: 'Go to "Empty cells"',

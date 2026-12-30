@@ -7,6 +7,7 @@ import {
   dateOf,
   dateProblem,
   daysOf,
+  digitsOf,
   isDate,
   isNumber,
   numberProblem,
@@ -28,7 +29,7 @@ const short = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
 function sayCell(cell, kind, named) {
   if (cell === null) return { words: 'empty', isQuiet: true };
   if (typeof cell === 'object') return { words: dateOf(Math.floor(cell.date)) };
-  if (typeof cell === 'number') return { words: String(cell) };
+  if (typeof cell === 'number') return { words: digitsOf(cell) };
   if (kind !== 'text')
     return {
       words: cell === 'n/a' ? 'a text' : `"${cell}" as a text`,

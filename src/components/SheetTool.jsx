@@ -53,6 +53,7 @@ import SampleNote from './SampleNote.jsx';
 import SaveNotice from './SaveNotice.jsx';
 import SheetFields from './SheetFields.jsx';
 import SheetTable from './SheetTable.jsx';
+import { skipSecondClick } from './skipSecondClick.js';
 import styles from './SheetTool.module.css';
 import TitleField from './TitleField.jsx';
 import Toast from './Toast.jsx';
@@ -639,7 +640,10 @@ export default function SheetTool({
                   <Button
                     key={words}
                     variant={index === 0 ? 'primary' : 'quiet'}
-                    onClick={() => newItem(parts)}
+                    onClick={(event) => {
+                      skipSecondClick(event.nativeEvent);
+                      newItem(parts);
+                    }}
                   >
                     {words}
                   </Button>

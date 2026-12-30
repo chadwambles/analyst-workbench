@@ -566,6 +566,52 @@ for (const [words, more, goal] of STEPS) {
   });
 }
 
+// What the breaker found.
+test('AC-26: with 20 rules, the empty cells only need a reason', async ({
+  page,
+}) => {
+  await mine(page, {
+    rules: Array.from({ length: 20 }, (_, at) =>
+      rule(`r${at}`, `Up to ${at}`, is('under', `${(at + 1) * 10}`)),
+    ),
+    otherwise: 'z',
+    otherwiseKind: 'text',
+  });
+  await expectStatus(page, STATUS.empty);
+  await expect(callout(page)).toContainText("Say why it's fine.");
+  await callout(page).getByRole('button').click();
+  await expect(page.getByLabel("That's fine because")).toBeFocused();
+});
+for (const total of ['count', 'sum'])
+  test(`AC-19: a ${total} that leaves out one day has a formula`, async ({
+    page,
+  }) => {
+    await mine(page, {
+      kind: 'total',
+      total,
+      add: 'C2:C500',
+      columns: [column('c1', 'Sold on', 'A2:A500', 'date')],
+      rules: [rule('r1', '', is('not', '2027-03-04'))],
+    });
+    await expect
+      .poll(async () => (await formulas(page))[0])
+      .toContain('DATE(2027,3,4)');
+    await expect(formula(page)).not.toContainText('There is no formula');
+  });
+test('AC-1: the second half of a double click does nothing under the first button', async ({
+  page,
+}) => {
+  await page.goto('/tools/conditional-formula');
+  const start = page.getByRole('button', { name: 'Start your first rule set' });
+  await start.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await start.boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
+  // On a phone, the keyboard doesn't jump up.
+  if ((page.viewportSize()?.width ?? 0) >= 700)
+    await expect(page.locator('[data-title]')).toBeFocused();
+  await expect(part(page, 'The columns').locator('[data-row]')).toHaveCount(1);
+});
+
 test('AC-27: with everything there, it is ready and nothing is asked', async ({
   page,
 }) => {

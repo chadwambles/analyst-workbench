@@ -1,7 +1,7 @@
 // How a rule set looks in a CSV and in Markdown: each condition in words, such as "between
 // 100 and 500". Exports and Import in specs/conditional-formula.md.
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
-import { isNumber, OPS, valuesOf } from './conditions.js';
+import { digitsOf, isNumber, OPS, valuesOf } from './conditions.js';
 import { conditionAt, isTotal, PLACES, readAnswer } from './parts.js';
 
 const COUNTS = 'counts';
@@ -13,7 +13,7 @@ const withoutQuotes = (text) => (isQuoted(text) ? text.slice(1, -1) : text);
 export const answerWords = (answer, kind) =>
   // 007 as a number is 7, and import would read 007 as a text.
   kind === 'number' && isNumber(answer) && readAnswer(answer) === 'text'
-    ? String(Number(answer))
+    ? digitsOf(Number(answer))
     : textWords(answer, kind);
 const textWords = (answer, kind) =>
   kind === 'text' &&

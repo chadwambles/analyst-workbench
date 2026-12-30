@@ -61,11 +61,13 @@ export function readRange(text) {
 
 export const answerProblem = (answer, answerKind) => {
   if (answerKind === 'number' && !isNumber(answer))
-    return `"${answer.trim()}" isn't a number. Write it as 1200.50, or choose "Text".`;
+    return `"${answer.trim()}" isn't a number. Write it as 1200.50, or choose "a text".`;
   if (answerKind === 'cell' && !readCell(answer))
-    return `"${answer.trim()}" isn't a cell. Write it as B2, or choose "Text".`;
+    return `"${answer.trim()}" isn't a cell. Write it as B2, or choose "a text".`;
   return null;
 };
+export const hasAnswer = ({ answer, answerKind }) =>
+  isFilled(answer) && answerProblem(answer, answerKind) === null;
 // The answer for what no rule covers, or null.
 export const otherwiseOf = ({ otherwise, otherwiseKind }) =>
   otherwiseKind !== 'empty' &&

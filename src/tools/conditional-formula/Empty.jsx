@@ -16,6 +16,7 @@ export default function Empty({ item, done, set, change }) {
   const found =
     done.rules.length === item.rules.length ? emptyGets(done) : null;
   const isAsked = Boolean(found?.isSize);
+  const hasRoom = !isFull(sheet, item, 'rules');
   // Nothing moves while somebody types a reason, so it counts once they leave the field.
   const [atFocus, setAtFocus] = useState(null);
   const isKept = atFocus ?? isFilled(item.keep);
@@ -42,7 +43,7 @@ export default function Empty({ item, done, set, change }) {
           <span>{found.words}</span>
         </p>
       )}
-      {isAsked && !isKept && !isFull(sheet, item, 'rules') && (
+      {isAsked && !isKept && hasRoom && (
         <div className={styles.under}>
           <Button variant="quiet" once data-place="empty" onClick={handleAdd}>
             Add a rule for empty cells

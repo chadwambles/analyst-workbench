@@ -29,6 +29,13 @@ export const isNumber = (text) =>
   NUMBER.test(text.trim()) &&
   text.replace(/\D/g, '').replace(/^0+/, '').length <= MOST_DIGITS;
 
+// 0.0000001, where String gives 1e-7.
+export const digitsOf = (number) =>
+  number.toLocaleString('en-US', {
+    useGrouping: false,
+    maximumSignificantDigits: 15,
+  });
+
 const DAY = 86400000;
 const START = Date.UTC(1899, 11, 30);
 const utc = (text) => Date.parse(`${text}T00:00:00Z`);

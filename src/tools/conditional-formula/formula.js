@@ -1,13 +1,13 @@
 // The formula for a rule set. R8 and R13 in specs/conditional-formula.md. Every special case
 // was tried in Excel on 30 December 2026.
 import { isFilled } from '../../lib/sheet/work.js';
-import { daysOf, LAST_DAY, shiftDate } from './conditions.js';
+import { daysOf, digitsOf, LAST_DAY, shiftDate } from './conditions.js';
 import {
-  answerProblem,
   columnGap,
   conditionAt,
   isTotal,
   isWorkable,
+  hasAnswer,
   leavesOutDay,
   otherwiseOf,
   readCell,
@@ -49,7 +49,7 @@ function writer(set) {
       ...value
         .trim()
         .split('-')
-        .map((part) => String(Number(part))),
+        .map((part) => digitsOf(Number(part))),
     );
   // The day after, also behind the last day there is.
   const next = (value) =>
@@ -292,8 +292,6 @@ export function oddRange(set) {
   const place = all.findLastIndex((row) => row !== usual);
   return place === -1 && add === usual ? all.length - 1 : place;
 }
-export const hasAnswer = ({ answer: words, answerKind }) =>
-  isFilled(words) && answerProblem(words, answerKind) === null;
 
 // The formulas: { id, name, formula, worksIn }. None while something isn't finished, and
 // none that is longer than Excel takes.
