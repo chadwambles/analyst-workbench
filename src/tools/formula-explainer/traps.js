@@ -686,7 +686,7 @@ function walk(tree, same, options, find) {
 }
 
 // What a finding is called in a sentence and on a button: the function, or its words.
-const MOST_CALLED = 40;
+const MOST_CALLED = 28;
 function calledOf(node, part) {
   const words = node.type === 'call' ? node.name : part;
   return words.length > MOST_CALLED

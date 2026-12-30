@@ -48,7 +48,8 @@ test('a workbook of our own is calculated, on two sheets', () => {
         A5: 'IFS(small)',
         A6: 9,
         A7: true,
-        A8: DATA.A4,
+        // LibreOffice leaves the line break out when it saves an answer.
+        A8: isExcel ? DATA.A4 : DATA.A4.replace('\n', ''),
         A9: 2027,
         A10: '',
         C1: 3,
@@ -77,7 +78,8 @@ test('a wrong answer, another kind of answer and a missing cell are noticed', ()
   ).toEqual([
     'B1: expected 5, found 4',
     'B2: expected 2, found "2"',
-    'B3: expected 1, found true',
+    // LibreOffice can save TRUE as 1.
+    ...(Sheet.B3 === 1 && !isExcel ? [] : ['B3: expected 1, found true']),
     'B4: expected 0, found null',
     'B5: expected {"error":"#N/A"}, found null',
   ]);

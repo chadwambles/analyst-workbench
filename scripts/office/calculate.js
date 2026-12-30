@@ -125,7 +125,9 @@ function withoutSizes(cells, given) {
   return Object.fromEntries(
     own.map(([place, value]) => {
       const size = cells[asideOf(place)];
-      return size === undefined || size === (given[place] ?? 1)
+      // LibreOffice can't count the cells of an error.
+      const isOne = size?.error && value?.error;
+      return size === undefined || isOne || size === (given[place] ?? 1)
         ? [place, value]
         : [place, { fills: size, first: value }];
     }),
@@ -222,7 +224,8 @@ export function calculateAll(files) {
 export const calculate = (bytes) => calculateAll([bytes])[0];
 
 // Every cell that isn't what was expected. null is a cell with nothing in it. Whole
-// numbers have to be the same. Others may differ by the last of 12 digits.
+// numbers have to be the same. Others may differ by the last of 12 digits. LibreOffice
+// can save TRUE as 1.
 export function differences(expected, found) {
   if (!found) throw new Error('There is no such sheet.');
   const all = Object.entries(expected);
@@ -230,6 +233,8 @@ export function differences(expected, found) {
   const same = (one, two) => {
     if (one === undefined || Number.isNaN(one) || Math.abs(one) === Infinity)
       throw new Error('An expected value is missing, or is no number.');
+    if (!isExcel && typeof one === 'boolean' && typeof two === 'number')
+      return Number(one) === two;
     if (typeof one !== 'number' || typeof two !== 'number')
       return JSON.stringify(one) === JSON.stringify(two ?? null);
     return Number.isInteger(one) && Number.isInteger(two)

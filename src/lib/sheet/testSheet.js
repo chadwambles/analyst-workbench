@@ -71,6 +71,43 @@ export const notes = {
   status: ({ lines }) => (lines.length > 0 ? 'Ready' : 'Add a line'),
 };
 
+// One that needs a field, which is a code block in Markdown. It has steps of its own
+// making and no column that says the row.
+export const sums = {
+  key: 'sums',
+  item: 'sum',
+  items: 'sums',
+  untitled: 'Untitled sum',
+  column: 'name',
+  example: 'A total',
+  main: 'work',
+  required: 'sum',
+  hasNoRow: true,
+  fields: {
+    by: { name: 'by', limit: 20 },
+    work: { name: 'sum', limit: 60, isCode: true },
+  },
+  tables: {
+    fine: {
+      item: 'answer',
+      items: 'answers',
+      limit: 5,
+      parts: {
+        why: { name: 'why', limit: 30, isNeeded: true },
+        where: { name: 'where', limit: 30 },
+      },
+    },
+  },
+  worked: {
+    isOnlyInCsv: true,
+    fields: { long: ({ work }) => `${work.length}` },
+    steps: ({ work }) =>
+      work === '' ? [] : [`Read it: ${work.length}`, 'Done: yes'],
+  },
+  ready: 'Ready',
+  status: ({ work }) => (work === '' ? 'Add a sum' : 'Ready'),
+};
+
 // One whose main table is a code block in Markdown.
 export const recipes = {
   key: 'recipes',
