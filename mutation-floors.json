@@ -61,5 +61,6 @@
   "formula-explainer": 80,
   "formula-error": 90,
   "lookup-builder": 88,
+  "conditional-formula": 90,
   "formula": 88
 }

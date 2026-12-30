@@ -479,3 +479,11 @@ What is left hasn't been gone through one by one. Some of it is a real gap, most
 - pasted.js, the rows that are only kept while the page is open: the browser tests cover it.
 
 What is left hasn't been gone through one by one. Most of it is in match.js, tables.js and values.js.
+
+## Conditional formula builder
+
+`said.test.js` writes down everything the rules say about many sets of rules and all the samples, and `said.txt` has what was read and approved.
+
+- files.js and logic.js, default words that are never shown: nothing changes on the page.
+
+What is left hasn't been gone through one by one. A real gap is which example cell "Try it" picks when there are several columns, in result.js.
