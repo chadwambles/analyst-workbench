@@ -816,13 +816,13 @@ Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. I
 | # | Step | Done when |
 |---|---|---|
 | 77.1 ✅ | `formula-checker` writes the 150 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
-| 77.2 | Between Excel and Google Sheets, tests first, by `spec-tester` | LibreOffice gives the same for both, where it has the function |
-| 77.3 | To SQL: which column each cell is, a row or a total, and the queries | Each query gives the same as the formula on the databases that the tests can run. The page names only those |
-| 77.4 | To DAX, with a line that nobody ran it | Ten examples for the product owner to try in Power BI |
-| 77.5 | What it refuses and what will differ | No refused formula ever gives a result |
-| 77.6 | The screen, on the shared engine, after `ui-designer` designed it: the formula, the columns, the result and what differs. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 77.7 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 77.8 | Open the closed half of the questions | Zero wrong answers |
+| 77.2 ✅ | Between Excel and Google Sheets, tests first, by `spec-tester` | LibreOffice gives the same for both, where it has the function |
+| 77.3 ✅ | To SQL: which column each cell is, a row or a total, and the queries | Each query gives the same as the formula on the databases that the tests can run. The page names only those |
+| 77.4 ✅ | To DAX, with a line that nobody ran it | Ten examples for the product owner to try in Power BI |
+| 77.5 ✅ | What it refuses and what will differ | No refused formula ever gives a result |
+| 77.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the formula, the columns, the result and what differs. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 77.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 77.8 ✅ | Open the closed half of the questions | Zero wrong answers |
 | 77.9 | `docs/check-in-excel.xlsx`: about 60 formulas that the tools of this group made, next to the expected values, with one cell on top that says how many differ | It opens in Excel and in Google Sheets. The product owner reports that one number |
 | 77.10 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 | 77.11 | `AWAY-REPORT.md` | It has the preview link, the tests, every choice, what to test by hand, and what `formula-checker` couldn't confirm |

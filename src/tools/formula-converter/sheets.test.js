@@ -411,3 +411,18 @@ describe('AC-7: a formula that is not closed', () => {
     });
   });
 });
+
+describe('R10: SORT by more than one column, to Excel', () => {
+  test.each([
+    ['=SORT(A2:C5,2,TRUE,3,FALSE)', '=SORTBY(A2:C5,B2:B5,1,C2:C5,-1)'],
+    [
+      "=SORT('My sales'!$Y$2:$AB$5,3,TRUE,1,TRUE)",
+      "=SORTBY('My sales'!$Y$2:$AB$5,'My sales'!$AA$2:$AA$5,1,'My sales'!$Y$2:$Y$5,1)",
+    ],
+    // A number in a cell can be any column, and the fourth of three is an error.
+    [
+      '=SORT(A2:C5,E1,TRUE,4,FALSE)',
+      '=SORTBY(A2:C5,INDEX(A2:C5,,E1),1,INDEX(A2:C5,,4),-1)',
+    ],
+  ])('%s', (formula, text) => expectText('excel', formula, text));
+});

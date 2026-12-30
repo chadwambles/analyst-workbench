@@ -1,12 +1,13 @@
-// R14 and AC-22: the open half of the questions.
+// R14 and AC-22: both halves of the questions. The closed half was opened when the
+// converter was finished, in step 77.8.
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { expect, test } from 'vitest';
 import { checkRuns, checkWords } from './run.js';
 
-const QUESTIONS = JSON.parse(
-  readFileSync(new URL('./open.json', import.meta.url), 'utf8'),
-);
+const read = (name) =>
+  JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+const QUESTIONS = [...read('./open.json'), ...read('./closed.json')];
 
 test.each(
   QUESTIONS.map((question) => [question.id, question.formula, question]),

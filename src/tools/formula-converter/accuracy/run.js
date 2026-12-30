@@ -83,7 +83,8 @@ export async function checkRuns(database, questions) {
   );
   const jobs = own.map((question) => {
     const { result, shape } = madeOf(question);
-    const all = question.sqlGives ?? question.gives;
+    // null is an answer too: an average without rows, which a database leaves empty.
+    const all = 'sqlGives' in question ? question.sqlGives : question.gives;
     const gives = (Array.isArray(all) ? all : [all]).map(plainly);
     return {
       query: result,

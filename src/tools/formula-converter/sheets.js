@@ -2,12 +2,16 @@
 // Only what changes is changed: the rest of the formula stays as it was typed.
 import { fits, known } from '../../lib/formula/functions.js';
 import { allNodes, inside } from '../../lib/formula/read.js';
+import { lettersOf } from './cells.js';
 import { bare, insideOut, typedValue } from '../../lib/formula/tree.js';
 import { refuse } from './refuse.js';
 
 const NAMES = { excel: 'Excel', sheets: 'Google Sheets' };
 const LAST_ROW = 1048576;
 const LAST_COLUMN = 'XFD';
+
+const numberOf = (letters) =>
+  [...letters].reduce((sum, one) => sum * 26 + one.charCodeAt(0) - 64, 0);
 
 const isManyCells = (node) => {
   const one = bare(node);
@@ -92,6 +96,17 @@ const isColumn = (node) => {
     ? one.columns.length === 1
     : Boolean(one.start.column) && one.start.column === one.end.column;
 };
+// The third column of A2:C5 is C2:C5. Nothing when the range isn't written like that.
+const BLOCK = /^((?:.*!)?)(\$?)([a-z]+)(\$?\d+):\$?([a-z]+)(\$?\d+)$/i;
+function columnIn(range, number) {
+  const [, sheet, fixed, first, top, last, bottom] = BLOCK.exec(range) ?? [];
+  if (!first || !Number.isInteger(number) || number < 1) return undefined;
+  const column = numberOf(first.toUpperCase()) + number - 1;
+  if (column > numberOf(last.toUpperCase())) return undefined;
+  const own = fixed + lettersOf(column);
+  return `${sheet}${own}${top}:${own}${bottom}`;
+}
+
 // Without the ARRAYFORMULA around it, which goes.
 const inner = (node) => {
   let one = bare(node);
@@ -152,7 +167,10 @@ export function toSheet({ tree, text, to, decimalComma }) {
     if (pairs.length === 1 && !isManyCells(by[0]))
       return `SORT(${join(get(range), get(by[0]), pairs[0][1])})`;
     const words = pairs.flatMap(([one, order]) => [
-      isManyCells(one) ? get(one) : `INDEX(${join(get(range), '', get(one))})`,
+      isManyCells(one)
+        ? get(one)
+        : (columnIn(get(range), typedValue(one)) ??
+          `INDEX(${join(get(range), '', get(one))})`),
       order,
     ]);
     return `SORTBY(${join(get(range), ...words)})`;

@@ -36,6 +36,7 @@ const IN_FRONT = {
     'PERCENTILE.INC',
     'RANK.EQ',
     'REGEXEXTRACT',
+    'REGEXTEST',
     'REGEXREPLACE',
     'REGEXTEST',
     'SEQUENCE',
