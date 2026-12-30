@@ -1,6 +1,7 @@
 // What broke the pivot planner. The numbers are those of a real Excel, on 30 December 2026.
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
+import { csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { findingsFor } from './found.js';
 import { hasKept, sheet, withRows } from './logic.js';
 import { pivotOf } from './pivot.js';
@@ -47,7 +48,7 @@ describe('a filter', () => {
     const own = { filter: 'Region', keepOnly: 'North' };
     expect(totals(NORTH, own)).toEqual([['a', 1], 1]);
     expect(words(NORTH, own)).toEqual([
-      'North is there twice, once with a space at the end. The filter keeps only one of them.',
+      'North is there twice, once with a space at the end. The filter keeps only one of them. Take it out in your file, and open that again.',
     ]);
     expect(words(NORTH, { ...own, keepOnly: 'South' })).toEqual([]);
   });
@@ -64,6 +65,16 @@ describe('a filter', () => {
       totals(NORTH, { ...own, filter: 'Region', keepOnly: 'North' }),
     ).toEqual([['a', 2], 2]);
   });
+});
+
+test('a column for each day says where the months are', () => {
+  const table = tableOf(
+    ['Rep', 'Day', 'Amount'],
+    ...Array.from({ length: 13 }, (_, at) => ['a', `2027-01-${at + 10}`, '1']),
+  );
+  expect(words(table, { across: 'Day' })).toEqual([
+    'This gives 13 columns. Nobody reads that. For each month and not each day of Day, choose "How it changes over time".',
+  ]);
 });
 
 describe('amounts', () => {
@@ -170,4 +181,25 @@ describe('dates and empty cells', () => {
       '2 rows have no Rep. They are together in (blank). 1 of those has a space in that cell, and a pivot table makes a group of its own of them.',
     ]);
   });
+});
+
+test('a reason that is no longer on the page is in no file', () => {
+  const table = tableOf(
+    ['Rep', 'City', 'Amount'],
+    ['a', 'X', 'n/a'],
+    ['b', 'Y', '2'],
+  );
+  const first = withRows(itemOf({}), table);
+  const why = 'The plum umbrella';
+  const said = {
+    ...first,
+    keeps: first.keeps.map((keep) => ({ ...keep, why })),
+  };
+  expect(toMarkdown(sheet, said)).toContain(why);
+  const other = withRows({ ...said, measure: 'count', value: '' }, table);
+  expect(JSON.stringify(other)).toContain(why);
+  expect(toMarkdown(sheet, other)).not.toContain(why);
+  expect(
+    JSON.stringify(csvRows(sheet, { pivots: [other], selectedId: null })),
+  ).not.toContain(why);
 });

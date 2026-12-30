@@ -377,4 +377,36 @@ describe('a first row that is probably no heading', () => {
   ])('%s and %s are headings', (...columns) => {
     expect(hasNoHeadings({ columns })).toBe(false);
   });
+  test.each([
+    [
+      ['Vera', 'Rome', 'Open'],
+      ['Sam', 'Rome', 'Open'],
+    ],
+    [
+      ['Vera', 'USD 48213.77'],
+      ['Sam', 'USD 1377.09'],
+    ],
+    [
+      ['Vera', 'EMP-90417'],
+      ['Sam', 'EMP-9018'],
+    ],
+  ])('%j above %j is data', (columns, row) => {
+    expect(hasNoHeadings({ columns, rows: [row] })).toBe(true);
+  });
+  test.each([
+    [
+      ['Product', '1', '2'],
+      ['Tea', '1', '4'],
+    ],
+    [
+      ['Name', 'Q1 2026', 'Q2 2026'],
+      ['Vera', '100', '200'],
+    ],
+    [
+      ['Paid', 'City'],
+      ['yes', 'Rome'],
+    ],
+  ])('%j above %j are headings', (columns, row) => {
+    expect(hasNoHeadings({ columns, rows: [row] })).toBe(false);
+  });
 });

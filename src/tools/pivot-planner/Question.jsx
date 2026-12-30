@@ -11,7 +11,8 @@ import { inWords, markedWords, partsOf } from './steps.js';
 import { examplesFor, orderQuestion } from './words.js';
 
 const MOST_VALUES = 200;
-const SAVED = 'This one value is saved with the question.';
+const SAVED =
+  'This one value is saved with the question, and goes along when you copy or export it.';
 const MEASURED = {
   sum: 'Total',
   count: 'Count of rows',

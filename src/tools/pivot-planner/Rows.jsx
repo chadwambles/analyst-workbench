@@ -13,7 +13,7 @@ import { rowsBy, sideBySide } from './question.js';
 import { count, listed, otherColumns, sizeOf, usesIn } from './words.js';
 
 const SAVED =
-  'Your rows are never saved. They are gone when you close or refresh the page.';
+  'Your rows are never saved. They are gone when you close or refresh the page. The names of your columns are saved.';
 const LIMITS = 'Up to 10 MB, 100,000 rows and 100 columns.';
 const SHOWN = 8;
 

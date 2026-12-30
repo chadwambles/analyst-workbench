@@ -291,16 +291,24 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     add(
       'space',
       name,
-      `${cut(found.word)} is there twice, once with a space ${where}.${isFilter ? ' The filter keeps only one of them.' : ''}`,
+      `${cut(found.word)} is there twice, once with a space ${where}.${isFilter ? ' The filter keeps only one of them.' : ''} Take it out in your file, and open that again.`,
     );
   }
   const rows = result?.rows.length ?? 0;
   const columns = result?.across.length ?? 0;
+  // Only a question over time has steps.
+  const hasDays =
+    !isOverTime(item) &&
+    groups.find((name) => table.columns[placeOf(table, name)].kind === 'date');
   if (rows > MOST_ROWS || columns > MOST_COLUMNS)
     add(
       'large',
       '',
-      `This gives ${rows > MOST_ROWS ? many(rows, 'row') : many(columns, 'column')}. Nobody reads that. Choose a larger step, or a column with fewer values.`,
+      `This gives ${rows > MOST_ROWS ? many(rows, 'row') : many(columns, 'column')}. Nobody reads that. ${
+        hasDays
+          ? `For each month and not each day of ${hasDays}, choose "How it changes over time".`
+          : 'Choose a larger step, or a column with fewer values.'
+      }`,
     );
   return all;
 }

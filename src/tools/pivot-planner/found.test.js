@@ -410,7 +410,8 @@ describe('AC-23: a space too many', () => {
       {
         finding: 'space',
         column: 'Region',
-        words: 'North is there twice, once with a space at the end.',
+        words:
+          'North is there twice, once with a space at the end. Take it out in your file, and open that again.',
       },
     ]);
   });

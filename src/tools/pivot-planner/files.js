@@ -29,7 +29,10 @@ const columnsOut = ({ columns }) =>
     kind: column.order === 'open' ? UNPROVEN : column.kind,
   }));
 const findingsOut = ({ keeps }) =>
-  keeps.map((keep) => ({ ...keep, finding: FINDINGS[keep.finding] ?? '' }));
+  keeps
+    // A reason that isn't on the page would go along without the visitor knowing.
+    .filter(({ gone }) => gone !== 'yes')
+    .map((keep) => ({ ...keep, finding: FINDINGS[keep.finding] ?? '' }));
 // What says nothing about this question isn't there.
 const fieldsOut = (item) => ({
   ...item,
