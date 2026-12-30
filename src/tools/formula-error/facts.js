@@ -16,10 +16,11 @@ function repaired(text, program) {
     if (read.tree) return { text: tried, tree: read.tree };
     const { kind, at, sign } = read.problem;
     const closes = { '(': ')', '{': '}', '"': '"' }[sign];
-    if (kind === 'open' && closes) tried += closes;
-    else if (kind === 'close')
-      tried = `${tried.slice(0, at)} ${tried.slice(at + 1)}`;
-    else return null;
+    const isOpen = kind === 'open' && closes;
+    if (!isOpen && kind !== 'close') return null;
+    tried = isOpen
+      ? tried + closes
+      : `${tried.slice(0, at)} ${tried.slice(at + 1)}`;
   }
   return null;
 }
