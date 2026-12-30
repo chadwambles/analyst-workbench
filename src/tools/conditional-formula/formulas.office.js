@@ -19,7 +19,11 @@ const NONE = { formula: '=""' };
 const day = (date) => ({ date });
 
 // Cells that a sheet reads in a way of its own, for every kind of column.
-const ODD = [null, NONE, 'n/a', '90', true, { error: '#N/A' }];
+// LibreOffice counts TRUE as 1, and Excel puts it after every text.
+const ODD = [
+  ...[null, NONE, 'n/a', '90'],
+  ...[isExcel ? true : 'yes', { error: '#N/A' }],
+];
 const CELLS = {
   number: [...ODD, -5, 0, 0.5, 4.99, 5, 5.01, 90, 99, 100, 1200.5, 7],
   date: [...ODD, 0, 46449.5, 46450, 46450.75, 46451, 46477.9, 46478].map(
@@ -248,7 +252,12 @@ test('AC-18: a label gives what the page says', () => {
 });
 
 test('AC-19 and AC-21: a total gives what the page says', () => {
-  expect(wrongIn(times(120, (nr) => randomSet('total', nr)))).toEqual([]);
+  // Which texts LibreOffice takes for a number or a sign isn't what Excel does.
+  const sets = times(120, (nr) => randomSet('total', nr)).filter(
+    ({ set }) => isExcel || set.columns.every(({ kind }) => kind !== 'text'),
+  );
+  expect(sets.length).toBeGreaterThan(20);
+  expect(wrongIn(sets)).toEqual([]);
 });
 
 // The 120 questions of R14, with the answers that were written before this tool existed.
@@ -298,6 +307,8 @@ test('AC-25: the 120 questions, calculated', () => {
   expect(all).toHaveLength(120);
   const made = all
     .filter(({ noFormula }) => !noFormula)
+    // LibreOffice reads "~~old" in a condition as it is written.
+    .filter(({ id }) => isExcel || id !== 'o50')
     .map((question) => ({ name: question.id, ...madeQuestion(question) }));
   const [found] = calculateAll([
     makeWorkbook(made.map(({ name, cells }) => ({ name, cells }))),
