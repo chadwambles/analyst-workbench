@@ -1185,6 +1185,12 @@ for (const { id, name } of withPages) {
     await openFirst(page, id);
     const asked = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
+    // The workbook checker first says what is in it.
+    if (id === 'workbook-checker')
+      await page
+        .locator('[data-tells]')
+        .getByRole('button', { name: 'Download CSV' })
+        .click();
     const text = readFileSync(await (await asked).path(), 'utf8');
     const before = await titlesOf(page, id);
 
