@@ -76,8 +76,9 @@ for (const { id, name } of withPages.filter(
         expect(await hidden(page), `item ${at + 1}`).toEqual([]);
       }
       // A sample or two has nothing in it yet. Of the lookups, five of twelve wait for
-      // something, and have no result.
-      expect(seen).toBeGreaterThan(id === 'lookup-builder' ? 6 : 8);
+      // something, and have no result. Of the pivots, four.
+      const least = { 'lookup-builder': 6, 'pivot-planner': 7 }[id] ?? 8;
+      expect(seen).toBeGreaterThan(least);
     });
   }
 }
