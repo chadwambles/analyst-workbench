@@ -17,13 +17,16 @@
 //   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
 //     when that is not "No rows yet."
 //   saysRow: the CSV says "line 1", also when there is one table
+//   hasNoRow: the CSV has no column for the number of a row
+//   required: the column that a CSV has to have, when that is not the title
 //   closed: items of a kind that isn't open here, which files from elsewhere can have:
 //     isIn(item), why in words, inBackup(number) in words, field: the shape that says it
 //     in a file, says: [words] there, headings and columns: what else such a file has,
 //     drop: { [part]: as text }, what another item has there, which goes
 // }
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
-// code block then.
+// code block then. A field can have isCode: its text keeps its line breaks, and is a
+// code block without a language. One of them in a sheet.
 // shape: one of
 //   { name, limit }           text on one line. isWhole: import takes only a whole number.
 //                             isNumber: Excel may see a number
@@ -40,6 +43,7 @@
 //                             goesToo: the row goes when that other row is deleted
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
+// isNeeded: a row can't be imported without it.
 // isNew: a part that came later. Work saved before it opens with it empty. A field or a
 // table can be new too.
 // name: the column in the CSV, and the label in Markdown. column: the one in the CSV,

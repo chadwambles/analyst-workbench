@@ -5,6 +5,7 @@
 //   fields: { [name]: (item) => text }           in the CSV and in Markdown
 //   rows: { [table]: { [name]: (item, row) => text } }
 //   isOnlyInCsv: the fields are not in Markdown
+//   steps: (item) => [text]                      a numbered list, only in Markdown
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';
@@ -56,7 +57,7 @@ export function csvColumns(sheet) {
   const shapes = [
     { name: sheet.column },
     ...Object.values(sheet.fields),
-    { name: ROW, isOurs: true },
+    ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
     ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
     // The words of a dropdown are the tool's own.
   ].map((shape) => (shape.choices ? { ...shape, isOurs: true } : shape));
@@ -100,7 +101,7 @@ export const csvRows = (sheet, data) =>
     const status = sheet.status(item);
     const shared = {
       [sheet.column]: item.title,
-      ...Object.fromEntries(named(sheet, item, sheet.fields, item)),
+      ...Object.fromEntries(named(sheet, item, sheet.fields, item, columnOf)),
       ...Object.fromEntries(
         workedFields(sheet).map(([name, work]) => [name, work(item)]),
       ),
@@ -110,10 +111,12 @@ export const csvRows = (sheet, data) =>
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
       item[table].map((row, place) => ({
         ...shared,
-        [ROW]:
-          tables(sheet).length > 1 || sheet.saysRow
-            ? `${one} ${place + 1}`
-            : place + 1,
+        ...(!sheet.hasNoRow && {
+          [ROW]:
+            tables(sheet).length > 1 || sheet.saysRow
+              ? `${one} ${place + 1}`
+              : place + 1,
+        }),
         ...Object.fromEntries(named(sheet, item, parts, row, columnOf)),
         ...Object.fromEntries(
           workedRows(sheet, table).map(([name, work]) => [
@@ -196,8 +199,12 @@ const isUntouched = ({ fields }, item) =>
 
 // One item, for the clipboard, also when it is not ready.
 export function toMarkdown(sheet, item) {
+  const all = Object.entries(sheet.fields);
+  const [code] = all.find(([, { isCode }]) => isCode) ?? [];
+  const lines = Object.fromEntries(all.filter(([, one]) => !one.isCode));
+  const steps = sheet.worked?.steps?.(item) ?? [];
   const fields = [
-    ...named(sheet, item, sheet.fields, item).map(([name, words]) => [
+    ...named(sheet, item, lines, item).map(([name, words]) => [
       name,
       keepSpaces(words),
     ]),
@@ -216,6 +223,12 @@ export function toMarkdown(sheet, item) {
   const blocks = [
     `## ${keepSpaces(item.title)}`,
     fields.join('\n'),
+    code &&
+      isFilled(item[code]) &&
+      codeText({ language: '', toText: (text) => text }, item[code]),
+    steps
+      .map((words, index) => `${index + 1}. ${keepSpaces(words)}`)
+      .join('\n'),
     ...filled.map((table) => tableText(sheet, item, table)),
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&

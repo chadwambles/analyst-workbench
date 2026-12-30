@@ -1,0 +1,705 @@
+// The 11 traps of R12 in specs/formula-explainer.md, and a function that nobody knows.
+// Each is a written rule about how the formula is built. Nothing is calculated.
+import { fits, isIn, known, likelyMeant } from '../../lib/formula/functions.js';
+import { inside, readFormula } from '../../lib/formula/read.js';
+import { bare, insideOut, numberSame, remember, typedValue } from './tree.js';
+
+export const TRAPS = [
+  {
+    id: 'near',
+    name: 'It can return a near match',
+    why: "When there is no exact match, it gives the value of another row, without an error: the nearest smaller value, or with MATCH and -1 the nearest larger one. It only gives #N/A when there is none. When the list isn't in order, it can also miss a value that is there. XLOOKUP needs that order only for search mode 2 and -2.",
+    check:
+      'Put FALSE at the end of VLOOKUP, or 0 at the end of MATCH, unless you look up a step, such as a tax band. Then the list has to go up, or down for MATCH with -1.',
+    ask: (what) => `${what} can return a near match.`,
+  },
+  {
+    id: 'column',
+    name: 'The column number is typed in',
+    why: 'When someone adds a column in between, the number stays, and another column comes back.',
+    check:
+      'Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.',
+    ask: (what) =>
+      `The ${what === 'HLOOKUP' ? 'row' : 'column'} number in ${what} is typed in.`,
+  },
+  {
+    id: 'hides',
+    name: 'It hides every error',
+    why: 'It also hides a misspelled name, a deleted column and a number that is text.',
+    check:
+      'Take it off and look at what is behind it. For a lookup without a match, IFNA hides only #N/A.',
+    ask: (what) => `${what} hides every error.`,
+  },
+  {
+    id: 'moves',
+    name: 'The range moves when you copy it',
+    why: 'One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column.',
+    check:
+      'Write $A$2:$B$50. When you only copy down, whole columns or a table work too.',
+    ask: (what) => `${what} moves when you copy the formula.`,
+  },
+  {
+    id: 'never',
+    name: 'This part is never reached',
+    why: 'The first condition that fits wins, so this answer never shows.',
+    check: 'Put the strictest condition first.',
+    ask: (what) => `The answer for ${what} is never reached.`,
+  },
+  {
+    id: 'quotes',
+    name: 'A number is written as text',
+    why: 'SUM skips a text in a cell, "5" isn\'t equal to 5, and a text counts as larger than every number.',
+    check:
+      'Take the quotes away, unless it is a code. "007" with a zero in front, or with more than 15 digits, isn\'t flagged.',
+    ask: (what) => `${what} is a number written as text.`,
+  },
+  {
+    id: 'always',
+    name: 'It recalculates all the time',
+    why: "The answer can change without anyone changing the sheet. Many of them make a file slow. INDIRECT also doesn't follow when a cell or a sheet gets another place or name.",
+    check:
+      'Is the answer meant to change? If not, type the date, or keep the value.',
+    ask: (what) => `${what} recalculates all the time.`,
+  },
+  {
+    id: 'missing',
+    name: "It isn't in your program",
+    why: 'It gives #NAME? there. A file that was made in a newer version shows its last answer until it is calculated again.',
+    check: 'Choose another function, or say which version your readers have.',
+    ask: (what) => `${what}, as it is written here, isn't in your program.`,
+  },
+  {
+    id: 'zero',
+    name: 'It can divide by zero',
+    why: 'An empty cell counts as 0, so this gives #DIV/0!.',
+    check: 'Say what should show: =IF(B2=0,"",A2/B2).',
+    ask: (what) => `It divides by ${what}, and that can be zero.`,
+  },
+  {
+    id: 'empty',
+    name: 'An empty cell counts as zero',
+    why: 'A row that nobody filled in gives the same answer as a real 0.',
+    check: 'Add a check: IF(A2="","",...).',
+    ask: (what) => `In ${what}, an empty cell counts as zero.`,
+  },
+  {
+    id: 'signs',
+    name: 'The text has signs with a meaning',
+    why: '* stands for any text and ? for any one sign, so more can match than you see.',
+    check: 'Put ~ in front of it to look for the sign itself.',
+    ask: (what) => `${what} has signs with a meaning.`,
+  },
+  {
+    id: 'unknown',
+    name: "The tool doesn't know it",
+    why: "So the tool can't say what this part does.",
+    check:
+      'Look it up in the help of your program. It can also be a function that someone made for this file.',
+    ask: (what) =>
+      `The tool doesn't know ${what}, so it can't say what that part does.`,
+  },
+];
+const ORDER = Object.fromEntries(TRAPS.map(({ id }, index) => [id, index]));
+export const ROW_NUMBER = 'The row number is typed in';
+const ROW_WORDS = {
+  name: ROW_NUMBER,
+  why: 'When someone adds a row in between, the number stays, and another row comes back.',
+  check:
+    'Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.',
+};
+
+const ONE_ROW =
+  'One row down, it looks in the next row. One column to the right, its first column is missing.';
+
+const COMPARES = ['=', '<>', '<', '>', '<=', '>='];
+const TURNED = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+const isCompare = (node) =>
+  node.type === 'sign' && COMPARES.includes(node.sign);
+const isCall = (node, ...names) =>
+  node.type === 'call' && !node.isOwn && names.includes(node.name);
+
+// Trap 1. The part with the kind of match, and the one with the way of searching.
+const MODES = {
+  VLOOKUP: { match: 3, isNearWithout: true },
+  HLOOKUP: { match: 3, isNearWithout: true },
+  MATCH: { match: 2, isNearWithout: true },
+  XLOOKUP: { match: 4, search: 5 },
+  XMATCH: { match: 2, search: 3 },
+};
+function isNear({ name, parts }) {
+  if (name === 'LOOKUP') return true;
+  const modes = MODES[name];
+  if (!modes) return false;
+  const match = parts[modes.match];
+  if (!match) return Boolean(modes.isNearWithout);
+  const mode = typedValue(match);
+  if (modes.isNearWithout) return mode === true || (mode && mode !== '');
+  if (mode === 1 || mode === -1) return true;
+  const search = parts[modes.search];
+  return Boolean(search) && Math.abs(typedValue(search)) === 2;
+}
+
+// Trap 3. One division is what IFERROR is for.
+function hidesMuch(part) {
+  let signs = 0;
+  for (const node of insideOut(part)) {
+    if (node.type === 'call' || node.type === 'apply') return true;
+    if (
+      (node.type === 'sign' && ![':', ' ', ','].includes(node.sign)) ||
+      node.type === 'percent' ||
+      (node.type === 'before' &&
+        node.sign === '-' &&
+        typedValue(node) === undefined)
+    )
+      signs += 1;
+  }
+  return signs > 1;
+}
+
+// Trap 4. The functions that need the whole list.
+const NEED_LIST =
+  /^(?:[VHX]?LOOKUP|X?MATCH|INDEX|FILTER|SORT|SORTBY|UNIQUE|(?:COUNT|SUM|AVERAGE)IFS?|(?:MIN|MAX)IFS|RANK|RANK\.EQ|LARGE|SMALL|PERCENTILE\.INC)$/;
+function movesDown({ type, kind, start, end }) {
+  if (type !== 'ref') return false;
+  if (kind === 'open') return start.row !== null && !start.rowFixed;
+  return ['range', 'rows'].includes(kind) && !start.rowFixed && !end.rowFixed;
+}
+function movesRight({ type, kind, start, end, columns, thisRow }, program) {
+  // The columns of a table in Excel move when a cell is dragged to the right.
+  if (type === 'table')
+    return program === 'excel' && columns.length === 1 && !thisRow;
+  if (type !== 'ref' || kind === 'cell' || kind === 'spill') return false;
+  if (kind === 'rows') return false;
+  if (kind === 'open' && end.column === null) return !start.columnFixed;
+  return !start.columnFixed && !end.columnFixed;
+}
+const isOneCell = ({ kind, start, end }) =>
+  kind === 'range' && start.row === end.row && start.column === end.column;
+function moves(node, copied, program) {
+  if (!['ref', 'table'].includes(node.type) || isOneCell(node)) return false;
+  return (
+    (['down', 'both'].includes(copied) && movesDown(node)) ||
+    (['right', 'both'].includes(copied) && movesRight(node, program))
+  );
+}
+
+// Trap 5. A condition about one cell and a number: { cell, takes }, with takes as the
+// values between two ends, or all but one.
+const isCell = (node) =>
+  (node.type === 'ref' && node.kind === 'cell') ||
+  (node.type === 'table' && node.thisRow) ||
+  (node.type === 'name' && !node.isOwn);
+function valuesOf(node, same) {
+  const one = bare(node);
+  if (!isCompare(one)) return null;
+  const [left, right] = [bare(one.left), bare(one.right)];
+  const isTurned = isCell(right);
+  const [cell, other] = isTurned ? [right, left] : [left, right];
+  const value = typedValue(other);
+  if (!isCell(cell) || other.type === 'empty' || typeof value !== 'number')
+    return null;
+  const sign = (isTurned && TURNED[one.sign]) || one.sign;
+  const all = { low: -Infinity, high: Infinity };
+  const takes = {
+    '=': { low: value, high: value, hasLow: true, hasHigh: true },
+    '<>': { but: value },
+    '<': { ...all, high: value },
+    '<=': { ...all, high: value, hasHigh: true },
+    '>': { ...all, low: value },
+    '>=': { ...all, low: value, hasLow: true },
+  }[sign];
+  return { cell: same.get(cell), takes };
+}
+const has = (takes, value) =>
+  'but' in takes
+    ? value !== takes.but
+    : (value > takes.low || (takes.hasLow && value === takes.low)) &&
+      (value < takes.high || (takes.hasHigh && value === takes.high));
+// Whether every value of one is in the other.
+function isWithin(one, other) {
+  if ('but' in one) return 'but' in other && one.but === other.but;
+  if ('but' in other) return !has(one, other.but);
+  const isLow =
+    one.low > other.low ||
+    (one.low === other.low &&
+      (!one.hasLow || other.hasLow || one.low === -Infinity));
+  const isHigh =
+    one.high < other.high ||
+    (one.high === other.high &&
+      (!one.hasHigh || other.hasHigh || one.high === Infinity));
+  return isLow && isHigh;
+}
+function areApart(one, other) {
+  if ('but' in one || 'but' in other) {
+    const [but, single] = 'but' in one ? [one, other] : [other, one];
+    return single.low === single.high && single.low === but.but;
+  }
+  const [low, high] = one.low < other.low ? [one, other] : [other, one];
+  if (one.low === other.low) {
+    const value = one.low;
+    return (
+      (one.high === value && !has(other, value)) ||
+      (other.high === value && !has(one, value))
+    );
+  }
+  return (
+    low.high < high.low ||
+    (low.high === high.low && !(low.hasHigh && high.hasLow))
+  );
+}
+const ALWAYS = { always: true };
+// What is known when a condition is true, or when it isn't. AND and OR say more than
+// one thing.
+function factsOf(condition, isTrue, same) {
+  const facts = [];
+  const left = [bare(condition)];
+  while (left.length > 0) {
+    const one = left.pop();
+    if (isCall(one, isTrue ? 'AND' : 'OR')) left.push(...one.parts.map(bare));
+    else if (one.type === 'yesno' && one.value && !isTrue) facts.push(ALWAYS);
+    else {
+      const values = valuesOf(one, same);
+      if (values) facts.push({ ...values, isTrue });
+    }
+  }
+  return facts;
+}
+function isNeverTrue(condition, facts, same) {
+  if (facts.includes(ALWAYS)) return true;
+  const own = valuesOf(condition, same);
+  if (!own) return false;
+  return facts.some(
+    ({ cell, takes, isTrue }) =>
+      cell === own.cell &&
+      (isTrue ? areApart(own.takes, takes) : isWithin(own.takes, takes)),
+  );
+}
+
+// The functions that give a list back for a list, so what is in them is still a part of
+// the list that a lookup needs.
+const PASS_ON =
+  /^(?:IF|IFS|IFERROR|IFNA|SWITCH|CHOOSE|EXACT|TRIM|CLEAN|UPPER|LOWER|PROPER|LEFT|RIGHT|MID|LEN|SUBSTITUTE|VALUE|TEXT|SEARCH|FIND|TRANSPOSE|IS(?:NUMBER|TEXT|BLANK|ERROR|NA)|NOT|ABS|ROUND|ROUNDUP|ROUNDDOWN|INT|YEAR|MONTH|DAY)$/;
+
+// Trap 6. A number in quotes, but not a code such as "007".
+const isTypedNumber = (node, decimalComma) => {
+  const one = bare(node);
+  if (one.type !== 'text') return false;
+  const value = decimalComma ? one.value.replace(',', '.') : one.value;
+  return (
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) &&
+    value.replace(/\D/g, '').length <= 15
+  );
+};
+const GIVES_TEXT =
+  /^(?:LEFT|RIGHT|MID|TRIM|CLEAN|UPPER|LOWER|PROPER|SUBSTITUTE|REPLACE|CONCAT|CONCATENATE|TEXTJOIN|TEXT|REPT|CHAR|TEXTBEFORE|TEXTAFTER|TEXTSPLIT|REGEXEXTRACT|REGEXREPLACE)$/;
+// meant: what the names of LET stand for, by name.
+function isText(node, meant) {
+  const left = [node];
+  const seen = new Set();
+  while (left.length > 0) {
+    const one = bare(left.pop());
+    if (seen.has(one)) continue;
+    seen.add(one);
+    if (one.type === 'text' || (one.type === 'sign' && one.sign === '&'))
+      return true;
+    if (one.type === 'name' && one.isOwn)
+      left.push(...(meant.get(one.name.toUpperCase()) ?? []));
+    if (one.type !== 'call' || one.isOwn) continue;
+    if (GIVES_TEXT.test(one.name)) return true;
+    if (['IFERROR', 'IFNA'].includes(one.name)) left.push(one.parts[0]);
+    if (one.name === 'IF') left.push(...one.parts.slice(1, 3));
+    if (one.name === 'LET') left.push(one.parts.at(-1));
+  }
+  return false;
+}
+function namesOf(tree) {
+  const meant = new Map();
+  for (const node of insideOut(tree)) {
+    if (!isCall(node, 'LET')) continue;
+    for (let index = 0; index + 1 < node.parts.length; index += 2) {
+      const name = bare(node.parts[index]).name?.toUpperCase();
+      if (name)
+        meant.set(name, [...(meant.get(name) ?? []), node.parts[index + 1]]);
+    }
+  }
+  return meant;
+}
+function answersOf({ name, parts }, meant) {
+  const from = (first, step) =>
+    parts.filter((_, index) => index >= first && (index - first) % step === 0);
+  switch (name) {
+    case 'IF':
+      return parts.slice(1);
+    case 'IFS':
+      return from(1, 2);
+    case 'SWITCH':
+      // The values are compared with the first part, so they are here too.
+      return parts.filter(
+        (_, index) =>
+          index > 0 &&
+          (index % 2 === 0 ||
+            index === parts.length - 1 ||
+            !isText(parts[0], meant)),
+      );
+    case 'IFERROR':
+    case 'IFNA':
+      return parts.slice(1);
+    case 'XLOOKUP':
+      return parts.slice(3, 4);
+    default:
+      return [];
+  }
+}
+
+// Trap 10. The cells that are checked for being empty in a condition. TRIM(A2)="" checks
+// A2 too, and ISNUMBER of an empty cell is FALSE.
+function withInner(node, same) {
+  const one = bare(node);
+  return isCall(one, 'TRIM', 'CLEAN')
+    ? [same.get(one), ...one.parts.map((part) => same.get(part))]
+    : [same.get(one)];
+}
+function emptyChecks(condition, same) {
+  const cells = [];
+  const left = [bare(condition)];
+  while (left.length > 0) {
+    const one = left.pop();
+    if (isCall(one, 'AND', 'OR', 'NOT')) left.push(...one.parts.map(bare));
+    else if (isCall(one, 'ISBLANK', 'LEN', 'ISNUMBER'))
+      cells.push(...one.parts.flatMap((part) => withInner(part, same)));
+    else if (isCompare(one)) {
+      const sides = [bare(one.left), bare(one.right)];
+      if (sides.some((side) => typedValue(side) === ''))
+        cells.push(...sides.flatMap((side) => withInner(side, same)));
+      // LEN(A2)=0 is a check too.
+      left.push(...sides.filter((side) => isCall(side, 'LEN')));
+    }
+  }
+  return cells;
+}
+function zeroCell(node) {
+  if (!isCompare(node)) return null;
+  const sides = [bare(node.left), bare(node.right)];
+  const isTurned = isCell(sides[1]);
+  const [cell, other] = isTurned ? sides.toReversed() : sides;
+  const sign = (isTurned && TURNED[node.sign]) || node.sign;
+  const isOne =
+    cell.type !== 'name' &&
+    isCell(cell) &&
+    other.type === 'number' &&
+    other.value === 0 &&
+    ['=', '<', '<=', '>='].includes(sign);
+  return isOne ? cell : null;
+}
+// Whether a part can be 0: a typed 0, or anything that isn't only typed.
+const canBeZero = (node) => {
+  const value = typedValue(node);
+  if (value !== undefined) return value === 0;
+  return insideOut(node).some(({ type }) =>
+    ['ref', 'table', 'name', 'call', 'apply'].includes(type),
+  );
+};
+const divisorOf = (node) => {
+  if (node.type === 'sign' && node.sign === '/') return bare(node.right);
+  return isCall(node, 'MOD') && node.parts[1] ? bare(node.parts[1]) : null;
+};
+
+// Trap 11. The parts that a function looks for with * and ?.
+function lookedFor({ name, parts }, program) {
+  const isExact = (index) => parts[index] && !typedValue(parts[index]);
+  const typed = (index) =>
+    parts[index] && typedValue(parts[index]) !== undefined;
+  switch (name) {
+    case 'VLOOKUP':
+    case 'HLOOKUP':
+      return typed(3) && isExact(3) ? [parts[0]] : [];
+    case 'MATCH':
+      return typed(2) && isExact(2) ? [parts[0]] : [];
+    case 'XLOOKUP':
+      return parts[4] && typedValue(parts[4]) === 2 ? [parts[0]] : [];
+    case 'XMATCH':
+      return parts[2] && typedValue(parts[2]) === 2 ? [parts[0]] : [];
+    case 'COUNTIF':
+    case 'SUMIF':
+    case 'AVERAGEIF':
+      return parts.slice(1, 2);
+    case 'COUNTIFS':
+      return parts.filter((_, index) => index % 2 === 1);
+    case 'SUMIFS':
+    case 'AVERAGEIFS':
+    case 'MINIFS':
+    case 'MAXIFS':
+      return parts.filter((_, index) => index > 0 && index % 2 === 0);
+    case 'SEARCH':
+      return program === 'excel' ? parts.slice(0, 1) : [];
+    default:
+      return [];
+  }
+}
+function textsWithSigns(part) {
+  const found = [];
+  const left = [bare(part)];
+  while (left.length > 0) {
+    const one = left.pop();
+    if (one.type === 'sign' && one.sign === '&')
+      left.push(bare(one.right), bare(one.left));
+    // "~*" has lost its meaning, and "~"&A1 takes it away from what is in the cell.
+    else if (
+      one.type === 'text' &&
+      /[*?~]/.test(one.value.replace(/~[*?~]/g, '').replace(/~$/, ''))
+    )
+      found.push(one);
+  }
+  return found;
+}
+
+const isMissing = (node, { program, version }) => {
+  if (node.type === 'call') {
+    if (node.isOwn || !known(node.name)) return false;
+    return (
+      !isIn(node.name, program, version) ||
+      !fits(node.name, node.parts.length, program)
+    );
+  }
+  if (node.type === 'table') return node.thisRow && program === 'sheets';
+  if (node.type !== 'ref') return false;
+  if (node.isTrimmed) return program === 'sheets' || version !== '365';
+  if (node.kind === 'open') return program === 'excel';
+  return (
+    node.kind === 'spill' &&
+    (program === 'sheets' || ['2016', '2019'].includes(version))
+  );
+};
+
+// Goes through the formula from the outside in, and gives each find(id, node). same: see
+// numberSame, by cell.
+function walk(tree, same, options, find) {
+  const { program, copied, decimalComma } = options;
+  const meant = namesOf(tree);
+  // isGuarded: an error in it doesn't show. tested: the words in the conditions around
+  // it. checked: cells that are checked for being empty. facts: what is known there.
+  // needsList: it is in a function that needs the whole list.
+  const start = {
+    isGuarded: false,
+    tested: [],
+    checked: [],
+    facts: [],
+    needsList: false,
+  };
+  const left = [[tree, start]];
+  while (left.length > 0) {
+    const [node, about] = left.pop();
+    const go = (part, more) => left.push([part, { ...about, ...more }]);
+
+    if (isMissing(node, options)) find('missing', node);
+    if (about.needsList && moves(node, copied, program)) find('moves', node);
+    const divisor = divisorOf(node);
+    if (
+      divisor &&
+      !about.isGuarded &&
+      canBeZero(divisor) &&
+      !about.tested.includes(same.get(divisor))
+    )
+      find('zero', divisor);
+    if (isCompare(node)) {
+      const sides = [node.left, node.right];
+      sides.forEach((side, index) => {
+        if (
+          isTypedNumber(side, decimalComma) &&
+          !isText(sides[1 - index], meant)
+        )
+          find('quotes', bare(side));
+      });
+      const cell = zeroCell(node);
+      if (cell && !about.checked.includes(same.get(cell))) find('empty', node);
+    }
+
+    if (node.type !== 'call' || node.isOwn) {
+      const more = node.type === 'apply' ? { needsList: false } : {};
+      for (const part of inside(node)) go(part, more);
+      continue;
+    }
+    const { name, parts } = node;
+    if (!known(name)) find('unknown', node);
+    if (isNear(node)) find('near', node);
+    if (
+      ['VLOOKUP', 'HLOOKUP'].includes(name) &&
+      parts[2] &&
+      bare(parts[2]).type !== 'empty' &&
+      typeof typedValue(parts[2]) === 'number'
+    )
+      find('column', node);
+    if (name === 'IFERROR' && hidesMuch(parts[0])) find('hides', node);
+    if (
+      ['TODAY', 'NOW', 'RAND', 'RANDBETWEEN'].includes(name) ||
+      (program === 'excel' && ['OFFSET', 'INDIRECT'].includes(name))
+    )
+      find('always', node);
+    for (const part of answersOf(node, meant)) {
+      if (isTypedNumber(part, decimalComma)) find('quotes', bare(part));
+    }
+    for (const part of lookedFor(node, program)) {
+      for (const text of textsWithSigns(part)) find('signs', text);
+    }
+
+    const needsList =
+      NEED_LIST.test(name) || (about.needsList && PASS_ON.test(name));
+    const wordsIn = (part) => insideOut(part).map((one) => same.get(one));
+    if (name === 'IF' && parts.length > 1) {
+      const [condition, ...answers] = parts;
+      if (isNeverTrue(condition, about.facts, same))
+        find('never', bare(condition));
+      // =IF(B2=0,"",A2/B2) keeps the 0 out of a division.
+      const divisors = answers
+        .flatMap(insideOut)
+        .map(divisorOf)
+        .filter(Boolean)
+        .map((one) => same.get(one));
+      go(condition, { needsList, checked: [...about.checked, ...divisors] });
+      const more = {
+        needsList,
+        tested: [...about.tested, ...wordsIn(condition)],
+        checked: [...about.checked, ...emptyChecks(condition, same)],
+      };
+      answers.forEach((answer, index) =>
+        go(answer, {
+          ...more,
+          facts: [...about.facts, ...factsOf(condition, index === 0, same)],
+        }),
+      );
+      continue;
+    }
+    if (name === 'IFS') {
+      let { tested, checked, facts } = about;
+      for (let index = 0; index < parts.length; index += 2) {
+        const [condition, answer] = [parts[index], parts[index + 1]];
+        if (isNeverTrue(condition, facts, same)) find('never', bare(condition));
+        const divisors = parts
+          .slice(index + 1)
+          .flatMap(insideOut)
+          .map(divisorOf)
+          .filter(Boolean)
+          .map((one) => same.get(one));
+        go(condition, {
+          needsList,
+          tested,
+          facts,
+          checked: [...checked, ...divisors],
+        });
+        tested = [...tested, ...wordsIn(condition)];
+        checked = [...checked, ...emptyChecks(condition, same)];
+        if (answer)
+          go(answer, {
+            needsList,
+            tested,
+            checked,
+            facts: [...facts, ...factsOf(condition, true, same)],
+          });
+        facts = [...facts, ...factsOf(condition, false, same)];
+      }
+      continue;
+    }
+    const more = { needsList };
+    if (['AND', 'OR'].includes(name))
+      more.checked = [...about.checked, ...emptyChecks(node, same)];
+    parts.forEach((part, index) =>
+      go(part, {
+        ...more,
+        isGuarded:
+          about.isGuarded ||
+          (index === 0 && ['IFERROR', 'ISERROR'].includes(name)),
+      }),
+    );
+  }
+}
+
+// What a finding is called in a sentence and on a button: the function, or its words.
+const calledOf = (node, part) =>
+  node.type === 'call'
+    ? node.name
+    : part.length > 30
+      ? `${part.slice(0, 30)}...`
+      : part;
+
+const OTHER_PARTS = {
+  why: 'It has too many or too few parts for this program, so it gives an error there.',
+  check: 'Look up which parts it takes there.',
+};
+const OTHER_FORM = {
+  why: "Your program can't read this way of writing cells, so it gives an error there.",
+  check: 'Write the cells in the way of your program.',
+};
+// The words of a finding, for the cases where those of the table don't fit.
+function wordsOf(trap, node, { program, version }) {
+  if (trap.id === 'column' && node.name === 'HLOOKUP')
+    return { ...trap, ...ROW_WORDS };
+  if (
+    trap.id === 'moves' &&
+    node.kind === 'range' &&
+    node.start.row === node.end.row
+  )
+    return { ...trap, why: ONE_ROW };
+  if (trap.id !== 'missing') return trap;
+  if (node.type !== 'call') return { ...trap, ...OTHER_FORM };
+  return isIn(node.name, program, version) ? { ...trap, ...OTHER_PARTS } : trap;
+}
+
+// The conditions that are never true, each as its place.
+export const neverTrue = remember((text, options) => {
+  const { program = 'excel', version = '365' } = options;
+  const { problem, tree, decimalComma } = readFormula(text, { program });
+  const places = new Set();
+  if (problem) return places;
+  const about = { program, version, copied: '', decimalComma };
+  walk(tree, numberSame(tree, text, { byCell: true }), about, (id, node) => {
+    if (id === 'never') places.add(node.from);
+  });
+  return places;
+});
+
+function find(text, options) {
+  const { program = 'excel', version = '365', copied = '' } = options;
+  const { problem, tree, decimalComma } = readFormula(text, { program });
+  if (problem) return [];
+  const same = numberSame(tree, text);
+  const found = new Map();
+  const byCell = numberSame(tree, text, { byCell: true });
+  walk(tree, byCell, { program, version, copied, decimalComma }, (id, node) => {
+    const { from, to } = node;
+    const key = `${id} ${same.get(node)}`;
+    // The same words count once, with the first place.
+    if (found.has(key) && found.get(key).from <= from) return;
+    const trap = TRAPS[ORDER[id]];
+    const part = text.slice(from, to);
+    const words = wordsOf(trap, node, { program, version });
+    const called = calledOf(node, part);
+    const like = id === 'unknown' ? likelyMeant(node.name) : [];
+    found.set(key, {
+      id,
+      name: id === 'unknown' ? `The tool doesn't know ${called}` : words.name,
+      from,
+      to,
+      part,
+      called,
+      why: words.why,
+      check:
+        like.length > 0
+          ? `${words.check} Did you mean ${like.join(' or ')}?`
+          : words.check,
+      ask: trap.ask(called),
+    });
+  });
+  return [...found.values()].toSorted(
+    (one, two) => one.from - two.from || ORDER[one.id] - ORDER[two.id],
+  );
+}
+export const findTraps = remember(find);
+
+// The first range that would move if the formula was copied, for the question whether
+// it will be. null when nothing would.
+export function movesIfCopied(text, options) {
+  const first = findTraps(text, { ...options, copied: 'both' }).find(
+    ({ id }) => id === 'moves',
+  );
+  return first ? { from: first.from, to: first.to, part: first.part } : null;
+}
