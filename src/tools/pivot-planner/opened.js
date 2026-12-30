@@ -1,0 +1,27 @@
+// The rows that were opened. They stay in the page until it is closed or refreshed, and are
+// never saved. A pivot only says which opening its rows came from, so a copy of it has them
+// too, and Undo brings the ones from before back.
+import { newId } from '../../lib/ids.js';
+import { createMemory } from '../../lib/pageMemory.js';
+import { tableInSteps } from '../../lib/readCsv.js';
+import { prepareInSteps } from './rows.js';
+
+const memory = createMemory();
+
+// Reads a file or what was pasted, in steps: { problem }, or the table of rows.js.
+export function* readInSteps(text) {
+  const read = yield* tableInSteps(text);
+  if (read.problem) return read;
+  return yield* prepareInSteps({
+    headings: read.headings,
+    rows: read.rows.map(({ cells }) => cells),
+  });
+}
+
+// name: of the file, or '' for rows that were pasted.
+export function keepRows(table, name, id = newId()) {
+  memory.keep(id, { table, name });
+  return id;
+}
+// { table, name }, or nothing in it when they are gone.
+export const useRows = ({ opened }) => memory.useKept(opened);

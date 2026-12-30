@@ -789,11 +789,11 @@ Say your question, and get what goes in rows, columns, values and filters, with 
 
 | # | Step | Done when |
 |---|---|---|
-| 75.1 | The rows, with the shared reader of CSV files, and what each column is | Rows are never saved |
-| 75.2 | The four kinds of question and the result, tests first, by `spec-tester` | The result is the same as a second way of counting, for random rows |
-| 75.3 | What was found, and the steps for Excel and Google Sheets | Every finding has a test that finds it and one that leaves it alone. `formula-checker` confirms the steps from the makers' own pages |
+| 75.1 ✅ | The rows, with the shared reader of CSV files, and what each column is | Rows are never saved |
+| 75.2 ✅ | The four kinds of question and the result, tests first, by `spec-tester` | The result is the same as a second way of counting, for random rows |
+| 75.3 ✅ | What was found, and the steps for Excel and Google Sheets | Every finding has a test that finds it and one that leaves it alone. `formula-checker` confirms the steps from the makers' own pages |
 | 75.4 | The screen, on the shared engine, after `ui-designer` designed it: the question, the result and the steps. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 75.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 75.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 75.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 76: Workbook checker

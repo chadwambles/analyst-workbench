@@ -49,6 +49,7 @@ export const tools = [
     description:
       'Get from a question to the rows, columns and values of a pivot table',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'workbook-checker',

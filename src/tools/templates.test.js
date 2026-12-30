@@ -864,6 +864,28 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'pivot-planner',
+    [
+      'name',
+      'for',
+      'question',
+      'measure',
+      'of',
+      'for each',
+      'side by side',
+      'date',
+      'by',
+      'only where',
+      'is',
+      'column',
+      'kind',
+      'column is',
+      'finding',
+      "that's fine because",
+    ],
+    'Excel,Google Sheets',
+  ],
+  [
     'formula-error',
     [
       'name',

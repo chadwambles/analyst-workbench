@@ -462,11 +462,13 @@ export function toolFor(sheet, t) {
         { title: 'Second', rows: ['One'] },
       ]);
       await open(page, 'Second');
+      await t.unfold?.(page);
       await cell(page, 1).fill('Changed');
       await cell(page, 1).press('Tab');
       await page.waitForTimeout(1000);
       await page.reload();
       await expect(title(page)).toHaveValue('Second');
+      await t.unfold?.(page);
       await expect(cell(page, 1)).toHaveValue('Changed');
       await expect(alert(page)).toHaveCount(0);
     },
@@ -997,6 +999,7 @@ export function toolFor(sheet, t) {
           ...Object.fromEntries(all),
         },
       ]);
+      await t.unfold?.(page);
       await expect(cell(page, 1)).toBeVisible();
       expect(await extraWidth(page)).toBeLessThanOrEqual(0);
       await showList(page);

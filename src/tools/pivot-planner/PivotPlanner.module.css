@@ -1,0 +1,307 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.side,
+.tables,
+.table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides,
+.side {
+  gap: var(--space-5);
+}
+
+.side > section {
+  margin-top: 0;
+}
+
+.rows > div > section {
+  margin-top: 0;
+}
+
+.tables {
+  gap: var(--space-4);
+}
+
+.table {
+  gap: var(--space-2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  min-height: var(--press);
+}
+
+.top > span {
+  flex: none;
+  margin-right: -10px;
+}
+
+.top h3 {
+  min-width: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.small,
+.problem {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  max-width: var(--read);
+  color: var(--ink-3);
+}
+
+.top + .small {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.paste {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-item);
+  resize: vertical;
+}
+
+.press {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -10px;
+}
+
+/* Side by side, also at 390px. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--press);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check span {
+  min-width: 0;
+}
+
+/* The one question. The same ground as the open cause in the formula error helper. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  background: var(--ground);
+  border-radius: var(--radius-item);
+  overflow-wrap: anywhere;
+}
+
+.ask:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ask h3 {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-left: -10px;
+}
+
+.ask button:hover {
+  background: var(--line);
+}
+
+/* How the column was read. */
+.read {
+  max-width: var(--read);
+  overflow-wrap: anywhere;
+}
+
+/* The quiet lines under a part. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--read);
+}
+
+.lines:empty {
+  display: none;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+/* Rows whose first one looks like data. */
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--read);
+}
+
+/* The four kinds of question, in .ask. Each is one button with its example under it. */
+.ask > .kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 calc(-1 * var(--space-2)) 0 0;
+  margin-left: -10px;
+  padding: 0;
+  list-style: none;
+}
+.kinds button {
+  width: 100%;
+  padding-block: 6px;
+}
+.kinds button span {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+
+/* Where each column goes: four labels with their words, in the order of the pivot table. */
+.plan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.plan > div {
+  min-width: 0;
+}
+.plan dt {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+.plan dd {
+  margin: 0;
+}
+.none {
+  color: var(--ink-3);
+}
+
+/* A finding: its sign, its words, what can be pressed, and the reason. */
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--read);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.found > li {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.found > li > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn-ink);
+}
+.found > li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.found > li > div > p {
+  color: var(--warn-ink);
+}
+.found > .calm > div > p {
+  color: var(--ink-3);
+}
+/* Its place stays, so nothing moves. */
+.found > .calm > svg {
+  visibility: hidden;
+}
+
+/* The steps. The number is the site's, the names of the columns are the visitor's. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--read);
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.steps li::marker {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.half {
+  max-width: calc(50% - var(--space-2));
+}
+
+@media (max-width: 699.98px) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .found > li > svg {
+    margin-top: 3px;
+  }
+}

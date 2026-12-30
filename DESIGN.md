@@ -336,11 +336,11 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | Component | Notes |
 |---|---|
 | `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
-| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted |
+| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted. `totals` is for a pivot table: its last row and last column are 600 and stay in view while the rest scrolls, with a `--line` edge when the table is wider than its box. It is at most 60vh tall, 292px on a phone, where the last column doesn't stay |
 | `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
 | `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes the focus only when it is taller than 320px. Of several like it, the button is 13px and names which one it copies |
-| `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable |
+| `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable. With more to choose from than a file, its button is a `Menu` |
 | `Drawing` | Lines, boxes and text in a box with a `--line` border that scrolls, also by keyboard. Boxes to read are `--panel` with a `--line` edge and 8px corners, as they are large, text and arrows `--ink`, what stands out `--pick`. Things differ in shape and words, never only in color. Keeps its size on a phone. `src/lib/picture.js` saves the same shapes |
 | `BesideSteps` | In the folder of the process map, the only tool that uses it. **With at least 1000px for both,** the diagram is to the right of the rows, 24px between them. The rows get at least 560px, and the diagram the rest, up to 45 percent. It stays in view while the rows scroll, is as tall as the window less the `NextBar`, and scrolls inside. Its place is there from the first step on, so nothing moves when the drawing starts. The step the visitor is in has a 2px `--accent` ring with `--pick` in it, and the diagram scrolls to show it. The ring is not in the picture. **With less room,** the diagram is under the rows as any other result, without the ring |
 
@@ -661,6 +661,27 @@ How the column was read on the left, what you get on the right. What to notice: 
 | Both orders | Nothing to choose. The two values that prove it, with their lines |
 | The values are gone after a refresh | The choices, the counts, the reasons and the formula. No value |
 | Nothing missing, in one column | "The column" starts folded |
+
+## The pivot planner
+
+Your rows and your question on the left, and what you get on the right. What to notice: first the one next step or what was found, then the result, then the steps. The two sides and the phone are those of the lookup builder.
+
+| Part | How it looks |
+|---|---|
+| "Your rows" | `OpenCsv`, with a box to paste in under it. With rows, one line with the file and its size, and "Open other rows" is a menu. Always under it, that no row is saved |
+| "What is this column?" | A folded line that says what the columns of numbers are, such as "1 amount, 2 IDs and 1 year". Open, a dropdown for each, 8 at first |
+| "Your question" | The four kinds are a block on `--ground`, each with an example under it that has the visitor's own columns. Once chosen, the dropdowns read as a sentence, from left to right: "Show the Total, of Amount, for each Region". Under them the question in words, with the visitor's words in 600 |
+| The question about 3/4/2027 | As in the date and number fixer, right under the date. What moves up after an answer ignores the second half of a double click |
+| "What was found" | For each a "!" and its words in `--warn-ink`. "That's fine because" is a small button first, and then the field. With a reason, the site's words are `--ink-3` and the place of the "!" stays |
+| "The result" | Four 13px labels with what goes in Rows, Columns, Values and Filters. Then a `ResultTable` with `totals`, "Largest first", and at most three 13px lines |
+| "How to make it" | "For", then a numbered list with `--ink-3` numbers. The names of columns are 600. The last step is the total to compare with |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The button and the box, and one line in the other parts |
+| Not finished, or a question about the dates | What it waits for, in the place of the table |
+| The rows are gone after a refresh | The plan and the steps. What was found, without its numbers |
+| Finished, in one column | "Your rows" and "Your question" start folded, with one line each |
 
 ## The SQL translator
 

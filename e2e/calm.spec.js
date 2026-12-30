@@ -22,6 +22,7 @@ const SCREENS = [
   { path: '/tools/lookup-builder/sample', most: 30 },
   { path: '/tools/conditional-formula/sample', most: 27 },
   { path: '/tools/column-fixer/sample', most: 25 },
+  { path: '/tools/pivot-planner/sample', most: 25 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];
