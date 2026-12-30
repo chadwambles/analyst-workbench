@@ -4,7 +4,7 @@ import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
-import { columnsOf, isBrought } from './formulas.js';
+import { columnsOf, isBrought, startOf } from './formulas.js';
 import { askedOf } from './logic.js';
 import styles from './LookupBuilder.module.css';
 import { resultCells, toShow } from './match.js';
@@ -33,7 +33,7 @@ function waitsFor(item, { first, second }) {
   if (!has('second')) return `Paste the second table too, ${see}`;
   if (!has('first')) return `Paste the first table too, ${see}`;
   if (!first && !second)
-    return 'The rows are gone, because they are never saved. The formula is still here. Paste the rows of both tables to see the result again.';
+    return `The rows are gone, because they are never saved.${columnsOf(item, 'second').some(isBrought) && isFilled(item.match) && isFilled(item.find) ? ' The formula is still here.' : ''} Paste the rows of both tables to see the result again.`;
   if (!first || !second)
     return `Paste the ${first ? 'second' : 'first'} table too, and see the result again.`;
   if (!isFilled(item.find) || !isFilled(item.match))
@@ -85,19 +85,26 @@ export default function Result({
   const shown = isAll ? all : all.slice(0, SHOWN);
   const columns = [
     item.find,
+    'Row',
     ...(hasWords ? ['Match'] : []),
     ...columnsOf(item, 'second')
       .filter(isBrought)
       .map(({ name }) => name),
   ];
-  const before = hasWords ? 2 : 1;
+  const before = hasWords ? 3 : 2;
+  const { row: firstRow } = startOf(item.firstCell);
   const table = shown.map(({ nr, value, words, state, back }) => {
     const cells = back.map((text) =>
       state === 'found' && !isFilled(text) ? 'empty' : text,
     );
     return {
       id: nr,
-      cells: [value, ...(hasWords ? [words] : []), ...cells],
+      cells: [
+        value,
+        String(firstRow + nr - 1),
+        ...(hasWords ? [words] : []),
+        ...cells,
+      ],
       quietAt: back.flatMap((text, index) =>
         state !== 'found' || !isFilled(text) ? [index + before] : [],
       ),
@@ -113,6 +120,7 @@ export default function Result({
     item.mode === 'exact' &&
       rows.some(({ value }) => /^-?[\d,]*\.\d+$/.test(value.trim())) &&
       ROUNDED,
+    '"Copy the results" gives them in the order of your first table, to paste beside it.',
   ].filter(Boolean);
   return (
     <ResultBox

@@ -6,6 +6,7 @@ import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { indexOf, isCell, letterOf } from './columns.js';
 import {
+  areOnTop,
   columnsOf,
   endOf,
   findCell,
@@ -375,7 +376,7 @@ function askFix(item) {
     return 'A column to match has both numbers and text. Those never match each other.';
   if (codes.order)
     return 'The steps have to be numbers that go up, and they are not in order.';
-  return `${many(codes.space, 'value', 'values')} would match without a space. Take the space out, or say why it can stay.`;
+  return `${many(codes.space, 'value', 'values')} would match without a space. Take it out in your sheet and paste the table again, or say why it can stay.`;
 }
 function askLook(item) {
   const { noMatch, twice, below, sign, long } = codesOf(item);
@@ -475,6 +476,10 @@ export const hasPlaces = ({ firstCell, secondCell, secondRows, lastRow }) =>
 // What is wrong with a cell or a row that was typed, or null.
 export const cellProblem = (text) =>
   isCell(text) ? null : 'Write one cell, such as A2.';
+export const sheetProblem = (item) =>
+  areOnTop(item)
+    ? 'Both tables would be on the same cells. Is this one on another sheet? Type its name.'
+    : null;
 export function rowProblem(item) {
   const { lastRow, secondCell, secondRows } = item;
   if (!isFilled(lastRow)) return null;

@@ -48,6 +48,21 @@ export function matchCell(item) {
   return `${letterOf(column + place)}${row}`;
 }
 
+// Whether both tables would be on the same cells of one sheet, which can't be.
+export function areOnTop(item) {
+  const size = (which) => columnsOf(item, which).length;
+  if (isFilled(item.sheet) || !size('first') || !size('second')) return false;
+  if (!isCell(item.firstCell) || !isCell(item.secondCell)) return false;
+  const [one, two] = [startOf(item.firstCell), startOf(item.secondCell)];
+  const firstEnd = one.row + Math.max(1, Number(item.rows) || 1) - 1;
+  return (
+    one.column < two.column + size('second') &&
+    two.column < one.column + size('first') &&
+    one.row <= pastedEnd(item) &&
+    two.row <= firstEnd
+  );
+}
+
 export function formulasFor(item) {
   const all = columnsOf(item, 'second');
   const from = placeOf(all, item.match);

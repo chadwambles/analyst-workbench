@@ -1,7 +1,14 @@
 import CodeBox from '../../components/CodeBox.jsx';
 import Folded from '../../components/Folded.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
-import { findCell, formulasFor, KINDS, LEFT, startOf } from './formulas.js';
+import {
+  areOnTop,
+  findCell,
+  formulasFor,
+  KINDS,
+  LEFT,
+  startOf,
+} from './formulas.js';
 import { cellProblem, hasPlaces } from './logic.js';
 import styles from './LookupBuilder.module.css';
 
@@ -68,6 +75,12 @@ export default function Formulas({ item, result, set, copy }) {
       heading="The formula"
       hint={`Put it in row ${startOf(item.firstCell).row} of the first table, and copy it down.`}
     >
+      {areOnTop(item) && (
+        <p className={styles.problem}>
+          Both tables would be on the same cells. If the second one is on
+          another sheet, type the name of that sheet first.
+        </p>
+      )}
       <div className={styles.kinds}>
         {Object.entries(KINDS).map(([id, called]) => {
           const mine = all.flatMap(({ name, formulas }) => {

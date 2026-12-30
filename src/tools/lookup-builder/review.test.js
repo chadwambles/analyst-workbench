@@ -9,6 +9,7 @@ import {
   withFound,
   withTable,
 } from './logic.js';
+import { areOnTop } from './formulas.js';
 import { workOut } from './match.js';
 import { namesFor, readTable } from './tables.js';
 
@@ -127,4 +128,18 @@ test('a long heading keeps its name when it is read twice', () => {
   const long = `${'x'.repeat(79)} and more`;
   const { columns } = readTable(`${long}\tb\n1\t2`, 'first');
   expect(namesFor(columns)).toEqual(columns);
+});
+
+describe('two tables on the same cells', () => {
+  const first = table(['ID', 'x'], ['a', '1'], ['b', '2']);
+  test.each([
+    ['both at A2', {}, true],
+    ['on another sheet', { sheet: 'Prices' }, false],
+    ['beside it', { secondCell: 'C2' }, false],
+    ['one column over it', { secondCell: 'B2' }, true],
+    ['under it', { secondCell: 'A4' }, false],
+    ['its last row', { secondCell: 'A3' }, true],
+  ])('%s', (_, parts, is) => {
+    expect(areOnTop(build(first, LIST, parts))).toBe(is);
+  });
 });

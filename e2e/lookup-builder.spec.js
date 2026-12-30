@@ -323,11 +323,11 @@ test('AC-10, AC-11, AC-12: each row shows what comes back, and those to look at 
 }) => {
   await startPrices(page);
   expect(await cells(page)).toEqual([
-    'Product|Match|Price',
-    'P-17|No match|#N/A',
-    'P-04|There 2 times, the first one counts|6.25',
-    'P-01||1.50',
-    'p-02||4.25',
+    'Product|Row|Match|Price',
+    'P-17|3|No match|#N/A',
+    'P-04|4|There 2 times, the first one counts|6.25',
+    'P-01|2||1.50',
+    'p-02|5||4.25',
   ]);
   await expect(found(page)).toContainText('1 value has no match: P-17.');
   await expect(found(page)).toContainText(
@@ -384,8 +384,8 @@ test('AC-14, AC-15: the tool asks if it is a number, and says when the kinds dif
     'ID is a number in the first table and text in the second, so nothing matches.',
   );
   expect((await cells(page)).slice(1)).toEqual([
-    '101|No match|#N/A',
-    '102|No match|#N/A',
+    '101|2|No match|#N/A',
+    '102|3|No match|#N/A',
   ]);
   await two.getByLabel(ask).selectOption('number');
   await expect(found(page)).toContainText(
@@ -409,10 +409,10 @@ test('AC-16: each value gets the largest step that is not above it', async ({
 }) => {
   await startSteps(page);
   expect(await cells(page)).toEqual([
-    'Amount|Rate',
-    '4999|1%',
-    '5000|2%',
-    '12000|3%',
+    'Amount|Row|Rate',
+    '4999|2|1%',
+    '5000|3|2%',
+    '12000|4|3%',
   ]);
   await expect(page.getByText(/ gets the step /)).toBeVisible();
   await expect(found(page)).toContainText(
@@ -538,6 +538,18 @@ test('AC-23, AC-24: a sheet with a quote in its name, and ; between the parts', 
   await expect(formula(page)).toContainText(
     'An Excel in another language also has other names for its functions.',
   );
+});
+
+test('two tables on the same cells are asked about, until the second one has a sheet', async ({
+  page,
+}) => {
+  await startPrices(page);
+  const words = 'Both tables would be on the same cells.';
+  await expect(formula(page)).toContainText(words);
+  await expect(table(page, SECOND)).toContainText(words);
+  await field(page, SHEET).fill('Prices');
+  await field(page, SHEET).press('Tab');
+  await expect(page.getByText(words)).toHaveCount(0);
 });
 
 test('no formula shows while a cell is not a cell, and the last row can be higher', async ({

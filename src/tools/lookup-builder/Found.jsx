@@ -54,6 +54,11 @@ export default function Found({ item, result, set }) {
             fieldId={`${item.id}-keep`}
             prompt="such as: these are gift cards, without a price"
             limit={keep.limit}
+            hint={
+              findings.filter(({ needsReason }) => needsReason).length > 1
+                ? 'One reason closes all of them.'
+                : undefined
+            }
             value={item.keep}
             onChange={(value) => set('keep', value)}
           />
