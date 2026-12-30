@@ -147,13 +147,14 @@ const bring = (page, name) => page.getByRole('checkbox', { name, exact: true });
 const first = (page) => choice(page, 'Match, in the first table');
 const second = (page) => choice(page, 'Match, in the second table');
 const lines = (rows) => rows.map((row) => row.split('|').join('\t')).join('\n');
-const cells = async (page) =>
-  (await result(page).getByRole('row').allInnerTexts()).map((row) =>
-    row
-      .split('\t')
-      .map((cell) => cell.trim())
-      .join('|'),
-  );
+const cells = (page) =>
+  result(page)
+    .getByRole('row')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.cells].map((cell) => cell.innerText.trim()).join('|'),
+      ),
+    );
 const expectCounts = (page, words) =>
   expect(
     page.getByRole('list', { name: 'Counts' }).getByRole('listitem'),
