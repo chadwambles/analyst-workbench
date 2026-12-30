@@ -43,7 +43,8 @@ Saved under the key `aw:formula-converter:v1`.
           "ref": "string, up to 120 characters",
           "table": "string, up to 80 characters",
           "column": "string, up to 80 characters",
-          "kind": "empty, whole, number, text, date or yesno",
+          "kind": "empty, whole, number, text, date, datetime, yesno or value",
+          "value": "string, up to 80 characters",
           "empties": "empty, no or yes"
         }
       ],
@@ -118,7 +119,7 @@ Changing "To" keeps the columns that were named.
 
 ### R8. Which column is it?
 
-For SQL and DAX. "What each cell is" has a line for each different cell or range: "Table", "Column", "Kind" (whole number, number with decimals, text, date, yes or no) and "Can it be empty?".
+For SQL and DAX. "What each cell is" has a line for each different cell or range: "Table", "Column", "Kind" (whole number, number with decimals, text, date, date with a time, yes or no, or one value) and "Can it be empty?". For one value, "Value" takes the place of the table and column.
 
 - `B2`, `$B2` and `B$2` are one line. A range of several columns, as in `VLOOKUP(E2,A2:D500,3,FALSE)`, asks for the columns that the formula uses: "The first column of A2:D500" and "The third column of A2:D500".
 - A date with a time is a kind of its own. A calculation between two of those is refused, because a sheet gives 1.5 days and a database whole ones.
@@ -133,6 +134,9 @@ For SQL and DAX. "What each cell is" has a line for each different cell or range
 - **A formula about one row** has only single cells, all on one row, such as `=B2*C2`. It becomes a calculation for each row: a column in a `SELECT`, or a calculated column in DAX.
 - **A formula about a range**, such as `=SUMIFS(C:C,A:A,"North")`, becomes one total: a `SELECT` with a total, or a measure in DAX.
 - **Both at once**, such as `=B2/SUM(B:B)`, becomes a calculation for each row with `SUM(...) OVER ()` in SQL, and `SUM` in a calculated column in DAX. Only for SUM, AVERAGE, COUNT, COUNTA, MIN and MAX without conditions. A SUMIFS that takes its condition from the row, such as `=SUMIFS(C:C,A:A,A2)`, becomes a `PARTITION BY` when the cell and the range are the same column and it is never empty, and `CALCULATE(SUM(...), ALLEXCEPT(...))` in DAX. It is refused otherwise.
+- **A cell with `$` in front of its row number**, such as `$F$2` in `=B2*$F$2`, is one value for all rows and no column. "What each cell is" asks for that value.
+- **A range** has to be one column, with both ends fixed in the same way. `=SUM(B$2:B2)` is a running total: "The window function builder does that." `=SUM(B2:D2)` and `=SUM(B2:C500)` are refused: "This adds up more than one column. Add them one by one: B2+C2+D2."
+- A lookup with a cell to find is about one row. With a typed value to find it is refused, and so are totals from two tables in one formula.
 - Cells of two different rows, such as `=B3-B2`, are refused: "This looks at the row above. A table has no row above, unless you say in which order. The window function builder does that."
 - For DAX the page says which of the two it is, and where to paste it: "This is a measure. In Power BI: Modeling, New measure."
 
@@ -145,19 +149,20 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 | Formula | To Google Sheets | To Excel |
 | --- | --- | --- |
 | Functions that are in both with the same parts | Same | Same, with the version it needs |
-| A calculation on a range that gives more than one value, such as `=A1:A10*2` | ARRAYFORMULA around it | Same, for Excel 2021 or newer |
+| A calculation on a range that gives more than one value, such as `=A1:A10*2` | ARRAYFORMULA around it, also when one value comes out, as in `=SUM(A1:A3*B1:B3)` | Same, for Excel 2021 or newer |
 | ARRAYFORMULA(...) | Not in question | What is inside it, for Excel 2021 or newer |
 | CONCAT with other than two parts, or with a range | CONCATENATE for single values, TEXTJOIN("",FALSE,...) for a range | Same: it takes two there |
 | FILTER with a value for "nothing found" | IFNA(FILTER(range,condition),value). A line says that IFNA also hides #N/A inside the range | Not in question |
+| IFNA around FILTER | Not in question | FILTER(range,condition,value), because Excel gives #CALC! there and IFNA doesn't catch that |
 | FILTER with two or more conditions | Not in question | FILTER(range,(condition1)*(condition2)) |
 | SORT with one column number and an order | SORT(range,2,FALSE), with TRUE and FALSE in place of 1 and -1 | SORT(range,2,-1) |
 | SORT with a range to sort by, or with more columns | Refused with sorting by column | SORTBY(range,by,1 or -1,...) |
 | SORTBY(range, by, order) | SORT(range,by,TRUE or FALSE) | Not in question |
-| COUNTUNIQUE of one column | Not in question | SUMPRODUCT((r<>"")/COUNTIF(r,r&"")). It works in every version, also when the column is empty. A line says that it is slow for more than some thousands of rows |
+| COUNTUNIQUE of one column | Not in question | SUMPRODUCT((r<>"")/COUNTIF(r,r&"")). It works in every version, also when the column is empty. A line says that it is slow for more than some thousands of rows. When a cell can have `*`, `?` or `~`, the visitor can choose ROWS(UNIQUE(FILTER(r,r<>""))), for Excel 2021 or newer |
 | NUMBERVALUE | Refused: "What VALUE gives depends on the country of the sheet. The date and number fixer makes a formula for this." | Not in question |
-| TEXTBEFORE, TEXTAFTER with two parts | LEFT with FIND, and MID with FIND | Not in question |
+| TEXTBEFORE, TEXTAFTER with two parts | LEFT with FIND, and MID with FIND. An IFNA around it becomes IFERROR, because FIND gives #VALUE! | Not in question |
 | TEXTSPLIT with two parts | SPLIT(text,sign,FALSE,FALSE). A line says that SPLIT may make a number of "007" | Not in question |
-| SPLIT(text, sign) | Not in question | TEXTSPLIT(text,sign,,TRUE), for Excel 2024 or newer, because SPLIT leaves out empty parts. With a sign of more than one letter: TEXTSPLIT(text,{"a","b"},,TRUE), because SPLIT splits at each of them |
+| SPLIT(text, sign) | Not in question | TEXTSPLIT(text,sign,,TRUE), for Excel 2024 or newer, because SPLIT leaves out empty parts. With a sign of more than one letter: TEXTSPLIT(text,{"a","b"},,TRUE), because SPLIT splits at each of them. A line says that the parts are texts there, so SUM gives 0 |
 | REGEXMATCH(text, pattern) | Not in question | REGEXTEST(text,pattern), for Microsoft 365 only |
 | REGEXEXTRACT | Same without a group and with two parts, otherwise refused | Same without a group. With one group: REGEXEXTRACT(text,pattern,2), for Microsoft 365 only |
 | A2:A | Not in question | A2:A1048576 |
@@ -166,12 +171,12 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 
 To SQL and DAX, for one row.
 
-**Empty cells become what they are in a sheet.** When a column can be empty, or that isn't answered, the tool writes `COALESCE(x, 0)` for a number in a calculation or a comparison, and `COALESCE(x, '')` for a text. DAX has COALESCE too. The table leaves it out. An empty date in a calculation is refused: "An empty date counts as 0 in a sheet. What should it be?"
+**Empty cells become what they are in a sheet.** When a column can be empty, or that isn't answered, the tool writes `COALESCE(x, 0)` for a number in a calculation, a comparison or as an answer, and `COALESCE(x, '')` for a text. DAX has COALESCE too. The table leaves it out. The conditions of a total never get it, because an empty cell doesn't count there. An empty date in a calculation or a comparison is refused: "An empty date counts as 0 in a sheet. What should it be?"
 
 | Formula | PostgreSQL | SQL Server | MySQL | DAX |
 | --- | --- | --- | --- | --- |
 | `+` `-` `*` with numbers | Same | Same | Same | Same |
-| A date plus a number of days | `x + n` | `DATEADD(day, n, x)` | `DATE_ADD(x, INTERVAL n DAY)` | `x + n` |
+| A date plus or minus a whole number of days | `x + n::integer` | `DATEADD(day, n, x)` | `DATE_ADD(x, INTERVAL n DAY)` | `x + n` |
 | A date minus a date, DAYS | `a - b` | `DATEDIFF(day, b, a)` | `DATEDIFF(a, b)` | `DATEDIFF(b, a, DAY)` |
 | `a/b` | `a::numeric / NULLIF(b, 0)` | `CAST(a AS float) / NULLIF(b, 0)` | `a * 1.0e0 / NULLIF(b, 0)` | `DIVIDE(a, b)` |
 | `a^b` | `POWER(a::numeric, b)` | `POWER(CAST(a AS float), b)` | `POWER(a, b)` | `POWER(a, b)` |
@@ -179,8 +184,9 @@ To SQL and DAX, for one row.
 | `a&b` with texts and whole numbers | `CONCAT(a, b)` | `CONCAT(a, b)` | `CONCAT(a, b)`, with COALESCE around each | `a & b` |
 | `=` `<>` `<` `<=` `>` `>=` | Same | Same | Same | Same |
 | ISBLANK(x) | `x IS NULL` | The same | The same | `ISBLANK(x)` |
+| `x=""` for a number or a date | `x IS NULL` | The same | The same | `ISBLANK(x)` |
 | `x=""` for a text | `COALESCE(x, '') = ''` | The same | The same | `x = ""` |
-| `x=TRUE` for a yes or no | `x` | `x = 1` | `x` | `x = TRUE()` |
+| `x=TRUE`, or a yes or no as a condition | `COALESCE(x, FALSE)` | `COALESCE(x, 0) = 1` | `COALESCE(x, FALSE)` | `COALESCE(x, FALSE())`. Inside AND the fallback is TRUE or 1, because a sheet leaves an empty cell out there |
 | IF, IFS, SWITCH | `CASE WHEN ... THEN ... ELSE ... END` | The same | The same | `IF`, `SWITCH(TRUE(), ...)`, `SWITCH` |
 | AND, OR, NOT | `AND`, `OR`, `NOT` | The same | The same | `&&`, `\|\|`, `NOT` |
 | A comparison as the answer | Same | `CASE WHEN ... THEN 1 ELSE 0 END` | Same | Same |
@@ -189,12 +195,12 @@ To SQL and DAX, for one row.
 | INT(x) | `FLOOR(x)` | `FLOOR(x)` | `FLOOR(x)` | `INT(x)` |
 | ABS, SQRT | Same | Same | Same | Same |
 | MOD(a, b) | `a - b * FLOOR(a::numeric / NULLIF(b, 0))` | `a - b * FLOOR(CAST(a AS float) / NULLIF(b, 0))` | `a - b * FLOOR(a * 1.0e0 / NULLIF(b, 0))` | `IF(b = 0, BLANK(), MOD(a, b))` |
-| LEFT, RIGHT | Same. Without a number, 1 is filled in | The same | The same | The same |
-| MID(x, s, n), with s from 1 | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `MID(x, s, n)` |
-| LEN(x) | `LENGTH(x)` | `LEN(x + '.') - 1`, because LEN doesn't count spaces at the end | `CHAR_LENGTH(x)` | `LEN(x)` |
+| LEFT, RIGHT of a text, with a typed number from 0 | Same. Without a number, 1 is filled in | The same | The same | The same |
+| MID(x, s, n) of a text, with typed numbers and s from 1 | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `MID(x, s, n)` |
+| LEN(x) of a text | `LENGTH(x)` | `LEN(x + '.') - 1`, because LEN doesn't count spaces at the end | `CHAR_LENGTH(x)` | `LEN(x)` |
 | UPPER, LOWER | Same | Same | Same | Same |
 | TRIM(x) | `TRIM(REGEXP_REPLACE(x, ' +', ' ', 'g'))` | `TRIM(REPLACE(REPLACE(REPLACE(x, ' ', ' ' + CHAR(7)), CHAR(7) + ' ', ''), CHAR(7), ''))` | `TRIM(REGEXP_REPLACE(x, ' +', ' '))` | `TRIM(x)` |
-| SUBSTITUTE(x, a, b) | `REPLACE(x, a, b)` | `REPLACE(x COLLATE Latin1_General_BIN2, a, b)`, because capital letters matter here | `REPLACE(x, a, b)` | `SUBSTITUTE(x, a, b)` |
+| SUBSTITUTE(x, a, b) | `REPLACE(x, a, b)` | `REPLACE(x COLLATE Latin1_General_BIN2, a, b)`, because capital letters matter here. When the result is compared, `COLLATE DATABASE_DEFAULT` goes behind it | `REPLACE(x, a, b)` | `SUBSTITUTE(x, a, b)` |
 | TODAY() | `CURRENT_DATE` | `CAST(GETDATE() AS date)` | `CURRENT_DATE` | `TODAY()` |
 | DATE with three typed numbers that are a real date from 1900 on | `DATE '2027-03-04'` | `CAST('20270304' AS date)` | `DATE '2027-03-04'` | `DATE(2027, 3, 4)` |
 | YEAR, MONTH, DAY | `EXTRACT(YEAR FROM x)` | `YEAR(x)` | `YEAR(x)` | `YEAR(x)` |
@@ -202,16 +208,19 @@ To SQL and DAX, for one row.
 | EDATE(x, n), with a whole number | `(x + n * INTERVAL '1 month')::date` | `DATEADD(month, n, x)` | `DATE_ADD(x, INTERVAL n MONTH)` | `EDATE(x, n)` |
 | EOMONTH(x, n), with a whole number | `(DATE_TRUNC('month', x) + (n + 1) * INTERVAL '1 month' - INTERVAL '1 day')::date` | `EOMONTH(x, n)` | `LAST_DAY(DATE_ADD(x, INTERVAL n MONTH))` | `EOMONTH(x, n)` |
 
-A number and a text as two answers of one IF are refused for SQL: "A column in a database holds one kind." So is `&` with a date or a number with decimals, because a sheet writes 46450 for a date.
+Two kinds don't mix. A number and a text as two answers of one IF, a number compared with a text, a lookup of a number in a text column, and a text function on a number are refused: "One of these is a number and the other is a text. Which one should it be?" An IF without a last answer is refused too: "What should show otherwise? A sheet says FALSE." So is `&` with a date, a yes or no, or a number with decimals, because a sheet writes 46450 for a date.
+
+**Typed texts.** `'` is written twice, `\` too in MySQL, and `"` twice in DAX. A text for SQL Server with letters outside plain English starts with `N'`. `LIKE` always names its `ESCAPE` sign.
 
 To SQL and DAX, for a range:
 
 | Formula | SQL | DAX |
 | --- | --- | --- |
-| SUM, MIN, MAX | `COALESCE(SUM(x), 0)`, and so on, because a sheet gives 0 without rows | `COALESCE(SUM(x), 0)`, and so on |
-| AVERAGE | `AVG(x * 1.0)`, and `AVG(CAST(x AS float))` for SQL Server | `AVERAGE(x)` |
+| SUM, MIN, MAX of a number | `COALESCE(SUM(x), 0)`, and so on, because a sheet gives 0 without rows. For a whole number in SQL Server, `SUM(CAST(x AS bigint))` | `COALESCE(SUM(x), 0)`, and so on |
+| MIN, MAX of a date | `MIN(x)`, `MAX(x)` | The same |
+| AVERAGE | `AVG(x)` in PostgreSQL, `AVG(CAST(x AS float))` in SQL Server and `AVG(x * 1.0e0)` in MySQL | `AVERAGE(x)` |
 | COUNT of a number or a date | `COUNT(x)` | `COALESCE(COUNT(x), 0)` |
-| COUNT of a text | Refused: "COUNT only counts numbers, so this is 0 in a sheet. Did you mean COUNTA?" | The same |
+| COUNT, SUM, AVERAGE, MIN or MAX of a text or a yes or no | Refused: "These only take numbers, so this is 0 or an error in a sheet." For COUNT also: "Did you mean COUNTA?" | The same |
 | COUNTA | `COUNT(x)` | `COALESCE(COUNTA(x), 0)` |
 | ROWS | `COUNT(*)` | `COALESCE(COUNTROWS(t), 0)` |
 | COUNTUNIQUE | `COUNT(DISTINCT x)` | `COALESCE(DISTINCTCOUNTNOBLANK(x), 0)` |
@@ -224,12 +233,16 @@ To SQL and DAX, for a range:
 | XLOOKUP without a mode, VLOOKUP with FALSE, INDEX with MATCH 0 | `LEFT JOIN` | `LOOKUPVALUE(result, search, value)` |
 | The same with a text for "not found", or IFNA or IFERROR around it | `CASE WHEN p.key IS NULL THEN y ELSE p.result END` | `LOOKUPVALUE(result, search, value, y)` |
 
+**Conditions in DAX.** An empty cell counts as 0 there, and not in a sheet. So `"<100"`, `"<=100"`, `">=0"`, `0` and the like become `x < 100 && NOT ISBLANK(x)`, and `"<>0"` becomes `x <> 0 || ISBLANK(x)`. The tool adds it when 0 fits the condition.
+
+**Dates in conditions.** `">="&DATE(2027,3,4)` is converted. `">=3/4/2027"` is refused: "Is that March 4 or April 3? Write DATE(2027,3,4)."
+
 KEEPFILTERS is there because a condition in CALCULATE otherwise replaces the filter of the report on that column, and the total for North would show in every region.
 
 - A condition such as `">=100"` becomes `x >= 100`. For `">="&F1`, F1 is one value and no column, so "What each cell is" asks for it: "One value: 100".
 - `"<>North"` becomes `(x <> 'North' OR x IS NULL)` in SQL, because an empty cell counts there in a sheet. `"="` becomes `x IS NULL`, `""` also takes an empty text, and `"<>"` becomes `x IS NOT NULL`.
 - One with `*` or `?` becomes `LIKE` in SQL, with `%`, `_` and `[` in the text itself escaped and `~*` as a plain sign, and in DAX it is refused unless it is "starts with", "ends with" or "contains".
-- Two totals with different conditions, such as `=SUMIFS(...)/SUMIFS(...)`, become `SUM(CASE WHEN ... THEN x END)` in SQL.
+- Two totals whose conditions aren't exactly the same, such as `=SUMIFS(...)/SUMIFS(...)`, or `=SUMIFS(...)/SUM(...)`, become `SUM(CASE WHEN ... THEN x END)` in SQL.
 - LET is taken apart: `WITH` isn't needed, because each name is put in its place. For DAX it becomes `VAR` and `RETURN`.
 
 ### R11. What it refuses
@@ -254,21 +267,25 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 
 | Difference | Shown when | Words |
 | --- | --- | --- |
-| Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. PostgreSQL doesn't. SQL Server and MySQL usually do, depending on how the database was set up. DAX does |
+| Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does |
 | Empty cells | A cell can be empty | In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0 |
-| Dividing by zero | There is a division | A sheet shows #DIV/0!. This gives NULL, or BLANK in DAX |
+| Dividing by zero | There is a division or MOD | A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF takes its last answer |
+| Decimals | MOD or INT with a number with decimals | A sheet keeps 0.3 as a hair less, so =MOD(0.3,0.1) is 0.1 there. A database can say 0 |
+| One bad row | SQRT, `^`, a very large number, for SQL | A sheet shows an error in that cell. A database stops the whole query |
 | Whole numbers | A division, for PostgreSQL and SQL Server | 5/2 is 2 there with whole numbers, so the tool made the first one a number with decimals |
 | The number of a weekday | WEEKDAY | Each program starts at another day. The result was made to start as in the sheet |
 | Rounding | ROUND | 2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL |
 | A total without rows | An average, for SQL and DAX | A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. The other totals give 0, as in a sheet |
 | No rule fits | IFS or SWITCH without a last answer | A sheet gives #N/A. This gives NULL, or BLANK in DAX |
-| ROWS | ROWS | ROWS(A2:A500) is 499, also when only 300 are filled in. This counts the rows of the table |
-| A lookup that finds two | A lookup | A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ. The join checker shows how to count them |
+| Which rows | A range | A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in |
+| Signs with a meaning | A lookup with VLOOKUP or MATCH | In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells |
+| Patterns | A REGEX function, between Excel and Google Sheets | They use two kinds of patterns. Simple ones are the same |
+| A lookup that finds two | A lookup | A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them |
 | A lookup that finds nothing | A lookup | A sheet gives #N/A. This gives NULL, or BLANK in DAX |
 | Spaces at the end | Texts are compared, for SQL Server, MySQL and DAX | "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data |
 | Dates before March 1900 | Between Excel and Google Sheets | Excel thinks that 1900 was a leap year, so older dates are one day apart |
 | Today | TODAY | A server can be in another time zone. In a calculated column of Power BI it is the day of the last refresh |
-| Filters in the report | A measure, for DAX | A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters |
+| Filters in the report | A measure, for DAX | A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not BLANK, a table in the report can show every name, also those without rows |
 
 - Between Excel and Google Sheets, differences are also the version of Excel, and a country that uses ";" between the parts.
 - "I have looked at these" is a field for what was decided, up to 300 characters.
@@ -310,7 +327,7 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 - Rows with the same "conversion number" belong together. Without that column, neighboring rows with the same title become one conversion.
 - Each row is a cell or range with its column. The other choices can't differ from row to row.
 - "from" is Excel or Google Sheets, and empty is Excel. "to" is Excel, Google Sheets, PostgreSQL, SQL Server, MySQL or DAX.
-- "kind" is whole number, number, text, date, or yes or no. "can be empty" is yes, no or empty.
+- "kind" is whole number, number, text, date, date with a time, yes or no, or one value. "value" is only for one value. "can be empty" is yes, no or empty.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new conversion. Code block marks around the text are ignored. Text that is not part of a conversion is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That conversion is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -341,7 +358,7 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 | Export | Scope | Format |
 | --- | --- | --- |
 | Copy as Markdown | Open conversion | The layout below |
-| Download CSV | All conversions | `conversions.csv`. One row for each cell or range, and one for a conversion without any. Columns: name, from, to, formula, main table, cell, table, column, kind, can be empty, looked at, tried, how, result, differences, missing, conversion number. "name" is the title |
+| Download CSV | All conversions | `conversions.csv`. One row for each cell or range, and one for a conversion without any. Columns: name, from, to, formula, main table, cell, table, column, kind, value, can be empty, looked at, tried, how, result, differences, missing, conversion number. "name" is the title |
 | Download backup | All conversions | The saved JSON, as a file |
 | Restore backup | All conversions | Reads a backup file. Asks before replacing existing work |
 
