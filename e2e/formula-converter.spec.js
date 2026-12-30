@@ -476,6 +476,45 @@ test('AC-23: the second table of a lookup has a field of its own', async ({
   await expect(second).toHaveValue('items');
 });
 
+test('a cell stays while I clear its only name under a refused formula', async ({
+  page,
+}) => {
+  await startWith(page, '=SUM(OFFSET(B2,0,0,5,1))*C2', {
+    to: 'postgresql',
+    table: 'sales',
+    refs: [{ ...REFS[0], ref: 'B2', column: 'x', kind: '' }],
+  });
+  await unfoldCells(page);
+  await unfold(page, 'B2');
+  const name = column(page, 'B2');
+  await name.click();
+  await name.press('End');
+  await name.press('Backspace');
+  await expect(name).toHaveValue('');
+  await page.keyboard.type('amount');
+  await expect(name).toHaveValue('amount');
+});
+test('the field I type in stays in its place when the result goes away', async ({
+  page,
+}) => {
+  await startWith(page, NORTH, north);
+  await expect(result(page)).not.toHaveText('');
+  await unfoldCells(page);
+  await unfold(page, REFS[1].ref);
+  const name = column(page, REFS[1].ref);
+  await name.click();
+  const top = () => name.evaluate((own) => own.getBoundingClientRect().top);
+  // As far down as it goes with the field still in view.
+  await name.evaluate((own) =>
+    window.scrollBy(0, own.getBoundingClientRect().top - 150),
+  );
+  const before = await top();
+  await name.fill('');
+  await expect(result(page)).toHaveCount(0);
+  // The bar at the bottom can get a few pixels lower with other words.
+  expect(Math.abs((await top()) - before)).toBeLessThan(8);
+});
+
 test('AC-24: with everything there, no callout shows', async ({ page }) => {
   await tool.startGood(page);
   await expect(callout(page)).toHaveCount(0);

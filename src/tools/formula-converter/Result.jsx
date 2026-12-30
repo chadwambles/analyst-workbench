@@ -52,7 +52,7 @@ function Refused({ item }) {
             : 'choose something else in "To".'}
         </p>
         {BUILDER.includes(why) && (
-          <Button to="/tools/window-function-builder">
+          <Button variant="quiet" to="/tools/window-function-builder">
             Open the window function builder
           </Button>
         )}

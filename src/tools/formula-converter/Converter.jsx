@@ -19,6 +19,7 @@ import {
   withFrom,
 } from './logic.js';
 import Result from './Result.jsx';
+import { useSteadyHeight } from './useSteadyHeight.js';
 
 const { limit } = sheet.fields.formula;
 const EXAMPLE = '=SUMIFS(C2:C500,A2:A500,"North")';
@@ -87,12 +88,14 @@ export default function Converter({ item: saved, change, copy, went }) {
     item.to !== '' &&
     !isSheetProgram(item.to) &&
     item.refs.length > 0 &&
-    (!refused || isStarted(item));
+    // It stays while somebody is in one of its rows.
+    (!refused || isStarted(item) || cellId !== null);
 
+  const { sidesRef, keep, letGo } = useSteadyHeight();
   return (
     <div className={styles.frame}>
-      <div className={styles.sides}>
-        <div className={styles.side}>
+      <div ref={sidesRef} className={styles.sides}>
+        <div className={styles.side} onFocus={keep} onBlur={letGo}>
           <section className={styles.formula} aria-label="The formula">
             <div className={styles.head}>
               <h2 className={styles.heading}>The formula</h2>

@@ -325,7 +325,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once". A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number. On a phone, a `question` can wait until no field of that row is being typed in, so nothing moves under the hands. `startsOpenId` is a row that is open at first |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once". A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number. On a phone, a `question` can wait until no field of that row is being typed in, so nothing moves under the hands. `startsOpenId` is a row that is open at first on a phone. `fixed` is for rows that somebody didn't make and can't delete: its name stands in the place of the number, with a check when it is done. `hidesHead` leaves out the line with the names of the columns, under another table that has them. A column with `instead` shows another field when a row needs one, `isShort` keeps a dropdown to the width of its words, and `isQuiet` writes an answer that nobody gave yet in `--ink-3` |
 | `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
@@ -705,6 +705,27 @@ Your rows and your question on the left, and what you get on the right. What to 
 | A newer version | What is new comes first with "New". What was fixed leaves the list for a folded "Gone in this version" at the end. One with an answer that wasn't found has "not found again", and "It was fixed" beside its answers |
 | Another workbook | A question with three plain buttons, under the button |
 | Nothing found | "The tool found none of its 12 things. That doesn't mean that the numbers are right.", and the folded list of the 12. A filter that gives nothing has "Show all 60" |
+
+## The formula converter
+
+What somebody gives is on the left, and what they get on the right, from a part of 920px on. Below that, one column in the same order. What to notice: first the result, then what differs, and the cells that still need a name.
+
+| Part | How it looks |
+|---|---|
+| "The formula" | The field with a formula of the formula explainer, and under it "From" and "To". The cell somebody types about is marked in it with `--pick` |
+| "What each cell is" | "Table", and a `ChecksTable` with one fixed row for each cell. A lookup has "The table it looks in" with rows of its own. It only shows when the cells matter: not from one sheet program to another. With all cells named it starts folded where there is one column |
+| "The result" | Code, with "Copy" and the line that nobody ran it. "I tried it" and "How" are under it |
+| "What differs" | One paragraph for each difference, with its name in 600 and an example under it in 13px `--ink-3`. No sign and no color, because these aren't mistakes. Nothing folds. After "I have looked at these" it is all in `--ink-3` |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The field with its example, and one quiet line where the result comes |
+| It can't be read | The place in the formula, a `--warn-ink` line under it, and no result |
+| No equal | A "!" with the part and the reason, and what can be done. Also there, no half result |
+| Cells without a name | Which one is asked for, in the bar. The result comes when all have one |
+| While somebody types | The result follows after a short rest. What goes away on the right leaves its room until the focus leaves the left, so no field moves |
+
+On a phone the first cell without an answer is open, and Enter goes to the next one.
 
 ## The SQL translator
 

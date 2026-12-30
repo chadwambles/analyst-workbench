@@ -186,8 +186,8 @@
   color: var(--ink-3);
 }
 
-@container (min-width: 900px) {
-  /* Two equal sides: four columns need 460px. */
+@container (min-width: 920px) {
+  /* Two equal sides: four columns need 456px. */
   .sides {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

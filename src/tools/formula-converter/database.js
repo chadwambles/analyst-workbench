@@ -104,6 +104,17 @@ function checkParts(tree) {
   }
 }
 
+// The smallest part of a formula with cells of two rows.
+const withTwoRows = (tree, cells) =>
+  allNodes(tree)
+    .filter((part) => {
+      const rows = allNodes(part)
+        .filter((one) => cells.includes(one))
+        .map(({ start }) => start.row);
+      return new Set(rows).size > 1;
+    })
+    .at(-1);
+
 // Every total and lookup in the formula has to be about the same rows.
 export function toDatabase({ tree, text, item, decimalComma }) {
   const { to } = item;
@@ -135,11 +146,13 @@ export function toDatabase({ tree, text, item, decimalComma }) {
 
   // Cells of two rows. One value is no row.
   let row = null;
+  const byRow = [];
   for (const node of allNodes(tree)) {
     if (node.type !== 'ref' || !isCell(node) || isFixed(node)) continue;
     if (known.get(keyOf(node))?.isValue) continue;
     row ??= node.start.row;
-    if (row !== node.start.row) refuse(node, WHY.above);
+    byRow.push(node);
+    if (row !== node.start.row) refuse(withTwoRows(tree, byRow), WHY.above);
   }
 
   const setting = { write, to, text, known, tree, decimalComma };
@@ -390,14 +403,14 @@ function pass(setting, { mode, hasRow: wasRow }) {
     });
   }
   // The answers of one IF have to be of one kind.
-  function together(nodes, answers) {
+  function together(node, answers) {
     let kind = '';
-    answers.forEach((one, at) => {
+    answers.forEach((one) => {
       if (one.kind === '' || one.kind === kind) return;
       if (kind === '') kind = one.kind;
       else if (isNumeric(kind) && isNumeric(one.kind)) kind = 'number';
       else if (isDate(kind) && isDate(one.kind)) kind = 'datetime';
-      else refuse(nodes[at], twoKinds(kind, one.kind));
+      else refuse(node, twoKinds(kind, one.kind));
     });
     return {
       kind,
@@ -658,9 +671,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
 
   // several: IFS and SWITCH, which DAX writes as SWITCH, also with one case.
   function choose(node, pairs, last, several = false) {
-    const nodes = [...pairs.map(([, then]) => then), ...(last ? [last] : [])];
-    const answers = nodes.map(answer);
-    const more = together(nodes, answers);
+    const answers = [
+      ...pairs.map(([, then]) => then),
+      ...(last ? [last] : []),
+    ].map(answer);
+    const more = together(node, answers);
     if (!last) note('norule');
     const texts = answers.map(({ text: own }) => own);
     return made(
@@ -977,7 +992,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       ? write.divide(held(a, DIVIDED), held(b, NEGATIVE))
       : `${held(a, TIMES)} / ${held(b, NEGATIVE)}`;
     const result = made('number', divided, TIMES);
-    const more = together([second, first], [instead, result]);
+    const more = together(node, [instead, result]);
     return made(
       more.kind,
       write.choose([[`${held(b, JOIN)} = 0`, instead.text]], divided),
@@ -1512,7 +1527,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       made(own, '', ATOM, { isInt: own === 'whole' }),
       ...(other ? [answer(other)] : []),
     ];
-    const more = { ...together([node, other], answers), canFail: !other };
+    const more = { ...together(node, answers), canFail: !other };
 
     if (!write.isSql) {
       const parts = [

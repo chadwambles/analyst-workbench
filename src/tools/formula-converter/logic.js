@@ -51,6 +51,9 @@ export const NOT_RUN =
 const rowOf = (item, ref) => complete(item).refs.find((row) => row.ref === ref);
 const missingRow = (item) => rowOf(item, convert(item).missing);
 
+// "The third column of A2:D500" in the middle of a sentence.
+const inLine = (ref) => ref.replace(/^The /, 'the ');
+const goToCell = (ref) => (/^The /.test(ref) ? 'Go to it' : `Go to ${ref}`);
 // What the first cell without an answer still needs: { part, ask }.
 export function askedOf(item, row) {
   const cell = cellsIn(item).find(({ ref }) => ref === row.ref);
@@ -62,8 +65,8 @@ export function askedOf(item, row) {
         }
       : { part: 'value', ask: `Which value is ${row.ref}?` };
   if (!isFilled(row.column))
-    return { part: 'column', ask: `Which column is ${row.ref}?` };
-  return { part: 'kind', ask: `What kind of column is ${row.ref}?` };
+    return { part: 'column', ask: `Which column is ${inLine(row.ref)}?` };
+  return { part: 'kind', ask: `What kind of column is ${inLine(row.ref)}?` };
 }
 
 // The first table that has no name yet, unless a cell before it still needs something.
@@ -84,8 +87,8 @@ function openTable(saved) {
   const row = other?.rows.find(isOpen);
   if (!row) return null;
   return {
-    ask: `Which table is ${row.ref} in?`,
-    action: `Go to ${row.ref}`,
+    ask: `Which table is ${inLine(row.ref)} in?`,
+    action: goToCell(row.ref),
     goTo: { row: other.rows[0].id, part: 'table' },
   };
 }
@@ -95,7 +98,16 @@ function askRefused(item) {
   const short = cutText(part, 60);
   if (why === WHY.place)
     return `${short} is about the place of a cell. A table in a database has no places, so there is no equal.`;
-  return why.includes(short) ? why : `${short}: ${why}`;
+  return why.includes(short) || /^(This|One of these) /.test(why)
+    ? why
+    : `${short}: ${why}`;
+}
+
+// The first line that is different where it goes.
+function sayFirst(item) {
+  const { differs } = convert(item);
+  const first = differs.find(({ sameIn }) => sameIn !== item.to);
+  return first ? `${first.says} ` : '';
 }
 
 // R1 and R3.
@@ -149,9 +161,9 @@ const rules = fromGaps(
         const row = missingRow(item);
         return row
           ? askedOf(item, row).ask
-          : `Which column is ${convert(item).missing}?`;
+          : `Which column is ${inLine(convert(item).missing)}?`;
       },
-      action: (item) => `Go to ${convert(item).missing}`,
+      action: (item) => goToCell(convert(item).missing),
       goTo: (item) => {
         const row = missingRow(item);
         return row
@@ -162,8 +174,7 @@ const rules = fromGaps(
     {
       status: STATUS.differs,
       when: (item) => convert(item).differs.length > 0 && !isFilled(item.keep),
-      ask: (item) =>
-        `${convert(item).differs[0].says} Read what differs before you use it.`,
+      ask: (item) => `${sayFirst(item)}Read what differs before you use it.`,
       action: 'Go to "What differs"',
       goTo: { place: 'differs' },
     },
@@ -234,7 +245,12 @@ export const withFrom = (item, from) =>
 // the main one.
 export function withTable(saved, table, rows) {
   const item = complete(saved);
-  const ids = new Set((rows ?? tablesIn(item).main).map(({ id }) => id));
+  // A cell without a table keeps none until the formula can be read again.
+  const own = tablesIn(item).main;
+  const all = convert(item).problem
+    ? own.filter((row) => row.table !== '')
+    : own;
+  const ids = new Set((rows ?? all).map(({ id }) => id));
   return changed(item, {
     ...(!rows && { table }),
     refs: item.refs.map((row) =>

@@ -81,15 +81,19 @@ const COLUMNS = [
   },
 ];
 
+const TWO_SIDES =
+  '(min-width: 1232px), (min-width: 952px) and (max-width: 1099.98px)';
+
 // R8: which column each cell stands for. onCell gets the id of the one that somebody is
 // typing about, or null.
 export default function Cells({ item, change, onCell }) {
   const { main, others } = tablesIn(item);
   const [firstOpen] = useState(() => item.refs.find((row) => !isDone(row))?.id);
   const isNamed = item.refs.every(isDone);
-  // With everything filled in, one column has more use for the room.
+  // With everything filled in, one column has more use for the room. These are the widths
+  // at which there are two: with the sidebar, and without it.
   const [startsOpen] = useState(
-    () => !isNamed || window.matchMedia('(min-width: 1200px)').matches,
+    () => !isNamed || window.matchMedia(TWO_SIDES).matches,
   );
   const boxRef = useRef(null);
   // The cell stays marked while the focus goes from one field of its row to the next.

@@ -412,13 +412,13 @@ describe('R12: what a line says', () => {
 
   test('a range that moves along', () => {
     expect(lineOf('moving', '=C2/SUM(C2:C5)', 'postgresql')?.words).toBe(
-      'This range moves along when the formula is copied down. The result here takes all rows of the table.',
+      'This range moves along when the formula is copied down. The result here takes all rows of the table',
     );
   });
 
   test.each(['sqlserver', 'mysql'])('TRUE and FALSE, %s', (to) => {
     expect(lineOf('truth', '=B2>1', to)?.words).toBe(
-      'This gives 1 for TRUE and 0 for FALSE.',
+      'This gives 1 for TRUE and 0 for FALSE',
     );
   });
 });

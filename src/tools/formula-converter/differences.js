@@ -8,6 +8,8 @@ const LINES = [
       'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does',
     example: '"north" = "North" is TRUE in a sheet, and false in PostgreSQL.',
     says: 'Capital letters can count in a text here.',
+    // The bar doesn't say it there.
+    sameIn: 'dax',
   },
   {
     id: 'empty',
@@ -100,7 +102,7 @@ const LINES = [
   {
     id: 'truth',
     name: 'TRUE and FALSE',
-    words: 'This gives 1 for TRUE and 0 for FALSE.',
+    words: 'This gives 1 for TRUE and 0 for FALSE',
     example: '5 > 3 is TRUE in a sheet, and 1 here.',
     says: 'TRUE and FALSE are 1 and 0 here.',
   },
@@ -116,7 +118,7 @@ const LINES = [
     id: 'moving',
     name: 'A range that moves',
     words:
-      'This range moves along when the formula is copied down. The result here takes all rows of the table.',
+      'This range moves along when the formula is copied down. The result here takes all rows of the table',
     example: 'SUM(B2:B5) is SUM(B3:B6) one row lower. $B$2:$B$5 stays.',
     says: 'This range moves along in the sheet, and not here.',
   },

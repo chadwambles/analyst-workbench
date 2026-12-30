@@ -177,12 +177,29 @@ export function lookupsIn(tree) {
   return found;
 }
 
+// While the formula can't be read, only the names say which cells are together.
+function tablesByName({ refs, table }) {
+  const isMain = (row) =>
+    row.kind === 'value' || row.table === '' || row.table === table;
+  const names = new Set(
+    refs.filter((row) => !isMain(row)).map((row) => row.table),
+  );
+  return {
+    main: refs.filter(isMain),
+    others: [...names].map((name, index) => ({
+      id: String(index + 1),
+      isLookup: true,
+      rows: refs.filter((row) => !isMain(row) && row.table === name),
+    })),
+  };
+}
+
 // The rows as the screen shows them: those of the main table, and those of every other
 // one. A cell belongs to another table when a lookup looks in it, or when it is on another
 // sheet than the first ones. It never depends on what is typed.
 export function tablesIn(item) {
   const { tree, problem } = readFormula(item.formula, { program: item.from });
-  if (problem) return { main: item.refs, others: [] };
+  if (problem) return tablesByName(item);
   const lookups = lookupsIn(tree);
   const groups = new Map();
   for (const { key, ref, needs, table } of cellsOf(tree, item.formula)) {
