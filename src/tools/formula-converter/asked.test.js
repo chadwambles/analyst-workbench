@@ -40,13 +40,6 @@ describe('while cells are open', () => {
   // A refusal has to be true whatever is filled in, so no kind may be guessed for a cell
   // that has none.
   const KINDS = ['whole', 'number', 'text', 'date', 'datetime', 'yesno'];
-  // Not checked, because they are refused too early now: with a whole number in C2 each
-  // of these has a result. Take them off once that is repaired.
-  const TOO_EARLY = [
-    '=A2&INT(C2)',
-    '=A2&IF(B2>1,1,C2)',
-    '=A2&XLOOKUP(L2,Products!A:A,Products!C:C,0)',
-  ];
   const all = Object.values(TO_DATABASES).flat();
   const answer = (item, kind) => {
     const { problem, refused, missing } = convert(
@@ -67,7 +60,6 @@ describe('while cells are open', () => {
     'a formula for %s is only refused when no kind of column helps',
     (to) => {
       const early = all.filter((formula) => {
-        if (TOO_EARLY.includes(formula)) return false;
         const item = start({ formula, to });
         const { problem, why, missing } = answer(item);
         if (problem || !why) {

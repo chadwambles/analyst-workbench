@@ -181,13 +181,14 @@ sqlserver: POWER(CAST(quantity + 1 AS float), weight - 1)
 mysql: POWER(quantity + 1, weight - 1)
 dax: POWER(sales[quantity] + 1, sales[weight] - 1)
 ~ postgresql, sqlserver, mysql: badrow
+~ dax: root
 - can be empty
 postgresql: POWER((COALESCE(quantity, 0) + 1)::numeric, COALESCE(weight, 0) - 1)
 sqlserver: POWER(CAST(COALESCE(quantity, 0) + 1 AS float), COALESCE(weight, 0) - 1)
 mysql: POWER(COALESCE(quantity, 0) + 1, COALESCE(weight, 0) - 1)
 dax: POWER(COALESCE(sales[quantity], 0) + 1, COALESCE(sales[weight], 0) - 1)
 ~ postgresql, sqlserver, mysql: empty badrow
-~ dax: empty
+~ dax: empty root
 
 # =2^3^2
 postgresql: POWER(POWER(2::numeric, 3)::numeric, 2)
@@ -452,6 +453,15 @@ mysql: ROUND(CAST(COALESCE(price, 0) * 2 AS DECIMAL(38, 10)), 0) * 3
 dax: ROUND(COALESCE(sales[price], 0) * 2, 0) * 3
 ~ all: empty rounding
 
+# =INT(C2)
+postgresql, sqlserver, mysql: FLOOR(price)
+dax: INT(sales[price])
+~ all: decimals
+- can be empty
+postgresql, sqlserver, mysql: FLOOR(COALESCE(price, 0))
+dax: INT(COALESCE(sales[price], 0))
+~ all: empty decimals
+
 # =INT(B2)
 postgresql, sqlserver, mysql: FLOOR(quantity)
 dax: INT(sales[quantity])
@@ -474,6 +484,15 @@ mysql: FLOOR(COALESCE(quantity, 0) * 1.0e0 / NULLIF(COALESCE(weight, 0), 0))
 dax: INT(DIVIDE(COALESCE(sales[quantity], 0), COALESCE(sales[weight], 0)))
 ~ postgresql, sqlserver: empty zero decimals whole
 ~ mysql, dax: empty zero decimals
+
+# =INT(-C2)
+postgresql, sqlserver, mysql: FLOOR((-price))
+dax: INT((-sales[price]))
+~ all: decimals
+- can be empty
+postgresql, sqlserver, mysql: FLOOR((-COALESCE(price, 0)))
+dax: INT((-COALESCE(sales[price], 0)))
+~ all: empty decimals
 
 # =ABS(B2)
 postgresql, sqlserver, mysql: ABS(quantity)
@@ -548,13 +567,27 @@ sqlserver: POWER(CAST(quantity + 1 AS float), price)
 mysql: POWER(quantity + 1, price)
 dax: POWER(sales[quantity] + 1, sales[price])
 ~ postgresql, sqlserver, mysql: badrow
+~ dax: root
 - can be empty
 postgresql: POWER((COALESCE(quantity, 0) + 1)::numeric, COALESCE(price, 0))
 sqlserver: POWER(CAST(COALESCE(quantity, 0) + 1 AS float), COALESCE(price, 0))
 mysql: POWER(COALESCE(quantity, 0) + 1, COALESCE(price, 0))
 dax: POWER(COALESCE(sales[quantity], 0) + 1, COALESCE(sales[price], 0))
 ~ postgresql, sqlserver, mysql: empty badrow
-~ dax: empty
+~ dax: empty root
+
+# =MOD(B2,3)
+postgresql: quantity - 3 * FLOOR(quantity::numeric / NULLIF(3, 0))
+sqlserver: quantity - 3 * FLOOR(CAST(quantity AS float) / NULLIF(3, 0))
+mysql: quantity - 3 * FLOOR(quantity * 1.0e0 / NULLIF(3, 0))
+dax: IF(3 = 0, BLANK(), MOD(sales[quantity], 3))
+~ all: zero
+- can be empty
+postgresql: COALESCE(quantity, 0) - 3 * FLOOR(COALESCE(quantity, 0)::numeric / NULLIF(3, 0))
+sqlserver: COALESCE(quantity, 0) - 3 * FLOOR(CAST(COALESCE(quantity, 0) AS float) / NULLIF(3, 0))
+mysql: COALESCE(quantity, 0) - 3 * FLOOR(COALESCE(quantity, 0) * 1.0e0 / NULLIF(3, 0))
+dax: IF(3 = 0, BLANK(), MOD(COALESCE(sales[quantity], 0), 3))
+~ all: empty zero
 
 # =MOD(C2,D2)
 postgresql: price - discount * FLOOR(price::numeric / NULLIF(discount, 0))
@@ -580,6 +613,32 @@ postgresql: COALESCE(quantity, 0) + 1 - (COALESCE(weight, 0) - 1) * FLOOR((COALE
 sqlserver: COALESCE(quantity, 0) + 1 - (COALESCE(weight, 0) - 1) * FLOOR(CAST(COALESCE(quantity, 0) + 1 AS float) / NULLIF(COALESCE(weight, 0) - 1, 0))
 mysql: COALESCE(quantity, 0) + 1 - (COALESCE(weight, 0) - 1) * FLOOR((COALESCE(quantity, 0) + 1) * 1.0e0 / NULLIF(COALESCE(weight, 0) - 1, 0))
 dax: IF(COALESCE(sales[weight], 0) - 1 = 0, BLANK(), MOD(COALESCE(sales[quantity], 0) + 1, COALESCE(sales[weight], 0) - 1))
+~ all: empty zero
+
+# =MOD(-B2,3)*2
+postgresql: ((-quantity) - 3 * FLOOR((-quantity)::numeric / NULLIF(3, 0))) * 2
+sqlserver: ((-quantity) - 3 * FLOOR(CAST((-quantity) AS float) / NULLIF(3, 0))) * 2
+mysql: ((-quantity) - 3 * FLOOR((-quantity) * 1.0e0 / NULLIF(3, 0))) * 2
+dax: IF(3 = 0, BLANK(), MOD((-sales[quantity]), 3)) * 2
+~ all: zero
+- can be empty
+postgresql: ((-COALESCE(quantity, 0)) - 3 * FLOOR((-COALESCE(quantity, 0))::numeric / NULLIF(3, 0))) * 2
+sqlserver: ((-COALESCE(quantity, 0)) - 3 * FLOOR(CAST((-COALESCE(quantity, 0)) AS float) / NULLIF(3, 0))) * 2
+mysql: ((-COALESCE(quantity, 0)) - 3 * FLOOR((-COALESCE(quantity, 0)) * 1.0e0 / NULLIF(3, 0))) * 2
+dax: IF(3 = 0, BLANK(), MOD((-COALESCE(sales[quantity], 0)), 3)) * 2
+~ all: empty zero
+
+# =10-MOD(B2,3)
+postgresql: 10 - (quantity - 3 * FLOOR(quantity::numeric / NULLIF(3, 0)))
+sqlserver: 10 - (quantity - 3 * FLOOR(CAST(quantity AS float) / NULLIF(3, 0)))
+mysql: 10 - (quantity - 3 * FLOOR(quantity * 1.0e0 / NULLIF(3, 0)))
+dax: 10 - IF(3 = 0, BLANK(), MOD(sales[quantity], 3))
+~ all: zero
+- can be empty
+postgresql: 10 - (COALESCE(quantity, 0) - 3 * FLOOR(COALESCE(quantity, 0)::numeric / NULLIF(3, 0)))
+sqlserver: 10 - (COALESCE(quantity, 0) - 3 * FLOOR(CAST(COALESCE(quantity, 0) AS float) / NULLIF(3, 0)))
+mysql: 10 - (COALESCE(quantity, 0) - 3 * FLOOR(COALESCE(quantity, 0) * 1.0e0 / NULLIF(3, 0)))
+dax: 10 - IF(3 = 0, BLANK(), MOD(COALESCE(sales[quantity], 0), 3))
 ~ all: empty zero
 
 # =MOD(B2,0)
@@ -636,13 +695,14 @@ sqlserver: POWER(CAST(quantity AS float), price)
 mysql: POWER(quantity, price)
 dax: POWER(sales[quantity], sales[price])
 ~ postgresql, sqlserver, mysql: badrow
+~ dax: root
 - can be empty
 postgresql: POWER(COALESCE(quantity, 0)::numeric, COALESCE(price, 0))
 sqlserver: POWER(CAST(COALESCE(quantity, 0) AS float), COALESCE(price, 0))
 mysql: POWER(COALESCE(quantity, 0), COALESCE(price, 0))
 dax: POWER(COALESCE(sales[quantity], 0), COALESCE(sales[price], 0))
 ~ postgresql, sqlserver, mysql: empty badrow
-~ dax: empty
+~ dax: empty root
 
 # =B2*I2+B2*I2
 postgresql, sqlserver, mysql: quantity * weight + quantity * weight
@@ -726,13 +786,14 @@ sqlserver: POWER(CAST(quantity AS float), 0.5)
 mysql: POWER(quantity, 0.5)
 dax: POWER(sales[quantity], 0.5)
 ~ postgresql, sqlserver, mysql: badrow
+~ dax: root
 - can be empty
 postgresql: POWER(COALESCE(quantity, 0)::numeric, 0.5)
 sqlserver: POWER(CAST(COALESCE(quantity, 0) AS float), 0.5)
 mysql: POWER(COALESCE(quantity, 0), 0.5)
 dax: POWER(COALESCE(sales[quantity], 0), 0.5)
 ~ postgresql, sqlserver, mysql: empty badrow
-~ dax: empty
+~ dax: empty root
 
 ========================================================================
 Conditions of one row
@@ -1825,7 +1886,7 @@ postgresql, sqlserver, mysql: CASE WHEN COALESCE(region, '') = '' THEN 'none' EL
 dax: SWITCH(TRUE(), sales[region] = "", "none", "x")
 ~ sqlserver, mysql: spaces
 - can be empty
-all: x SWITCH(A2,"","none","x") | SWITCH doesn't see an empty cell as "" in a sheet. Use IF with ="" for that one. | SWITCH(A2,"","none","x"): SWITCH doesn't see an empty cell as "" in a sheet. Use IF with ="" for that one.
+all: x SWITCH(A2,"","none","x") | SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one. | SWITCH(A2,"","none","x"): SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one.
 
 # =SWITCH(TRUE,B2>9,"big",B2>1,"middle","small")
 postgresql, sqlserver, mysql: CASE WHEN quantity > 9 THEN 'big' WHEN quantity > 1 THEN 'middle' ELSE 'small' END
@@ -1990,19 +2051,19 @@ all: x IFERROR(ROUND(SQRT(B2),1)/C2,0) | It hides every error, and a database st
 all: x IFERROR(INT(SQRT(B2))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(INT(SQRT(B2))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(LEN(A2&INT(SQRT(B2)))/C2,0)
-all: x INT(SQRT(B2)) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | INT(SQRT(B2)): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x IFERROR(LEN(A2&INT(SQRT(B2)))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(LEN(A2&INT(SQRT(B2)))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(LEN(LEFT(A2&INT(SQRT(B2)),2))/C2,0)
-all: x INT(SQRT(B2)) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | INT(SQRT(B2)): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x IFERROR(LEN(LEFT(A2&INT(SQRT(B2)),2))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(LEN(LEFT(A2&INT(SQRT(B2)),2))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(LEN(MID(A2&INT(SQRT(B2)),1,2))/C2,0)
-all: x INT(SQRT(B2)) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | INT(SQRT(B2)): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x IFERROR(LEN(MID(A2&INT(SQRT(B2)),1,2))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(LEN(MID(A2&INT(SQRT(B2)),1,2))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(LEN(TRIM(A2&INT(SQRT(B2))))/C2,0)
-all: x INT(SQRT(B2)) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | INT(SQRT(B2)): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x IFERROR(LEN(TRIM(A2&INT(SQRT(B2))))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(LEN(TRIM(A2&INT(SQRT(B2))))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(LEN(SUBSTITUTE(A2&INT(SQRT(B2)),"a","b"))/C2,0)
-all: x INT(SQRT(B2)) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | INT(SQRT(B2)): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x IFERROR(LEN(SUBSTITUTE(A2&INT(SQRT(B2)),"a","b"))/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(LEN(SUBSTITUTE(A2&INT(SQRT(B2)),"a","b"))/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
 
 # =IFERROR(IF(B2>1,SQRT(B2),1)/C2,0)
 all: x IFERROR(IF(B2>1,SQRT(B2),1)/C2,0) | It hides every error, and a database stops at an error. Which one do you expect? | IFERROR(IF(B2>1,SQRT(B2),1)/C2,0): It hides every error, and a database stops at an error. Which one do you expect?
@@ -2117,7 +2178,14 @@ dax: SWITCH(TRUE(), sales[region] = "a", 1, sales[region] = "", 2, 3)
 ~ postgresql: case
 ~ sqlserver, mysql, dax: case spaces
 - can be empty
-all: x SWITCH(A2,"a",1,"",2,3) | SWITCH doesn't see an empty cell as "" in a sheet. Use IF with ="" for that one. | SWITCH(A2,"a",1,"",2,3): SWITCH doesn't see an empty cell as "" in a sheet. Use IF with ="" for that one.
+all: x SWITCH(A2,"a",1,"",2,3) | SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one. | SWITCH(A2,"a",1,"",2,3): SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one.
+
+# =SWITCH(G2,FALSE,"open","paid")
+postgresql, mysql: CASE WHEN NOT paid THEN 'open' ELSE 'paid' END
+sqlserver: CASE WHEN NOT (paid = 1) THEN 'open' ELSE 'paid' END
+dax: SWITCH(sales[paid], FALSE(), "open", "paid")
+- can be empty
+all: x SWITCH(G2,FALSE,"open","paid") | SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one. | SWITCH(G2,FALSE,"open","paid"): SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one.
 
 ========================================================================
 Texts
@@ -2238,6 +2306,9 @@ mysql: CONCAT(COALESCE(region, ''), CHAR_LENGTH(COALESCE(note, '')))
 dax: sales[region] & LEN(COALESCE(sales[note], ""))
 ~ all: empty
 
+# =A2&INT(C2)
+all: x INT(C2) | A database can write this whole number with decimals behind it, such as 5.0. Put texts and columns with whole numbers together. | INT(C2): A database can write this whole number with decimals behind it, such as 5.0. Put texts and columns with whole numbers together.
+
 # =CONCATENATE(A2,"-",B2)
 postgresql, sqlserver, mysql: CONCAT(region, '-', quantity)
 dax: sales[region] & "-" & sales[quantity]
@@ -2245,6 +2316,17 @@ dax: sales[region] & "-" & sales[quantity]
 postgresql, sqlserver: CONCAT(region, '-', quantity)
 mysql: CONCAT(COALESCE(region, ''), '-', COALESCE(quantity, ''))
 dax: sales[region] & "-" & sales[quantity]
+~ all: empty
+
+# =CONCATENATE(A2)
+postgresql, mysql: CONCAT(region)
+sqlserver: CONCAT(region, '')
+dax: sales[region] & ""
+- can be empty
+postgresql: CONCAT(region)
+sqlserver: CONCAT(region, '')
+mysql: CONCAT(COALESCE(region, ''))
+dax: sales[region] & ""
 ~ all: empty
 
 # =A2&(H2&"x")
@@ -2616,7 +2698,7 @@ dax: sales[region] & LEN(COALESCE(sales[note], ""))
 ~ all: empty
 
 # =A2&MOD(B2,I2)
-all: x MOD(B2,I2) | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | MOD(B2,I2): A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+all: x MOD(B2,I2) | A database can write this whole number with decimals behind it, such as 5.0. Put texts and columns with whole numbers together. | MOD(B2,I2): A database can write this whole number with decimals behind it, such as 5.0. Put texts and columns with whole numbers together.
 
 # =A2&YEAR(E2)
 postgresql: CONCAT(region, EXTRACT(YEAR FROM ordered))
@@ -3424,18 +3506,44 @@ dax: COALESCE(MAX(sales[price]), 0)
 ~ postgresql, sqlserver, mysql: empty rows
 ~ dax: empty rows filters
 
+# =MIN(E:E)
+postgresql, sqlserver, mysql: MIN(ordered)
+dax: MIN(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: nodate rows
+~ dax: nodate rows filters
+- can be empty
+postgresql, sqlserver, mysql: MIN(ordered)
+dax: MIN(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: empty nodate rows
+~ dax: empty nodate rows filters
+
+# =MAX(E:E)
+postgresql, sqlserver, mysql: MAX(ordered)
+dax: MAX(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: nodate rows
+~ dax: nodate rows filters
+- can be empty
+postgresql, sqlserver, mysql: MAX(ordered)
+dax: MAX(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: empty nodate rows
+~ dax: empty nodate rows filters
+
 # =MAX(J:J)
 postgresql, sqlserver, mysql: MAX(shipped)
 dax: MAX(sales[shipped])
 = total
-~ postgresql, sqlserver, mysql: rows
-~ dax: rows filters
+~ postgresql, sqlserver, mysql: nodate rows
+~ dax: nodate rows filters
 - can be empty
 postgresql, sqlserver, mysql: MAX(shipped)
 dax: MAX(sales[shipped])
 = total
-~ postgresql, sqlserver, mysql: empty rows
-~ dax: empty rows filters
+~ postgresql, sqlserver, mysql: empty nodate rows
+~ dax: empty nodate rows filters
 
 # =MAX(E:E)-MIN(E:E)
 postgresql: MAX(ordered) - MIN(ordered)
@@ -3443,16 +3551,33 @@ sqlserver: DATEDIFF(day, MIN(ordered), MAX(ordered))
 mysql: DATEDIFF(MAX(ordered), MIN(ordered))
 dax: DATEDIFF(MIN(sales[ordered]), MAX(sales[ordered]), DAY)
 = total
-~ postgresql, sqlserver, mysql: rows
-~ dax: rows filters
+~ postgresql, sqlserver, mysql: nodate rows
+~ dax: nodate rows filters
 - can be empty
 postgresql: MAX(ordered) - MIN(ordered)
 sqlserver: DATEDIFF(day, MIN(ordered), MAX(ordered))
 mysql: DATEDIFF(MAX(ordered), MIN(ordered))
 dax: DATEDIFF(MIN(sales[ordered]), MAX(sales[ordered]), DAY)
 = total
-~ postgresql, sqlserver, mysql: empty rows
-~ dax: empty rows filters
+~ postgresql, sqlserver, mysql: empty nodate rows
+~ dax: empty nodate rows filters
+
+# =TODAY()-MAX(E:E)
+postgresql: CURRENT_DATE - MAX(ordered)
+sqlserver: DATEDIFF(day, MAX(ordered), CAST(GETDATE() AS date))
+mysql: DATEDIFF(CURRENT_DATE, MAX(ordered))
+dax: DATEDIFF(MAX(sales[ordered]), TODAY(), DAY)
+= total
+~ postgresql, sqlserver, mysql: nodate rows today
+~ dax: nodate rows today filters
+- can be empty
+postgresql: CURRENT_DATE - MAX(ordered)
+sqlserver: DATEDIFF(day, MAX(ordered), CAST(GETDATE() AS date))
+mysql: DATEDIFF(CURRENT_DATE, MAX(ordered))
+dax: DATEDIFF(MAX(sales[ordered]), TODAY(), DAY)
+= total
+~ postgresql, sqlserver, mysql: empty nodate rows today
+~ dax: empty nodate rows today filters
 
 # =COUNT(B:B)
 postgresql, sqlserver, mysql: COUNT(quantity)
@@ -3686,6 +3811,9 @@ dax: COALESCE(SUM(Sales[Price]), 0)
 = total
 ~ postgresql, sqlserver, mysql: empty rows
 ~ dax: empty rows filters
+
+# =SUM(B2)
+all: x SUM(B2) | This adds up one cell, so B2 by itself is the same.
 
 # ="Total: "&SUM(B:B)
 postgresql, mysql: CONCAT('Total: ', COALESCE(SUM(quantity), 0))
@@ -5709,7 +5837,7 @@ dax: DIVIDE(sales[price], SUM(sales[price]))
 postgresql: COALESCE(price, 0)::numeric / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
 sqlserver: CAST(COALESCE(price, 0) AS float) / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
 mysql: COALESCE(price, 0) * 1.0e0 / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
-dax: DIVIDE(COALESCE(sales[price], 0), SUM(sales[price]))
+dax: DIVIDE(COALESCE(sales[price], 0), COALESCE(SUM(sales[price]), 0))
 = both
 ~ postgresql, sqlserver: empty zero whole rows
 ~ mysql, dax: empty zero rows
@@ -5726,7 +5854,7 @@ dax: DIVIDE(sales[quantity], SUM(sales[quantity]))
 postgresql: COALESCE(quantity, 0)::numeric / NULLIF(COALESCE(SUM(quantity) OVER (), 0), 0)
 sqlserver: CAST(COALESCE(quantity, 0) AS float) / NULLIF(COALESCE(SUM(CAST(quantity AS bigint)) OVER (), 0), 0)
 mysql: COALESCE(quantity, 0) * 1.0e0 / NULLIF(COALESCE(SUM(quantity) OVER (), 0), 0)
-dax: DIVIDE(COALESCE(sales[quantity], 0), SUM(sales[quantity]))
+dax: DIVIDE(COALESCE(sales[quantity], 0), COALESCE(SUM(sales[quantity]), 0))
 = both
 ~ postgresql, sqlserver: empty zero whole rows
 ~ mysql, dax: empty zero rows
@@ -5790,7 +5918,7 @@ dax: sales[price] = MAX(sales[price])
 - can be empty
 postgresql, mysql: COALESCE(price, 0) = COALESCE(MAX(price) OVER (), 0)
 sqlserver: CASE WHEN COALESCE(price, 0) = COALESCE(MAX(price) OVER (), 0) THEN 1 ELSE 0 END
-dax: COALESCE(sales[price], 0) = MAX(sales[price])
+dax: COALESCE(sales[price], 0) = COALESCE(MAX(sales[price]), 0)
 = both
 ~ postgresql, dax: empty rows
 ~ sqlserver, mysql: empty truth rows
@@ -5802,7 +5930,7 @@ dax: sales[price] - MIN(sales[price])
 ~ all: rows moving
 - can be empty
 postgresql, sqlserver, mysql: COALESCE(price, 0) - COALESCE(MIN(price) OVER (), 0)
-dax: COALESCE(sales[price], 0) - MIN(sales[price])
+dax: COALESCE(sales[price], 0) - COALESCE(MIN(sales[price]), 0)
 = both
 ~ all: empty rows moving
 
@@ -5813,7 +5941,7 @@ dax: sales[price] - MIN(sales[price])
 ~ all: rows
 - can be empty
 postgresql, sqlserver, mysql: COALESCE(price, 0) - COALESCE(MIN(price) OVER (), 0)
-dax: COALESCE(sales[price], 0) - MIN(sales[price])
+dax: COALESCE(sales[price], 0) - COALESCE(MIN(sales[price]), 0)
 = both
 ~ all: empty rows
 
@@ -5823,7 +5951,7 @@ sqlserver: DATEDIFF(day, MIN(ordered) OVER (), ordered)
 mysql: DATEDIFF(ordered, MIN(ordered) OVER ())
 dax: DATEDIFF(MIN(sales[ordered]), sales[ordered], DAY)
 = both
-~ all: rows
+~ all: nodate rows
 - can be empty
 all: x E2 | An empty date counts as 0 in a sheet. What should it be? | E2: An empty date counts as 0 in a sheet. What should it be?
 
@@ -5841,6 +5969,15 @@ mysql: CASE WHEN COALESCE(price, 0) > AVG(price * 1.0e0) OVER () THEN 'above' EL
 dax: IF(COALESCE(sales[price], 0) > AVERAGE(sales[price]), "above", "below")
 = both
 ~ all: empty norows rows
+
+# =SUMIFS(C:C,A:A,A2)
+postgresql, sqlserver, mysql: SUM(price) OVER (PARTITION BY region)
+dax: CALCULATE(SUM(sales[price]), ALLEXCEPT(sales, sales[region]))
+= both
+~ postgresql: case rows codes
+~ sqlserver, mysql, dax: case rows codes spaces
+- can be empty
+all: x SUMIFS(C:C,A:A,A2) | The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty. | SUMIFS(C:C,A:A,A2): The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty.
 
 # =SUMIF(A:A,A2,C:C)
 postgresql, sqlserver, mysql: SUM(price) OVER (PARTITION BY region)
@@ -5914,9 +6051,9 @@ postgresql, mysql: MAX(ordered) OVER (PARTITION BY region) = ordered
 sqlserver: CASE WHEN MAX(ordered) OVER (PARTITION BY region) = ordered THEN 1 ELSE 0 END
 dax: CALCULATE(MAX(sales[ordered]), ALLEXCEPT(sales, sales[region])) = sales[ordered]
 = both
-~ postgresql: case rows codes
-~ sqlserver, mysql: case truth rows codes spaces
-~ dax: case rows codes spaces
+~ postgresql: case nodate rows codes
+~ sqlserver, mysql: case nodate truth rows codes spaces
+~ dax: case nodate rows codes spaces
 - can be empty
 all: x MAXIFS(E:E,A:A,A2) | The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty. | MAXIFS(E:E,A:A,A2): The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty.
 
@@ -5956,7 +6093,7 @@ dax: DIVIDE(sales[price], SUM(sales[price])) * 100
 postgresql: COALESCE(price, 0)::numeric / NULLIF(COALESCE(SUM(price) OVER (), 0), 0) * 100
 sqlserver: CAST(COALESCE(price, 0) AS float) / NULLIF(COALESCE(SUM(price) OVER (), 0), 0) * 100
 mysql: COALESCE(price, 0) * 1.0e0 / NULLIF(COALESCE(SUM(price) OVER (), 0), 0) * 100
-dax: DIVIDE(COALESCE(sales[price], 0), SUM(sales[price])) * 100
+dax: DIVIDE(COALESCE(sales[price], 0), COALESCE(SUM(sales[price]), 0)) * 100
 = both
 ~ postgresql, sqlserver: empty zero whole rows
 ~ mysql, dax: empty zero rows
@@ -5973,7 +6110,7 @@ dax: VAR t = SUM(sales[price]) / RETURN DIVIDE(sales[price], t)
 postgresql: COALESCE(price, 0)::numeric / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
 sqlserver: CAST(COALESCE(price, 0) AS float) / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
 mysql: COALESCE(price, 0) * 1.0e0 / NULLIF(COALESCE(SUM(price) OVER (), 0), 0)
-dax: VAR t = SUM(sales[price]) / RETURN DIVIDE(COALESCE(sales[price], 0), t)
+dax: VAR t = COALESCE(SUM(sales[price]), 0) / RETURN DIVIDE(COALESCE(sales[price], 0), t)
 = both
 ~ postgresql, sqlserver: empty zero whole rows
 ~ mysql, dax: empty zero rows
@@ -6393,6 +6530,18 @@ dax: IF(LOOKUPVALUE(products[weight], products[code], sales[code]) > 100, "heavy
 ~ postgresql: case empty signs twice nothing
 ~ sqlserver, mysql: case empty signs twice nothing spaces
 ~ dax: case empty signs twice nothing foundempty spaces
+
+# =IF(XLOOKUP(L2,Products!A:A,Products!B:B)="","no name","named")
+postgresql, sqlserver, mysql: SELECT / CASE WHEN p.name = '' THEN 'no name' ELSE 'named' END AS result / FROM sales / LEFT JOIN products AS p / ON p.code = sales.code
+dax: IF(LOOKUPVALUE(products[name], products[code], sales[code]) = "", "no name", "named")
+~ postgresql: case twice nothing
+~ sqlserver, mysql, dax: case twice nothing spaces
+- can be empty
+postgresql, sqlserver, mysql: SELECT / CASE WHEN CASE WHEN p.code IS NULL THEN NULL ELSE COALESCE(p.name, '') END = '' THEN 'no name' ELSE 'named' END AS result / FROM sales / LEFT JOIN products AS p / ON p.code = sales.code
+dax: IF(LOOKUPVALUE(products[name], products[code], sales[code]) = "", "no name", "named")
+~ postgresql: case empty twice nothing
+~ sqlserver, mysql: case empty twice nothing spaces
+~ dax: case empty twice nothing foundempty spaces
 
 # =ISBLANK(XLOOKUP(L2,Products!A:A,Products!B:B))
 all: x ISBLANK(XLOOKUP(L2,Products!A:A,Products!B:B)) | Only a cell with a column of its own can be empty. | ISBLANK(XLOOKUP(L2,Products!A:A,Products!B:B)): Only a cell with a column of its own can be empty.
@@ -6822,6 +6971,9 @@ all: x SUM(B:B,C:C) | This takes more than one column. Take one column at a time
 # =SUM(B2:B9*C2:C9)
 all: x SUM(B2:B9*C2:C9) | This calculates with whole columns first. For the total of two columns, use SUMPRODUCT(B2:B9,C2:C9).
 
+# =SUM(5)
+all: x SUM(5) | This takes a column, such as B2:B500, and not one value.
+
 # =SUM(2:9)
 all: x SUM(2:9) | It is about the place of a cell. A table in a database has no places. | SUM(2:9) is about the place of a cell. A table in a database has no places, so there is no equal.
 
@@ -6879,8 +7031,49 @@ all: x T12 | COUNTIF and SUMIFS see 100 and "100" as the same, and 007 and 7 too
 # =COUNTIF(A:A,TRUE)
 all: x TRUE | One of these is a text and the other is a yes or no. Which one should it be?
 
+# =COUNTIF(A:A,T10)
+postgresql, sqlserver, mysql: SELECT / COUNT(*) AS result / FROM sales / WHERE region IS NOT NULL
+dax: COALESCE(CALCULATE(COUNTROWS(sales), KEEPFILTERS(NOT ISBLANK(sales[region]))), 0)
+= total
+~ postgresql, sqlserver, mysql: rows heading
+~ dax: rows heading filters
+- can be empty
+postgresql, sqlserver, mysql: SELECT / COUNT(*) AS result / FROM sales / WHERE region IS NOT NULL
+dax: COALESCE(CALCULATE(COUNTROWS(sales), KEEPFILTERS(NOT ISBLANK(sales[region]))), 0)
+= total
+~ postgresql, sqlserver, mysql: empty rows heading
+~ dax: empty rows heading filters
+
+# =COUNTIF(A:A,"<>"&T3)
+postgresql, sqlserver, mysql: SELECT / COUNT(*) AS result / FROM sales / WHERE (region <> 'North' OR region IS NULL)
+dax: COALESCE(CALCULATE(COUNTROWS(sales), KEEPFILTERS(sales[region] <> "North" || ISBLANK(sales[region]))), 0)
+= total
+~ postgresql: case rows heading
+~ sqlserver, mysql: case rows heading spaces
+~ dax: case rows heading spaces filters
+- can be empty
+postgresql, sqlserver, mysql: SELECT / COUNT(*) AS result / FROM sales / WHERE (region <> 'North' OR region IS NULL)
+dax: COALESCE(CALCULATE(COUNTROWS(sales), KEEPFILTERS(sales[region] <> "North" || ISBLANK(sales[region]))), 0)
+= total
+~ postgresql: case empty rows heading
+~ sqlserver, mysql: case empty rows heading spaces
+~ dax: case empty rows heading spaces filters
+
 # =COUNTIFS(A:A,"<>"&A2)
 all: x COUNTIFS(A:A,"<>"&A2) | The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty. | COUNTIFS(A:A,"<>"&A2): The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty.
+
+# =MIN(E:E)
+postgresql, sqlserver, mysql: MIN(ordered)
+dax: MIN(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: nodate rows
+~ dax: nodate rows filters
+- can be empty
+postgresql, sqlserver, mysql: MIN(ordered)
+dax: MIN(sales[ordered])
+= total
+~ postgresql, sqlserver, mysql: empty nodate rows
+~ dax: empty nodate rows filters
 
 # =XLOOKUP(L2,Products!A:A,Products!B:B)
 postgresql, sqlserver, mysql: SELECT / p.name AS result / FROM sales / LEFT JOIN products AS p / ON p.code = sales.code
@@ -6908,6 +7101,9 @@ all: x "x" | One of these is a text and the other is a yes or no. Which one shou
 
 # =COUNTIF(G:G,1)
 all: x 1 | One of these is a number and the other is a yes or no. Which one should it be?
+
+# =COUNTIF(G:G,">TRUE")
+all: x ">TRUE" | A yes or no can only be the same, or not the same. | ">TRUE": A yes or no can only be the same, or not the same.
 
 # =COUNTIF(B:B,DATE(2027,3,4))
 all: x DATE(2027,3,4) | One of these is a number and the other is a date. Which one should it be?
@@ -6993,6 +7189,9 @@ all: x ROWS(UNIQUE(A2:A9,TRUE)) | It gives more than one value. In a database th
 # =ROWS(UNIQUE(A2:B9))
 all: x ROWS(UNIQUE(A2:B9)) | This takes more than one column. Take one column at a time.
 
+# =ROWS(5)
+all: x ROWS(5) | This takes a column, such as B2:B500, and not one value.
+
 # =SUMPRODUCT(B2:B9)
 all: x SUMPRODUCT(B2:B9) | The tool can only take SUMPRODUCT of two columns. | SUMPRODUCT(B2:B9): The tool can only take SUMPRODUCT of two columns.
 
@@ -7026,11 +7225,17 @@ all: x VLOOKUP(L2,Products!A:E,3,TRUE) | It takes the nearest value below or abo
 # =VLOOKUP(L2,Products!A:E,B2,FALSE)
 all: x VLOOKUP(L2,Products!A:E,B2,FALSE) | The number of the column has to be a typed one here. | VLOOKUP(L2,Products!A:E,B2,FALSE): The number of the column has to be a typed one here.
 
+# =VLOOKUP(L2,Products!A:E,0,FALSE)
+all: x VLOOKUP(L2,Products!A:E,0,FALSE) | The number of the column is 1 or more. | VLOOKUP(L2,Products!A:E,0,FALSE): The number of the column is 1 or more.
+
 # =VLOOKUP(L2,Products!A:C,4,FALSE)
 all: x VLOOKUP(L2,Products!A:C,4,FALSE) | The table has fewer columns than this asks for. | VLOOKUP(L2,Products!A:C,4,FALSE): The table has fewer columns than this asks for.
 
 # =VLOOKUP("P-01",Products!A:E,3,FALSE)
 all: x VLOOKUP("P-01",Products!A:E,3,FALSE) | It looks up one typed value. In a database that is a query of its own, with the value behind WHERE. | VLOOKUP("P-01",Products!A:E,3,FALSE): It looks up one typed value. In a database that is a query of its own, with the value behind WHERE.
+
+# =VLOOKUP(L2,Products!A$2:E99,3,FALSE)
+all: x Products!A$2:E99 | Only one end of this range has a $, so it is another range in each row. Put a $ in front of both rows. | Products!A$2:E99: Only one end of this range has a $, so it is another range in each row. Put a $ in front of both rows.
 
 # =VLOOKUP("*"&L2,Products!A:E,3,FALSE)
 all: x VLOOKUP("*"&L2,Products!A:E,3,FALSE) | A database has no first or last row, and reads no signs with a meaning. | VLOOKUP("*"&L2,Products!A:E,3,FALSE): A database has no first or last row, and reads no signs with a meaning.
@@ -7182,6 +7387,9 @@ all: x E2 | An empty date counts as 0 in a sheet. What should it be? | E2: An em
 
 # =A2&E2
 all: x E2 | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | E2: A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
+
+# =A2&C2
+all: x C2 | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | C2: A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
 
 # =A2&G2
 all: x G2 | A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together. | G2: A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.
@@ -7548,6 +7756,9 @@ sheets: =TEXTJOIN("",FALSE,A1:A9,"-",B1)
 # =CONCATENATE(A1,B1)
 sheets: the same
 
+# =CONCATENATE(A1:A3)
+sheets: x CONCATENATE(A1:A3) | In Excel this gives a text for each cell, and in Google Sheets one text with all of them. Use & for each cell, or TEXTJOIN for one text. | CONCATENATE(A1:A3): In Excel this gives a text for each cell, and in Google Sheets one text with all of them. Use & for each cell, or TEXTJOIN for one text.
+
 # =CONCATENATE(A1)
 sheets: the same
 
@@ -7586,6 +7797,9 @@ sheets: =SORT(A1:B9,1,FALSE)
 
 # =SORT(A1:B9,2,D1)
 sheets: =SORT(A1:B9,2,D1=1)
+
+# =SORT(A1:B9,2,1,FALSE)
+sheets: =SORT(A1:B9,2,TRUE)
 
 # =SORT(A1:B9,2,-1,TRUE)
 sheets: x SORT(A1:B9,2,-1,TRUE) | Google Sheets only sorts the rows, and not the columns. | SORT(A1:B9,2,-1,TRUE): Google Sheets only sorts the rows, and not the columns.
@@ -7703,6 +7917,9 @@ sheets: x @A1:A9 | Google Sheets has no @. It takes one value of a range, so typ
 
 # =Sales[@Amount]*2
 sheets: x Sales[@Amount] | Google Sheets has no sign for "this row" of a table. Type the cell, such as B2. | Sales[@Amount]: Google Sheets has no sign for "this row" of a table. Type the cell, such as B2.
+
+# =SUM([Amount])
+sheets: x [Amount] | Google Sheets needs the name of the table too, such as Sales[Amount].
 
 # =SUM(Sales[Amount])
 sheets: the same
@@ -7940,11 +8157,27 @@ excel: =IFERROR(A1/B1,0)+1
 # =IFERROR(A1/B1)&"x"
 excel: =IFERROR(A1/B1,"")&"x"
 
+# =SUM(IFERROR(A1/B1),2)
+excel: x IFERROR(A1/B1) | With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0). | IFERROR(A1/B1): With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).
+
+# =ROUND(IFERROR(A1/B1),2)
+excel: x IFERROR(A1/B1) | With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0). | IFERROR(A1/B1): With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).
+
+# =IFERROR(A1/B1)>0
+excel: x IFERROR(A1/B1) | With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0). | IFERROR(A1/B1): With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).
+
+# =IFERROR(A1/B1)=0
+excel: x IFERROR(A1/B1) | With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0). | IFERROR(A1/B1): With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).
+
 # =INDEX(A2:C,2)
 excel: =INDEX(A2:C1048576,2,0)
 
 # =CONCATENATE(A1,B1)
 excel: the same
+
+# =CONCATENATE(A1:A3,"x")
+excel: =CONCAT(A1:A3,"x")
+~ version
 
 # =IFERROR(A1/B1,0)
 excel: the same
@@ -8015,6 +8248,12 @@ excel: x COUNTUNIQUE(A1:B9) | This counts in more than one column. Count one col
 # =COUNTUNIQUE(A1:A9,B1:B9)
 excel: x COUNTUNIQUE(A1:A9,B1:B9) | This counts in more than one column. Count one column at a time.
 
+# =COUNTUNIQUE(A1)
+excel: x COUNTUNIQUE(A1) | This only has a rule for a column, such as A2:A9.
+
+# =COUNTUNIQUE(FILTER(A1:A9,B1:B9=1))
+excel: x COUNTUNIQUE(FILTER(A1:A9,B1:B9=1)) | This only has a rule for a column, such as A2:A9.
+
 # =SPLIT(A1,"-")
 excel: =TEXTSPLIT(A1,"-",,TRUE)
 ~ texts version
@@ -8033,6 +8272,9 @@ excel: =TEXTSPLIT(A1,"-",,TRUE)
 
 # =SPLIT(A1,B1)
 excel: x SPLIT(A1,B1) | SPLIT splits at each letter of its second part, and the tool can't see that cell. Type the sign in the formula. | SPLIT(A1,B1): SPLIT splits at each letter of its second part, and the tool can't see that cell. Type the sign in the formula.
+
+# =SPLIT(A1,"")
+excel: x SPLIT(A1,"") | There is no sign to split at. Type one in the formula. | SPLIT(A1,""): There is no sign to split at. Type one in the formula.
 
 # =SPLIT(A1,"-",FALSE)
 excel: x SPLIT(A1,"-",FALSE) | SPLIT takes other parts in Excel. | SPLIT(A1,"-",FALSE): SPLIT takes other parts in Excel.
@@ -8093,6 +8335,9 @@ excel: the same
 # =INDEX(A1:C1,2)
 excel: the same
 
+# =INDEX(A:C,2)
+excel: =INDEX(A:C,2,0)
+
 # =INDEX(A1:C9)
 excel: x INDEX(A1:C9) | INDEX takes other parts in Excel. | INDEX(A1:C9): INDEX takes other parts in Excel.
 
@@ -8119,6 +8364,10 @@ excel: the same
 
 # =CONCAT(A1,B1)
 excel: the same
+~ version
+
+# =CONCATENATE(A1:A3)
+excel: =CONCAT(A1:A3)
 ~ version
 
 # =JOIN("-",A1:A3)
@@ -8202,6 +8451,9 @@ excel: the same
 # =REGEXEXTRACT(A1,"x??(a)")
 excel: =REGEXEXTRACT(A1,"x??(a)",2)
 ~ patterns version
+
+# =COUNTUNIQUE(5)
+excel: x COUNTUNIQUE(5) | This only has a rule for a column, such as A2:A9.
 
 # =COUNTUNIQUE(Sales[[A]:[B]])
 excel: x COUNTUNIQUE(Sales[[A]:[B]]) | This counts in more than one column. Count one column at a time.
@@ -8817,7 +9069,7 @@ markdown:
 | C:C | sales | price | Number | No |
 
 1. Result for DAX: `DIVIDE(sales[price], SUM(sales[price]))`
-2. Dividing by zero: A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF takes its last answer.
+2. Dividing by zero: A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF goes on, often to its last answer.
 3. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 csv:
 name,from,to,formula,main table,cell,table,column,kind,value,can be empty,looked at,tried,how,result,differences,missing,conversion number
@@ -8946,9 +9198,9 @@ markdown:
 1. Result for MySQL: ``SELECT CASE WHEN p.code IS NULL THEN NULL ELSE COALESCE(p.`Weight in "kg"`, 0) END AS result FROM sales LEFT JOIN products AS p ON p.code = sales.code``
 2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
-4. Signs with a meaning: In Excel, a cell to find with \*, ? or ~ finds more than itself. Here it doesn't. The tool can't see your cells.
+4. Signs with a meaning: In a sheet, a cell to find with \*, ? or ~ finds more than itself. Here it doesn't. The tool can't see your cells.
 5. A lookup that finds two: A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them.
-6. A lookup that finds nothing: A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error.
+6. A lookup that finds nothing: A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error.
 7. Spaces at the end: "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data.
 csv:
 name,from,to,formula,main table,cell,table,column,kind,value,can be empty,looked at,tried,how,result,differences,missing,conversion number
@@ -9059,7 +9311,7 @@ csv back: the same
 
 # a table with its columns
 status: Look at what differs
-bar: This takes all rows of the table, and not only those of the range. Read what differs before you use it. [Go to "What differs"] {"place":"differs"}
+bar: This takes all rows of the table. Read what differs before you use it. [Go to "What differs"] {"place":"differs"}
 counts: 1 of 1 column named, 1 difference
 result: SELECT / COALESCE(SUM(CAST(Amount AS bigint)), 0) AS result / FROM Sales
 about: total
@@ -9323,10 +9575,9 @@ A lookup that finds an empty cell [foundempty]
   A lookup that finds an empty cell gives an empty value here.
 
 A lookup that finds nothing [nothing]
-  A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error.
+  A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error.
   A product that is not in the list has an empty value here.
   A lookup that finds nothing gives an empty value here.
-  NOT APPROVED: In DAX, BLANK < 1 and BLANK = "" are true, so an IF takes its first answer.
 
 A lookup that finds two [twice]
   A sheet takes the first one. A `JOIN` gives two rows, so totals can double. `LOOKUPVALUE` gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them.
@@ -9339,10 +9590,9 @@ A range that moves [moving]
   This range moves along in the sheet, and not here.
 
 A total without rows [norows]
-  A sheet gives #DIV/0!. This gives `NULL`, or `BLANK` in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error.
+  A sheet gives #DIV/0!. This gives `NULL`, or `BLANK` in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error.
   The average of no rows is an empty value here.
   An average without rows gives an empty value here, and no error.
-  NOT APPROVED: In DAX, BLANK < 1 and BLANK = "" are true, so an IF takes its first answer.
 
 AND and OR of empty cells [onlyempty]
   When all of the cells are empty, a sheet shows #VALUE!. Here AND is true then, and OR is false.
@@ -9367,19 +9617,22 @@ Dates before March 1900 [olddates]
 Decimals [decimals]
   A sheet keeps 0.3 as a hair less, so `=MOD(0.3,0.1)` is 0.1 there. A database can say 0.
   0.3 divided by 0.1 leaves 0.1 in a sheet, and 0 in PostgreSQL.
-  What is left after dividing decimals can be another number here.
+  MOD and INT of decimals can give another number here.
 
 Dividing by zero [zero]
-  A sheet shows #DIV/0!, and so does everything that uses it. This gives `NULL`, or `BLANK` in DAX. In a longer formula `BLANK` counts as 0, and an IF takes its last answer.
+  A sheet shows #DIV/0!, and so does everything that uses it. This gives `NULL`, or `BLANK` in DAX. In a longer formula `BLANK` counts as 0, and an IF goes on, often to its last answer.
   5/0 is #DIV/0! in a sheet, and an empty value here.
   Dividing by zero gives an empty value here, and no error.
-  NOT APPROVED: In DAX, BLANK < 1 and BLANK = "" are true, so an IF takes its first answer.
 
 Empty cells [empty]
   In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
   5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.
   Empty cells count here as they do in the sheet.
-  NOT APPROVED: It names COALESCE, also when the result has none, as for ISBLANK(B2).
+
+Empty cells [empty]
+  In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. When an empty text is the whole answer, a sheet shows 0.
+  5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.
+  Empty cells count here as they do in the sheet.
 
 Filters in the report [filters]
   A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not `BLANK`, a table in the report can show every name, also those without rows.
@@ -9397,10 +9650,9 @@ More is hidden [likehidden]
   IFNA also hides #N/A inside the range.
 
 No rule fits [norule]
-  A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error.
+  A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error.
   IFS(B2>100,"big") for 5 is an empty value here.
   When no rule fits, you get an empty value here, and no error.
-  NOT APPROVED: In DAX, BLANK < 1 and BLANK = "" are true, so an IF takes its first answer.
 
 Numbers in the parts [texts]
   The parts of TEXTSPLIT are texts. SPLIT may make a number of them, so "007" becomes 7.
@@ -9418,14 +9670,18 @@ Patterns [patterns]
   The two programs read some patterns differently.
 
 Rounding [rounding]
+  2.5 becomes 3 here, as in a sheet.
+  And -2.5 becomes -3.
+  2.5 becomes 3 here, as in a sheet.
+
+Rounding [rounding]
   2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL.
   Without that, 2.5 can become 2.
   The result makes an exact number before it rounds.
-  NOT APPROVED: In DAX nothing makes an exact number first.
 
 Signs with a meaning [signs]
-  In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells.
-  A cell with P* finds P-01 in Excel, and only P* here.
+  In a sheet, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells.
+  A cell with P* finds P-01 in a sheet, and only P* here.
   A cell with * or ? finds only itself here.
 
 Spaces at the end [spaces]
@@ -9449,7 +9705,7 @@ The number of a weekday [weekday]
   The number of a weekday was made to start as in the sheet.
 
 The root of less than 0 [root]
-  A sheet shows #NUM!. MySQL gives `NULL`, and an IF then takes its last answer. In DAX it is an error.
+  A sheet shows #NUM!. MySQL gives `NULL`, and an IF then goes on, often to its last answer. In DAX it is an error.
   SQRT of -1 is #NUM! in a sheet, and an empty value in MySQL.
   The root of less than 0 gives something else here.
 
@@ -9486,7 +9742,7 @@ Which Excel [version]
 Which rows [rows]
   A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. `ROWS(A2:A500)` is 499, also when only 300 are filled in.
   Row 501 counts here, and not in SUM(B2:B500).
-  This takes all rows of the table, and not only those of the range.
+  This takes all rows of the table.
 
 Whole numbers [whole]
   5/2 is 2 there with whole numbers, so the tool made the first one a number with decimals.

@@ -111,6 +111,9 @@ const WRITERS = {
     takeDays: (x, n) =>
       `DATEADD(day, ${isWhole(n) ? -n : n.startsWith('-') ? `-(${n})` : `-${n}`}, ${x})`,
     between: (later, earlier) => `DATEDIFF(day, ${earlier}, ${later})`,
+    // It takes two parts or more.
+    joined: (parts) =>
+      `CONCAT(${(parts.length === 1 ? [...parts, "''"] : parts).join(', ')})`,
     // LEN doesn't count spaces at the end.
     length: (x) => `LEN(${x} + '.') - 1`,
     trim: (x) =>
@@ -189,7 +192,8 @@ const WRITERS = {
     trim: (x) => `TRIM(${x})`,
     substitute: (x, old, next) => `SUBSTITUTE(${x}, ${old}, ${next})`,
     compared: (x) => x,
-    joined: (parts) => parts.join(' & '),
+    joined: (parts) =>
+      parts.length === 1 ? `${parts[0]} & ""` : parts.join(' & '),
     today: 'TODAY()',
     datePart: (name, x) => `${name}(${x})`,
     weekday: (x, type) => `WEEKDAY(${x}, ${type})`,

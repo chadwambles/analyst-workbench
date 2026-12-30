@@ -1336,55 +1336,7 @@ export const STATES = [
 // it is untrue. Once a rule is repaired, take its formula off this list and read the
 // answer.
 export const NOT_APPROVED = linesOf(`
-  =CONCATENATE(A2)
-  =INT(C2)
-  =INT(-C2)
-  =MOD(B2,3)
-  =10-MOD(B2,3)
-  =MOD(-B2,3)*2
-  =IF(XLOOKUP(L2,Products!A:A,Products!B:B)="","no name","named")
-  =MAX(E:E)
-  =MIN(E:E)
-  =TODAY()-MAX(E:E)
-  =COUNTIF(A:A,T10)
-  =COUNTIF(A:A,"<>"&T3)
-  =SUMIFS(C:C,A:A,A2)
   =0^0
-  =SUM(B2)
-  =SUM(5)
-  =ROWS(5)
-  =VLOOKUP(L2,Products!A$2:E99,3,FALSE)
-  =VLOOKUP(L2,Products!A:E,0,FALSE)
-  =COUNTIF(G:G,">TRUE")
-  =A2&INT(C2)
-  =A2&C2
-  =SORT(A1:B9,2,1,FALSE)
-  =SUM([Amount])
-  =CONCATENATE(A1:A3)
-  =CONCATENATE(A1:A3,"x")
-  =SUM(IFERROR(A1/B1),2)
-  =ROUND(IFERROR(A1/B1),2)
-  =IFERROR(A1/B1)>0
-  =IFERROR(A1/B1)=0
-  =INDEX(A:C,2)
   =COUNTUNIQUE(A:A)
   =COUNTUNIQUE(A2:A)
-  =COUNTUNIQUE(A1)
-  =COUNTUNIQUE(5)
-  =SWITCH(G2,FALSE,"open","paid")
-  =COUNTUNIQUE(FILTER(A1:A9,B1:B9=1))
-  =SPLIT(A1,"")
 `);
-
-// Lines of "What differs" that are true for most formulas, and not for all.
-const LAST =
-  'In DAX, BLANK < 1 and BLANK = "" are true, so an IF takes its first answer.';
-export const DOUBTED = {
-  empty:
-    'It names COALESCE, also when the result has none, as for ISBLANK(B2).',
-  rounding: 'In DAX nothing makes an exact number first.',
-  nothing: LAST,
-  norows: LAST,
-  norule: LAST,
-  zero: LAST,
-};

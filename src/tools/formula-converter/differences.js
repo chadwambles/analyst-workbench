@@ -2,7 +2,7 @@
 // they show. says: the short sentence of the bottom bar.
 // What goes on without an error in the rest of the formula.
 const LONGER =
-  'In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error';
+  'In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error';
 const LINES = [
   {
     id: 'hidden',
@@ -51,7 +51,7 @@ const LINES = [
     id: 'zero',
     name: 'Dividing by zero',
     words:
-      'A sheet shows #DIV/0!, and so does everything that uses it. This gives `NULL`, or `BLANK` in DAX. In a longer formula `BLANK` counts as 0, and an IF takes its last answer',
+      'A sheet shows #DIV/0!, and so does everything that uses it. This gives `NULL`, or `BLANK` in DAX. In a longer formula `BLANK` counts as 0, and an IF goes on, often to its last answer',
     example: '5/0 is #DIV/0! in a sheet, and an empty value here.',
     says: 'Dividing by zero gives an empty value here, and no error.',
   },
@@ -61,7 +61,7 @@ const LINES = [
     words:
       'A sheet keeps 0.3 as a hair less, so `=MOD(0.3,0.1)` is 0.1 there. A database can say 0',
     example: '0.3 divided by 0.1 leaves 0.1 in a sheet, and 0 in PostgreSQL.',
-    says: 'What is left after dividing decimals can be another number here.',
+    says: 'MOD and INT of decimals can give another number here.',
   },
   {
     id: 'badrow',
@@ -75,7 +75,7 @@ const LINES = [
     id: 'root',
     name: 'The root of less than 0',
     words:
-      'A sheet shows #NUM!. MySQL gives `NULL`, and an IF then takes its last answer. In DAX it is an error',
+      'A sheet shows #NUM!. MySQL gives `NULL`, and an IF then goes on, often to its last answer. In DAX it is an error',
     example: 'SQRT of -1 is #NUM! in a sheet, and an empty value in MySQL.',
     says: 'The root of less than 0 gives something else here.',
   },
@@ -146,7 +146,7 @@ const LINES = [
     words:
       'A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. `ROWS(A2:A500)` is 499, also when only 300 are filled in',
     example: 'Row 501 counts here, and not in SUM(B2:B500).',
-    says: 'This takes all rows of the table, and not only those of the range.',
+    says: 'This takes all rows of the table.',
   },
   {
     id: 'heading',
@@ -168,8 +168,8 @@ const LINES = [
     id: 'signs',
     name: 'Signs with a meaning',
     words:
-      "In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells",
-    example: 'A cell with P* finds P-01 in Excel, and only P* here.',
+      "In a sheet, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells",
+    example: 'A cell with P* finds P-01 in a sheet, and only P* here.',
     says: 'A cell with * or ? finds only itself here.',
   },
   {
@@ -270,10 +270,27 @@ const LINES = [
   },
 ];
 
-// found: the ids that apply. version: the first Excel that can do this.
-export const differencesOf = (found, version, isByColumn = false) =>
-  LINES.filter(({ id }) => found.has(id)).map((line) =>
-    line.id === 'version'
+// COALESCE is only in the words when it is in the result.
+const WROTE =
+  " The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0.";
+
+// found: the ids that apply. version: the first Excel that can do this. result: what was
+// made.
+export const differencesOf = (
+  found,
+  { version, isByColumn = false, to, result = '' },
+) =>
+  LINES.filter(({ id }) => found.has(id)).map((line) => {
+    if (line.id === 'empty' && !result.includes('COALESCE('))
+      return { ...line, words: line.words.replace(WROTE, '') };
+    if (line.id === 'rounding' && to === 'dax')
+      return {
+        ...line,
+        words: '2.5 becomes 3 here, as in a sheet',
+        example: 'And -2.5 becomes -3.',
+        says: '2.5 becomes 3 here, as in a sheet.',
+      };
+    return line.id === 'version'
       ? {
           ...line,
           words:
@@ -286,8 +303,8 @@ export const differencesOf = (found, version, isByColumn = false) =>
               'An older one can show an error, or only use the cell on the same row.',
           }),
         }
-      : line,
-  );
+      : line;
+  });
 
 // Their names, so that import knows them again.
 export const DIFFERENCES = LINES.map(({ name }) => name);

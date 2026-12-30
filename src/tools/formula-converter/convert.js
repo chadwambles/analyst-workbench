@@ -54,11 +54,7 @@ function work(item) {
         text: made.text,
         result: made.text,
         shape: 'sheet',
-        differs: differencesOf(
-          withHidden(made.found, [formula]),
-          made.version,
-          made.isByColumn,
-        ),
+        differs: differencesOf(withHidden(made.found, [formula]), made),
       };
     }
     const made = toDatabase({ tree, text: formula, item, decimalComma });
@@ -78,6 +74,7 @@ function work(item) {
             value,
           ]),
         ]),
+        { to, result: made.result },
       ),
       where: to === 'dax' ? (WHERE[made.shape] ?? WHERE.row) : '',
     };

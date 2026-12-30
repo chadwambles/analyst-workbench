@@ -595,8 +595,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
     to
   ];
   const CASTED = to === 'postgresql' ? ATOM : ANY;
-  function noteDivision(b) {
+  const noteZero = (b) => {
     if (typeof b.typed !== 'number' || b.typed === 0) note('zero');
+  };
+  function noteDivision(b) {
+    noteZero(b);
     if (to === 'postgresql' || to === 'sqlserver') note('whole');
   }
   function divide(node, first, second) {
@@ -613,6 +616,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
   function power(node, first, second) {
     const [a, b] = [number(first), number(second)];
     if (write.isSql) note('badrow');
+    else if (!Number.isInteger(b.typed)) note('root');
     return made('number', write.power(held(a, CASTED), b.text), ATOM, {
       canFail: true,
     });
@@ -641,7 +645,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
         return to === 'mysql' && canBeEmpty(info) ? `COALESCE(${x}, '')` : x;
       }
       const one = value(node);
-      if (one.kind === 'whole' && !one.isInt) refuse(node, WHY.joined);
+      // While a cell has no kind yet, it can still become a whole number.
+      if (one.kind === 'whole' && !one.isInt) later(node, WHY.joinedWhole);
       canFail ||= one.canFail;
       isExact ||= one.isExact;
       if (one.raw) return to === 'mysql' ? `COALESCE(${one.raw}, '')` : one.raw;
@@ -960,7 +965,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
     const cell = columnCell(what);
     if (cell && !cell.isOpen && canBeEmpty(cell))
       for (let at = 0; at + 1 < rest.length; at += 2)
-        if (typedText(rest[at]) === '') refuse(node, WHY.emptySwitch);
+        if (['', false].includes(typedValue(look(rest[at]))))
+          refuse(node, WHY.emptySwitch);
     const cases = [];
     for (let at = 0; at + 1 < rest.length; at += 2)
       cases.push([rest[at], rest[at + 1]]);
@@ -1081,6 +1087,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
   function rangeOf(node, part, why = null) {
     const one = look(part);
     if (one.type === 'sign') return refuse(node, WHY.byColumn);
+    if (['number', 'text', 'yesno'].includes(one.type))
+      return refuse(
+        node,
+        'This takes a column, such as B2:B500, and not one value.',
+      );
     if (!isRef(one)) return refuse(node, WHY.list);
     if (isCell(one)) {
       const isSum =
@@ -1088,9 +1099,11 @@ function pass(setting, { mode, hasRow: wasRow }) {
         node.parts.every((own) => isRef(look(own)) && isCell(look(own)));
       return refuse(
         node,
-        isSum
-          ? `This adds up more than one column. Add them one by one: ${node.parts.map((own) => text.slice(look(own).from, look(own).to)).join('+')}.`
-          : 'This takes a column, such as B2:B500, and not one cell.',
+        isSum && node.parts.length === 1
+          ? `This adds up one cell, so ${text.slice(one.from, one.to)} by itself is the same.`
+          : isSum
+            ? `This adds up more than one column. Add them one by one: ${node.parts.map((own) => text.slice(look(own).from, look(own).to)).join('+')}.`
+            : 'This takes a column, such as B2:B500, and not one cell.',
       );
     }
     if (one.type === 'table') {
@@ -1102,7 +1115,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
     } else {
       const { start, end } = one;
       if (!start.column || !end.column) refuse(node, WHY.place);
-      if (start.rowFixed !== end.rowFixed) refuse(one, WHY.running);
+      if (start.rowFixed !== end.rowFixed)
+        refuse(one, why === 'LOOKUP' ? WHY.halfFixed : WHY.running);
       if (start.column !== end.column) refuse(node, manyColumns(node, one));
       if (!start.rowFixed && start.row !== null) moves = true;
     }
@@ -1169,18 +1183,16 @@ function pass(setting, { mode, hasRow: wasRow }) {
         what === 'ROWS'
           ? `COUNTROWS(${write.table(own.table || table || UNKNOWN)})`
           : `${what}(${x})`;
-      if (over)
-        return over.length > 0
-          ? `CALCULATE(${inner}, ALLEXCEPT(${write.table(own.table || UNKNOWN)}, ${over.join(', ')}))`
-          : inner;
-      words = conditions ? `CALCULATE(${inner}, ${conditions})` : inner;
+      if (over?.length > 0)
+        words = `CALCULATE(${inner}, ALLEXCEPT(${write.table(own.table || UNKNOWN)}, ${over.join(', ')}))`;
+      else words = conditions ? `CALCULATE(${inner}, ${conditions})` : inner;
     } else if (what === 'ROWS') words = isCase ? `COUNT(${of})` : 'COUNT(*)';
     else if (what === 'COUNTA' || what === 'COUNT') words = `COUNT(${of})`;
     else if (what === 'AVERAGE') words = write.average(of);
     else if (what === 'SUM')
       words = kind === 'whole' ? write.wholeSum(of) : write.sum(of);
     else words = `${what}(${of})`;
-    if (over)
+    if (over && write.isSql)
       words += ` OVER (${over.length > 0 ? `PARTITION BY ${over.join(', ')}` : ''})`;
     const isCount = ['ROWS', 'COUNT', 'COUNTA'].includes(what);
     const isZero =
@@ -1191,6 +1203,17 @@ function pass(setting, { mode, hasRow: wasRow }) {
     return isZero ? `COALESCE(${words}, 0)` : words;
   }
 
+  // The text that a condition starts with, also in "<>"&T3 and in a cell with one value.
+  function startOf(given) {
+    const one = look(given);
+    if (one.type === 'sign' && one.sign === '&')
+      return startOf(one.left)?.startsWith('<>') ? '<>' : undefined;
+    if (isRef(one) && isCell(one)) {
+      const info = infoOf(one);
+      return info.isValue ? info.value.trim() || 'x' : undefined;
+    }
+    return typedText(one);
+  }
   function total(node) {
     const { name, parts } = node;
     if (wasRow && !SIMPLE_TOTALS.includes(name) && !(name in WITH_CONDITIONS))
@@ -1239,7 +1262,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
         tests.push([parts[at], parts[at + 1]]);
       const columns = tests.map(([part]) => rangeOf(node, part, name));
       countsHeading = tests.every(([, given]) =>
-        /^(?:<>.*|=?)$/s.test(typedText(given) ?? 'x'),
+        /^(?:<>.*|=?)$/s.test(startOf(given) ?? 'x'),
       );
       const place =
         range === null
@@ -1273,8 +1296,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
     addTotal(node, info, write.isSql ? conditions : '');
     note('rows');
     if (what === 'AVERAGE') note('norows');
-    if (conditions && ['MIN', 'MAX'].includes(what) && isDate(kind))
-      note('nodate');
+    if (['MIN', 'MAX'].includes(what) && isDate(kind)) note('nodate');
     if (isCount && countsHeading && hasHeading(own.node)) note('heading');
     const isNumber = isCount || what === 'COUNT';
     return made(
@@ -1479,12 +1501,12 @@ function pass(setting, { mode, hasRow: wasRow }) {
         const info = known.get(keyOf(one, nth));
         if (!info) refuse(node, WHY.fewColumns);
         if (one.type === 'ref' && one.start.rowFixed !== one.end.rowFixed)
-          refuse(one, WHY.running);
+          refuse(one, WHY.halfFixed);
         if (one.type === 'ref' && !one.start.rowFixed && one.start.row !== null)
           moves = true;
         return info;
       }
-      return rangeOf(node, part).info;
+      return rangeOf(node, part, 'LOOKUP').info;
     };
     if (name === 'VLOOKUP') {
       const [what, range, place, near] = parts;
@@ -1492,8 +1514,9 @@ function pass(setting, { mode, hasRow: wasRow }) {
         near && (typedValue(near) === false || typedValue(near) === 0);
       if (!isExact) refuse(node, WHY.near);
       const nth = typedValue(place);
-      if (typeof nth !== 'number' || !Number.isInteger(nth) || nth < 1)
-        refuse(node, WHY.typedPlace);
+      if (typeof nth !== 'number') refuse(node, WHY.typedPlace);
+      if (!Number.isInteger(nth) || nth < 1)
+        refuse(node, 'The number of the column is 1 or more.');
       return {
         what,
         key: column(range, 1),

@@ -69,7 +69,7 @@ const LINES = [
   [
     'zero',
     'Dividing by zero',
-    'A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF takes its last answer',
+    'A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF goes on, often to its last answer',
   ],
   [
     'decimals',
@@ -99,12 +99,12 @@ const LINES = [
   [
     'norows',
     'A total without rows',
-    'A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
+    'A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'norule',
     'No rule fits',
-    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
+    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'rows',
@@ -114,7 +114,7 @@ const LINES = [
   [
     'signs',
     'Signs with a meaning',
-    "In Excel, a cell to find with *, ? or ~ finds more than itself. Here it doesn't. The tool can't see your cells",
+    "In a sheet, a cell to find with *, ? or ~ finds more than itself. Here it doesn't. The tool can't see your cells",
   ],
   [
     'patterns',
@@ -129,7 +129,7 @@ const LINES = [
   [
     'nothing',
     'A lookup that finds nothing',
-    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then takes its last answer, and a text or a sum can go on without it, where a sheet shows the error',
+    'A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error',
   ],
   [
     'spaces',

@@ -199,7 +199,8 @@ export function toSheet({ tree, text, to, decimalComma }) {
     const [range, ...by] = node.parts;
     if (by.length === 0) return asTyped(node);
     if (to === 'sheets') {
-      if (by.length > 2)
+      // FALSE is what it does without that part.
+      if (by.length > 2 && ![false, 0].includes(typedValue(by[2])))
         refuse(node, 'Google Sheets only sorts the rows, and not the columns.');
       if (isManyCells(by[0])) otherParts(node);
       const column = bare(by[0]).type === 'empty' ? '1' : get(by[0]);
@@ -244,6 +245,13 @@ export function toSheet({ tree, text, to, decimalComma }) {
           refuse(
             node,
             `Google Sheets only uses the first value of a list here. Write one ${name} for each value.`,
+          );
+        break;
+      case 'CONCATENATE':
+        if (parts.some(isMany))
+          refuse(
+            node,
+            'In Excel this gives a text for each cell, and in Google Sheets one text with all of them. Use & for each cell, or TEXTJOIN for one text.',
           );
         break;
       case 'CONCAT':
@@ -362,6 +370,11 @@ export function toSheet({ tree, text, to, decimalComma }) {
         return sort(node);
       case 'COUNTUNIQUE': {
         const range = rangeOf(parts[0]);
+        if (parts.length === 1 && (!range || !isManyCells(range)))
+          return refuse(
+            node,
+            'This only has a rule for a column, such as A2:A9.',
+          );
         if (parts.length > 1 || !isColumn(parts[0]))
           return refuse(
             node,
@@ -381,7 +394,12 @@ export function toSheet({ tree, text, to, decimalComma }) {
       case 'SPLIT': {
         const signs = typedValue(parts[1]);
         if (parts.length > 2) otherParts(node);
-        if (typeof signs !== 'string' || signs === '')
+        if (signs === '')
+          refuse(
+            node,
+            'There is no sign to split at. Type one in the formula.',
+          );
+        if (typeof signs !== 'string')
           refuse(
             node,
             "SPLIT splits at each letter of its second part, and the tool can't see that cell. Type the sign in the formula.",
@@ -404,13 +422,17 @@ export function toSheet({ tree, text, to, decimalComma }) {
         break;
       case 'ARRAYFORMULA':
         return all[0];
+      case 'CONCATENATE':
+        // One text of them all, and not one for each.
+        if (parts.some(isMany)) return renamed(node, 'CONCAT');
+        break;
       case 'INDEX': {
         // Google Sheets gives the whole row, and Excel needs a 0 for that.
         const range = rangeOf(parts[0]);
         const isBlock =
           range?.type === 'ref' &&
           range.start.column !== range.end.column &&
-          range.start.row !== range.end.row;
+          (range.start.row === null || range.start.row !== range.end.row);
         if (parts.length !== 2 || !isBlock) break;
         return `${asTyped(node).slice(0, -1)}${between}0)`;
       }
@@ -421,8 +443,7 @@ export function toSheet({ tree, text, to, decimalComma }) {
       case 'FLOOR':
       case 'IFERROR': {
         if (parts.length > 1) break;
-        // The empty answer of IFERROR counts as 0 in a calculation.
-        const empty = isInSum.has(node) ? '0' : '""';
+        const empty = name === 'IFERROR' ? emptyFor(node) : '';
         const second =
           { CEILING: '1', FLOOR: '1', IFERROR: empty }[name] ?? '0';
         return `${asTyped(node).slice(0, -1)}${between}${second})`;
@@ -454,7 +475,12 @@ export function toSheet({ tree, text, to, decimalComma }) {
         "The tool can't see another file. Put its rows in this one.",
       );
     if (node.type === 'table') {
-      if (to === 'sheets' && (node.thisRow || !node.table))
+      if (to === 'sheets' && !node.table && !node.thisRow)
+        refuse(
+          node,
+          'Google Sheets needs the name of the table too, such as Sales[Amount].',
+        );
+      if (to === 'sheets' && node.thisRow)
         refuse(
           node,
           'Google Sheets has no sign for "this row" of a table. Type the cell, such as B2.',
@@ -522,15 +548,35 @@ export function toSheet({ tree, text, to, decimalComma }) {
   const start = isBraces ? tree.of : tree;
   const nodes = insideOut(start);
   const SUMS = ['+', '-', '*', '/', '^'];
-  const isInSum = new Set(
-    nodes
-      .filter(
-        ({ type, sign }) =>
-          type === 'percent' ||
-          (['sign', 'before'].includes(type) && SUMS.includes(sign)),
-      )
-      .flatMap((node) => inside(node).map(bare)),
+  const around = new Map(
+    nodes.flatMap((node) => inside(node).map((part) => [part, node])),
   );
+  // The empty answer of IFERROR without a second part: 0 in a calculation, "" as the whole
+  // answer or in a text. Anywhere else Excel sees a text where Google Sheets sees nothing.
+  function emptyFor(node) {
+    let part = node;
+    for (;;) {
+      const outer = around.get(part);
+      if (!outer) return '""';
+      const { type, sign, name, parts } = outer;
+      const isAnswer =
+        type === 'group' ||
+        name === 'ARRAYFORMULA' ||
+        (name === 'IF' && parts[0] !== part) ||
+        (name === 'LET' && parts.at(-1) === part);
+      if (isAnswer) {
+        part = outer;
+        continue;
+      }
+      if (type === 'percent' || SUMS.includes(sign)) return '0';
+      if (sign === '&' || ['CONCATENATE', 'TEXTJOIN'].includes(name))
+        return '""';
+      return refuse(
+        node,
+        'With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).',
+      );
+    }
+  }
   // What is refused is named from left to right.
   let first = null;
   for (const node of nodes) {

@@ -47,11 +47,15 @@ export const WHY = {
   above:
     'This looks at the row above. A table has no row above, unless you say in which order. The window function builder does that.',
   running: 'This is a running total. The window function builder does that.',
+  halfFixed:
+    'Only one end of this range has a $, so it is another range in each row. Put a $ in front of both rows.',
   otherwise: 'What should show otherwise? A sheet says FALSE.',
   onlyNumbers: 'These only take numbers, so this is 0 or an error in a sheet.',
   emptyDate: 'An empty date counts as 0 in a sheet. What should it be?',
   joined:
     'A sheet writes 46450 for a date, and a database writes a number with decimals, a date or a yes or no in its own way. Put texts and whole numbers together.',
+  joinedWhole:
+    'A database can write this whole number with decimals behind it, such as 5.0. Put texts and columns with whole numbers together.',
   times:
     'A sheet gives 1.5 days between two dates with a time, and a database whole ones. Leave the time out of both first.',
   wholeDays:
@@ -73,7 +77,7 @@ export const WHY = {
   byColumn:
     'This calculates with whole columns first. For the total of two columns, use SUMPRODUCT(B2:B9,C2:C9).',
   emptySwitch:
-    'SWITCH doesn\'t see an empty cell as "" in a sheet. Use IF with ="" for that one.',
+    'SWITCH doesn\'t see an empty cell as "" or FALSE in a sheet. Use IF for that one.',
   codes:
     'COUNTIF and SUMIFS see 100 and "100" as the same, and 007 and 7 too. In a database a text only equals itself. Is this column a number?',
   typedNumber:

@@ -16,7 +16,6 @@ import { counts, nextStep, sheet } from './logic.js';
 import { WHY } from './refuse.js';
 import {
   BETWEEN_SHEETS,
-  DOUBTED,
   NOT_APPROVED,
   STATES,
   TO_DATABASES,
@@ -107,7 +106,7 @@ function sayWork(item) {
   for (const { id, name, words, example, says } of differs)
     lines.set(
       `${id}: ${words}`,
-      `${name} [${id}]\n  ${words}.\n  ${example}\n  ${says}${DOUBTED[id] ? `\n  NOT APPROVED: ${DOUBTED[id]}` : ''}`,
+      `${name} [${id}]\n  ${words}.\n  ${example}\n  ${says}`,
     );
   const isPlain = result === `SELECT\n  ${text} AS result\nFROM sales`;
   return {

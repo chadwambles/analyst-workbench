@@ -166,7 +166,9 @@ export function conditionOf({
   const how = sign ?? '=';
   const number = given.number ?? numberIn(rest, decimalComma);
   if (kind === 'yesno') {
-    if (!/^(?:true|false)$/i.test(rest) || !['=', '<>'].includes(how))
+    if (/^(?:true|false)$/i.test(rest) && !['=', '<>'].includes(how))
+      refuse(node, 'A yes or no can only be the same, or not the same.');
+    if (!/^(?:true|false)$/i.test(rest))
       refuse(node, twoKinds('yesno', number === null ? 'text' : 'number'));
     return yesOrNo(x, how, /^true$/i.test(rest), write);
   }
