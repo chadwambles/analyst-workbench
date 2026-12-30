@@ -15,7 +15,7 @@ These are the ones that cost money:
 - **A number typed over a formula.** It no longer changes with the rest.
 - **A formula that differs from its neighbors.** Often a copy that went wrong.
 - **A total that leaves out rows.** Somebody added a row at the bottom, and SUM still stops at the one above it.
-- **Numbers stored as text.** They look like numbers. SUM skips them.
+- **Numbers stored as text.** They look like numbers. A SUM of these cells skips them.
 - **A fixed number in a formula,** such as =A2*1.07. What is 1.07? Who changes it next year?
 
 And there's what you were never told: a hidden sheet, a hidden row, a link to a file on somebody else's computer, macros.

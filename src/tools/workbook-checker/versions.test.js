@@ -369,3 +369,41 @@ describe('R12: whether it looks like another workbook', () => {
     expect(looksLikeAnother(imported, bookFrom({ Stock: {} }))).toBe(true);
   });
 });
+
+describe('R12: a cell in a column that was copied down', () => {
+  const column = (typed, last = 20) =>
+    Object.fromEntries(
+      Array.from({ length: last }, (_, index) => index + 1).flatMap((row) => [
+        [`A${row}`, row],
+        [`B${row}`, row * 2],
+        [`C${row}`, row === typed ? 999 : `=A${row}*B${row}`],
+      ]),
+    );
+  const fine = answered(firstOf({ P: column(5) }), 'C5', 'fine', 'agreed');
+
+  test('AC-25: another cell that is typed over is a new one', () => {
+    const next = newer(fine, { P: column(12) });
+    expect(about(at(next, 'C12'))).toEqual(['C12', '', '', 'new']);
+    expect(about(at(next, 'C5'))).toEqual(['C5', 'fine', 'agreed', 'lost']);
+  });
+  test('AC-25: also when a few rows were added at the end', () => {
+    const next = newer(fine, { P: column(12, 23) });
+    expect(at(next, 'C12').gone).toBe('new');
+  });
+  test('AC-25: the same one keeps its answer after rows were added above', () => {
+    const next = newer(fine, { P: moveDown(column(5), 2) });
+    expect(about(at(next, 'C7'))).toEqual(['C7', 'fine', 'agreed', '']);
+    expect(next.findings).toHaveLength(1);
+  });
+});
+// The same cells, a few rows lower.
+function moveDown(cells, rows) {
+  const lower = (text) =>
+    text.replace(/([A-Z])(\d+)/g, (all, column, row) => column + (+row + rows));
+  return Object.fromEntries(
+    Object.entries(cells).map(([place, what]) => [
+      lower(place),
+      typeof what === 'string' ? lower(what) : what,
+    ]),
+  );
+}

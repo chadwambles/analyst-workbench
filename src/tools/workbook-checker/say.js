@@ -110,7 +110,7 @@ const SHOW_VERY_HIDDEN =
 
 const THEN = {
   typed: () =>
-    'Copy the formula from the cell next to it, or ask why somebody typed a number.',
+    'Copy the formula from a cell around it, or ask why somebody typed a number.',
   differs: () => 'Compare it with the formula next to it.',
   total: () => 'Make the range longer, or ask why the total leaves this out.',
   error: ({ detail }) =>
@@ -178,7 +178,9 @@ export function listForOwner({ file, title, findings }) {
         const more = MORE[one.kind]?.(one);
         return `- ${one.place ? `${one.place}: ${words}` : capital(words)}${more ? ` ${more}` : ''}`;
       });
-    return `${sheet || 'The file'}\n${lines.join('\n')}`;
+    // In a sheet that would be read as a formula.
+    const name = /^[=+@＝-]/.test(sheet) ? sheetName(sheet) : sheet;
+    return `${name || 'The file'}\n${lines.join('\n')}`;
   });
   const things = plural(own.length, 'thing');
   return `Hello, I looked at ${file.trim() || title} and found ${things} to fix:\n\n${parts.join('\n\n')}\n`;

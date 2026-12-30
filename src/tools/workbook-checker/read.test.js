@@ -1210,3 +1210,52 @@ describe('what formula-checker found in real files', () => {
     ).toEqual([false, true, true, false, true]);
   });
 });
+
+describe('AC-7: a sheet that no program should have written', () => {
+  const fileOf = (rows, whole) => {
+    const parts = partsOf([
+      { name: 'A', rows: '' },
+      { name: 'B', rows },
+    ]);
+    if (whole !== undefined) parts['xl/worksheets/sheet2.xml'] = whole;
+    return zipOf(parts);
+  };
+  const cell = (row, place) =>
+    `<row r="${row}"><c r="${place}"><f>B1*1.07</f><v>1</v></c></row>`;
+  test.each([
+    ['an empty part', fileOf('', '')],
+    ['another text', fileOf('', 'hello')],
+    ['another kind of page', fileOf('', '<html/>')],
+    ['a row far under the last one', fileOf(cell(99999999, 'A99999999'))],
+    ['row 1048577', fileOf(cell(1048577, 'A1048577'))],
+    ['row -5', fileOf(cell(-5, 'A-5'))],
+    ['row abc', fileOf(cell('abc', 'Aabc'))],
+  ])('%s', async (_, bytes) => {
+    expect((await openWorkbook(bytes)).problem).toBe(
+      "This file can't be read. Open it in Excel and save it again.",
+    );
+  });
+  test('the last row of a sheet is read', async () => {
+    const { book } = await openWorkbook(fileOf(cell(1048576, 'A1048576')));
+    expect(book.formulas).toBe(1);
+  });
+  test('AC-26: another word in the place of an error is never kept', async () => {
+    const { book } = await openWorkbook(
+      fileOf('<row r="1"><c r="A1" t="e"><v>Dana Qz</v></c></row>'),
+    );
+    expect(cellAt(book.sheets[1], 'A1').error).toBe('#UNKNOWN!');
+  });
+  test('a line break in a formula or a name is a space', async () => {
+    const parts = partsOf([
+      {
+        name: 'a&#10;b',
+        rows: '<row r="1"><c r="C1"><f>IF(A1&gt;0,\nA1*1.07,0)</f><v>1</v></c></row>',
+      },
+    ]);
+    const { book } = await openWorkbook(zipOf(parts));
+    expect(findIn(book).findings[0]).toMatchObject({
+      sheet: 'a b',
+      detail: '1.07 in =IF(A1>0, A1*1.07,0)',
+    });
+  });
+});

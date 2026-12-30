@@ -397,6 +397,60 @@ test('AC-9, AC-10: while a large file is read the page works, and "Stop" adds no
   );
 });
 
+// The reading waits until the page is told to go on, or a fast computer is done too soon.
+const holdReading = (page) =>
+  page.addInitScript(() => {
+    const wait = window.setTimeout;
+    window.isHeld = true;
+    window.setTimeout = (run, time, ...rest) =>
+      time === undefined
+        ? wait(function again() {
+            if (window.isHeld) wait(again, 20);
+            else run(...rest);
+          }, 0)
+        : wait(run, time, ...rest);
+  });
+const goOn = (page) =>
+  page.evaluate(() => {
+    window.isHeld = false;
+  });
+
+test('what I do while a newer version is read stays', async ({ page }) => {
+  test.setTimeout(90_000);
+  await holdReading(page);
+  await mine(page, [HIDDEN], { sheets: 'Old\nPrices', values: 'yes' });
+  await openBytes(page, large(), 'Large.xlsx');
+  await expect(file(page)).toContainText('Reading your workbook...');
+  await answer(page, "It's fine").click();
+  await why(page).fill('agreed');
+  await field(page, 'Name of the workbook').fill('Typed meanwhile');
+  await expect(file(page)).toContainText('Reading your workbook...');
+  await goOn(page);
+  await page
+    .getByRole('button', { name: 'It is a newer version' })
+    .click({ timeout: 40_000 });
+  await expect(file(page)).toContainText('100,000 formulas');
+  await expect(field(page, 'Name of the workbook')).toHaveValue(
+    'Typed meanwhile',
+  );
+  expect(await saved(page)).toContain('agreed');
+});
+
+test('a reading that stopped because I left says so', async ({ page }) => {
+  await holdReading(page);
+  await start(page);
+  await openBytes(page, large(), 'Large.xlsx');
+  await expect(file(page)).toContainText('Reading your workbook...');
+  await tool.showList(page);
+  await press(page, 'New workbook');
+  await expect(file(page)).toContainText('No file yet.');
+  await tool.showList(page);
+  await tool.open(page, 'Mine');
+  await expect(file(page)).toContainText(
+    'The reading stopped when you left this workbook.',
+  );
+});
+
 test('AC-11: a file that is only partly read keeps saying so', async ({
   page,
 }) => {
@@ -452,7 +506,7 @@ test('AC-23: "It\'s fine" asks for a reason, and one can count for all like it',
   // The next one is open, with the focus on its answer.
   await expect(answer(page, "It's fine")).toBeFocused();
   await expect(open(page)).toHaveAttribute('aria-label', /^Prices, B8\./);
-  await press(page, 'Both like this');
+  await press(page, 'Answer both');
   await press(page, "It's fine for both");
   await expect(why(page)).toBeFocused();
   await page.keyboard.type('Also codes');
@@ -588,7 +642,9 @@ test('AC-26, AC-27: no value of a cell is saved until I ask, and no folder ever'
   page,
 }) => {
   await budget(page);
-  const before = await saved(page);
+  // An id is made of random letters and digits, which can have 412 in it.
+  const kept = async () => (await saved(page)).replace(/"id":"[^"]*"/g, '');
+  const before = await kept();
   expect(before).not.toContain('412');
   expect(before).not.toMatch(/Dana|Public|Users/);
   const box = page.getByRole('checkbox', {
@@ -597,10 +653,10 @@ test('AC-26, AC-27: no value of a cell is saved until I ask, and no folder ever'
   if (!(await box.isVisible())) await press(page, 'What is kept');
   await box.check();
   await expect(open(page)).toContainText('In the file: 412');
-  expect(await saved(page)).toContain('412');
+  expect(await kept()).toContain('412');
   await box.uncheck();
   await expect(open(page)).not.toContainText('In the file');
-  expect(await saved(page)).not.toContain('412');
+  expect(await kept()).not.toContain('412');
 });
 
 test('AC-26: before the first export the page says what is in it, once', async ({
@@ -610,7 +666,7 @@ test('AC-26: before the first export the page says what is in it, once', async (
   const notice = page.locator('[data-tells]');
   await press(page, 'Copy as Markdown');
   await expect(notice.getByRole('alert')).toHaveText(
-    'This has the name of the file and of 4 sheets: Prices, Totals 2027, Regions and Old. It also has the cells and the formulas that were found. It has no values of cells.',
+    'This has the name of the file and of 4 sheets: Prices, Totals 2027, Regions and Old. It also has the cells and the formulas that were found, with the names of files they link to. It has no values of cells.',
   );
   await notice.getByRole('button', { name: 'Cancel' }).click();
   await expect(notice).toHaveCount(0);

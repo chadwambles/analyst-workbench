@@ -4,6 +4,7 @@ import { cutText } from '../../lib/cutText.js';
 import { newRow } from '../../lib/sheet/work.js';
 import { LIMITS } from './book.js';
 import { readPlace, showSigns } from './cells.js';
+import { onlyName } from './folders.js';
 import { formulaIn } from './detail.js';
 import { keyOf } from './formulas.js';
 import { keepValues, sheet as shape } from './logic.js';
@@ -33,9 +34,19 @@ function dayOf(now) {
   const two = (number) => String(number).padStart(2, '0');
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
+// "20 3": the last row and column with something in it.
+function endOf(sheet) {
+  let row = 0;
+  let column = 0;
+  for (const cell of sheet.all()) {
+    row = Math.max(row, cell.row);
+    column = Math.max(column, cell.column);
+  }
+  return `${row} ${column}`;
+}
 // Everything about the file, and nothing about the findings.
 const aboutFile = ({ book, found, file, size, now }) => ({
-  file: cutText(showSigns(file), shape.fields.file.limit),
+  file: cutText(onlyName(showSigns(file)), shape.fields.file.limit),
   size: sizeOf(size),
   checked: dayOf(now),
   sheetCount: String(book.sheets.length),
@@ -44,6 +55,7 @@ const aboutFile = ({ book, found, file, size, now }) => ({
     book.hasMacros || book.sheets.some(({ isMacro }) => isMacro) ? 'yes' : 'no',
   partly: book.partly ? 'yes' : '',
   sheets: book.sheets.map(({ name }) => showSigns(name)).join('\n'),
+  ends: book.sheets.map(endOf).join('\n'),
   more: Object.entries(found.more)
     .map(([kind, count]) => `${kind} ${count}`)
     .join(', '),
@@ -93,8 +105,48 @@ function aboutOf(one) {
 const nearTo = (one) =>
   firstCell(one)?.column ?? (one.kind === 'rows' ? one.place.charAt(0) : '');
 
+// How far the end of each sheet moved: { rows, columns }, or nothing when it isn't known.
+function movesOf(item, book) {
+  const ends = item.ends.split('\n');
+  const old = new Map(
+    item.sheets.split('\n').map((name, index) => [name, ends[index]]),
+  );
+  return new Map(
+    book.sheets.map((sheet) => {
+      const name = showSigns(sheet.name);
+      const before = old.get(name)?.split(' ').map(Number);
+      const [row, column] = endOf(sheet).split(' ').map(Number);
+      return [
+        name,
+        before?.length === 2
+          ? { rows: row - before[0], columns: column - before[1] }
+          : undefined,
+      ];
+    }),
+  );
+}
+// In a column that was copied down, every cell has the same formula as seen from its own
+// place. There only a move of the whole end says that it is the same finding.
+const IN_COPIES = ['typed', 'differs'];
+function isMoved(old, now, moves) {
+  const [from, to] = [firstCell(old), firstCell(now)];
+  if (!from || !to || old.place === now.place) return true;
+  const move = moves.get(old.sheet);
+  const isStrict = IN_COPIES.includes(old.kind);
+  if (!move) return !isStrict;
+  return [
+    [to.row - from.row, move.rows],
+    [to.column - from.column, move.columns],
+  ].every(
+    ([own, all]) =>
+      own === 0 ||
+      own === all ||
+      (!isStrict && own / all > 0 && Math.abs(own) < Math.abs(all)),
+  );
+}
+
 // Pairs of [old, new] in a group with the same kind, sheet and formula.
-function pairsIn(olds, news) {
+function pairsIn(olds, news, moves) {
   const samePlace = olds.flatMap((old) => {
     const own = news.find(({ place }) => place === old.place);
     return own ? [[old, own]] : [];
@@ -104,7 +156,11 @@ function pairsIn(olds, news) {
     const isMixed = samePlace.some(
       ([old, own]) => olds.indexOf(old) !== news.indexOf(own),
     );
-    return isMixed ? [] : olds.map((old, index) => [old, news[index]]);
+    if (isMixed) return [];
+    const pairs = olds.map((old, index) => [old, news[index]]);
+    return pairs.every(([old, own]) => isMoved(old, own, moves))
+      ? pairs
+      : samePlace;
   }
   return samePlace;
 }
@@ -128,10 +184,11 @@ export function withNewer(item, what) {
     });
   const news = inGroups(inPlace(found.findings), groupOf);
   const olds = inGroups(inPlace(item.findings), groupOf);
+  const moves = movesOf(item, book);
   const matches = new Map();
   const taken = new Set();
   for (const [group, own] of olds)
-    for (const [old, now] of pairsIn(own, news.get(group) ?? [])) {
+    for (const [old, now] of pairsIn(own, news.get(group) ?? [], moves)) {
       matches.set(old, now);
       taken.add(now);
     }
@@ -155,7 +212,8 @@ export function withNewer(item, what) {
       return { ...old, place, count, detail, gone: '' };
     }
     const gone = old.gone === 'gone' || isSure(old) ? 'gone' : 'lost';
-    return { ...old, gone };
+    // Its value was that of the version before.
+    return { ...old, gone, value: '' };
   });
   return withValues(
     {

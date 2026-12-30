@@ -8,6 +8,7 @@ import {
   readRange,
   showSigns,
 } from './cells.js';
+import { onlyName, withoutFolders, withoutPath } from './folders.js';
 import { moved } from './formulas.js';
 
 export const MOST_OF_A_KIND = 60;
@@ -34,7 +35,7 @@ export const KINDS = {
   },
   text: {
     name: 'Numbers stored as text',
-    why: "SUM skips them, and a lookup doesn't find them.",
+    why: "A SUM of these cells skips them, and a lookup doesn't find them.",
   },
   fixed: {
     name: 'A fixed number in a formula',
@@ -71,13 +72,16 @@ const SIDEWAYS = { rows: 0, columns: 1 };
 const next = (sheet, { row, column }, way, steps = 1) =>
   sheet.at(row + way.rows * steps, column + way.columns * steps);
 // A long formula is cut, and what is said about it stays.
-const cut = (text, end = '') =>
-  text.length + end.length <= MOST_LETTERS
+// On one line, as it comes back from a file.
+function cut(formula, end = '') {
+  const text = withoutFolders(formula.replace(/\r?\n|\r/g, ' '));
+  return text.length + end.length <= MOST_LETTERS
     ? text + end
     : `${text.slice(0, Math.max(0, MOST_LETTERS - 1 - end.length))}…${end}`.slice(
         0,
         MOST_LETTERS,
       );
+}
 const listed = (words) =>
   words.length < 2
     ? words.join('')
@@ -127,7 +131,7 @@ function fixedNumbers(tree, formula) {
 function filesIn(formula) {
   const own = formula.replace(IN_QUOTES, '""');
   const files = [...own.matchAll(FROM_FILE), ...own.matchAll(NAME_IN_FILE)].map(
-    ([, quoted, plain]) => (quoted ?? plain).replaceAll("''", "'"),
+    ([, quoted, plain]) => onlyName((quoted ?? plain).replaceAll("''", "'")),
   );
   return [...new Set(files)];
 }
@@ -808,7 +812,7 @@ export function* findSteps(book) {
       ...one,
       sheet: showSigns(one.sheet),
       detail: showSigns(one.detail),
-      value: showSigns(one.value),
+      value: withoutPath(showSigns(one.value)),
     })),
     more,
   };

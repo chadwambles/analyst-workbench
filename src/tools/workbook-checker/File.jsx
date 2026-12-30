@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import { useDropPlace } from '../../components/dropPlaces.js';
@@ -8,7 +8,7 @@ import Sign from '../../components/Sign.jsx';
 import { isTyping } from '../../lib/isTyping.js';
 import { readBytes } from '../../lib/readFile.js';
 import { isFilled } from '../../lib/sheet/work.js';
-import { lookInto, MOST_BYTES } from './opened.js';
+import { keepStopped, lookInto, MOST_BYTES, useStopped } from './opened.js';
 import { counted, HAS_NO_ANSWER, sayDate } from './say.js';
 import { looksLikeAnother } from './versions.js';
 import styles from './WorkbookChecker.module.css';
@@ -52,6 +52,12 @@ function Another({ item, asked, answer }) {
 
 // R7 and R12. take(what) puts what was found in this workbook, and takeNew(what) in a new one.
 export default function File({ item, take, takeNew, say }) {
+  // As it is when the file was read, and not as it was when that began.
+  const latest = useRef(null);
+  useLayoutEffect(() => {
+    latest.current = { item, take };
+  });
+  const wasStopped = useStopped(item);
   const boxRef = useRef(null);
   // The file that is being read, so that a stopped one adds nothing.
   const reading = useRef(null);
@@ -64,9 +70,10 @@ export default function File({ item, take, takeNew, say }) {
 
   useEffect(
     () => () => {
+      if (reading.current) keepStopped(item.id, true);
       reading.current = null;
     },
-    [],
+    [item.id],
   );
   const focusButton = () => {
     if (!isTyping()) boxRef.current.querySelector('[data-open] button').focus();
@@ -80,6 +87,7 @@ export default function File({ item, take, takeNew, say }) {
       setProblem('');
       setAsked(null);
       setIsReading(true);
+      keepStopped(item.id, false);
     });
     if (!isTyping()) boxRef.current.querySelector('[data-open] button').focus();
     say('Reading your workbook...');
@@ -106,7 +114,7 @@ export default function File({ item, take, takeNew, say }) {
       size: file.size,
       now: new Date().toISOString(),
     };
-    if (isNewer && looksLikeAnother(item, result.book)) {
+    if (isNewer && looksLikeAnother(latest.current.item, result.book)) {
       flushSync(() => {
         setIsReading(false);
         setAsked(what);
@@ -114,7 +122,7 @@ export default function File({ item, take, takeNew, say }) {
       return;
     }
     flushSync(() => setIsReading(false));
-    take(what, isHere);
+    latest.current.take(what, isHere);
   }
   function stop() {
     reading.current = null;
@@ -180,10 +188,22 @@ export default function File({ item, take, takeNew, say }) {
             {problem}
           </p>
         )}
+        {wasStopped && !isReading && !problem && (
+          <p className={styles.small}>
+            The reading stopped when you left this workbook. Open the file
+            again.
+          </p>
+        )}
         {item.unread && (
           <p className={styles.warn}>
             <Sign name="found" />
             <span>Only partly read. {item.unread}</span>
+          </p>
+        )}
+        {hasFile && !item.sheets && !isReading && (
+          <p className={styles.small}>
+            An imported workbook doesn&apos;t say if all of the file was read.
+            Open the file again to be sure.
           </p>
         )}
         {item.unsaved && (

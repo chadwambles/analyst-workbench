@@ -4,6 +4,7 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { KINDS } from './find.js';
+import { onlyName, withoutFolders, withoutPath } from './folders.js';
 import { askWhy, isToFix, plural, sayWhole } from './say.js';
 
 export const STATUS = {
@@ -41,6 +42,8 @@ const shape = {
     values: YES_OR_EMPTY,
     // The names of the sheets, each on a line. By them a newer version is known.
     sheets: onlySaved(7000),
+    // The last row and column of each of them, to see if something moved.
+    ends: onlySaved(4000),
     // How many of a kind were left out: "text 214, fixed 3".
     more: onlySaved(200),
     // What wasn't read, in words, and how many formulas have no answer in the file.
@@ -149,7 +152,24 @@ export const counts = (item) => [
   countOf('fix', toFix(item).length, 'to fix', 'to fix'),
 ];
 
-export const sheet = { ...shape, status: rules.status };
+// What comes from a file. A folder never stays, and with values in it they are kept.
+function settle(item) {
+  const findings = item.findings.map((one) => {
+    const [file, name] = one.detail.split(' in the name ');
+    const detail =
+      one.kind === 'link'
+        ? [onlyName(file), name].filter(Boolean).join(' in the name ')
+        : withoutFolders(one.detail);
+    return { ...one, detail, value: withoutPath(one.value) };
+  });
+  return {
+    ...item,
+    file: onlyName(item.file),
+    values: findings.some(({ value }) => value !== '') ? 'yes' : item.values,
+    findings,
+  };
+}
+export const sheet = { ...shape, status: rules.status, settle };
 
 // ---- R11 and R13 ----
 

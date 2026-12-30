@@ -18,6 +18,7 @@ import styles from './WorkbookChecker.module.css';
 
 // With fewer, two filters are only two more things to press.
 const FILTERS_FROM = 11;
+const KIND_COUNT = Object.keys(KINDS).length;
 const NOTE =
   "These are written rules, not AI. They can't know what the numbers should be.";
 
@@ -117,6 +118,11 @@ export default function Findings(props) {
     hasFilters ? 1 : 0,
   );
   const versions = countsOf(item);
+  // Work from a file doesn't say what was looked at.
+  const isWhole = item.sheets !== '' && item.partly !== 'yes';
+  const clean = Object.keys(KINDS).filter(
+    (kind) => !all.some((one) => one.kind === kind),
+  );
 
   return (
     <ResultBox
@@ -140,8 +146,8 @@ export default function Findings(props) {
       {all.length > 0 && (
         <p className={styles.small}>
           {list === ''
-            ? 'Nothing has to be fixed, so there is no list to copy.'
-            : `${plural(item.findings.filter(isToFix).length, 'thing')} to fix in the list for the owner.`}
+            ? "You haven't marked anything to fix yet."
+            : `${plural(item.findings.filter(isToFix).length, 'thing')} to fix. The list has their sheets, cells and formulas.`}
         </p>
       )}
       {!isChecked && (
@@ -216,6 +222,17 @@ export default function Findings(props) {
             Show all {all.length}
           </Button>
         </p>
+      )}
+      {isWhole && all.length > 0 && clean.length > 0 && (
+        <Folded
+          heading={`${KIND_COUNT} things checked, ${clean.length} not found`}
+        >
+          <ul className={styles.gone}>
+            {clean.map((kind) => (
+              <li key={kind}>{KINDS[kind].name}</li>
+            ))}
+          </ul>
+        </Folded>
       )}
       {gone.length > 0 && (
         <Folded

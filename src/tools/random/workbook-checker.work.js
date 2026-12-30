@@ -5,7 +5,9 @@ import { nextStep, sheet } from '../workbook-checker/logic.js';
 const ONLY_SAVED = Object.entries(sheet.fields)
   .filter(([, { isOnlySaved }]) => isOnlySaved)
   .map(([part]) => [part, '']);
-const possible = (item) => ({ ...item, ...Object.fromEntries(ONLY_SAVED) });
+// In an item that came from a file, settle has done its work.
+const possible = (item) =>
+  sheet.settle({ ...item, ...Object.fromEntries(ONLY_SAVED) });
 
 export const {
   columns,

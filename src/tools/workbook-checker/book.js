@@ -8,6 +8,7 @@ import {
   readRange,
   Sheet,
 } from './cells.js';
+import { nameOfFile } from './folders.js';
 import { FileProblem, partsIn, unpacker } from './unzip.js';
 import { plainText, textOf, Xml } from './xml.js';
 
@@ -138,18 +139,6 @@ class Opened {
 
 // ---- Formulas as Excel shows them ----
 
-// The name of a file without its folder, because a folder can have the name of somebody.
-export function nameOfFile(target) {
-  let own = target;
-  try {
-    own = decodeURIComponent(target);
-  } catch {
-    // A % that is a part of the name.
-  }
-  const last = own.split(/[\\/]/).at(-1);
-  return /^\w+:/.test(target) ? last.replace(/[?#].*$/, '') : last;
-}
-
 const inQuotes = (name) => name.replaceAll("'", "''");
 const QUOTED = /("(?:[^"]|"")*")/;
 // Excel saves a name of the workbook itself as [0]!Rate.
@@ -197,7 +186,8 @@ async function readWorkbook(file, path) {
     if (xml.name === 'sheet') {
       const state = xml.attribute('state');
       found.sheets.push({
-        name: xml.attribute('name') ?? '',
+        // Excel allows no line break there, and other programs do.
+        name: (xml.attribute('name') ?? '').replace(/\s+/g, ' '),
         id: xml.attribute('id'),
         state: ['hidden', 'veryHidden'].includes(state) ? state : 'visible',
       });
@@ -294,6 +284,22 @@ const ERRORS = {
   12: '#FIELD!',
   13: '#CALC!',
 };
+// Another word in the place of an error could be anything, such as a name.
+const KNOWN = new Set([
+  ...Object.values(ERRORS),
+  '#NULL!',
+  '#DIV/0!',
+  '#VALUE!',
+  '#REF!',
+  '#NAME?',
+  '#NUM!',
+  '#N/A',
+  '#GETTING_DATA',
+  '#BUSY!',
+  '#EXTERNAL!',
+  '#PYTHON!',
+  '#TIMEOUT!',
+]);
 // For the mark of a cell, counted from 1: { error }, or { isPicture }, or nothing.
 async function readMarks(file, links) {
   const of = (kind) => [...links.values()].find((link) => link.kind === kind);
@@ -371,7 +377,7 @@ function valueOf(kind, text, texts) {
   if (kind === 's') return { value: texts[Number(text)] ?? '' };
   if (kind === 'str' || kind === 'inlineStr') return { value: plainText(text) };
   if (kind === 'b') return { value: text === '1' || text === 'true' };
-  if (kind === 'e') return { error: text };
+  if (kind === 'e') return { error: KNOWN.has(text) ? text : '#UNKNOWN!' };
   if (kind === 'd') return { value: dayOf(text) };
   return { value: Number(text) };
 }
@@ -411,6 +417,8 @@ async function readFilter(file, path, sheet) {
   }
 }
 
+const LAST_ROW = 1048576;
+const LAST_COLUMN = 16384;
 async function readSheet(file, path, sheet, about) {
   const { texts, marks, dates, outside, counted, onTurn } = about;
   const xml = await file.read(path);
@@ -423,11 +431,14 @@ async function readSheet(file, path, sheet, about) {
   let isHidden = false;
   let filter = '';
   let steps = 0;
+  let isSheet = false;
 
   function readCell() {
     const at = readPlace(xml.attribute('r') ?? '');
     row = at?.row ?? row;
     column = at?.column ?? column + 1;
+    if (!(row >= 1 && row <= LAST_ROW && column <= LAST_COLUMN))
+      throw new FileProblem('damaged');
     const kind = xml.attribute('t') ?? 'n';
     const mark = marks[Number(xml.attribute('vm')) - 1];
     const cell = { row, column, isDate: dates[xml.attribute('s') ?? 0] };
@@ -473,7 +484,8 @@ async function readSheet(file, path, sheet, about) {
     steps += 1;
     if (steps % 500 === 0) await file.turn(counted.cells, onTurn);
     if (xml.type !== 'open') continue;
-    if (xml.name === 'row') {
+    if (xml.name === 'worksheet') isSheet = true;
+    else if (xml.name === 'row') {
       row = Number(xml.attribute('r') ?? row + 1);
       column = 0;
       isHidden = xml.isOn('hidden');
@@ -489,6 +501,7 @@ async function readSheet(file, path, sheet, about) {
     else if (xml.name === 'filterColumn' && !sheet.filters.includes(filter))
       sheet.filters.push(filter);
   }
+  if (!isSheet) throw new FileProblem('damaged');
   sheet.hiddenRows = inRuns(hiddenRows);
   sheet.hiddenColumns = inRuns(
     [...filled]

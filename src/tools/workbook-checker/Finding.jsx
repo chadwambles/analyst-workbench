@@ -117,7 +117,7 @@ export default function Finding(props) {
         )}
         {finding.answer === '' && like.length > 0 && (
           <Menu
-            label={isBoth ? 'Both like this' : `All ${many} like this`}
+            label={isBoth ? 'Answer both' : `All ${many} like this`}
             choices={[
               {
                 words: isBoth

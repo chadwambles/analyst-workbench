@@ -12,9 +12,10 @@ export default function Kept({ item, isOpen, startsOpen, keep }) {
       summary="The file isn't saved. The formulas that were found are."
     >
       <p className={styles.small}>
-        The file isn&apos;t saved. Kept are the names of the file and sheets,
-        the cells, and the formulas in the findings. A formula can have a name
-        or a price in it.
+        The file isn&apos;t saved. Kept are the names of the file, its sheets
+        and the files it links to, the cells, and the formulas and names in the
+        findings. A formula can have a name or a price in it. A folder is left
+        out.
       </p>
       <div>
         <label className={styles.check}>

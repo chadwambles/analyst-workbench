@@ -183,7 +183,6 @@ export default function WorkbookChecker(props) {
       isNewer ? withNewer(item, what) : withFile(item, what),
       what.file,
     );
-    // Something may have been answered while the file was read, and the item is that one.
     flushSync(() => {
       keepFound(item.id, what.found);
       const make = () => next;

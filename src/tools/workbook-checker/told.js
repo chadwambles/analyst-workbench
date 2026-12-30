@@ -9,6 +9,8 @@ const namesOf = ({ sheets, findings }) => [
     ),
   ),
 ];
+const hasLink = ({ kind, detail }) =>
+  kind === 'link' || /\[.+\.xl\w+\]/i.test(detail);
 const valuesIn = ({ findings }) =>
   findings.filter(({ value }) => value !== '').length;
 const sayValues = (count) =>
@@ -33,7 +35,7 @@ export function tellItem(item) {
   return [
     `This has ${first}.`,
     item.findings.length > 0 &&
-      'It also has the cells and the formulas that were found.',
+      `It also has the cells and the formulas that were found${item.findings.some(hasLink) ? ', with the names of files they link to' : ''}.`,
     sayValues(valuesIn(item)),
   ]
     .filter(Boolean)
@@ -43,5 +45,10 @@ export function tellAll(items) {
   if (items.length === 1) return tellItem(items[0]);
   if (items.every((item) => tellItem(item) === null)) return null;
   const count = items.reduce((sum, item) => sum + valuesIn(item), 0);
-  return `This has ${items.length} workbooks, with the names of their files and sheets, and the cells and the formulas that were found. ${sayValues(count)}`;
+  const names = [...new Set(items.flatMap(namesOf))];
+  const sheets =
+    names.length > 0
+      ? ` The sheets are ${listed(names.length > MOST_NAMES ? [...names.slice(0, MOST_NAMES), `${names.length - MOST_NAMES} more`] : names)}.`
+      : '';
+  return `This has ${items.length} workbooks, with the names of their files and sheets, and the cells and the formulas that were found.${sheets} ${sayValues(count)}`;
 }
