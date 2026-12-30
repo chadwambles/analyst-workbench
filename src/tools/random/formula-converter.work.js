@@ -8,7 +8,8 @@ function possible(item) {
     ({ ref }, index) =>
       item.refs.findIndex((one) => one.ref.trim() === ref.trim()) === index,
   );
-  return withCells({ ...item, refs });
+  // What the page doesn't show isn't in a file.
+  return sheet.forFiles(withCells({ ...item, refs }));
 }
 
 export const {

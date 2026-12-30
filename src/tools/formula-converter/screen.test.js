@@ -103,3 +103,53 @@ test('a column of a range is asked for in a whole sentence', () => {
     action: 'Go to it',
   });
 });
+
+test('another program with other differences has to be looked at again', () => {
+  const item = {
+    ...start('=SUMIFS(C2:C9,A2:A9,"North")', 'postgresql', {
+      'A2:A9': { kind: 'text' },
+    }),
+    keep: 'Agreed with the team',
+  };
+  expect(changed(item, { to: 'dax' }).keep).toBe('');
+  // The same differences, or fewer of them.
+  const inDax = { ...changed(item, { to: 'dax' }), keep: 'Seen' };
+  expect(changed(inDax, { to: 'postgresql' }).keep).toBe('Seen');
+});
+
+test('a file has only what the page shows', () => {
+  const base = start('=B2+1', 'postgresql', { B2: { column: 'zebra' } });
+  const seen = (item) => JSON.stringify(sheet.forFiles(item));
+  expect(seen({ ...base, table: 'payroll', keep: 'heron' })).toContain('zebra');
+  const between = seen({
+    ...base,
+    table: 'payroll',
+    keep: 'heron',
+    to: 'sheets',
+  });
+  for (const word of ['payroll', 'zebra', 'heron'])
+    expect(between).not.toContain(word);
+  const value = (kind) => ({
+    ...base,
+    refs: [{ ...base.refs[0], kind, value: '48173' }],
+  });
+  expect(seen(value('whole'))).not.toContain('48173');
+  expect(seen(value('value'))).toContain('48173');
+  expect(seen(value('value'))).not.toContain('zebra');
+  expect(sheet.text.forFiles({ ...base, to: 'sheets' }).refs).toEqual([]);
+});
+test('a sign that nobody can see is named, in a formula and in a name', () => {
+  const names = (item) => convert(item).differs.map(({ name }) => name);
+  const hidden = 'A hidden sign';
+  const text = { A2: { kind: 'text' } };
+  const turned = '=IF(A2="\u202e001\u202c",1,0)';
+  expect(names(start(turned, 'mysql', text))[0]).toBe(hidden);
+  expect(names(start(turned, 'sheets'))).toContain(hidden);
+  const column = { A2: { kind: 'text', column: 'region\u200b' } };
+  expect(names(start('=IF(A2="N",1,0)', 'mysql', column))).toContain(hidden);
+  expect(names(start('=IF(A2="N",1,0)', 'mysql', text))).not.toContain(hidden);
+});
+test('a name in another file is refused between the two programs', () => {
+  const item = start("='Bonus 2027.xlsx'!Total", 'sheets');
+  expect(convert(item).refused.why).toContain("can't see another file");
+});

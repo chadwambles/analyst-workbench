@@ -418,7 +418,10 @@ export function toSheet({ tree, text, to, decimalComma }) {
         node,
         'Google Sheets has no @. It takes one value of a range, so type that cell.',
       );
-    if (node.type === 'name' && node.file)
+    if (
+      node.type === 'name' &&
+      (node.file || /\.xl\w{1,2}$/i.test(node.sheet ?? ''))
+    )
       refuse(
         node,
         "The tool can't see another file. Put its rows in this one.",

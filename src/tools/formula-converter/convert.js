@@ -26,6 +26,14 @@ const sayUnread = (problem) =>
     ? 'Paste the formula you want to take somewhere else.'
     : sayProblem(problem).replace(', so nothing is explained yet.', '.');
 
+// Signs without a width, and those that turn the direction of the letters around.
+const HIDDEN =
+  /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+const withHidden = (found, texts) =>
+  texts.some((text) => HIDDEN.test(text))
+    ? new Set([...found, 'hidden'])
+    : found;
+
 function work(item) {
   const { formula, from, to } = item;
   const { tree, problem, decimalComma } = readFormula(formula, {
@@ -46,7 +54,7 @@ function work(item) {
         text: made.text,
         result: made.text,
         shape: 'sheet',
-        differs: differencesOf(made.found, made.version),
+        differs: differencesOf(withHidden(made.found, [formula]), made.version),
       };
     }
     const made = toDatabase({ tree, text: formula, item, decimalComma });
@@ -56,7 +64,17 @@ function work(item) {
       text: made.text,
       result: made.result,
       shape: made.shape,
-      differs: differencesOf(made.found),
+      differs: differencesOf(
+        withHidden(made.found, [
+          formula,
+          item.table,
+          ...item.refs.flatMap(({ table, column, value }) => [
+            table,
+            column,
+            value,
+          ]),
+        ]),
+      ),
       where: to === 'dax' ? (WHERE[made.shape] ?? WHERE.row) : '',
     };
   } catch (error) {

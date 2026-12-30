@@ -2,6 +2,14 @@
 // they show. says: the short sentence of the bottom bar.
 const LINES = [
   {
+    id: 'hidden',
+    name: 'A hidden sign',
+    words:
+      "The formula or a name has a sign that you can't see, and the result has it too. It can also show letters in another order than they are in. Type that part again",
+    example: 'A text that came along with a copied web page often has one.',
+    says: "There is a sign in it that you can't see.",
+  },
+  {
     id: 'case',
     name: 'Capital letters',
     words:
@@ -17,7 +25,7 @@ const LINES = [
     words:
       "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0",
     example: '5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.',
-    says: 'An empty cell counts as 0 in a sheet, and not here.',
+    says: 'Empty cells count here as they do in the sheet.',
   },
   {
     id: 'slow',

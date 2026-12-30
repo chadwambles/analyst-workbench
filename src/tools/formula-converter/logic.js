@@ -224,6 +224,12 @@ export const openCells = ({ refs }) =>
     kind === 'value' ? !isFilled(value) : kind === '' || !isFilled(column),
   ).length;
 
+// Whether something differs in the other program that nobody has looked at yet.
+function hasMore(item, next) {
+  const known = new Set(convert(item).differs.map(({ id }) => id));
+  return convert(next).differs.some(({ id }) => !known.has(id));
+}
+
 // The item after a change of the visitor. Whoever tried the old one didn't try this one.
 // lost: see withCells.
 export function changed(item, parts, lost) {
@@ -234,7 +240,9 @@ export function changed(item, parts, lost) {
     next.to !== item.to ||
     next.table !== item.table ||
     JSON.stringify(next.refs) !== JSON.stringify(item.refs);
-  return isOther ? { ...next, tested: 'no', testedNote: '' } : next;
+  if (!isOther) return next;
+  const keep = next.to !== item.to && hasMore(item, next) ? '' : next.keep;
+  return { ...next, keep, tested: 'no', testedNote: '' };
 }
 
 // From one sheet program to itself is no conversion, so the other end moves along.
@@ -276,6 +284,24 @@ const FIELDS = {
   testedNote: { name: 'how', limit: 200, isLast: true },
 };
 
+// What the page doesn't show now isn't in a file either: the cells between two sheet
+// programs, the value of a cell that is a column now, or what was said about differences
+// that are gone. It is still saved, so it comes back with the choice before.
+function asShown(item) {
+  const { differs } = convert(item);
+  const isAsked = item.to === '' || !isSheetProgram(item.to);
+  return {
+    ...item,
+    keep: differs.length > 0 ? item.keep : '',
+    table: isAsked ? item.table : '',
+    refs: isAsked
+      ? item.refs.map((row) =>
+          row.kind === 'value' ? { ...row, column: '' } : { ...row, value: '' },
+        )
+      : [],
+  };
+}
+
 // In Markdown one line says whether somebody tried it, and how: "Yes, on the rows of
 // March".
 const IN_TEXT = {
@@ -283,7 +309,8 @@ const IN_TEXT = {
   tested: { name: 'tried', limit: 210 },
   testedNote: { ...FIELDS.testedNote, isOnlySaved: true },
 };
-function withTried(item) {
+function withTried(saved) {
+  const item = asShown(saved);
   const how = item.testedNote.trim();
   const isTried = item.tested === 'yes';
   if (!isTried && !how) return { ...item, tested: '' };
@@ -331,7 +358,10 @@ function stepsOf(item) {
       words: `${RESULT} ${TARGETS[item.to]}`,
       code: result.replace(/\s*\n\s*/g, ' '),
     },
-    ...differs.map(({ name, words }) => `${name}: ${words}.`),
+    // In a file the signs around code would show.
+    ...differs.map(
+      ({ name, words }) => `${name}: ${words.replaceAll('`', '')}.`,
+    ),
   ];
 }
 const STEP = new RegExp(
@@ -353,6 +383,7 @@ export const sheet = {
     when: ({ formula }) => !isFilled(formula),
   },
   settle,
+  forFiles: asShown,
   text: { fields: IN_TEXT, forFiles: withTried, settle: settleText },
   worked: {
     isOnlyInCsv: true,
