@@ -4,6 +4,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { digitsOf, isDate, OPS } from './conditions.js';
 import { emptyGets, uncoveredCount } from './cover.js';
 import {
+  asCell,
   CALCULATION,
   conditionAt,
   isTotal,
@@ -100,12 +101,11 @@ function wholeColumn(set, all) {
     .map(({ cell }) => cell.trim())
     .find((cell) => readRange(cell)?.isWhole);
   if (!whole) return null;
-  const has = (...ops) => all.some(({ op }) => ops.includes(op));
-  const isEmpty =
-    has('blank', 'not') || (all.length === 0 && set.total === 'count');
+  // Every condition has to fit, and a heading isn't over 5.
+  const fitAll = (...ops) => all.every(({ op }) => ops.includes(op));
   const extra = [
-    (has('filled', 'not') || all.length === 0) && 'the heading',
-    isEmpty && 'the empty cells under your rows',
+    fitAll('filled', 'not') && 'the heading',
+    fitAll('blank', 'not') && 'the empty cells under your rows',
   ].filter(Boolean);
   return set.total === 'count' && extra.length > 0
     ? `${whole} is the whole column, so ${extra.join(' and ')} can count too. Write where your rows are, such as A2:A500.`
@@ -127,7 +127,7 @@ function shifted(set) {
 function labelNotes(set) {
   const cells = [...set.rules, otherwiseOf(set)]
     .filter((one) => one?.answerKind === 'cell' && readCell(one.answer))
-    .map(({ answer }) => answer.trim().toUpperCase());
+    .map(({ answer }) => asCell(answer));
   const [cell] = cells;
   const calculation = [...set.rules, otherwiseOf(set)].find(
     (one) =>
@@ -204,7 +204,7 @@ export function coveredWords(set) {
   const otherwise = otherwiseOf(set);
   if (otherwise && uncoveredCount(set) > 0) {
     const { answer, answerKind } = otherwise;
-    return `Every other row gets ${answerKind === 'cell' ? `what is in ${answer.trim().toUpperCase()}` : answerKind === 'text' ? `"${answer}"` : answer.trim()}.`;
+    return `Every other row gets ${answerKind === 'cell' ? `what is in ${asCell(answer)}` : answerKind === 'text' ? `"${answer}"` : answer.trim()}.`;
   }
   if (set.columns.length > 1) return 'Every combination gets an answer.';
   const [{ kind }] = set.columns;
@@ -215,6 +215,8 @@ export function coveredWords(set) {
     rule === 'otherwise' ||
     (rule !== null &&
       !['filled', 'any'].includes(conditionAt(set.rules[rule - 1], 0).op));
+  if (gives?.isOpen)
+    return `${line} A text fits rule ${rule}, which has no answer yet.`;
   return `${line} ${
     rule === null
       ? 'A text fits no rule, so it gets #N/A.'

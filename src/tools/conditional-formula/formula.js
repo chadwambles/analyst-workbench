@@ -280,15 +280,24 @@ export function rangesProblem(set) {
 }
 // The place of the column whose range has another size than most, or -1 for the numbers.
 export function oddRange(set) {
-  const all = set.columns.map(({ cell }) => readRange(cell)?.rows);
-  const add = set.total === 'count' ? null : (readRange(set.add)?.rows ?? null);
+  const sizes = (by) => ({
+    all: set.columns.map(({ cell }) => readRange(cell)?.[by]),
+    add: set.total === 'count' ? null : (readRange(set.add)?.[by] ?? null),
+  });
+  const wide = sizes('columns');
+  const isWide =
+    new Set([...wide.all, ...(wide.add === null ? [] : [wide.add])]).size > 1;
+  const { all, add } = isWide ? wide : sizes('rows');
   if (set.total !== 'count' && add === null) return -1;
   const rows = [...all, ...(add === null ? [] : [add])];
-  const usual = rows.toSorted(
-    (one, two) =>
-      rows.filter((row) => row === two).length -
-      rows.filter((row) => row === one).length,
-  )[0];
+  // One column is usual, whatever the others have.
+  const usual = isWide
+    ? Math.min(...rows)
+    : rows.toSorted(
+        (one, two) =>
+          rows.filter((row) => row === two).length -
+          rows.filter((row) => row === one).length,
+      )[0];
   const place = all.findLastIndex((row) => row !== usual);
   return place === -1 && add === usual ? all.length - 1 : place;
 }

@@ -3,6 +3,7 @@
 import { daysOf, LAST_DAY } from './conditions.js';
 import { asNumber, ERROR, readsAs } from './readsAs.js';
 import {
+  asCell,
   conditionAt,
   hasAnswer,
   isTotal,
@@ -112,7 +113,7 @@ function valueOf({ answer, answerKind }, others) {
   if (answerKind === 'number') return Number(answer);
   if (answerKind !== 'cell') return answer;
   const cell = answer.trim();
-  return cell in others ? (others[cell] ?? 0) : { cell: cell.toUpperCase() };
+  return cell in others ? (others[cell] ?? 0) : { cell: asCell(cell) };
 }
 // What IFS gives for the cells of one row: { rule, gives }.
 export function answerFor(set, cells, others = {}) {

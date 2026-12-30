@@ -43,6 +43,9 @@ export function readCell(text) {
   const one = place(letters, digits);
   return isInSheet(one) ? { sheet, ...one } : null;
 }
+// 'my prices'!b3 as 'my prices'!B3: the name of a sheet stays as it is.
+export const asCell = (text) =>
+  text.trim().replace(/[a-z$\d]+$/i, (own) => own.toUpperCase());
 export function readRange(text) {
   const [, sheet = '', from, top, to, bottom] = RANGE.exec(text.trim()) ?? [];
   if (!from || Boolean(top) !== Boolean(bottom)) return null;

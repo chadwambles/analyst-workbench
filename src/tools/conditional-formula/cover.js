@@ -3,6 +3,7 @@
 // treats the same: below, on and between the limits, each text, and an empty cell.
 import { dateOf, daysOf, digitsOf, LAST_DAY } from './conditions.js';
 import {
+  asCell,
   conditionAt,
   hasAnswer,
   isTotal,
@@ -247,7 +248,7 @@ const sayCell = (cell) => {
   return typeof cell === 'number' ? digitsOf(cell) : quoted(cell);
 };
 const sayAnswer = ({ answer, answerKind }, isQuoted) => {
-  if (answerKind === 'cell') return `what is in ${answer.trim().toUpperCase()}`;
+  if (answerKind === 'cell') return `what is in ${asCell(answer)}`;
   return isQuoted && answerKind === 'text' ? `"${answer}"` : answer.trim();
 };
 // R10: two rules that fit the same case and give something else, each pair once.
@@ -288,15 +289,20 @@ const SIZES = ['is', 'not', 'under', 'most', 'over', 'least', 'between'];
 export function emptyGets(set) {
   if (isTotal(set)) {
     if (!isWorkable(set)) return null;
-    const at = set.columns.findIndex(
-      (_, index) => conditionAt(set.rules[0], index).op === 'not',
+    const all = set.columns.flatMap((_, at) => {
+      const { op, a: value } = conditionAt(set.rules[0], at);
+      return op === 'not'
+        ? [`${sayEmpty(set, at)} isn't ${value.trim()} either`]
+        : [];
+    });
+    if (all.length === 0) return null;
+    const words = all.map((one, nr) =>
+      nr === 0 ? one : one.replace(/^A/, 'a'),
     );
-    if (at === -1) return null;
-    const { a: value } = conditionAt(set.rules[0], at);
     return {
       rule: 1,
       isSize: false,
-      words: `${sayEmpty(set, at)} isn't ${value.trim()} either, so it counts.`,
+      words: `${[words.slice(0, -1).join(', '), words.at(-1)].filter(Boolean).join(', and ')}, so ${all.length === 1 ? 'it counts' : 'those count'}.`,
     };
   }
   const { cases } = workOut(set);
