@@ -698,7 +698,7 @@ A new version of the site pushes the older one aside, also while a page is loadi
 | 69.2 ✅ | Take the forced change of version away | That test passes in all three browsers, and at least 150 changes of version in Chrome give no white page |
 | 69.3 ✅ | Keep the right copies when several versions come while a tab stays open | An open page still gets all of its own parts, and old copies go |
 | 69.4 ✅ | Test the move from the version that is live now, and the off switch | No work is lost, and both work without the internet |
-| 69.5 | `breaker`, `privacy-checker` and `reviewer`, then `STATUS.md` and the full run | `npm run milestone` passes |
+| 69.5 ✅ | `breaker`, `privacy-checker` and `reviewer`, then `STATUS.md` and the full run | `npm run milestone` passes |
 
 ## Decisions already made
 
