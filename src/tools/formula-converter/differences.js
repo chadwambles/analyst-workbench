@@ -1,0 +1,226 @@
+// What will behave differently: R12 in specs/formula-converter.md. In the order in which
+// they show. says: the short sentence of the bottom bar.
+const LINES = [
+  {
+    id: 'case',
+    name: 'Capital letters',
+    words:
+      'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does',
+    example: '"north" = "North" is TRUE in a sheet, and false in PostgreSQL.',
+    says: 'Capital letters can count in a text here.',
+  },
+  {
+    id: 'empty',
+    name: 'Empty cells',
+    words:
+      "In a sheet an empty cell counts as 0 or as an empty text. In SQL it is `NULL`, and anything added to it is `NULL`. In DAX it is `BLANK`, and a calculation with only `BLANK`s stays `BLANK`. The tool wrote `COALESCE` to get the answer of the sheet. Take it off when an empty value shouldn't count as 0",
+    example: '5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.',
+    says: 'An empty cell counts as 0 in a sheet, and not here.',
+  },
+  {
+    id: 'slow',
+    name: 'Many rows',
+    words:
+      'This works in every version of Excel, also with empty cells, but it is slow for more than some thousands of rows',
+    example:
+      'In Excel 2021 or newer you can use ROWS(UNIQUE(FILTER(range,range<>""))). Do that also when a cell can have *, ? or ~.',
+    says: 'This gets slow with thousands of rows.',
+  },
+  {
+    id: 'likehidden',
+    name: 'More is hidden',
+    words:
+      'IFNA shows your text when nothing is found, and also when there is a #N/A inside the range',
+    example: 'A range with 5, #N/A and 7 gives the text there too.',
+    says: 'IFNA also hides #N/A inside the range.',
+  },
+  {
+    id: 'zero',
+    name: 'Dividing by zero',
+    words:
+      'A sheet shows #DIV/0!, and so does everything that uses it. This gives `NULL`, or `BLANK` in DAX. In a longer formula `BLANK` counts as 0, and an IF takes its last answer',
+    example: '5/0 is #DIV/0! in a sheet, and an empty value here.',
+    says: 'Dividing by zero gives an empty value here, and no error.',
+  },
+  {
+    id: 'decimals',
+    name: 'Decimals',
+    words:
+      'A sheet keeps 0.3 as a hair less, so `=MOD(0.3,0.1)` is 0.1 there. A database can say 0',
+    example: '0.3 divided by 0.1 leaves 0.1 in a sheet, and 0 in PostgreSQL.',
+    says: 'What is left after dividing decimals can be another number here.',
+  },
+  {
+    id: 'badrow',
+    name: 'One bad row',
+    words:
+      'A sheet shows an error in that cell. A database stops the whole query',
+    example: 'SQRT of -1 in one row, and no row has an answer.',
+    says: 'One row with an error stops the whole query here.',
+  },
+  {
+    id: 'whole',
+    name: 'Whole numbers',
+    words:
+      '5/2 is 2 there with whole numbers, so the tool made the first one a number with decimals',
+    example: '5/2 is 2, and 5::numeric/2 or CAST(5 AS float)/2 is 2.5.',
+    says: 'Dividing two whole numbers drops the decimals here.',
+  },
+  {
+    id: 'weekday',
+    name: 'The number of a weekday',
+    words:
+      'Each program starts at another day. The result was made to start as in the sheet',
+    example: 'Sunday is 1 in WEEKDAY of a sheet, and 0 in PostgreSQL.',
+    says: 'The days of the week have other numbers here.',
+  },
+  {
+    id: 'rounding',
+    name: 'Rounding',
+    words:
+      '2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL',
+    example: 'Without that, 2.5 can become 2.',
+    says: 'A database can round 2.5 to 2.',
+  },
+  {
+    id: 'norows',
+    name: 'A total without rows',
+    words:
+      'A sheet gives #DIV/0!. This gives `NULL`, or `BLANK` in DAX. The other totals give 0, as in a sheet',
+    example: 'The average of no rows is an empty value here.',
+    says: 'An average without rows gives an empty value here, and no error.',
+  },
+  {
+    id: 'norule',
+    name: 'No rule fits',
+    words: 'A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX',
+    example: 'IFS(B2>100,"big") for 5 is an empty value here.',
+    says: 'When no rule fits, you get an empty value here, and no error.',
+  },
+  {
+    id: 'truth',
+    name: 'TRUE and FALSE',
+    words: 'This gives 1 for TRUE and 0 for FALSE.',
+    example: '5 > 3 is TRUE in a sheet, and 1 here.',
+    says: 'TRUE and FALSE are 1 and 0 here.',
+  },
+  {
+    id: 'rows',
+    name: 'Which rows',
+    words:
+      'A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. `ROWS(A2:A500)` is 499, also when only 300 are filled in',
+    example: 'Row 501 counts here, and not in SUM(B2:B500).',
+    says: 'This takes all rows of the table, and not only those of the range.',
+  },
+  {
+    id: 'moving',
+    name: 'A range that moves',
+    words:
+      'This range moves along when the formula is copied down. The result here takes all rows of the table.',
+    example: 'SUM(B2:B5) is SUM(B3:B6) one row lower. $B$2:$B$5 stays.',
+    says: 'This range moves along in the sheet, and not here.',
+  },
+  {
+    id: 'signs',
+    name: 'Signs with a meaning',
+    words:
+      "In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells",
+    example: 'A cell with P* finds P-01 in Excel, and only P* here.',
+    says: 'A cell with * or ? finds only itself here.',
+  },
+  {
+    id: 'patterns',
+    name: 'Patterns',
+    words: 'They use two kinds of patterns. Simple ones are the same',
+    example: '[0-9]+ is the same in both. (?=a) is only in Excel.',
+    says: 'The two programs read some patterns differently.',
+  },
+  {
+    id: 'texts',
+    name: 'Numbers in the parts',
+    words:
+      'The parts of TEXTSPLIT are texts. SPLIT may make a number of them, so "007" becomes 7',
+    example: 'SUM of the parts is 0 after TEXTSPLIT, and adds up after SPLIT.',
+    says: 'TEXTSPLIT gives texts, and SPLIT may make numbers of them.',
+  },
+  {
+    id: 'twice',
+    name: 'A lookup that finds two',
+    words:
+      'A sheet takes the first one. A `JOIN` gives two rows, so totals can double. `LOOKUPVALUE` gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them',
+    example: 'The product P-01 is there twice, so each of its orders is too.',
+    says: 'A lookup that finds two rows gives something else here.',
+  },
+  {
+    id: 'nothing',
+    name: 'A lookup that finds nothing',
+    words: 'A sheet gives #N/A. This gives `NULL`, or `BLANK` in DAX',
+    example: 'A product that is not in the list has an empty value here.',
+    says: 'A lookup that finds nothing gives an empty value here.',
+  },
+  {
+    id: 'spaces',
+    name: 'Spaces at the end',
+    words:
+      '"North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data',
+    example: '"North " = "North" is FALSE in a sheet.',
+    says: 'Spaces at the end of a text may not count here.',
+  },
+  {
+    id: 'olddates',
+    name: 'Dates before March 1900',
+    words:
+      'Excel thinks that 1900 was a leap year, so older dates are one day apart',
+    example:
+      'The number 60 is February 29, 1900 in Excel, a day that never was.',
+    says: 'Dates before March 1900 are one day apart.',
+  },
+  {
+    id: 'today',
+    name: 'Today',
+    words:
+      'A server can be in another time zone. In a calculated column of Power BI it is the day of the last refresh',
+    example: 'At 11 in the evening here, it can be tomorrow for the server.',
+    says: 'Today can be another day for a server.',
+  },
+  {
+    id: 'filters',
+    name: 'Filters in the report',
+    words:
+      "A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not `BLANK`, a table in the report can show every name, also those without rows",
+    example: 'Next to each region in a table, it is the total of that region.',
+    says: 'A measure changes with the filters of the report.',
+  },
+  {
+    id: 'version',
+    name: 'Which Excel',
+    words: '',
+    example: 'An older one shows #NAME?.',
+    says: 'This needs a newer version of Excel.',
+  },
+  {
+    id: 'signsbetween',
+    name: 'The sign between the parts',
+    words:
+      'This formula has ";" between its parts and a comma in its numbers. That only works when the other file has a country that writes them so',
+    example: 'With United States as the country, write =ROUND(A1,2).',
+    says: 'The ";" between the parts depends on the country of the file.',
+  },
+];
+
+// found: the ids that apply. version: the first Excel that can do this.
+export const differencesOf = (found, version) =>
+  LINES.filter(({ id }) => found.has(id)).map((line) =>
+    line.id === 'version'
+      ? {
+          ...line,
+          words:
+            version === '365'
+              ? 'This works only in Excel of Microsoft 365'
+              : `This works in Excel ${version} or newer, and in Microsoft 365`,
+        }
+      : line,
+  );
+
+// Their names, so that import knows them again.
+export const DIFFERENCES = LINES.map(({ name }) => name);

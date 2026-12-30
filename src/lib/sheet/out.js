@@ -6,6 +6,7 @@
 //   rows: { [table]: { [name]: (item, row) => text } }
 //   isOnlyInCsv: the fields are not in Markdown
 //   steps: (item) => [text]                      a numbered list, only in Markdown
+//   isUnder: those steps come under the tables, and not above them
 //   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
 //     has a colon in it
 // }
@@ -257,6 +258,10 @@ export function toMarkdown(given, saved) {
   const filled = Object.keys(sheet.tables).filter(
     (table) => item[table].length > 0,
   );
+  const list = steps
+    .map((step, index) => `${index + 1}. ${stepText(step)}`)
+    .join('\n');
+  const isUnder = sheet.worked?.isUnder;
   const blocks = [
     `## ${keepSpaces(item.title)}`,
     fields.join('\n'),
@@ -270,8 +275,9 @@ export function toMarkdown(given, saved) {
         },
         item[code],
       ),
-    steps.map((step, index) => `${index + 1}. ${stepText(step)}`).join('\n'),
+    !isUnder && list,
     ...filled.map((table) => tableText(sheet, item, table)),
+    isUnder && list,
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&

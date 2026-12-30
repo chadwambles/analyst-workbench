@@ -166,3 +166,21 @@ jobs:
       - run: npm run office
         env:
           OFFICE: soffice
+
+  # The queries that the formula converter writes, in the MySQL that these machines have.
+  mysql:
+    name: Queries in MySQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo systemctl start mysql
+      - run: npx vitest run src/tools/formula-converter/accuracy
+        env:
+          # The password that each new machine starts with. It opens nothing else.
+          MYSQL_ARGS: -uroot -proot

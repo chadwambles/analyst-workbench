@@ -437,6 +437,22 @@
   }
 }
 
+/* What a row is about, when it isn't a number. */
+.own {
+  min-width: 0;
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.done .own,
+.unsure .words {
+  color: var(--ink-3);
+}
+
+.short.isOpen {
+  min-height: 44px;
+}
+
 /* Only for screen readers. */
 .unseen {
   position: absolute;

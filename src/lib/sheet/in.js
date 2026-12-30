@@ -652,10 +652,10 @@ function itemFromLines(sheet, heading, lines) {
         }
         if (part) fields[part] = toPlainText(match[2] ?? '');
       } else if (isSameText(line, noRows(sheet))) isPart = true;
-      // The steps that the tool worked out, which come before the tables.
+      // The steps that the tool worked out, which come before the tables or under them.
       else if (
         sheet.worked?.steps &&
-        Object.keys(rows).length === 0 &&
+        (sheet.worked.isUnder || Object.keys(rows).length === 0) &&
         isStep(sheet, line)
       )
         continue;

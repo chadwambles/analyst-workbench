@@ -65,6 +65,7 @@ export const tools = [
     description:
       'Turn a formula into SQL, DAX or Google Sheets, and see what will differ',
     available: false,
+    inPreviews: true,
   },
 ];
 

@@ -864,6 +864,25 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'formula-converter',
+    [
+      'name',
+      'from',
+      'to',
+      'formula',
+      'main table',
+      'cell',
+      'table',
+      'column',
+      'kind',
+      'value',
+      'can be empty',
+      'looked at',
+      'tried',
+      'how',
+    ],
+  ],
+  [
     'workbook-checker',
     [
       'name',

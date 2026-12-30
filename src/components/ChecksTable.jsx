@@ -73,6 +73,13 @@ const doesApply = (column, check) => {
 };
 
 function Cell({ column, check, name, isNew, on, className = '' }) {
+  if (column.instead?.when(check))
+    return (
+      <Cell
+        {...{ check, name, isNew, on, className }}
+        column={column.instead.column}
+      />
+    );
   const { part, label, prompt, limit, onLeave, lineBreak, exact } = column;
   const shared = {
     'aria-label': `${label}, ${name}`,
@@ -82,10 +89,10 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
   if (column.options) {
     const choices = choicesOf(column, check);
     const words = wordsOf(column, check);
-    const isShort = column.isPair || column.isValue;
+    const isShort = column.isPair || column.isValue || column.isShort;
     return (
       <span
-        className={`${styles.choice} ${isEmpty ? styles.empty : ''} ${column.isStrong ? styles.strong : ''} ${className}`}
+        className={`${styles.choice} ${isEmpty ? (column.isQuiet ? styles.unsure : styles.empty) : ''} ${column.isStrong ? styles.strong : ''} ${className}`}
       >
         <span
           className={styles.words}
@@ -280,12 +287,13 @@ const Row = memo(function Row({
   asked,
   brief,
   isSingle,
+  fixed,
   on,
 }) {
   const rowRef = useRef(null);
   // What a field said when the cursor came. Escape puts that back first.
   const before = useRef('');
-  const name = `${item} ${index + 1}`;
+  const name = fixed ? fixed.name(check) : `${item} ${index + 1}`;
   // A field that the visitor is in stays, also when it doesn't apply any more. It
   // goes once they have left it and a press is over.
   const [held, setHeld] = useState(null);
@@ -381,7 +389,7 @@ const Row = memo(function Row({
       ref={rowRef}
       role="row"
       data-row={check.id}
-      className={`${styles.row} ${isOpen ? styles.open : ''} ${isStacked ? styles.stacked : ''} ${isSingle ? styles.single : ''}`}
+      className={`${styles.row} ${isOpen ? styles.open : ''} ${isStacked ? styles.stacked : ''} ${isSingle ? styles.single : ''} ${fixed?.isDone(check) ? styles.done : ''}`}
       onFocus={({ target }) => {
         if (!target.dataset.fieldId) return;
         before.current = target.value;
@@ -419,7 +427,12 @@ const Row = memo(function Row({
           : undefined
       }
     >
-      {!isSingle && (
+      {fixed && !isStacked && (
+        <div role="rowheader" className={styles.own}>
+          <fixed.Show row={check} />
+        </div>
+      )}
+      {!isSingle && !(fixed && !isStacked) && (
         <div role="rowheader" className={styles.numberCell}>
           <button
             type="button"
@@ -432,7 +445,7 @@ const Row = memo(function Row({
               toggle();
             }}
           >
-            {index + 1}
+            {!fixed && index + 1}
             {isFound ? (
               <span className={styles.found}>
                 <Sign name="found" />
@@ -453,8 +466,23 @@ const Row = memo(function Row({
           {column.isPair && shows(column.text) && cell(column.text)}
         </div>
       ))}
-      {isStacked && !isOpen && brief && <Brief {...JSON.parse(brief)} />}
-      {isStacked && !isOpen && !brief && (
+      {fixed && isStacked && (
+        <div
+          role="cell"
+          className={`${styles.short} ${isOpen ? styles.isOpen : ''}`}
+        >
+          <span className={styles.main}>
+            <fixed.Show row={check} />
+          </span>
+          {!isOpen && (
+            <span className={styles.details}>{fixed.details(check)}</span>
+          )}
+        </div>
+      )}
+      {!fixed && isStacked && !isOpen && brief && (
+        <Brief {...JSON.parse(brief)} />
+      )}
+      {!fixed && isStacked && !isOpen && !brief && (
         <Short
           columns={waiting}
           main={main}
@@ -580,6 +608,8 @@ function Last({ words, label, fieldId, question, isStacked, ...field }) {
   );
 }
 
+// How much room the first column has, when it is no number.
+const OWN = 120;
 const PHONE = '(max-width: 699.98px)';
 
 // A table of checks or cases, in the tool's own words. A row is one line of fields to
@@ -627,6 +657,14 @@ const PHONE = '(max-width: 699.98px)';
 // column.
 // short(row): what a closed row says on a phone: { main, before, strong, more }.
 // isSingle: there is one row, which has no number, no buttons and nothing to unfold.
+// fixed: { heading, name(row), Show, details(row), isDone(row) } when the rows come from
+// somewhere else, so nobody adds or deletes one. In place of a number they start with what
+// they are about: heading is the words above that, name what a row is called, Show how it
+// looks, details what a closed row says on a phone, and isDone whether nothing is open.
+// It never changes. hidesHead: another table right above has the same headings.
+// instead: { when(row), column } in a column, for a row that has another field there.
+// isShort: the words of a choice stop at the first comma, as in a pair.
+// isQuiet: an empty choice says something, such as "Not sure", and is no gap.
 // onDelete is optional. Without it there are no Delete buttons.
 //
 // Made of divs with the roles of a table, because a browser no longer sees a table in
@@ -646,6 +684,8 @@ export default function ChecksTable({
   last,
   short,
   isSingle = false,
+  fixed,
+  hidesHead = false,
   children,
   onAdd,
   onChange,
@@ -726,7 +766,7 @@ export default function ChecksTable({
     ),
     room.width,
     room.isPhone,
-    isSingle ? 0 : undefined,
+    isSingle ? 0 : fixed ? OWN : undefined,
   );
 
   // A new row is unfolded when its first field would not show otherwise.
@@ -834,17 +874,27 @@ export default function ChecksTable({
           role="table"
           aria-label={name}
           data-fields
-          style={{ '--columns': template }}
+          style={{
+            '--columns': fixed
+              ? template?.replace(/^\d+px/, `minmax(${OWN}px, 1fr)`)
+              : template,
+          }}
           onKeyDownCapture={openNext}
         >
           <div role="rowgroup" className={styles.head} data-row-heads>
             <div
               role="row"
-              className={isStacked ? styles.unseen : styles.headRow}
+              className={
+                isStacked || hidesHead ? styles.unseen : styles.headRow
+              }
             >
               {!isSingle && (
                 <span role="columnheader" className={styles.heading}>
-                  <span className={styles.unseen}>Number</span>
+                  {fixed ? (
+                    fixed.heading
+                  ) : (
+                    <span className={styles.unseen}>Number</span>
+                  )}
                 </span>
               )}
               {(isStacked ? columns : line).map((column) => (
@@ -888,6 +938,7 @@ export default function ChecksTable({
                       : undefined
                   }
                   isSingle={isSingle}
+                  fixed={fixed}
                   focusPart={focusPart}
                   isNew={check.id === newId}
                   canDelete={Boolean(onDelete)}
@@ -900,7 +951,7 @@ export default function ChecksTable({
           </div>
         </div>
       )}
-      {!isSingle && (
+      {!isSingle && !fixed && (
         <div className={styles.buttons}>
           <Button
             ref={addRef}

@@ -6,6 +6,7 @@ const TEXT = 136;
 const LEAST = {
   number: 56,
   short: 80,
+  kind: 120,
   amount: 132,
   line: 176,
   even: TEXT,
