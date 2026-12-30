@@ -42,6 +42,36 @@ export const ALSO_KNOWN = [
   ...['MODE.SNGL', 'RATE', 'QUOTIENT', 'RANDARRAY', 'MODE', ...TAKES_LAMBDA],
 ];
 
+// What gives #VALUE! for a range in its first two parts.
+export const ONE_CELL = [
+  'EDATE',
+  'EOMONTH',
+  'WEEKNUM',
+  'NETWORKDAYS',
+  'WORKDAY',
+];
+
+const COUNTS = ['COUNT', 'COUNTA', 'COUNTBLANK', 'COUNTIF', 'COUNTIFS'];
+const PLACES = ['ROW', 'ROWS', 'COLUMN', 'COLUMNS'];
+const CHECKS = ['ISERROR', 'ISNA', 'ISERR', 'ISNUMBER', 'ISTEXT', 'ISBLANK'];
+// Whether an error in a cell reaches the answer. One that is counted doesn't, or one in
+// a list with conditions. Tried in Excel on 30 December 2026.
+function passesOn({ node, parent }) {
+  if (parent?.type !== 'call') return true;
+  const { name, parts } = parent;
+  if ([...COUNTS, ...PLACES, ...CHECKS].includes(name)) return false;
+  const place = parts.indexOf(node);
+  if (['SUMIF', 'AVERAGEIF'].includes(name))
+    return parts.length > 2 ? place === 2 : place === 0;
+  if (['SUMIFS', 'AVERAGEIFS'].includes(name)) return place === 0;
+  return true;
+}
+const ONE_ANSWER = [
+  ...COUNTS,
+  ...['SUM', 'AVERAGE', 'MIN', 'MAX', 'MEDIAN', 'SUMPRODUCT', 'AND', 'OR'],
+  ...['ROWS', 'COLUMNS', 'SUBTOTAL', 'TEXTJOIN', 'CONCAT', 'COUNTUNIQUE'],
+].filter((name) => !['COUNTIF', 'COUNTIFS'].includes(name));
+
 export const isCells = ({ type, isOwn }) =>
   ['ref', 'table', 'name'].includes(type) && !isOwn;
 export const isRange = (node) => {
@@ -210,6 +240,7 @@ export function whyNotThere(name, program) {
   return isIn(name, 'excel', '2016') ? null : VERSIONS[own.excel];
 }
 
+const DAYS_THEMSELVES = ['TODAY', 'NOW', 'DATE'];
 // Everything the rows ask about a formula.
 export function lookAt(formula, program) {
   const facts = factsOf(formula, { program });
@@ -242,9 +273,15 @@ export function lookAt(formula, program) {
   const noQuotes = sheetsWithoutQuotes(formula);
   const isOfSheet = (node) =>
     noQuotes.some(({ from, to }) => from <= node.from && node.to <= to);
+  const [outer] = nodes;
   return {
     ...facts,
     formula,
+    passesOn,
+    givesOne:
+      outer?.type === 'call' &&
+      !outer.isLoose &&
+      ONE_ANSWER.includes(outer.name),
     say,
     oneCell,
     // A sum to type next to a cell, such as =A2+0.
@@ -256,6 +293,7 @@ export function lookAt(formula, program) {
     lookups,
     value: {
       node: value,
+      isDate: DAYS_THEMSELVES.includes(value && bare(value).name),
       words: value ? `the value of ${say(value)}` : 'the value',
       formula: (name) => oneCell(value, name),
     },

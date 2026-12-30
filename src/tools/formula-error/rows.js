@@ -3,7 +3,7 @@
 import { known, likelyMeant } from '../../lib/formula/functions.js';
 import { sayProblem } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
-import { cellOf, factsOf, holds, isWhole } from './facts.js';
+import { cellOf, factsOf, holds, isWhole, sizeOf } from './facts.js';
 import {
   DATES,
   LISTS,
@@ -18,6 +18,7 @@ import {
   SAME_SIZE,
   differ,
   sizesOf,
+  ONE_CELL,
   count,
   typedPlaces,
   nearIn,
@@ -35,8 +36,14 @@ export function whereItStops(problem) {
 }
 
 const always = (check, fix, ask) => () => ({ about: [], check, fix, ask });
+// SUM and such give one answer, so there is always room for it.
+const manyAnswers =
+  (...words) =>
+  (facts) =>
+    !facts.givesOne && always(...words)();
 const CHECK_COLUMN = 'The date and number fixer can help with a column.';
 
+const SIGN_IN_FRONT = 'There is a sign in front of =';
 // Every row of R9, in its order. find: what the cause is about in this formula, or
 // null when it can't be the cause. It gets the facts, and say(), which writes a part.
 export const ROWS = [
@@ -44,10 +51,11 @@ export const ROWS = [
     id: 'not-in-list',
     error: 'na',
     name: "The value isn't in the list",
+    // LOOKUP always looks for a near match, so its value doesn't have to be there.
     find: ({ lookups, value, list }) =>
-      lookups.length > 0 && {
+      lookups.some(({ name }) => name !== 'LOOKUP') && {
         about: [value.node, list.node],
-        check: `Is ${value.words} really in ${list.place}? Search there with Ctrl+F. Turn on "Match entire cell contents", or 12 is found in 1234 too.`,
+        check: `Is ${value.words} really in ${list.place}? ${value.isDate ? 'A date with a time in the list is another value.' : 'Search there with Ctrl+F. Turn on "Match entire cell contents", or 12 is found in 1234 too.'}`,
         fix: 'Add it to the list, or correct the value.',
       },
   },
@@ -56,7 +64,9 @@ export const ROWS = [
     as: 'near',
     error: 'na',
     name: 'It looks for a near match',
-    find: (facts) => nearCause(facts, nearIn(facts).leftOut),
+    // LOOKUP can't look for anything else.
+    find: (facts) =>
+      nearCause(facts, [...nearIn(facts).leftOut, ...facts.calls('LOOKUP')]),
   },
   {
     id: 'number-or-text',
@@ -75,9 +85,10 @@ export const ROWS = [
     error: 'na',
     name: 'There is a space too many',
     find: ({ lookups, value }) =>
-      lookups.length > 0 && {
+      lookups.length > 0 &&
+      !value.isDate && {
         about: [value.node],
-        check: `Does ${value.formula('LEN')} give the number of letters that you see? Do the same in the list.`,
+        check: `Does ${value.formula('LEN')} give the number of letters that you see? Do the same in the list. For a date it gives 5.`,
         fix: 'Take the spaces out with TRIM. A hidden space from a website needs SUBSTITUTE with CHAR(160) too.',
       },
   },
@@ -103,7 +114,7 @@ export const ROWS = [
           about: moves,
           ask: `Does ${say(moves[0])} still start at the first row of the list, in the last row with this formula?`,
           check: `Look at ${and(cut3(moves).map(say))} in the last row where the formula is. Does it still start at the first row of the list?`,
-          fix: `Put $ in the range: \`${withFixed(say(moves[0]))}\`.`,
+          fix: `Put $ in ${moves.length > 1 ? 'each range' : 'the range'}: ${and(cut3(moves).map((node) => `\`${withFixed(say(node))}\``))}.`,
         }
       );
     },
@@ -129,7 +140,7 @@ export const ROWS = [
     error: 'na',
     name: 'It looks for a near match',
     find: (facts) =>
-      nearIn(facts).leftOut.length === 0 &&
+      nearIn(facts).leftOut.length + facts.calls('LOOKUP').length === 0 &&
       nearCause(facts, nearIn(facts).asked),
   },
   {
@@ -163,13 +174,17 @@ export const ROWS = [
     id: 'sign',
     error: 'na',
     name: 'The value has a sign with a meaning',
-    find({ calls, say }) {
-      const all = calls('VLOOKUP', 'HLOOKUP', 'MATCH').filter(
-        ({ parts: [value] }) => {
-          const typed = value && typedValue(value);
-          return typed === undefined || /[~?*]/.test(String(typed));
-        },
-      );
+    find(facts) {
+      const { calls, say, value: looked } = facts;
+      // The signs only have a meaning in an exact match.
+      const { leftOut, asked } = nearIn(facts);
+      const all = calls('VLOOKUP', 'HLOOKUP', 'MATCH').filter((call) => {
+        if ([...leftOut, ...asked].includes(call) || looked.isDate)
+          return false;
+        const [value] = call.parts;
+        const typed = value && typedValue(value);
+        return typed === undefined || /[~?*]/.test(String(typed));
+      });
       if (all.length === 0) return null;
       const [value] = all[0].parts;
       return {
@@ -183,10 +198,16 @@ export const ROWS = [
     id: 'sizes',
     error: 'na',
     name: "The ranges don't have the same size",
-    find({ calculations, say }) {
-      const pairs = calculations
-        .map(({ left, right }) => [bare(left), bare(right)])
-        .filter((pair) => pair.every(isRange) && differ('', pair));
+    find({ calculations, calls, say }, program) {
+      const filters = program === 'sheets' ? calls('FILTER') : [];
+      const pairs = [
+        ...calculations
+          .map(({ left, right }) => [bare(left), bare(right)])
+          .filter((pair) => pair.every(isRange) && differ('', pair)),
+        ...filters
+          .map(({ parts }) => parts.slice(0, 2).map(rangeIn).filter(Boolean))
+          .filter((pair) => differ('FILTER', pair)),
+      ];
       if (pairs.length === 0) return null;
       const nodes = pairs.flat();
       return {
@@ -274,6 +295,26 @@ export const ROWS = [
     },
   },
   {
+    id: 'offset',
+    error: 'ref',
+    name: 'OFFSET goes past the edge of the sheet',
+    find({ calls, say }) {
+      const all = calls('OFFSET');
+      if (all.length === 0) return null;
+      const [from, rows, columns] = all[0].parts;
+      const steps = [
+        rows && `${say(rows)} rows down`,
+        columns && `${say(columns)} columns to the right`,
+      ].filter(Boolean);
+      return {
+        about: all,
+        ask: 'Does OFFSET go above row 1 or to the left of column A?',
+        check: `Count from ${from ? say(from) : 'the first cell'}${steps.length > 0 ? `: ${steps.join(' and ')}. Below zero is up, or to the left` : ''}. Is there still a cell?`,
+        fix: 'Make the number smaller, or start at a cell further away from the edge.',
+      };
+    },
+  },
+  {
     id: 'past-edge',
     error: 'ref',
     name: 'It was copied past the edge of the sheet',
@@ -308,11 +349,16 @@ export const ROWS = [
     error: 'ref',
     name: 'The formula uses its own cell',
     program: 'sheets',
-    find: always(
-      'Point at the cell. Does the message say "Circular dependency detected"?',
-      'Take the cell out of the range.',
-      'Does the message at the cell say "Circular dependency detected"?',
-    ),
+    // Without a cell or a name in it, it can't.
+    find: ({ refs, names, tables, calls }) =>
+      refs.length + names.length + tables.length + calls('INDIRECT').length >
+        0 && {
+        about: [],
+        ask: 'Does the message at the cell say "Circular dependency detected"?',
+        check:
+          'Point at the cell. Does the message say "Circular dependency detected"?',
+        fix: 'Take the cell out of the range.',
+      },
   },
   {
     id: 'not-allowed',
@@ -322,8 +368,9 @@ export const ROWS = [
     find: ({ calls }) =>
       calls('IMPORTRANGE').length > 0 && {
         about: calls('IMPORTRANGE'),
-        check: 'Point at the cell. Is there a button "Allow access"?',
-        fix: 'Press it.',
+        check:
+          'Point at the cell. Is there a button "Allow access"? Or does it say that you have no permission for that file?',
+        fix: 'Press the button, or ask the owner of the file to share it with you.',
       },
   },
   {
@@ -331,11 +378,14 @@ export const ROWS = [
     error: 'ref',
     name: 'There is no room for the answers',
     program: 'sheets',
-    find: always(
-      'Point at the cell. Does the message say that the result was not expanded?',
-      'Empty the cells next to it.',
-      'Does the message at the cell say that the result was not expanded?',
-    ),
+    find: ({ givesOne }) =>
+      !givesOne && {
+        about: [],
+        ask: 'Does the message at the cell say that the result was not expanded?',
+        check:
+          'Point at the cell. Does the message say that the result was not expanded?',
+        fix: 'Empty the cells next to it.',
+      },
   },
   {
     id: 'text-as-number',
@@ -349,6 +399,45 @@ export const ROWS = [
         check: `Put ${plusZero(inCalculations[0])} next to ${inCalculations.length > 1 ? 'it, and do the same for each cell. Which one' : 'it. Does it'} show${inCalculations.length > 1 ? 's' : ''} #VALUE! too? A text such as "5" doesn't, because it is read as a number.`,
         fix: 'Make it a number. SUM would skip it, so the total would be too low without an error.',
       };
+    },
+  },
+  {
+    id: 'one-cell',
+    error: 'value',
+    name: 'The function takes one cell, and gets a range',
+    program: 'excel',
+    // Tried in Excel on 30 December 2026. YEAR and WEEKDAY do take a range.
+    find({ calls, say, called }) {
+      const all = calls(...ONE_CELL).flatMap((call) =>
+        call.parts
+          .slice(0, 2)
+          .filter((part) => part.type === 'ref' && isRange(part))
+          .map((range) => ({ call, range })),
+      );
+      if (all.length === 0) return null;
+      const [{ call, range }] = all;
+      return {
+        about: all.map((one) => one.range),
+        check: `${called(call)} takes one cell in that place. Is ${say(range)} meant to be one cell?`,
+        fix: `Write one cell and copy the formula down. In Excel 2021 or newer, +${say(range)} works too.`,
+      };
+    },
+  },
+  {
+    id: 'real-date',
+    error: 'value',
+    name: 'It is a real date already',
+    find({ calls, oneCell }) {
+      const all = calls('DATEVALUE').filter(
+        ({ parts }) => parts[0] && isCells(inner(parts[0])),
+      );
+      return (
+        all.length > 0 && {
+          about: all,
+          check: `Does ${oneCell(all[0].parts[0], 'ISNUMBER')} give TRUE? DATEVALUE only takes a text.`,
+          fix: 'Leave DATEVALUE out, and use the cell itself.',
+        }
+      );
     },
   },
   {
@@ -368,7 +457,7 @@ export const ROWS = [
           about: all,
           ask: `Does ${plusZero(all[0])} show #VALUE! too?`,
           check: `Put ${plusZero(all[0])} next to it. Does it show #VALUE!? Then the date is written in a way that this sheet can't read.`,
-          fix: `Make it a real date. ${CHECK_COLUMN}`,
+          fix: `Make it a real date${calls('DATEVALUE').length > 0 ? ', and leave DATEVALUE out' : ''}. ${CHECK_COLUMN}`,
         }
       );
     },
@@ -381,10 +470,21 @@ export const ROWS = [
       const all = calls('FIND', 'SEARCH');
       if (all.length === 0) return null;
       const [{ parts }] = all;
-      const hasFind = all.some(({ name }) => name === 'FIND');
-      const what = parts[1]
-        ? `Is ${say(parts[0])} in ${say(parts[1])}`
-        : 'Is the text in the cell';
+      // A bracket has no capital letter.
+      const hasFind = all.some(({ name, parts: [text] }) => {
+        const typed = text && typedValue(text);
+        return (
+          name === 'FIND' && (typeof typed !== 'string' || /\p{L}/u.test(typed))
+        );
+      });
+      const texts = [
+        ...new Set(all.flatMap(({ parts: [text] }) => (text ? say(text) : []))),
+      ].slice(0, MOST);
+      const what = !parts[1]
+        ? 'Is the text in the cell'
+        : texts.length > 1
+          ? `Are ${and(texts)} in ${say(parts[1])}, and in the right order`
+          : `Is ${texts[0]} in ${say(parts[1])}`;
       return {
         about: all,
         check: `${what}${hasFind ? ', with the same capital letters' : ''}?`,
@@ -434,12 +534,23 @@ export const ROWS = [
     id: 'below-one',
     error: 'value',
     name: 'The number of the column is below 1, or the value is too long',
-    find({ calls, oneCell }) {
+    find({ calls, oneCell, say }, program) {
       const all = calls('VLOOKUP', 'HLOOKUP', 'MATCH');
       if (all.length === 0) return null;
       const [{ parts }] = all;
       const withNumber = all.find(({ name }) => name !== 'MATCH');
       const side = withNumber?.name === 'HLOOKUP' ? 'row' : 'column';
+      // In Google Sheets a row that isn't there is #VALUE! too.
+      const [, range, asked] =
+        (program === 'sheets' && calls('HLOOKUP')[0]?.parts) || [];
+      const [number, rows] = [asked && typedValue(asked), sizeOf(range)?.rows];
+      if (typeof number === 'number' && rows && number > rows)
+        return {
+          about: [range],
+          ask: `Does ${say(range)} have a row ${number}?`,
+          check: `${say(range)} has ${count(rows, 'row')}, and the formula asks for row ${number}. Is that the row you want?`,
+          fix: 'Make the range larger, or the number smaller.',
+        };
       return {
         about: all.map(({ parts: [value] }) => value),
         check: `${withNumber ? `Is the ${side} number 0 or negative? ` : ''}Does ${oneCell(parts[0], 'LEN')} give more than 255?`,
@@ -447,6 +558,24 @@ export const ROWS = [
           ? 'Correct the number, or look for a shorter part.'
           : 'Look for a shorter part.',
       };
+    },
+  },
+  {
+    id: 'long-condition',
+    error: 'value',
+    name: 'The text to look for is too long',
+    program: 'excel',
+    find({ calls, oneCell }) {
+      const all = calls('COUNTIF', 'COUNTIFS', 'SUMIF', 'SUMIFS')
+        .map(({ name, parts }) => parts[name === 'SUMIFS' ? 2 : 1])
+        .filter((part) => part && isCells(inner(part)));
+      return (
+        all.length > 0 && {
+          about: all,
+          check: `Does ${oneCell(all[0], 'LEN')} give more than 255?`,
+          fix: 'Look for a shorter part, with * behind it.',
+        }
+      );
     },
   },
   {
@@ -506,6 +635,21 @@ export const ROWS = [
     },
   },
   {
+    id: 'colon',
+    error: 'name',
+    name: 'The colon is missing in a range',
+    find({ names }) {
+      const all = names.filter(({ name }) => MISSED_COLON.test(name));
+      if (all.length === 0) return null;
+      const [, one, two] = MISSED_COLON.exec(all[0].name);
+      return {
+        about: all,
+        check: `Should it be ${one}:${two}?`,
+        fix: 'Add the colon.',
+      };
+    },
+  },
+  {
     id: 'misspelled',
     error: 'name',
     name: "A function is misspelled, or isn't in this program",
@@ -547,11 +691,19 @@ export const ROWS = [
     id: 'no-quotes',
     error: 'name',
     name: 'A text has no quotes',
-    find({ looseNames, say }) {
-      if (looseNames.length === 0) return null;
-      const words = [...new Set(looseNames.map(say))].slice(0, MOST);
+    find({ looseNames, calculations, say }) {
+      // Nobody calculates with a text, so a name there is the name of a range.
+      const counted = calculations.flatMap(({ left, right }) =>
+        [left, right].map(inner),
+      );
+      const all = looseNames.filter(
+        (one) =>
+          !counted.includes(one.node ?? one) && !MISSED_COLON.test(one.name),
+      );
+      if (all.length === 0) return null;
+      const words = [...new Set(all.map(say))].slice(0, MOST);
       return {
-        about: looseNames,
+        about: all,
         check: `${words.length > 1 ? `Are ${and(words)} texts? Or names` : `Is ${words[0]} a text? Or a name`} that someone made for a range?`,
         fix: `Write ${and(words.map((word) => `"${word}"`))}.`,
       };
@@ -564,10 +716,13 @@ export const ROWS = [
     find({ names, say }, program) {
       if (names.length === 0) return null;
       const words = [...new Set(names.map(say))].slice(0, MOST);
+      const isMany = words.length > 1;
       return {
         about: names,
-        check: `Is ${and(words)} in the list of names? Look in ${program === 'excel' ? 'Formulas, then Name Manager' : 'Data, then Named ranges'}.`,
-        fix: 'Correct the name, or make it again.',
+        check: `${isMany ? 'Are' : 'Is'} ${and(words)} in the list of names? Look in ${program === 'excel' ? 'Formulas, then Name Manager' : 'Data, then Named ranges'}.`,
+        fix: isMany
+          ? 'Correct the names, or make them again.'
+          : 'Correct the name, or make it again.',
       };
     },
   },
@@ -602,21 +757,6 @@ export const ROWS = [
     },
   },
   {
-    id: 'colon',
-    error: 'name',
-    name: 'The colon is missing in a range',
-    find({ names }) {
-      const all = names.filter(({ name }) => MISSED_COLON.test(name));
-      if (all.length === 0) return null;
-      const [, one, two] = MISSED_COLON.exec(all[0].name);
-      return {
-        about: all,
-        check: `Should it be ${one}:${two}?`,
-        fix: 'Add the colon.',
-      };
-    },
-  },
-  {
     id: 'divide',
     error: 'div0',
     name: 'The number you divide by is 0 or empty',
@@ -631,7 +771,7 @@ export const ROWS = [
         about: all.map((one) => one.by),
         ask: `Is ${words.join(' or ')} 0 or empty?`,
         check: `Look at ${and(words)}. Is ${words.length > 1 ? 'one of them' : 'it'} 0 or empty?`,
-        fix: `Fill it in. If it may be empty, say what should show then${example ? `: \`${example}\`. That "" is a text` : ', with IF. A "" there is a text'}, so a calculation with + that uses this cell gives #VALUE!.`,
+        fix: `${bare(by).type === 'call' ? 'Find out why it is 0.' : 'Fill it in.'} If it may be ${bare(by).type === 'call' ? '0' : 'empty'}, say what should show then${example ? `: \`${example}\`. That "" is a text` : ', with IF. A "" there is a text'}, so a calculation with + that uses this cell gives #VALUE!.`,
       };
     },
   },
@@ -798,7 +938,7 @@ export const ROWS = [
     error: 'spill',
     name: 'Something is in the way',
     program: 'excel',
-    find: always(
+    find: manyAnswers(
       'Select the cell. The dashed line shows where the answers go. Is a cell in it filled?',
       'Empty those cells.',
       'Is a cell inside the dashed line filled?',
@@ -809,7 +949,7 @@ export const ROWS = [
     error: 'spill',
     name: 'The cell is in a table',
     program: 'excel',
-    find: always(
+    find: manyAnswers(
       'Is the formula inside an Excel table?',
       'Move it out of the table, or turn the table into a range.',
     ),
@@ -819,7 +959,7 @@ export const ROWS = [
     error: 'spill',
     name: 'There are merged cells',
     program: 'excel',
-    find: always(
+    find: manyAnswers(
       'Is there a merged cell inside the dashed line?',
       'Unmerge it.',
     ),
@@ -841,13 +981,17 @@ export const ROWS = [
     error: 'calc',
     name: 'FILTER found nothing',
     program: 'excel',
-    find({ calls }) {
+    find({ calls, isIn: isInside }) {
       const all = calls('FILTER').filter(({ parts }) => parts.length < 3);
+      // SORT by column 3 can't do anything with one text.
+      const isInner = all.some((node) => isInside(node));
       return (
         all.length > 0 && {
           about: all,
           check: 'Is there a row that fits the condition?',
-          fix: 'Change the condition, or say what should show in the third part.',
+          fix: isInner
+            ? 'Change the condition.'
+            : 'Change the condition, or say what should show in the third part.',
         }
       );
     },
@@ -866,7 +1010,12 @@ export const ROWS = [
         all.length > 0 && {
           about: all,
           check: `Does each part give one value?${lambdas.length > 0 ? ' Does the LAMBDA have its values behind it, as in `=LAMBDA(x,x+1)(5)`?' : ''}`,
-          fix: 'Work it out in two cells.',
+          fix: [
+            lambdas.length > 0 && 'Put the values behind the LAMBDA.',
+            nested.length > 0 && 'Work it out in two cells.',
+          ]
+            .filter(Boolean)
+            .join(' '),
         }
       );
     },
@@ -940,6 +1089,18 @@ export const ROWS = [
     }),
   },
   {
+    id: 'sign-seen',
+    as: 'sign-in-front',
+    error: 'text',
+    name: SIGN_IN_FRONT,
+    find: ({ formula }) =>
+      /^[\s'\u2019]+=/.test(formula) && {
+        about: [],
+        check: `There is ${/^\s/.test(formula) ? 'a space' : 'an apostrophe'} before the = here. Is it in the cell too?`,
+        fix: 'Take it away.',
+      },
+  },
+  {
     id: 'set-to-text',
     error: 'text',
     name: 'The cell is set to Text',
@@ -958,11 +1119,14 @@ export const ROWS = [
   {
     id: 'sign-in-front',
     error: 'text',
-    name: 'There is a sign in front of =',
-    find: always(
-      "Is there a space or an apostrophe before the =? The formula bar shows it, and the cell doesn't.",
-      'Take it away.',
-    ),
+    name: SIGN_IN_FRONT,
+    find: ({ formula }) =>
+      !/^[\s'\u2019]+=/.test(formula) && {
+        about: [],
+        check:
+          "Is there a space or an apostrophe before the =? The formula bar shows it, and the cell doesn't.",
+        fix: 'Take it away.',
+      },
   },
   {
     id: 'shows-formulas',
@@ -1067,6 +1231,10 @@ export function unclosed(problem, formula) {
   };
 }
 
+const asksWhere = ({ parent }) =>
+  parent?.type === 'call' &&
+  ['ROW', 'ROWS', 'COLUMN', 'COLUMNS'].includes(parent.name);
+
 function ownCell({ refs, say, formula, calls }, _, cell) {
   const fix = 'Take the cell out of the range.';
   if (!cell.trim())
@@ -1084,7 +1252,10 @@ function ownCell({ refs, say, formula, calls }, _, cell) {
       fix,
     };
   const called = cell.trim().toUpperCase();
-  const within = refs.filter((ref) => !ref.file && holds(ref, place));
+  // ROW(D10) only asks where D10 is.
+  const within = refs.filter(
+    (ref) => !ref.file && holds(ref, place) && !asksWhere(ref),
+  );
   if (within.length === 0)
     return {
       about: [],
@@ -1105,10 +1276,10 @@ function ownCell({ refs, say, formula, calls }, _, cell) {
   };
 }
 
-function comesFrom({ refs, tables, say }) {
-  const cells = [...refs, ...tables].toSorted(
-    (one, two) => one.from - two.from,
-  );
+function comesFrom({ refs, tables, say, passesOn }) {
+  const cells = [...refs, ...tables]
+    .filter(passesOn)
+    .toSorted((one, two) => one.from - two.from);
   if (cells.length === 0) return null;
   const words = [...new Set(cells.map(say))];
   return {
