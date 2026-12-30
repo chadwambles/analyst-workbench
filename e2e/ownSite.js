@@ -27,19 +27,26 @@ const KINDS = {
 };
 const isFile = (path) => existsSync(path) && statSync(path).isFile();
 
-// { address, asked, show(folder), breakAfter(number), stop(), start(), close() }.
-// asked: the paths that were asked for. breakAfter: from then on, the connection is cut.
+// { address, asked, show(folder), breakAfter(number), holdAfter(number), stop(), start(),
+// close() }. asked: the paths that were asked for. breakAfter: from then on, the
+// connection is cut. holdAfter: from then on, parts of pages wait for what it returns.
 export async function startSite() {
   let folder = PUBLISHED;
   let left = Infinity;
+  let free = Infinity;
+  let isReleased = Promise.resolve();
   const asked = [];
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const path = request.url.split(/[?#]/)[0];
     asked.push(path);
     left -= 1;
     if (left < 0) {
       request.socket.destroy();
       return;
+    }
+    if (path.startsWith('/assets/')) {
+      free -= 1;
+      if (free < 0) await isReleased;
     }
     for (const { key, value } of rules.flatMap(({ headers }) => headers)) {
       response.setHeader(key, value);
@@ -75,6 +82,14 @@ export async function startSite() {
     breakAfter(number) {
       left = number;
     },
+    holdAfter(number) {
+      free = number;
+      let release;
+      isReleased = new Promise((resolve) => {
+        release = resolve;
+      });
+      return release;
+    },
     stop,
     start: () => listen(port),
     close: () => (server.listening ? stop() : undefined),
@@ -102,7 +117,7 @@ export function makeNewer(folder) {
     const path = join(folder, one);
     const before = readFileSync(path, 'utf8');
     const after = before
-      .replace(/[\w-]+\.[a-z0-9]+/g, (name) => renamed.get(name) ?? name)
+      .replace(/[\w-][\w.-]*\.[a-z0-9]+/g, (name) => renamed.get(name) ?? name)
       .replace(OLD, () => {
         changed += 1;
         return NEW;
@@ -116,6 +131,13 @@ export function makeNewer(folder) {
   writeFileSync(join(folder, 'sw.js'), workerFor(folder));
 }
 
+// Another version, with a part that no other has.
+export function makeAnother(folder) {
+  makeNewer(folder);
+  writeFileSync(join(folder, 'assets', 'another.js'), '');
+  writeFileSync(join(folder, 'sw.js'), workerFor(folder));
+}
+
 // Once the whole site is in the browser, and answers for this page.
 export const hasCopy = (page) =>
   page.evaluate(async () => {
@@ -126,6 +148,21 @@ export const hasCopy = (page) =>
         once: true,
       });
     });
+  });
+
+// Asks for a newer version, and waits until all of it is there and ready to use.
+export const hasNewer = (page) =>
+  page.evaluate(async () => {
+    const site = await navigator.serviceWorker.ready;
+    await site.update();
+    const newer = site.installing ?? site.waiting;
+    if (!newer) throw new Error('There is no newer version');
+    while (newer.state === 'installing') {
+      await new Promise((resolve) => {
+        newer.addEventListener('statechange', resolve, { once: true });
+      });
+    }
+    if (newer.state === 'redundant') throw new Error('It was broken off');
   });
 
 export const copies = (page) =>
