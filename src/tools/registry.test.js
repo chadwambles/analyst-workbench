@@ -35,6 +35,7 @@ test('every tool is listed, in its place, and available', () => {
     'formula-error',
     'lookup-builder',
     'conditional-formula',
+    'column-fixer',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',

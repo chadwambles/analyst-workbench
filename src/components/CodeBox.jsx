@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import styles from './CodeBox.module.css';
 
@@ -17,6 +17,18 @@ export default function CodeBox({
   onCopy,
 }) {
   const headingId = useId();
+  const boxRef = useRef(null);
+  // One that wraps can still be taller than its box.
+  const [isTall, setIsTall] = useState(false);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || !wraps) return undefined;
+    const measure = () => setIsTall(box.scrollHeight > box.clientHeight + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    measure();
+    return () => observer.disconnect();
+  }, [text, wraps]);
   return (
     <div className={styles.code}>
       <div className={styles.top}>
@@ -36,10 +48,11 @@ export default function CodeBox({
         </Button>
       </div>
       {text !== null && (
-        // The keyboard has to reach the box to scroll it. One that wraps never scrolls.
+        // The keyboard has to reach the box to scroll it.
         <pre
+          ref={boxRef}
           className={`${styles.text} ${wraps ? styles.wraps : ''}`}
-          {...(!wraps && {
+          {...((!wraps || isTall) && {
             role: 'region',
             'aria-labelledby': headingId,
             tabIndex: 0,

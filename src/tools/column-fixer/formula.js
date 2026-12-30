@@ -30,7 +30,7 @@ const SPACES = { '\u2009': 8201, '\u2212': 8722, '\u2019': 8217 };
 // ---- What the clean rows have ----
 
 // The way that one value is written, as a token without anything of the value in it.
-function formOf({ value }) {
+export function formOf({ value }) {
   const text = tidy(value);
   if (isDays(text)) return 'days';
   const date = readDate(text);
@@ -85,7 +85,7 @@ export function formsIn(rows) {
 }
 const countsIn = (forms) =>
   forms
-    .filter((form) => !form.startsWith('+'))
+    .filter((form) => !/^[+?]/.test(form))
     .map((form) => {
       const at = form.lastIndexOf(':');
       return { form: form.slice(0, at), count: Number(form.slice(at + 1)) };

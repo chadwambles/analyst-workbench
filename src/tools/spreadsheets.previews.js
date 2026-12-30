@@ -41,6 +41,7 @@ export const tools = [
     description:
       'Turn a messy column of dates or numbers into clean values, without guessing',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'pivot-planner',

@@ -1,0 +1,125 @@
+import CodeBox from '../../components/CodeBox.jsx';
+import { ChoiceField, TextField } from '../../components/FormField.jsx';
+import ResultBox from '../../components/ResultBox.jsx';
+import styles from './ColumnFixer.module.css';
+import { coveredIn, formulaOf, isCell, needsValues, sheet } from './logic.js';
+import { count } from './words.js';
+
+const { program, cell } = sheet.fields;
+const LANGUAGE =
+  'An Excel in another language also has other names for its functions. This tool only knows the English ones.';
+
+// How many of the values it does. Without a paste, nobody counted them.
+function lineFor(item) {
+  const total = Number(item.total);
+  if (total === 0) return 'What it can\'t do says "check", so you can find it.';
+  const covered = coveredIn(item);
+  const rest = total - covered;
+  if (rest === 0) return null;
+  return `The formula does ${count(covered)} of the ${count(total)} values. The other ${rest === 1 ? 'one says' : `${count(rest)} say`} "check", so you can find ${rest === 1 ? 'it' : 'them'}.`;
+}
+
+// R12. rested: the item once the typing rests.
+export default function Formula({ item, rested, found, question, set, copy }) {
+  const waits = question
+    ? 'The formula comes once the question is answered.'
+    : needsValues(item)
+      ? 'The formula comes once you paste the column again.'
+      : null;
+  if (waits)
+    return (
+      <ResultBox heading="The formula">
+        <p className={styles.quiet}>{waits}</p>
+      </ResultBox>
+    );
+  const isDate = item.kind === 'date';
+  const formula = formulaOf(rested);
+  const at = rested.cell.trim().toUpperCase();
+  const isWrong = !isCell(item.cell);
+  const line = formula && lineFor(item);
+  const isEmpty = isCell(rested.cell) && !formula;
+  return (
+    <ResultBox
+      heading="The formula"
+      hint={
+        formula
+          ? `Put it in row ${/\d+$/.exec(at)[0]} of an empty column, and copy it down.`
+          : undefined
+      }
+    >
+      <div className={styles.two} data-fields>
+        <ChoiceField
+          label="For"
+          fieldId={`${item.id}-program`}
+          empty={null}
+          choices={program.choices}
+          value={item.program}
+          onChange={(value) => set('program', value)}
+        />
+        <TextField
+          label="First cell"
+          fieldId={`${item.id}-cell`}
+          prompt="such as A2"
+          limit={cell.limit}
+          value={item.cell}
+          problem={isWrong ? 'Write one cell, such as A2.' : null}
+          onChange={(value) => set('cell', value)}
+        />
+      </div>
+      {line && <p className={styles.small}>{line}</p>}
+      {isEmpty && (
+        <p className={styles.quiet}>
+          There is nothing in this column that a formula can clean.
+        </p>
+      )}
+      {!formula && !isEmpty && (
+        <p className={styles.quiet}>
+          The formula comes once it has the first cell, such as A2.
+        </p>
+      )}
+      {formula && (
+        <>
+          <CodeBox
+            heading={
+              item.program === 'excel' ? 'Excel 2013 or newer' : 'Google Sheets'
+            }
+            action="Copy"
+            actionName="Copy the formula"
+            text={formula}
+            wraps
+            onCopy={() => copy(formula, 'formula')}
+          />
+          <div className={styles.lines}>
+            {isDate && (
+              <p className={styles.small}>
+                Set the cells to Date, or 46450 shows.
+              </p>
+            )}
+            <p className={styles.small}>
+              It only fixes a cell that is still text. =ISTEXT({at}) says TRUE
+              for those.
+              {found?.finds.includes('changed') &&
+                ' Your sheet may already have turned some into dates, and the formula leaves these.'}
+            </p>
+          </div>
+          <div>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                data-field-id={`${item.id}-semicolon`}
+                checked={item.semicolon === 'yes'}
+                onChange={({ target }) =>
+                  set('semicolon', target.checked ? 'yes' : '')
+                }
+              />
+              <span>My sheet uses ;</span>
+            </label>
+            {item.semicolon === 'yes' && (
+              <p className={styles.small}>{LANGUAGE}</p>
+            )}
+          </div>
+        </>
+      )}
+    </ResultBox>
+  );
+}

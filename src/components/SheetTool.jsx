@@ -463,18 +463,18 @@ export default function SheetTool({
   const sayFailed = (message) =>
     setAsk(message ? { id: newId(), message, isQuiet: isTyping() } : null);
 
-  // what: in a sentence, such as "list".
-  async function handleCopy(text, what = one, note = '') {
-    const { status } = await copyText(text);
+  // what: in a sentence, such as "list". html: see copyText. Tells if it worked.
+  async function handleCopy(text, what = one, note = '', html) {
+    const { status } = await copyText(text, html);
     if (status !== 'ok') {
       // The last copy is not the one that was asked for now.
       setDone(null);
-      return sayFailed(
-        `The ${what} could not be copied. Your browser blocked it.`,
-      );
+      sayFailed(`The ${what} could not be copied. Your browser blocked it.`);
+      return false;
     }
     setAsk(null);
     setDone({ id: newId(), message: `Copied.${note ? ` ${note}` : ''}` });
+    return true;
   }
 
   function handleDownload(name, content, type) {

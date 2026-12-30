@@ -8,7 +8,8 @@ import styles from './ResultTable.module.css';
 // rows, and the headings and the first column stay in view. narrowAt: the
 // place of a column that is only as wide as its words. isTight: values
 // of a few characters stay beside their answer. quietAt, of a row: the
-// places of cells that aren't the visitor's own words, such as "empty".
+// places of cells that aren't the visitor's own words, such as "empty". textAt: the
+// places of columns that always start at the left, such as values as they were pasted.
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
 // Broken in two, a number reads as a smaller one.
 const isNumber = (words) => /^-?\d[\d,.]*%?$/.test(words);
@@ -23,6 +24,7 @@ export default function ResultTable({
   isLong,
   narrowAt,
   isTight,
+  textAt,
 }) {
   const isIn = (places, index) => [places].flat().includes(index);
   const isAligned = (words) => isNumber(words) || (isData && isDate(words));
@@ -32,6 +34,7 @@ export default function ResultTable({
       .filter(({ quietAt }) => !isIn(quietAt, index))
       .map(({ cells }) => cells[index])
       .filter(Boolean);
+    if (isIn(textAt, index)) return false;
     return filled.length > 0 && filled.every(isAligned);
   });
 
@@ -42,6 +45,7 @@ export default function ResultTable({
   // In a tight table, the whole column is on one side.
   const isOnRight = (words, index, quietAt) =>
     !hasList[index] &&
+    !isIn(textAt, index) &&
     (!isTight || alignedAt[index]) &&
     (isAligned(words) || (alignedAt[index] && isIn(quietAt, index)));
 

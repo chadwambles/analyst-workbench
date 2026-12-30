@@ -674,7 +674,7 @@ export function toolFor(sheet, t) {
     async wrongFile(page) {
       await start(page, [{ title: 'Mine' }]);
       await openImport(page);
-      await chooseCsv(page, 'thing,kind\nOne,count\n');
+      await chooseCsv(page, 'thing,sort\nOne,count\n');
       await expect(alert(page)).toHaveText(
         `The file has no "${sheet.required ?? column}" column. Nothing was added.`,
       );

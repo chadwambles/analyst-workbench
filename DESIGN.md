@@ -336,10 +336,10 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | Component | Notes |
 |---|---|
 | `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
-| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side |
+| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted |
 | `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
-| `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes no focus. Of several like it, the button is 13px and names which one it copies |
+| `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes the focus only when it is taller than 320px. Of several like it, the button is 13px and names which one it copies |
 | `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable |
 | `Drawing` | Lines, boxes and text in a box with a `--line` border that scrolls, also by keyboard. Boxes to read are `--panel` with a `--line` edge and 8px corners, as they are large, text and arrows `--ink`, what stands out `--pick`. Things differ in shape and words, never only in color. Keeps its size on a phone. `src/lib/picture.js` saves the same shapes |
 | `BesideSteps` | In the folder of the process map, the only tool that uses it. **With at least 1000px for both,** the diagram is to the right of the rows, 24px between them. The rows get at least 560px, and the diagram the rest, up to 45 percent. It stays in view while the rows scroll, is as tall as the window less the `NextBar`, and scrolls inside. Its place is there from the first step on, so nothing moves when the drawing starts. The step the visitor is in has a 2px `--accent` ring with `--pick` in it, and the diagram scrolls to show it. The ring is not in the picture. **With less room,** the diagram is under the rows as any other result, without the ring |
@@ -639,6 +639,28 @@ Rules that read as words, and what they do. What to notice: first the one next s
 | Nothing yet | The first column, open, and "Add a rule" |
 | An unfinished rule | The rest works without it, and a line says which rule isn't in it yet |
 | A total | One rule without a number, an answer or "Otherwise" |
+
+## The date and number fixer
+
+How the column was read on the left, what you get on the right. What to notice: first the one question, or the value that proves it. Then what is left and why, then "Copy the clean values". The two sides and the phone are those of the lookup builder.
+
+| Part | How it looks |
+|---|---|
+| "The column" | The box to paste in, as in the lookup builder. Always under it, that no value is saved. Then "These are", and a dropdown for each question that was answered |
+| The question | One at a time, on `--ground` with `--radius-item`, 14px, 600, a 13px line, and two plain buttons that look the same, because neither is the better answer. Once answered it is a dropdown in the same place |
+| "What was found" | One line on how it was read, with the value that proves it in 600. Then findings with a "!" in `--warn-ink`. Then a long `ResultTable`. What is left has its reason in `--ink-3`, and what waits shows both, as in "2027-03-04 or 2027-04-03" |
+| "Left as they are" | For each reason a "!", its name in 600 and `--warn-ink`, how many, and up to 5 values. With a reason of the visitor, all of it is `--ink-3`. The place of the "!" stays |
+| "The clean values" | How many are clean. What to know before pasting comes under it after a copy, never above the button |
+| "The formula" | One `CodeBox`, with how many of the values it does above it |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The box, and one line on the right |
+| Refused | A `--warn-ink` line under the box. What was there stays |
+| A question is open | No formula, because it would have to be copied again. The values can be copied, and a line says how many aren't clean |
+| Both orders | Nothing to choose. The two values that prove it, with their lines |
+| The values are gone after a refresh | The choices, the counts, the reasons and the formula. No value |
+| Nothing missing, in one column | "The column" starts folded |
 
 ## The SQL translator
 

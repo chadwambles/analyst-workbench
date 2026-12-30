@@ -847,6 +847,23 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'column-fixer',
+    [
+      'name',
+      'for',
+      'kind',
+      'first',
+      'decimals',
+      'how we know',
+      'two-digit years',
+      'first cell',
+      'left because',
+      'how many',
+      'leave them because',
+    ],
+    'Excel,Google Sheets',
+  ],
+  [
     'formula-error',
     [
       'name',
