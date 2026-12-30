@@ -62,5 +62,6 @@
   "formula-error": 90,
   "lookup-builder": 88,
   "conditional-formula": 90,
+  "column-fixer": 91,
   "formula": 88
 }

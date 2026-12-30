@@ -779,9 +779,9 @@ Paste a messy column of dates or numbers, and get clean values and the formula t
 | 74.1 ✅ | Dates: every way of writing in the spec, proof, one question, and a column with both orders. Tests first, by `spec-tester` | No date is changed without proof or an answer |
 | 74.2 ✅ | Numbers, and what is never a number | An ID with zeros in front or of more than 15 digits stays as it is |
 | 74.3 ✅ | The clean values to copy, and the formula for Excel and Google Sheets | LibreOffice gives what the page says, or an empty cell, for every way of writing |
-| 74.4 | The screen, on the shared engine, after `ui-designer` designed it: the column, the question, what was found and what is left. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 74.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the column, the question, what was found and what is left. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 74.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 74.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+| 74.6 ✅ | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 75: Pivot planner
 

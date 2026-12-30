@@ -487,3 +487,12 @@ What is left hasn't been gone through one by one. Most of it is in match.js, tab
 - files.js and logic.js, default words that are never shown: nothing changes on the page.
 
 What is left hasn't been gone through one by one. A real gap is which example cell "Try it" picks when there are several columns, in result.js.
+
+## Date and number fixer
+
+`said.test.js` writes down what every way of writing becomes, and `said.txt` has what was read and approved. The formulas are also checked in real Excel, with `npx vitest run --config=vitest.office.config.js` and `OFFICE=excel`.
+
+- pasted.js, the values that are only kept while the page is open: the browser tests cover it.
+- formula.js, how long a formula is in the last row of a sheet: a real gap. No test has a formula that is only too long there.
+
+What is left hasn't been gone through one by one.
