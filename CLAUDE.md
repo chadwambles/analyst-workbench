@@ -106,7 +106,8 @@ public/           robots.txt, icons and the picture for shared links
                   privacy-checker and formula-checker agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
-docs/             The picture in README.md, and mutation-tests.md
+docs/             The picture in README.md, mutation-tests.md, and three files to check the formulas by hand:
+                  check-in-excel.xlsx, check-in-google-sheets.csv and check-in-power-bi.md
 ```
 
 A tool's `SKILL.md` is site content, not a skill for this project, so it stays out of `.claude/skills/`.

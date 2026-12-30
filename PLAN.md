@@ -823,9 +823,9 @@ Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. I
 | 77.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the formula, the columns, the result and what differs. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 77.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 77.8 ✅ | Open the closed half of the questions | Zero wrong answers |
-| 77.9 | `docs/check-in-excel.xlsx`: about 60 formulas that the tools of this group made, next to the expected values, with one cell on top that says how many differ | It opens in Excel and in Google Sheets. The product owner reports that one number |
-| 77.10 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
-| 77.11 | `AWAY-REPORT.md` | It has the preview link, the tests, every choice, what to test by hand, and what `formula-checker` couldn't confirm |
+| 77.9 ✅ | `docs/check-in-excel.xlsx`: about 60 formulas that the tools of this group made, next to the expected values, with one cell on top that says how many differ | It opens in Excel and in Google Sheets. The product owner reports that one number |
+| 77.10 ✅ | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+| 77.11 ✅ | `AWAY-REPORT.md` | It has the preview link, the tests, every choice, what to test by hand, and what `formula-checker` couldn't confirm |
 
 ## Decisions already made
 

@@ -512,3 +512,9 @@ What is left hasn't been gone through one by one.
 - opened.js, the file that is only kept while the page is open: the browser tests cover it.
 
 What is left hasn't been gone through one by one.
+
+## Formula converter
+
+`said.test.js` writes down what every kind of formula becomes, and `said.txt` has what was read and approved. The SQL also runs in PostgreSQL, in the tests, and in MySQL on GitHub. For SQL Server, set `SQLSERVER` to a server of your own.
+
+What is left hasn't been gone through one by one.

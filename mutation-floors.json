@@ -65,5 +65,6 @@
   "column-fixer": 91,
   "pivot-planner": 90,
   "workbook-checker": 90,
+  "formula-converter": 91,
   "formula": 88
 }
