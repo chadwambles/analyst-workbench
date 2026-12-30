@@ -597,7 +597,8 @@ export default function SheetTool({
       closeTelling();
       run();
     };
-    return setAsk({ id: newId(), message: says, words, onAgree });
+    // After a change it would export what was there before.
+    return setAsk({ id: newId(), message: says, words, onAgree, about: item });
   }
   const starts = view.starts ?? [{ words: `Start your first ${one}` }];
 

@@ -3,7 +3,7 @@ import { newId } from '../../lib/ids.js';
 import { cutText } from '../../lib/cutText.js';
 import { newRow } from '../../lib/sheet/work.js';
 import { LIMITS } from './book.js';
-import { readPlace, showSigns } from './cells.js';
+import { columnOf, readPlace, showSigns } from './cells.js';
 import { onlyName } from './folders.js';
 import { formulaIn } from './detail.js';
 import { keyOf } from './formulas.js';
@@ -89,7 +89,8 @@ export const withFile = (item, what) =>
 const firstCell = ({ place }) => readPlace(place.split(' ')[0]);
 // What a finding is about, wherever its cell is now.
 function aboutOf(one) {
-  const { kind, place, count, detail } = one;
+  const { kind, place, count, detail, print } = one;
+  if (print) return print;
   const cell = firstCell(one);
   const formula = formulaIn(one);
   if (cell && formula) {
@@ -98,6 +99,7 @@ function aboutOf(one) {
     return kind === 'error' ? `${detail.split(' ')[0]} ${own}` : own;
   }
   if (cell) return `${cell.column} ${detail}`;
+  // Where they are is for isMoved.
   if (kind === 'rows') return `${place.charAt(0)} ${count} ${detail}`;
   return detail;
 }
@@ -119,31 +121,48 @@ function movesOf(item, book) {
       return [
         name,
         before?.length === 2
-          ? { rows: row - before[0], columns: column - before[1] }
+          ? {
+              rows: row - before[0],
+              columns: column - before[1],
+              lastRow: before[0],
+              lastColumn: before[1],
+            }
           : undefined,
       ];
     }),
   );
 }
-// In a column that was copied down, every cell has the same formula as seen from its own
-// place. There only a move of the whole end says that it is the same finding.
-const IN_COPIES = ['typed', 'differs'];
+// { row, column } of the first cell, or of a hidden row or column.
+function startOf(one) {
+  const [, word, name] = /^(Row|Column)s? (\w+)/.exec(one.place) ?? [];
+  if (word === 'Row') return { row: Number(name), column: 0 };
+  if (word === 'Column') return { row: 0, column: columnOf(name) };
+  return firstCell(one);
+}
+// Where many cells can have the same formula as seen from their own place, or none, only a
+// move of the whole end says that it is the same finding.
+const isAlike = (one) =>
+  ['typed', 'differs'].includes(one.kind) || formulaIn(one) === '';
 function isMoved(old, now, moves) {
-  const [from, to] = [firstCell(old), firstCell(now)];
+  const [from, to] = [startOf(old), startOf(now)];
   if (!from || !to || old.place === now.place) return true;
   const move = moves.get(old.sheet);
-  const isStrict = IN_COPIES.includes(old.kind);
+  const isStrict = isAlike(old);
   if (!move) return !isStrict;
   return [
-    [to.row - from.row, move.rows],
-    [to.column - from.column, move.columns],
-  ].every(
-    ([own, all]) =>
-      own === 0 ||
-      own === all ||
-      (!isStrict && own / all > 0 && Math.abs(own) < Math.abs(all)),
-  );
+    [to.row - from.row, move.rows, to.row > move.lastRow],
+    [to.column - from.column, move.columns, to.column > move.lastColumn],
+  ].every(([own, all, isAdded]) => {
+    if (own === 0) return true;
+    // What is below the old end can also have been typed there.
+    if (isStrict) return own === all && !isAdded;
+    return own / all > 0 && Math.abs(own) <= Math.abs(all);
+  });
 }
+// More cells that were typed over is something to look at again.
+const isGrown = (old, now) =>
+  ['typed', 'differs'].includes(old.kind) &&
+  Number(now.count) > Number(old.count);
 
 // Pairs of [old, new] in a group with the same kind, sheet and formula.
 function pairsIn(olds, news, moves) {
@@ -174,6 +193,28 @@ const inGroups = (all, groupOf) => {
   }
   return groups;
 };
+// A file with more can't be imported again. The first to go are those that are gone, and
+// then those that can't be found again and have no answer.
+function withinLimit(added, kept) {
+  let room = shape.tables.findings.limit;
+  const isOpen = ({ gone, answer }) => gone === 'lost' && !answer;
+  const isGone = ({ gone }) => gone === 'gone';
+  const take = (all) => {
+    const own = all.slice(0, room);
+    room -= own.length;
+    return own;
+  };
+  const isIn = new Set(
+    take(kept.filter((one) => !isGone(one) && !isOpen(one))),
+  );
+  const shown = take(added);
+  for (const which of [isOpen, isGone])
+    for (const one of take(kept.filter(which))) isIn.add(one);
+  return {
+    findings: [...shown, ...kept.filter((one) => isIn.has(one))],
+    left: added.slice(shown.length),
+  };
+}
 export function withNewer(item, what) {
   const { found, book } = what;
   const groupOf = (one) => JSON.stringify([one.kind, one.sheet, aboutOf(one)]);
@@ -183,18 +224,32 @@ export function withNewer(item, what) {
       return a && b ? a.row - b.row || a.column - b.column : 0;
     });
   const news = inGroups(inPlace(found.findings), groupOf);
-  const olds = inGroups(inPlace(item.findings), groupOf);
+  const isGone = ({ gone }) => gone === 'gone';
+  const olds = inGroups(
+    inPlace(item.findings.filter((one) => !isGone(one))),
+    groupOf,
+  );
   const moves = movesOf(item, book);
   const matches = new Map();
   const taken = new Set();
   for (const [group, own] of olds)
     for (const [old, now] of pairsIn(own, news.get(group) ?? [], moves)) {
+      if (isGrown(old, now)) continue;
       matches.set(old, now);
       taken.add(now);
     }
+  // One that was gone, and is back in its place.
+  for (const old of item.findings.filter(isGone)) {
+    const now = news
+      .get(groupOf(old))
+      ?.find((one) => one.place === old.place && !taken.has(one));
+    if (!now || isGrown(old, now)) continue;
+    matches.set(old, now);
+    taken.add(now);
+  }
 
   const added = found.findings.filter((one) => !taken.has(one));
-  const sheets = new Set(book.sheets.map(({ name }) => name));
+  const sheets = new Set(book.sheets.map(({ name }) => showSigns(name)));
   const isSure = (old) =>
     (!old.sheet || sheets.has(old.sheet)) &&
     !book.partly &&
@@ -208,19 +263,21 @@ export function withNewer(item, what) {
   const kept = item.findings.map((old) => {
     const now = matches.get(old);
     if (now) {
-      const { place, count, detail } = now;
-      return { ...old, place, count, detail, gone: '' };
+      const { place, count, detail, print = '' } = now;
+      return { ...old, place, count, detail, print, gone: '' };
     }
     const gone = old.gone === 'gone' || isSure(old) ? 'gone' : 'lost';
     // Its value was that of the version before.
     return { ...old, gone, value: '' };
   });
+  const { findings, left } = withinLimit(
+    added.map((one) => rowOf(one, { gone: 'new' })),
+    kept,
+  );
+  const more = { ...found.more };
+  for (const { kind } of left) more[kind] = (more[kind] ?? 0) + 1;
   return withValues(
-    {
-      ...item,
-      ...aboutFile(what),
-      findings: [...added.map((one) => rowOf(one, { gone: 'new' })), ...kept],
-    },
+    { ...item, ...aboutFile({ ...what, found: { ...found, more } }), findings },
     found,
   );
 }

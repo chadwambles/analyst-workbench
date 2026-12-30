@@ -6,8 +6,15 @@ import { LIMITS, openWorkbook, PROBLEMS } from './book.js';
 import { findSteps } from './find.js';
 
 const memory = createMemory();
-export const keepFound = (id, found) => memory.keep(id, { found });
-export const useFound = ({ id }) => memory.useKept(id).found;
+// Undo can bring the version before back, and these are not its values.
+const fileOf = ({ file, size, ends, formulaCount }) =>
+  JSON.stringify([file, size, ends, formulaCount]);
+export const keepFound = (item, found) =>
+  memory.keep(item.id, { found, from: fileOf(item) });
+export function useFound(item) {
+  const { found, from } = memory.useKept(item.id);
+  return from === fileOf(item) ? found : undefined;
+}
 // The reading stops when somebody opens another workbook, and this one says so later.
 export const keepStopped = (id, stopped) => memory.keep(id, { stopped });
 export const useStopped = ({ id }) => memory.useKept(id).stopped === true;

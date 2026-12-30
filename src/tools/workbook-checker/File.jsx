@@ -80,6 +80,8 @@ export default function File({ item, take, takeNew, say }) {
   };
 
   async function read(file) {
+    // Somebody opened another workbook before the file was there.
+    if (!boxRef.current) return keepStopped(item.id, true);
     const own = {};
     reading.current = own;
     const isWanted = () => reading.current === own;

@@ -666,6 +666,18 @@ function hiddenIn(sheet, cells) {
 
 // ---- All of it ----
 
+// Tells two long formulas apart when what is kept of them is the same.
+const CUT = '…';
+function printOf(text) {
+  let one = 5381;
+  let two = 52711;
+  for (let at = 0; at < text.length; at++) {
+    const code = text.charCodeAt(at);
+    one = Math.imul(one, 33) ^ code;
+    two = Math.imul(two, 31) ^ code;
+  }
+  return `${(one >>> 0).toString(36)}-${(two >>> 0).toString(36)}`;
+}
 // First under each other, and then what is left next to each other.
 function* joined(finder) {
   const { found } = finder;
@@ -725,6 +737,7 @@ function* joined(finder) {
             : first.cell.place,
         count: String(run.length),
         detail: cut(first.detail),
+        ...(cut(first.detail).includes(CUT) && { print: printOf(first.same) }),
         value: first.value.slice(0, 80),
       };
     });

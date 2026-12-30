@@ -27,7 +27,8 @@
           "value": "",
           "answer": "fine",
           "why": "It only shows when the page was printed.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-7-f2",
@@ -39,7 +40,8 @@
           "value": "",
           "answer": "fine",
           "why": "Dana made one that sorts the names. It was read together.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -71,7 +73,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f2",
@@ -83,7 +86,8 @@
           "value": "",
           "answer": "fine",
           "why": "The supplier gave a fixed price for these three, and the list beside it says so.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f3",
@@ -95,7 +99,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f4",
@@ -107,7 +112,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f5",
@@ -119,7 +125,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f6",
@@ -131,7 +138,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f7",
@@ -143,7 +151,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f8",
@@ -155,7 +164,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f9",
@@ -167,7 +177,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f10",
@@ -179,7 +190,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f11",
@@ -191,7 +203,8 @@
           "value": "",
           "answer": "fine",
           "why": "Last year's prices, kept on purpose.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-1-f12",
@@ -203,7 +216,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -235,7 +249,8 @@
           "value": "",
           "answer": "fine",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-2-f2",
@@ -247,7 +262,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -279,7 +295,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-3-f2",
@@ -291,7 +308,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-3-f3",
@@ -303,7 +321,8 @@
           "value": "",
           "answer": "fine",
           "why": "Items we no longer sell. They have a zero.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -354,7 +373,8 @@
           "value": "",
           "answer": "",
           "why": "",
-          "gone": "new"
+          "gone": "new",
+          "print": ""
         },
         {
           "id": "sample-5-f2",
@@ -366,7 +386,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-5-f3",
@@ -378,7 +399,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": "gone"
+          "gone": "gone",
+          "print": ""
         },
         {
           "id": "sample-5-f4",
@@ -390,7 +412,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": "lost"
+          "gone": "lost",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -441,7 +464,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": "gone"
+          "gone": "gone",
+          "print": ""
         },
         {
           "id": "sample-8-f2",
@@ -453,7 +477,8 @@
           "value": "",
           "answer": "fine",
           "why": "Ten percent for what we forget. It is in the note at the top.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -485,7 +510,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-9-f2",
@@ -497,7 +523,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-9-f3",
@@ -509,7 +536,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-9-f4",
@@ -521,7 +549,8 @@
           "value": "",
           "answer": "fix",
           "why": "",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"
@@ -553,7 +582,8 @@
           "value": "",
           "answer": "fine",
           "why": "The meter was broken, so this is what the supplier wrote.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         },
         {
           "id": "sample-10-f2",
@@ -565,7 +595,8 @@
           "value": "",
           "answer": "fine",
           "why": "It has the old meter, and the total needs it.",
-          "gone": ""
+          "gone": "",
+          "print": ""
         }
       ],
       "updatedAt": "2027-03-04T09:00:00.000Z"

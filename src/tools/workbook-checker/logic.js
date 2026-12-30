@@ -67,6 +67,8 @@ const shape = {
         place: { name: 'cell', limit: 60 },
         count: { name: 'cells', limit: 10, isNumber: true },
         detail: { name: 'detail', limit: 200 },
+        // Of a formula that was cut, what tells it from another one.
+        print: { name: '', limit: 20, isOnlySaved: true },
         value: {
           name: 'value',
           limit: 80,

@@ -45,9 +45,11 @@ export const onlyName = (text) =>
 
 const PATH =
   /(?:(?<![a-z])[a-z]:[\\/]|\\\\|[a-z][\w+.-]+:\/\/|(?<![\w.])\.{1,2}[\\/]|~[\\/]|(?<![\w/])\/(?:users|home|volumes|mnt|sites|personal)\/).*$/is;
+// Dana\Rates.xlsx has a folder too.
+const BEFORE_FILE = /^[^:]*[\\/](?=[^\\/]*\.xl\w{1,2}\b)/is;
 // A text with an address in it, such as the one in INDIRECT. "…" is where a folder was.
 export const withoutPath = (text) =>
-  text.replace(PATH, (address) => {
+  text.replace(BEFORE_FILE, '…').replace(PATH, (address) => {
     const last = withoutEnd(address)
       .split(SLASH)
       .at(-1)
@@ -60,9 +62,16 @@ const IN_SIGNS = /"((?:[^"]|"")*)("|$)|'((?:[^']|'')*)('|$)/g;
 const withoutFolder = (name) =>
   name.replace(/^.*[\\/]/s, '').replace(/^[^[\]]*:(?=\[)/, '');
 // A formula, or a part of one.
-export const withoutFolders = (formula) =>
-  formula.replace(IN_SIGNS, (all, text, end, name, close) =>
-    text === undefined
-      ? `'${withoutFolder(name)}${close}`
-      : `"${withoutPath(text)}${end}`,
-  );
+export function withoutFolders(formula) {
+  let hasAddress = false;
+  return formula.replace(IN_SIGNS, (...found) => {
+    const [, text, end, name, close] = found;
+    if (text === undefined) return `'${withoutFolder(name)}${close}`;
+    const kept = withoutPath(text);
+    // The rest of an address that & puts together: "https://..."&A2&"&key=9f3c".
+    const isRest = hasAddress && /&\s*$/.test(formula.slice(0, found[5]));
+    hasAddress ||= kept !== text || text.startsWith('…');
+    if (!isRest || kept !== text) return `"${kept}${end}`;
+    return `"${/\.xl\w{1,2}\b/i.test(text) || text === '' ? text : '…'}${end}`;
+  });
+}

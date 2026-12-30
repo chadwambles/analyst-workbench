@@ -35,6 +35,7 @@ const finding = (kind, name, place, parts = {}) => ({
   answer: '',
   why: '',
   gone: '',
+  print: '',
   ...parts,
 });
 const HIDDEN = finding('sheet', 'Old', '', { detail: 'Hidden' });
@@ -681,6 +682,18 @@ test('AC-26: before the first export the page says what is in it, once', async (
   const { text } = await download(page, 'Download CSV');
   expect(text).toContain('D14');
   expect(text).not.toContain('412');
+});
+
+test('AC-26: a change while the question is open closes it', async ({
+  page,
+}) => {
+  await budget(page);
+  const notice = page.locator('[data-tells]');
+  await press(page, 'Copy as Markdown');
+  await expect(notice.getByRole('alert')).toBeVisible();
+  await field(page, 'Name of the workbook').fill('Another name');
+  await expect(notice).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('');
 });
 
 test('an Excel file that is dropped beside its place is refused in words', async ({

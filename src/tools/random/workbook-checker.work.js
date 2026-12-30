@@ -7,7 +7,11 @@ const ONLY_SAVED = Object.entries(sheet.fields)
   .map(([part]) => [part, '']);
 // In an item that came from a file, settle has done its work.
 const possible = (item) =>
-  sheet.settle({ ...item, ...Object.fromEntries(ONLY_SAVED) });
+  sheet.settle({
+    ...item,
+    ...Object.fromEntries(ONLY_SAVED),
+    findings: item.findings.map((one) => ({ ...one, print: '' })),
+  });
 
 export const {
   columns,

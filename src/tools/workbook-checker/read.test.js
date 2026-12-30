@@ -784,7 +784,10 @@ describe('R8: formulas', () => {
           : shared('B1', 0, 'A1*2', 'B1:B100000'),
       ),
     ).join('');
+    const start = performance.now();
     const book = await openRows(rows);
+    findIn(book);
+    expect(performance.now() - start).toBeLessThan(5000);
     expect(book.formulas).toBe(100_000);
     expect(formulaAt(book, 'B100000')).toBe('=A100000*2');
   }, 60_000);

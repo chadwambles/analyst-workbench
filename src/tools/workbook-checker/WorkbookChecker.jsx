@@ -184,7 +184,7 @@ export default function WorkbookChecker(props) {
       what.file,
     );
     flushSync(() => {
-      keepFound(item.id, what.found);
+      keepFound(next, what.found);
       const make = () => next;
       if (isNewer) changeAll(make, 'The newer version is open.');
       else change(make);
@@ -200,8 +200,9 @@ export default function WorkbookChecker(props) {
   }
   const takeNew = (what) =>
     start((empty) => {
-      keepFound(empty.id, what.found);
-      return titled(withFile(empty, what), what.file);
+      const next = titled(withFile(empty, what), what.file);
+      keepFound(next, what.found);
+      return next;
     });
 
   // From the bar at the bottom. It takes a filter off that hides the finding.
