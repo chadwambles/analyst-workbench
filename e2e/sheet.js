@@ -75,8 +75,10 @@ export async function copied(page, name) {
   await page.evaluate(() => navigator.clipboard.writeText(''));
   await press(page, name);
   await expect(status(page)).toContainText('Copied.');
-  const text = await page.evaluate(() => navigator.clipboard.readText());
-  return text.replaceAll('\r\n', '\n');
+  // That can still be there from the copy before this one.
+  const read = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect.poll(read).not.toBe('');
+  return (await read()).replaceAll('\r\n', '\n');
 }
 
 export async function download(page, name) {
