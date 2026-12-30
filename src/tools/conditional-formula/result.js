@@ -249,6 +249,27 @@ function valuesToTry(set, at) {
 
 const ADDS = [10, 20, 30, 40, 50];
 // "Try it": rows on both sides of each limit, with what they get.
+// With more columns, a rule can be the one that fits in none of the usual rows. Those get
+// a row of their own, where one is found quickly.
+const MOST_TRIES = 2000;
+function rowsForTheRest(set, values, usualRows) {
+  if (isTotal(set) || set.columns.length === 1) return [];
+  const shown = new Set(usualRows.map((cells) => answerFor(set, cells).rule));
+  return set.rules.flatMap((rule, index) => {
+    if (shown.has(index + 1)) return [];
+    let rows = [[]];
+    for (const [at, { kind }] of set.columns.entries()) {
+      const fitting = values[at].filter((cell) =>
+        fits(kind, conditionAt(rule, at), cell),
+      );
+      rows = rows
+        .flatMap((row) => fitting.map((cell) => [...row, cell]))
+        .slice(0, MOST_TRIES);
+    }
+    const own = rows.find((cells) => answerFor(set, cells).rule === index + 1);
+    return own ? [own] : [];
+  });
+}
 export function tryRows(set) {
   const used = set.columns
     .map((_, at) => at)
@@ -268,8 +289,10 @@ export function tryRows(set) {
     return fitting.find(isUsual) ?? fitting[0] ?? values[at][0];
   });
   const seen = new Set();
-  return places
-    .flatMap((at) => values[at].map((cell) => usual.with(at, cell)))
+  const usualRows = places.flatMap((at) =>
+    values[at].map((cell) => usual.with(at, cell)),
+  );
+  return [...usualRows, ...rowsForTheRest(set, values, usualRows)]
     .filter((cells) => {
       const key = JSON.stringify(cells);
       return !seen.has(key) && seen.add(key);

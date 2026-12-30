@@ -586,3 +586,36 @@ describe('R12: "Try it"', () => {
     for (const row of rows) expect(row).toHaveProperty('add');
   });
 });
+
+test('with two columns, each rule that can be reached has a row', () => {
+  const rows = tryRows({
+    kind: 'label',
+    program: 'sheets',
+    otherwise: '',
+    otherwiseKind: 'empty',
+    columns: [
+      { id: 'a', name: 'Amount', kind: 'number', cell: 'B2' },
+      { id: 'b', name: 'Country', kind: 'text', cell: 'C2' },
+    ],
+    rules: [
+      ['Check VAT', 'over', '500', 'is', 'Germany'],
+      ['Small', 'under', '100', 'any', ''],
+      ['Medium', 'most', '500', 'any', ''],
+      ['Large', 'over', '500', 'any', ''],
+    ].map(([answer, op1, a1, op2, a2]) => ({
+      id: answer,
+      answer,
+      answerKind: 'text',
+      op1,
+      a1,
+      b1: '',
+      op2,
+      a2,
+      b2: '',
+      op3: 'any',
+      a3: '',
+      b3: '',
+    })),
+  });
+  expect(new Set(rows.map(({ rule }) => rule))).toEqual(new Set([1, 2, 3, 4]));
+});

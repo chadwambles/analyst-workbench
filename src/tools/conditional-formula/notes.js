@@ -123,6 +123,14 @@ function labelNotes(set) {
     .filter((one) => one?.answerKind === 'cell' && readCell(one.answer))
     .map(({ answer }) => answer.trim().toUpperCase());
   const [cell] = cells;
+  const calculation = [...set.rules, otherwiseOf(set)].find(
+    (one) => one?.answerKind === 'text' && /^\s*=./.test(one.answer),
+  );
+  const rate = [...set.rules, otherwiseOf(set)].find(
+    (one) =>
+      one?.answerKind === 'text' &&
+      /^\s*-?\d+(\.\d+)?\s*%\s*$/.test(one.answer),
+  );
   const fixed = set.columns.find(({ cell: own }) => /\$\d+$/.test(own.trim()));
   const number = conditionsOf(set).find(
     ({ column, op, a }) =>
@@ -132,6 +140,10 @@ function labelNotes(set) {
   );
   return [
     cell && set.program === 'excel' && `When ${cell} is empty, Excel shows 0.`,
+    calculation &&
+      `"${calculation.answer.trim()}" comes out as these words, because nothing in an answer is calculated.`,
+    rate &&
+      `"${rate.answer.trim()}" is a text here, so a sheet can't always calculate with it. For a number, choose "a number" and write it as ${Number((parseFloat(rate.answer) / 100).toPrecision(12))}.`,
     fixed &&
       `${fixed.cell.trim()} stays the same when you copy the formula, so every row gets the same answer. Take out the $ in front of the row to copy it down.`,
     number &&

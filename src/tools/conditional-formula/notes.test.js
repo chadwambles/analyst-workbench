@@ -3,6 +3,7 @@ import { aboutAnswers, answerWords, readAnswerWords } from './files.js';
 import { formulasFor } from './formula.js';
 import { emptyGets, never } from './cover.js';
 import { counts as bar } from './logic.js';
+import { answerProblem } from './parts.js';
 import { coveredWords, inWords, notesFor } from './notes.js';
 import { counts, readsAs, totalOf } from './result.js';
 
@@ -282,5 +283,30 @@ describe('what ui-designer found', () => {
     expect(never(own)[0].words).toBe(
       'Rule 1 never fits, because 10 is more than 5.',
     );
+  });
+});
+
+describe('an answer that somebody wants to calculate', () => {
+  const answered = (answer, answerKind = 'text') =>
+    answerProblem(answer, answerKind);
+  test.each(['B2*5%', '=B2*0.05', '0.05 * B2', '=B2*5%', '$B$2*2'])(
+    '%s is refused, with what to do',
+    (answer) => {
+      expect(answered(answer)).toBe(
+        `"${answer}" is a calculation, and an answer here is a number, a text or a cell. Give the rate, such as 0.05, and multiply by the cell in front of the finished formula.`,
+      );
+    },
+  );
+  test.each(['Q1/2027', 'Q1-Q2', 'B2', '=1+1', '5% off', 'A*'])(
+    '%s stays a text',
+    (answer) => {
+      expect(answered(answer)).toBeNull();
+    },
+  );
+  test('5% as a number says how to write it', () => {
+    expect(answered('5%', 'number')).toBe(
+      'Write 5% as 0.05, or choose "a text".',
+    );
+    expect(answered('5%')).toBeNull();
   });
 });

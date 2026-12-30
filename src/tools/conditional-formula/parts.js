@@ -59,7 +59,17 @@ export function readRange(text) {
   };
 }
 
+// "=B2*5%" or "B2*0.05", which would come out as these words. Not "Q1/2027" or "Q1-Q2", which can be the name of something.
+const NAME = String.raw`\$?[A-Z]{1,3}\$?[1-9]\d{0,6}`;
+const CALCULATION = new RegExp(
+  String.raw`(?<![\w$])${NAME}\s*\*|\*\s*${NAME}(?!\w)`,
+  'i',
+);
 export const answerProblem = (answer, answerKind) => {
+  if (CALCULATION.test(answer))
+    return `"${answer.trim()}" is a calculation, and an answer here is a number, a text or a cell. Give the rate, such as 0.05, and multiply by the cell in front of the finished formula.`;
+  if (answerKind === 'number' && /^\s*-?\d+(\.\d+)?\s*%\s*$/.test(answer))
+    return `Write ${answer.trim()} as ${Number((parseFloat(answer) / 100).toPrecision(12))}, or choose "a text".`;
   if (answerKind === 'number' && !isNumber(answer))
     return `"${answer.trim()}" isn't a number. Write it as 1200.50, or choose "a text".`;
   if (answerKind === 'cell' && !readCell(answer))

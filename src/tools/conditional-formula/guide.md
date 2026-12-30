@@ -39,6 +39,10 @@ For a label you get two. They give the same.
 
 Would you rather count or add up? Choose "Add up or count the rows that fit". Then you get COUNTIFS, SUMIFS or AVERAGEIFS, and one rule says which rows are in it. For that you fill in the whole range, such as B2:B500.
 
+## A bonus of 5%
+
+The tool gives fixed answers. It doesn't calculate one. So let it give the rate, and do the sum around it: write 0.05 and 0.08 as the answers, copy the formula, and put `B2*` in front of it, as in `=B2*IFS(...)`.
+
 ## Is your answer a cell?
 
 Q1 can be the first quarter. It's also a cell, in column Q. The tool tells you how it read your answer, and you can change it with one press.
