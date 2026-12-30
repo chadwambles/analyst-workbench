@@ -146,16 +146,28 @@ Each column has a name, a kind (number, date or text) and its cell. For a label 
 | between, with both ends in it | Yes | Yes | No |
 | is empty, is filled in | Yes | Yes | Yes |
 
-- Numbers are written as 1200.50. A sign for money, a percent sign or a comma for thousands is refused with a message.
-- Dates are written as 2027-03-04, or chosen. In the formula they are DATE(2027,3,4), so they don't depend on the settings of the computer. A date with a time is after its own day at midnight, so "up to and including 4 March" becomes "before 5 March" in the formula, and the page says so.
-- Text is compared without looking at capital letters, as a spreadsheet does. A `*`, `?` or `~` in a text for a total gets a `~` in front, so it means itself.
+- Numbers are written as 1200.50. A sign for money or a comma for thousands is refused with a message. So is a percent sign: "Write 0.10 for 10%, because that is what the cell holds."
+- Dates are written as 2027-03-04, or chosen. In the formula they are DATE(2027,3,4), so they don't depend on the settings of the computer. A cell with a date and a time is later than that date at midnight. So every condition takes the whole day: "is 4 March" becomes "from 4 March and before 5 March", "after 4 March" becomes "from 5 March", and "up to and including 4 March" and the end of "between" become "before 5 March". The page says so. A year before 1900 is refused, because Excel makes 3750 of 1850.
+- Text is compared without looking at capital letters, as a spreadsheet does. A `*`, `?` or `~` in a text for a total gets a `~` in front, so it means itself. A text that starts with `=`, `<` or `>` gets a `=` in front in a total, for the same reason.
+- A space at the end of a cell makes it another text, so "North " isn't North. "Try it" says so when a condition is about a text.
+
+What a condition is in the formula, for those that aren't one sign:
+
+| Condition | In a label | In a total |
+| --- | --- | --- |
+| is not North | `A2<>"North"` | `"<>North"` |
+| between 100 and 500 | `AND(A2>=100,A2<=500)` | `">=100"` and `"<=500"`, both on the same range |
+| is empty | `A2=""` | `""` |
+| is filled in | `A2<>""` | `"<>"`. A formula that gives "" counts as filled in here, and the page says so |
+
+"is empty" is also true for a formula that gives "", and not for a cell with a space in it.
 
 ### R9. What no rule covers
 
 Only for a label. The tool works out every kind of case from the limits in the rules: below, exactly on, and between them, each text that is named and any other text, and an empty cell. For more columns, all of them together.
 
 - The first case that no rule covers is named with an example: "No rule covers exactly 100." or "No rule covers a price over 500 with the region North." The others are in a list, up to 10, with "and 6 more".
-- "Otherwise" is what every other row gets: a text, a number or a cell. When it is empty and something isn't covered, IFS would give #N/A, and IF would give FALSE.
+- "Otherwise" is what every other row gets: a text, a number or a cell. When it is empty and something isn't covered, IFS would give #N/A, and IF would give FALSE in Excel.
 - When every case is covered: "Every number, and an empty cell, gets an answer." A text in a column of numbers is never covered by that sentence. A line says what it gets.
 
 ### R10. A rule that is never reached
@@ -170,7 +182,9 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 
 - For a label, when no rule is about empty cells and an empty cell gets the answer of a rule about numbers or dates, the tool says which one. "Add a rule for empty cells" puts one at the top. Or "That's fine because" takes a reason.
 - For a total, an empty cell never fits "under 100" or "is 0" in SUMIFS, COUNTIFS and AVERAGEIFS. A line says so, because it is the other way around for IF.
-- A text in a column of numbers counts as larger than every number in IF. The examples in R12 have a row for it.
+- An empty cell does fit "is not North", in a label and in a total, and "is not 0" in a total. The tool asks if empty cells are meant to be in it.
+- An answer that is a cell, such as B2, shows 0 in Excel when B2 is empty. A line says so.
+- A text in a column of numbers counts as larger than every number in IF, also "90" when that is a text. In a total, "90" as a text does fit "is 90". The examples in R12 have a row for it.
 
 ### R12. The answers on both sides
 
@@ -185,17 +199,17 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 | Kind | Formula | Works in |
 | --- | --- | --- |
 | Label | `=IFS(A2<100,"Low",A2<=500,"Middle",TRUE,"High")` | Excel 2019 or newer, Microsoft 365, Google Sheets |
-| Label, for older versions | `=IF(A2<100,"Low",IF(A2<=500,"Middle","High"))` | Every version |
+| Label, for older versions | `=IF(A2<100,"Low",IF(A2<=500,"Middle","High"))` | Excel 2007 or newer, Google Sheets. Older ones take only 7 levels |
 | Add up | `=SUMIFS(C2:C500,A2:A500,">=100",B2:B500,"North")` | Every version since Excel 2007, Google Sheets |
 | Count | `=COUNTIFS(A2:A500,">="&DATE(2027,3,1),A2:A500,"<"&DATE(2027,4,1))` | The same |
-| Average | `=AVERAGEIFS(C2:C500,A2:A500,">0")` | The same. It gives #DIV/0! when no row fits, and the page says so |
+| Average | `=AVERAGEIFS(C2:C500,A2:A500,">0")` | The same. It gives #DIV/0! when no row fits, or when the rows that fit have no number to average, and the page says so |
 
 - More conditions in a rule are joined with AND in a label, and are pairs of a range and a condition in a total.
 - "Otherwise" is the last part, with TRUE in front in IFS. When it is empty and everything is covered, it is left out.
-- The ranges of a total have `$` when the visitor chooses "I will copy it".
-- "My sheet uses ;" shows the formula with ";" between the parts, and a decimal comma.
+- The ranges of a total have `$` when the visitor chooses "I will copy it". For an answer that is a cell, "Keep the same cell in every row" writes $B$2 in place of B2.
+- "My sheet uses ;" shows the formula with ";" between the parts, and a decimal comma, also inside the quotes of a total: `">=1,5"`. Next to it: "An Excel in another language also has other names for its functions. This tool only knows the English ones."
 - A text answer is in double quotes, and a quote in it is written twice. A number has no quotes.
-- A formula over 8,192 characters is not given, and a line says to use fewer rules or a lookup table. With more than 7 rules on one column of numbers, a line says that a small table with steps in the lookup builder is easier to change.
+- A formula over 8,192 characters, the limit of Excel, is not given, and a line says to use fewer rules or a lookup table. With more than 7 rules on one column of numbers, a line says that a small table with steps in the lookup builder is easier to change.
 
 ### R14. The accuracy test
 
@@ -203,6 +217,7 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 
 - LibreOffice calculates every formula of both halves on GitHub. Each cell has to be the expected answer.
 - Zero wrong answers. A wrong answer in the closed half without a warning blocks the milestone.
+- LibreOffice isn't Excel. The rules about empty cells, texts and dates with a time were tried in Excel itself, and are in `docs/check-in-excel.xlsx` too.
 
 ### R15. Sample rule sets
 
@@ -223,7 +238,7 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 - Rows with the same "rule set number" belong together. Without that column, neighboring rows with the same title become one rule set.
 - Each row is a rule. The columns "column 1", "kind 1" and "cell 1", up to 3, "what", "total", "add up", "otherwise" and "that's fine because" can't differ from row to row.
 - A condition is written in one cell, in words: "under 100", "at most 100", "over 100", "at least 100", "between 100 and 500", "is North", "is not North", "is empty", "is filled in" or "anything". An empty cell is "anything".
-- An answer that is a number or a cell is read as that. One in double quotes is a text.
+- An answer that is a number or a cell is read as that. One in double quotes is a text. Q1 and TAX2027 are cells too, so the preview shows how each answer was read: "Q1, a cell".
 - For a total, "answer" is "counts".
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new rule set. Code block marks around the text are ignored. Text that is not part of a rule set is named, and never put in a field.
@@ -293,7 +308,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 
 ## Acceptance criteria
 
-### Rule sets
+### Rule sets (step 73.4)
 
 - **AC-1 (allows)** Given no rule sets, when I choose "Start your first rule set", then a new rule set called "Untitled rule set" is created, selected and open, with its title ready to type over.
 - **AC-2 (allows)** Given a rule set, when I choose "New rule set", then it goes to the top of the list and opens.
@@ -301,15 +316,15 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-4 (allows)** Given a rule set, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
 - **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled rule set" again.
 
-### The rules
+### The rules (step 73.2)
 
 - **AC-6 (allows)** Given one to three columns and up to 20 rules, then each condition of the table in the spec can be chosen for its kind.
 - **AC-7 (refuses)** Given 21 rules or a fourth column, then it isn't added and a line says the limit.
 - **AC-8 (refuses)** Given "$1,200" as a number, or "Marhc 3" as a date, then a message says how to write it.
 - **AC-9 (allows)** Given a rule, when I move it up or down, by mouse or keyboard, then the answers follow the new order.
-- **AC-10 (edge)** Given a date "up to and including", then a date with a time on that day still fits.
+- **AC-10 (edge)** Given a date "up to and including", then a date with a time on that day still fits. The same for "is", "after" and "between".
 
-### What isn't covered
+### What isn't covered (step 73.2)
 
 - **AC-11 (refuses)** Given "under 100" and "over 100", then the tool names exactly 100, and the status is "Say what happens otherwise".
 - **AC-12 (refuses)** Given rules on two columns, then a combination that no rule covers is named with a value for both.
@@ -319,33 +334,33 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-16 (refuses)** Given "under 100" and no rule for empty cells, then the tool says that an empty cell gets that answer.
 - **AC-17 (allows)** Given a text in a column of numbers, then "Try it" shows what it gets.
 
-### The formula
+### The formula (step 73.3)
 
-- **AC-18 (allows)** Given a label, then I get IFS and IF in IF, with the versions they need, and both give the same answers.
+- **AC-18 (allows)** Given a label, then I get IFS and IF in IF, with the versions they need, and both give the same answers for every case that a rule or "Otherwise" covers.
 - **AC-19 (allows)** Given a total, then I get SUMIFS, COUNTIFS or AVERAGEIFS, with the numbers in the right place.
-- **AC-20 (refuses)** Given ranges with a different number of rows, then no formula is given and the callout names both.
-- **AC-21 (allows)** Given a text with a quote, a `*` or a `?`, then it means itself in the formula.
+- **AC-20 (refuses)** Given ranges with a different number of rows or columns, then no formula is given and the callout names both.
+- **AC-21 (allows)** Given a text with a quote, a `*` or a `?`, or one that starts with `>`, then it means itself in the formula.
 - **AC-22 (allows)** Given "My sheet uses ;", then the parts have ";" between them and 1.5 is 1,5.
 - **AC-23 (allows)** Given each limit, then "Try it" has a value below, on and above it, with its answer.
 - **AC-24 (refuses)** Given a formula of more than 8,192 characters, then it isn't given and a line says why.
 
-### Accuracy
+### Accuracy (step 73.6)
 
 - **AC-25 (refuses)** Given the 120 questions of R14, when LibreOffice calculates the formulas, then every answer is as expected.
 
-### Status
+### Status (step 73.4)
 
 - **AC-26 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
 - **AC-27 (allows)** Given everything that is needed, then the status is "Ready" and no callout shows.
 
-### Saving
+### Saving (step 73.4)
 
 - **AC-28 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same rule set is open.
 - **AC-29 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-30 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-31 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
-### Exports
+### Exports (step 73.5)
 
 - **AC-32 (allows)** Given a rule set, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
 - **AC-33 (allows)** Given rule sets with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a rule set without any.
@@ -353,7 +368,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-35 (refuses)** Given existing rule sets, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-36 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
-### Import
+### Import (step 73.5)
 
 - **AC-37 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two rule sets with the same title.
 - **AC-38 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that rule set, and adding it gives the same work.
@@ -366,7 +381,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-45 (refuses)** Given pasted text with a note after the rule set, when I preview it, then the note is named and is not in any field.
 - **AC-46 (refuses)** Given I have just imported three rule sets and changed one, then Undo is no longer offered.
 
-### Agent instructions and skill
+### Agent instructions and skill (step 73.5)
 
 - **AC-47 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-48 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
@@ -375,14 +390,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-51 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-52 (allows)** Given the row is open, when I choose "Download skill", then I get `build-conditional-formula.zip`, which holds only `build-conditional-formula/SKILL.md`, with a name and a description that agents accept.
 
-### Use
+### Use (step 73.4)
 
 - **AC-53 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-54 (allows)** Given only a keyboard, then I can make a rule set, copy it, delete it and bring it back.
 - **AC-55 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a rule set, then the page does not scroll sideways.
 - **AC-56 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
 
-### Sample rule sets
+### Sample rule sets (step 73.5)
 
 - **AC-57 (allows)** Given no rule sets, when I choose "See it with sample rule sets", then the tool opens with 14 sample rule sets, and every status is there.
 - **AC-58 (refuses)** Given I have rule sets of my own, when I change or delete a sample, then my own rule sets are unchanged, and "Go to your own rule sets" shows them.

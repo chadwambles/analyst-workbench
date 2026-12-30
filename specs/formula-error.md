@@ -122,7 +122,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | #CALC! | Excel can't work this out, often because the answer is an empty list | Excel |
 | #ERROR! | The formula can't be read | Google Sheets |
 | ##### | The column is too narrow, or a date is negative | Both |
-| A message about a circular reference | The formula uses its own cell | Both |
+| A message about a circular reference, or a 0 where you expect a number | The formula uses its own cell | Both |
 | The formula itself, as text | The cell shows =SUM(A1:A9) and no answer | Both |
 
 - "For" has Excel and Google Sheets. Choosing the other one keeps the error, also when that program doesn't show it. A line then says: "Google Sheets doesn't show #SPILL!. It shows #REF! when there is no room."
@@ -141,58 +141,68 @@ The causes for each error, the most likely first. A cause shows only when the fo
 
 | Error | Cause | Only when | What to check | If so |
 | --- | --- | --- | --- | --- |
-| #N/A | The value isn't in the list | A lookup | Search the first column of the list for the value, with Ctrl+F | Add it to the list, or correct the value |
+| #N/A | The value isn't in the list | A lookup | Search the column you look in for the value, with Ctrl+F. Turn on "Match entire cell contents", or 12 is found in 1234 too | Add it to the list, or correct the value |
 | #N/A | One is a number and the other is text | A lookup | Put =ISNUMBER(A2) next to the value, and the same for that value in the list. Are both the same? | Make them the same kind. The date and number fixer can help with a column |
-| #N/A | There is a space too many | A lookup | Compare =LEN(A2) with the number of letters you see | Take the spaces out with TRIM. A hidden space from a website needs SUBSTITUTE with CHAR(160) too |
-| #N/A | The list moved when the formula was copied | A lookup with a range without `$` | Look at the range in the last row where the formula is. Does it still start at the first row of the list? | Put $ in the range |
-| #N/A | The value isn't in the first column of the range | VLOOKUP or HLOOKUP | Is the column you search the first one of the range? | Start the range at that column, or use XLOOKUP or INDEX with MATCH |
-| #N/A | It looks for a near match | VLOOKUP, HLOOKUP or MATCH without the last part, or with TRUE or 1 | Is the value smaller than the first one of the list, or is the list out of order? | Ask for an exact match |
+| #N/A | There is a space too many | A lookup | Compare =LEN(A2) with the number of letters you see, here and in the list | Take the spaces out with TRIM. A hidden space from a website needs SUBSTITUTE with CHAR(160) too |
+| #N/A | The list moved when the formula was copied | A lookup with a range without `$`, that isn't a whole column | Look at the range in the last row where the formula is. Does it still start at the first row of the list? | Put $ in the range |
+| #N/A | The value isn't in the first column of the range | VLOOKUP or HLOOKUP | Is the column you search the first one of the range? For HLOOKUP it is the first row | Start the range at that column, or use XLOOKUP or INDEX with MATCH |
+| #N/A | It looks for a near match | VLOOKUP, HLOOKUP or MATCH without the last part, or with TRUE, 1 or -1. LOOKUP always. When the last part is left out, this is the second cause | Is the value smaller than all of the list, or is the list out of order? It has to go up, and down for MATCH with -1 | Ask for an exact match. LOOKUP can't, so use INDEX with MATCH |
 | #N/A | No rule fits | IFS or SWITCH | Which answer should this row get? Is there a rule for it? | Add a last rule: TRUE and its answer in IFS, or one more value at the end of SWITCH |
+| #N/A | The value has a sign with a meaning | VLOOKUP, HLOOKUP or MATCH | Does the value have ~, ? or * in it? | Put ~ in front of that sign |
+| #N/A | The ranges don't have the same size | A calculation with two ranges | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
 | #N/A | FILTER found nothing | FILTER, for Google Sheets | Is there a row that fits all conditions? | Change the condition |
-| #N/A | It comes from a cell it uses | Always | Does one of the cells in the formula show #N/A itself? | Start with that cell |
 | #REF! | A cell, row, column or sheet was deleted | The formula has #REF! in it | Which cell was there? An older copy of the file shows it | Type the right cell in place of #REF! |
-| #REF! | The column number is larger than the range | VLOOKUP, HLOOKUP or INDEX with a typed number | Count the columns of the range. The tool counts them when it can: "The range has 2 columns, and the formula asks for column 3." | Make the range wider, or the number smaller |
-| #REF! | It was copied past the edge of the sheet | A cell without `$` | Was the formula copied up or to the left? | Copy it from a cell further away, or put $ in it |
+| #REF! | The number of the column or row is larger than the range | VLOOKUP, HLOOKUP or INDEX with a typed number. In Google Sheets, HLOOKUP gives #VALUE! for this | Count the columns of the range, or the rows for HLOOKUP and the first number of INDEX. The tool counts them when it can: "The range has 2 columns, and the formula asks for column 3." | Make the range wider, or the number smaller |
+| #REF! | It was copied past the edge of the sheet | The formula has #REF! in it | Was the formula copied up or to the left? | Copy it from a cell further away, or put $ in it |
 | #REF! | INDIRECT makes an address that isn't there | INDIRECT | Calculate the text inside INDIRECT on its own. Is it a real cell or sheet? In Excel, the other file has to be open | Correct the text, or open the file |
+| #REF! | The formula uses its own cell | For Google Sheets | Point at the cell. Does the message say "Circular dependency detected"? | Take the cell out of the range |
+| #REF! | The other file isn't allowed yet | IMPORTRANGE | Point at the cell. Is there a button "Allow access"? | Press it |
 | #REF! | There is no room for the answers | For Google Sheets | Point at the cell. Does the message say that the result was not expanded? | Empty the cells next to it |
-| #REF! | It comes from a cell it uses | Always | Does one of the cells in the formula show #REF! itself? | Start with that cell |
-| #VALUE! | A text is used as a number | `+`, `-`, `*`, `/` or `^` with a cell | Put =ISNUMBER(A2) next to each cell. Which one says FALSE? | Make it a number. SUM skips texts, and + doesn't |
-| #VALUE! | A date is text | A date function, or a calculation with a cell | Is the date on the left of its cell? =ISNUMBER(A2) says FALSE for a date that is text | Make it a real date. The date and number fixer can help with a column |
+| #VALUE! | A text is used as a number | `+`, `-`, `*`, `/` or `^` with a cell | Put =A2+0 next to each cell. Which one shows #VALUE! too? A text such as "5" doesn't, because it is read as a number | Make it a number. SUM would skip it, so the total would be too low without an error |
+| #VALUE! | A date is text | A date function, or a calculation with a cell | Put =A2+0 next to it. Does it show #VALUE!? Then the date is written in a way that this sheet can't read | Make it a real date. The date and number fixer can help with a column |
 | #VALUE! | The text to find isn't there | FIND or SEARCH | Is the text in the cell, with the same capital letters for FIND? | Use SEARCH, or check first with ISNUMBER |
-| #VALUE! | The ranges don't have the same size | SUMIFS, COUNTIFS, AVERAGEIFS, SUMPRODUCT, FILTER or XLOOKUP | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
-| #VALUE! | A cell has only a space in it | A calculation with a cell | Does =LEN(A2) give 1 for a cell that looks empty? | Empty the cell with Delete |
+| #VALUE! | The ranges don't have the same size | SUMIFS, COUNTIFS, AVERAGEIFS, SUMPRODUCT, FILTER or XLOOKUP, for Excel. For Google Sheets the tool says that the error can be another one | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
+| #VALUE! | A cell only looks empty | A calculation with a cell | Does =LEN(A2) give more than 0? Then there is a space in it. Or is there a formula in it that gives ""? That is a text too | Empty the cell with Delete, or let the formula give 0 |
+| #VALUE! | The number of the column is below 1, or the value is too long | VLOOKUP or MATCH | Is the column number 0 or negative? Does =LEN(A2) give more than 255? | Correct the number, or look for a shorter part |
+| #VALUE! | The other file is closed | SUMIF, SUMIFS, COUNTIF or COUNTIFS with another file, for Excel | Does it work when that file is open? | Open it, or use SUMPRODUCT |
 | #VALUE! | It needs to be entered as an array | A range in a calculation, for Excel 2019 or older | Does it work when you press Ctrl+Shift+Enter? | Enter it that way |
-| #VALUE! | It comes from a cell it uses | Always | Does one of the cells in the formula show #VALUE! itself? | Start with that cell |
 | #NAME? | A function is misspelled, or isn't in this program | A function that the tool doesn't know | Is MYTAX the right name? "Did you mean" shows when a known name is close | Correct the name |
-| #NAME? | The function is only in newer versions | A function from after Excel 2016, or one that the chosen program doesn't have | Which version do you have? File, then Account | Use another function. INDEX with MATCH does what XLOOKUP does |
+| #NAME? | The function is only in newer versions | A function from after Excel 2016, or one that the chosen program doesn't have | Which version do you have? In Excel: File, then Account | Use another function. INDEX with MATCH does what XLOOKUP does |
 | #NAME? | A text has no quotes | A name that isn't a cell or a function | Is Paid a text? Or a name that someone made for a range? | Write "Paid" |
 | #NAME? | A named range was deleted or is misspelled | A name that isn't a cell or a function | Look in the list of names: Formulas, then Name Manager. In Google Sheets: Data, then Named ranges | Correct the name, or make it again |
+| #NAME? | The name of a sheet has no quotes | A name with ! behind it, or next to one | Does the sheet have a space or a number in its name? | Write 'My sheet'!A1 |
+| #NAME? | An add-in is off | A function that the tool doesn't know, for Excel | Did this function come with an add-in or a macro? | Turn it on: File, Options, Add-ins |
 | #NAME? | The colon is missing in a range | A name such as A1A9 | Should it be A1:A9? | Add the colon |
 | #NAME? | The quotes are curly | A curly quote in the formula | Was it copied from a document or a website? | Type the quotes again |
-| #DIV/0! | The number you divide by is 0 or empty | `/`, MOD | Look at B2. Is it 0 or empty? | Fill it in. If it may be empty, say what should show then: =IF(B2=0,"",A2/B2) |
+| #DIV/0! | The number you divide by is 0 or empty | `/`, MOD, QUOTIENT | Look at B2. Is it 0 or empty? | Fill it in. If it may be empty, say what should show then: =IF(B2=0,"",A2/B2). That "" is a text, so a calculation with + that uses this cell gives #VALUE! |
 | #DIV/0! | There is nothing to average | AVERAGE, AVERAGEIF or AVERAGEIFS | Does the range have a number? Does a row fit the condition? Numbers that are text don't count | Correct the range, the condition or the numbers |
-| #DIV/0! | It comes from a cell it uses | Always | Does one of the cells in the formula show #DIV/0! itself? | Start with that cell |
 | #NUM! | The first date is after the last one | DATEDIF | Which date is later? | Put the earlier date first |
-| #NUM! | The root or the power isn't possible | SQRT, POWER or `^` | Is the number below zero? | Check why it is negative |
-| #NUM! | It asks for more than there is | LARGE, SMALL or a percentile | How many numbers are in the range? | Ask for a place that exists |
-| #NUM! | The number is too large, too small or not a date | Always | Calculate the inner parts one at a time. Which one is very large, or a date before 1900? | Correct that part |
+| #NUM! | The root or the power isn't possible | SQRT, POWER, LN, LOG or `^` | Is the number below zero? For LN and LOG, 0 isn't possible either | Check why it is negative |
+| #NUM! | It asks for more than there is | LARGE or SMALL | How many numbers are in the range? | Ask for a place that exists |
+| #NUM! | The part of a percentile isn't between 0 and 1 | PERCENTILE | Does it say 90? | Write 0.9 or 90% |
+| #NUM! | It can't find an answer | IRR, XIRR or RATE | Is there at least one amount in and one out? | Correct the amounts, or give it a first guess |
+| #NUM! | The number is too large, or the date isn't possible | Always | Calculate the inner parts one at a time. Which one is very large, or has a year below 0 or over 9999? | Correct that part. A year such as 1850 gives no error in Excel: it becomes 3750 |
 | #NULL! | There is a space in place of a comma or a colon | A space between two ranges | Look at the space between A1:A9 and C1:C9. Was a comma meant? | Type the comma, or the colon |
 | #SPILL! | Something is in the way | Always | Select the cell. The dashed line shows where the answers go. Is a cell in it filled? | Empty those cells |
 | #SPILL! | The cell is in a table | Always | Is the formula inside an Excel table? | Move it out of the table, or turn the table into a range |
 | #SPILL! | There are merged cells | Always | Is there a merged cell inside the dashed line? | Unmerge it |
+| #SPILL! | It doesn't fit on the sheet, or its size keeps changing | A function that gives a list | Is the formula near the last row or column? Does it have RANDARRAY or RANDBETWEEN inside SEQUENCE? | Move it up or to the left, or fix the size |
 | #SPILL! | It uses a whole column | A range such as A:A where one cell is asked | Did you mean only the cell on the same row? | Write A2, or @A:A |
 | #CALC! | FILTER found nothing | FILTER without its third part | Is there a row that fits the condition? | Change the condition, or say what should show in the third part |
-| #CALC! | A list inside a list | LAMBDA, TEXTSPLIT or a range of lists | Does each part give one value? | Work it out in two cells |
+| #CALC! | A list inside a list, or a LAMBDA that isn't used | LAMBDA, or a function that gives a list inside another one | Does each part give one value? Does the LAMBDA have its values behind it, as in =LAMBDA(x,x+1)(5)? | Work it out in two cells |
 | #ERROR! | Something isn't closed, or a sign is missing | Always | The tool names the place when it finds it | Correct it there |
-| #ERROR! | The sign between the parts is the wrong one | Always | Does another formula in this file use ; or ,? | Use the same one. It follows the country in File, then Settings |
+| #ERROR! | The sign between the parts is the wrong one | Always | Does another formula in this file use ; or ,? | Use the same one. In Google Sheets it follows the country in File, then Settings |
 | ##### | The column is too narrow | Always | Make the column wider: double-click the line on the right of its letter | That was it |
 | ##### | A date or time is negative | Always | Set the cell to Number. Is it below zero? | Put the earlier date first |
 | Circular | The formula uses its own cell | Always | In which cell is the formula? Is that cell in one of its ranges? The tool checks it when you fill in "In cell" | Take the cell out of the range |
-| Circular | Two formulas use each other | Always | Formulas, then Error Checking, then Circular References names a cell | Decide which of the two is worked out first |
-| As text | The cell is set to Text | Always | Does the box with the kind of cell say Text? | Set it to General. Then press F2 and Enter |
-| As text | There is a sign in front of = | Always | Is there a space or an apostrophe before the =? | Take it away |
-| As text | The sheet shows formulas | Always | Do all cells show their formulas? | Press Ctrl+` once |
+| Circular | Two formulas use each other | Always | In Excel: Formulas, then Error Checking, then Circular References names a cell. In Google Sheets, point at the cell and look at each cell of the formula | Decide which of the two is worked out first |
+| As text | The cell is set to Text | Always | Does the box with the kind of cell say Text? | In Excel, set it to General. Then press F2 and Enter. In Google Sheets, set it to Automatic and type the formula again |
+| As text | There is a sign in front of = | Always | Is there a space or an apostrophe before the =? The formula bar shows it, and the cell doesn't | Take it away |
+| As text | The sheet shows formulas | Always | Do all cells show their formulas? | Press Ctrl+` once, or choose Show Formulas in the menu Formulas. In Google Sheets it is View, Show, Formulas |
 
+- **It comes from a cell it uses.** That is a cause for every error that can pass on: #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #NUM!, #NULL! and #CALC!. It comes second, after the first cause of that error. It checks: "Does one of these cells show the same error?", and names the cells.
+- For #SPILL! the whole column comes first when the formula has one.
+- A cause names the menu of the chosen program only. When it is only for one program, it doesn't show for the other.
 - "In cell" is an optional field for the circular reference, such as D10. Then the tool looks whether that cell is in a range of the formula.
 - Each line in the table has at least one formula in the tests for which it must show, and one for which it must not, unless it is "Always".
 
@@ -209,7 +219,7 @@ Each cause has two buttons, "This is it" and "Not this", and a field "What you s
 
 "The cause" and "What fixed it" are two fields of up to 300 characters.
 
-- Once "The cause" is filled in, and the error is #N/A or #DIV/0!, a line shows: "If this error is expected, for example because some products have no price yet, IFNA can show something else. It hides only #N/A. IFERROR hides every error, also the next one that nobody expects." For #DIV/0! it says: "If an empty cell is normal here, check for it: =IF(B2=0,"",A2/B2). IFERROR hides every error, also the next one that nobody expects."
+- Once "The cause" is filled in, and the error is #N/A or #DIV/0!, a line shows: "If this error is expected, for example because some products aren't in the price list yet, IFNA can show something else. It hides only #N/A. IFERROR hides every error, also the next one that nobody expects." For #DIV/0! with a division it says: "If an empty cell is normal here, check for it: =IF(B2=0,"",A2/B2). For an average it says: "If no row is normal here, count first: =IF(COUNT(B2:B9)=0,"",AVERAGE(B2:B9)). IFERROR hides every error, also the next one that nobody expects."
 - Before that, the words IFERROR and IFNA are nowhere on the page, unless they are in the formula itself.
 - When the formula already has IFERROR, the first line above the causes is: "IFERROR in this formula can hide the real error. Take it away while you look."
 
@@ -299,7 +309,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 
 ## Acceptance criteria
 
-### Errors
+### Errors (step 71.3)
 
 - **AC-1 (allows)** Given no errors, when I choose "Start your first error", then a new error called "Untitled error" is created, selected and open, with its title ready to type over.
 - **AC-2 (allows)** Given an error, when I choose "New error", then it goes to the top of the list and opens.
@@ -307,13 +317,13 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-4 (allows)** Given an error, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
 - **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled error" again.
 
-### What you see
+### What you see (step 71.1)
 
 - **AC-6 (allows)** Given each line of R7, when I choose it, then I see its words, and the causes for it from R9.
 - **AC-7 (allows)** Given #SPILL! and Google Sheets, then a line says what Google Sheets shows, and nothing is lost.
 - **AC-8 (allows)** Given any error, then the page says that the tool can't see my cells.
 
-### Likely causes
+### Likely causes (step 71.1)
 
 - **AC-9 (allows)** Given #N/A and a VLOOKUP, then the first cause is that the value isn't in the list, and it names the cell and the range of my formula.
 - **AC-10 (refuses)** Given #N/A and a formula without a lookup, then nothing is said about a lookup.
@@ -324,7 +334,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-15 (allows)** Given a formula that can't be read, then the causes still show, and a line says where it stops.
 - **AC-16 (allows)** Given every row of R9 with something in "Only when", then a formula in the tests shows it and another doesn't.
 
-### Checking and solving
+### Checking and solving (step 71.2)
 
 - **AC-17 (allows)** Given a cause, when I choose "Not this", then it is gray, the count goes up and the callout names the next one.
 - **AC-18 (allows)** Given a cause, when I choose "This is it", then "The cause" has its words, and I can change them.
@@ -334,19 +344,19 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-22 (allows)** Given a formula with IFERROR, then the page says to take it away while I look.
 - **AC-23 (edge)** Given answers, when I change the formula, then answers for causes that still apply stay.
 
-### Status
+### Status (step 71.3)
 
 - **AC-24 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
 - **AC-25 (allows)** Given everything that is needed, then the status is "Solved" and no callout shows.
 
-### Saving
+### Saving (step 71.3)
 
 - **AC-26 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same error is open.
 - **AC-27 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-28 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-29 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
-### Exports
+### Exports (step 71.4)
 
 - **AC-30 (allows)** Given an error, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
 - **AC-31 (allows)** Given errors with and without rows, when I download CSV, then it has the columns in the listed order, and one row for an error without any.
@@ -354,7 +364,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-33 (refuses)** Given existing errors, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-34 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
-### Import
+### Import (step 71.4)
 
 - **AC-35 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two errors with the same title.
 - **AC-36 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that error, and adding it gives the same work.
@@ -367,7 +377,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-43 (refuses)** Given pasted text with a note after the error, when I preview it, then the note is named and is not in any field.
 - **AC-44 (refuses)** Given I have just imported three errors and changed one, then Undo is no longer offered.
 
-### Agent instructions and skill
+### Agent instructions and skill (step 71.4)
 
 - **AC-45 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-46 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
@@ -376,14 +386,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-49 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-50 (allows)** Given the row is open, when I choose "Download skill", then I get `find-formula-error.zip`, which holds only `find-formula-error/SKILL.md`, with a name and a description that agents accept.
 
-### Use
+### Use (step 71.3)
 
 - **AC-51 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-52 (allows)** Given only a keyboard, then I can make an error, copy it, delete it and bring it back.
 - **AC-53 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open an error, then the page does not scroll sideways.
 - **AC-54 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
 
-### Sample errors
+### Sample errors (step 71.4)
 
 - **AC-55 (allows)** Given no errors, when I choose "See it with sample errors", then the tool opens with 14 sample errors, and every status is there.
 - **AC-56 (refuses)** Given I have errors of my own, when I change or delete a sample, then my own errors are unchanged, and "Go to your own errors" shows them.

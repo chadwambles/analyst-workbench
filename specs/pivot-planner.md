@@ -123,7 +123,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Your rows" has "Open a CSV file" and "Paste rows". The shared reader of CSV files is used, with its limits: 10 MB, 100,000 rows and 100 columns, and its messages. Rows copied from a sheet come in with their columns.
 
-- The first row that isn't empty has the headings. An empty heading becomes "Column C". Two headings that are the same get a number: "Amount (2)".
+- The first row that isn't empty has the headings. An empty heading becomes "Column C". Two headings that are the same get a number: "Amount (2)". The steps then start with: "First give column C a heading in your sheet. A pivot table needs one for each column."
 - For each column the tool works out the kind: number, date, text, code (a number with zeros in front or more than 15 digits) or empty. A number may have a sign for money, a comma for thousands, a percent sign or parentheses.
 - Opening another file replaces the rows. Choices stay for columns with the same names, and the others are emptied, with a line that names them.
 - Under it: "Your rows are never saved. They are gone when you close or refresh the page."
@@ -141,7 +141,7 @@ Four kinds. Nothing is typed in free text, so nothing can be misunderstood.
 
 - "Only the rows where" a column is one value is the filter, and is optional. It offers the values of that column, up to 200.
 - "In words" shows the question as a sentence: "The total of Amount for each Region, side by side for Year, only where Status is Paid."
-- By year and by month: months of two years are never put together. The month is shown as 2027-03. A line says that Excel groups by month only, unless Years is chosen too.
+- By year and by month: months of two years are never put together. The month is shown as 2027-03. A line says that Excel puts March of all years together, unless Years is chosen too. Excel shows the year and the month under each other, and Google Sheets writes 2027-Mar.
 
 ### R9. What a column is
 
@@ -163,10 +163,13 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 - Empty cells are a group of their own, "(blank)", in rows and columns. In an amount they are skipped: not in a total, not in an average. "Count" counts the rows. A line says that a count of a column in a pivot table skips its empty cells, so the steps use a column without any.
 - A text in a column of amounts is skipped, and is a finding.
 - Capital letters don't matter for a group: "north" and "North" are one, shown as the first of them, as in Excel. In Google Sheets they are two, and a line says so when it happens.
-- A space at the end makes another group. That is a finding.
+- A space at the end makes another group. That is a finding. With the Data Model, which "How many different ones" needs in Excel, it doesn't: "North " and "North" are one there, and the page shows it that way for Excel.
+- "How many different ones" counts an empty cell as one more in Excel with the Data Model. The page does the same for Excel, and says so: "One of these is the empty cell." Capital letters don't make a difference: C1 and c1 are one. For Google Sheets, a line says that the result can differ by these two things.
+- In Excel, dates with an empty cell between them can be grouped, and the empty one shows under "<" and the first date. One text between the dates, and Excel doesn't group at all.
+- A code with zeros in front is a text here. A line says that a sheet turns 0012 into 12 when the file is opened there, and then two codes can become one.
 - "Total" is a last row and a last column. The total of an average is the average of all rows, not of the averages. The total of different ones counts each once, so it can be less than the sum of the rows, and a line says so.
-- A share is of all the rows that the filter keeps, and adds up to 100%. Shares are shown with one decimal, and a line says when they don't add up to exactly 100.0% through rounding.
-- Rows are in order from A to Z, of numbers or of dates. "Largest first" puts them in the order of their total.
+- A share is of all the rows that the filter keeps, and adds up to 100%. When the total is 0, there are no shares, and a line says so. Shares are shown with one decimal, and a line says when they don't add up to exactly 100.0% through rounding.
+- Rows are in order from A to Z, of numbers or of dates. Excel puts names of days and months in the order of the week and the year, and a line says so when that applies. "Largest first" puts them in the order of their total.
 - It shows 50 rows and 12 columns, with "Show everything".
 
 ### R11. What was found
@@ -174,25 +177,27 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 | Finding | When | Words |
 | --- | --- | --- |
 | A total of IDs or years | A total or an average of a column that is an ID or a year | "Customer ID is an ID. Adding up IDs gives a number that means nothing. Did you want to count them?" |
-| An average of averages | A total or an average of a column that is an average or a percentage | "Rate is already an average. The average of averages is wrong when the groups differ in size. Use the two columns that it was made from." |
+| An average of averages | A total or an average of a column that is an average or a percentage | "Rate is worked out for each row, such as an average, a price for one or a percentage. Its average counts a small row as much as a large one. Use the two columns that it was made from." |
 | People counted twice | A count of rows, and there is a column with an ID in which a value is there more than once | "This counts rows, not customers. There are 340 rows and 212 different values in Customer ID." |
-| Different ones in Excel | The kind is "How many different ones", for Excel | A line, not a finding: "Excel can only do this when you check \"Add this data to the Data Model\" at the start. It isn't there on a Mac." |
-| Dates that are text | The date that is used has values that aren't a date, or that a sheet reads as text | "12 dates can't be read, so they can't be grouped by month. The date and number fixer can help." |
+| Different ones in Excel | The kind is "How many different ones", for Excel | A line, not a finding: "Excel can only do this when you check \"Add this data to the Data Model\" at the start. Excel on a Mac or in the browser may not have it." |
+| Dates that are text | The date that is used has values that aren't a date, or that a sheet reads as text | "12 dates can't be read. With only one of those, Excel refuses to group by month. The date and number fixer can help." |
 | Numbers that are text | The amounts have values that aren't a number | "3 amounts aren't numbers, such as n/a. A pivot table leaves them out of the total, or counts in place of adding up." |
 | Empty cells | A column in rows, columns or the date has empty cells | "8 rows have no Region. They are together in (blank)." |
+| A code in the sheet | A column in rows or columns has codes with zeros in front or over 15 digits | "Set the column to Text before you paste, or 0012 becomes 12." |
 | A space too many | Two groups differ only by a space in front or behind | "North is there twice, once with a space at the end." |
 | Too large to read | More than 50 rows or 12 columns in the result | "This gives 340 rows. Nobody reads that. Choose a larger step, or a column with fewer values." |
 
 - Each finding has "That's fine because", up to 200 characters. It belongs to the finding and its column.
-- When nothing is found: "None of these 8 things was found. That doesn't mean that the numbers in the file are right."
+- When nothing is found: "None of these 9 things was found. That doesn't mean that the numbers in the file are right."
 
 ### R12. The steps
 
 "How to make it" has numbered steps for the program under "For", with the names of the columns filled in. They use the words of the English menus.
 
-- **Excel:** click in the rows, Insert, PivotTable, OK (with the check mark for the Data Model when it is needed). Drag each column to Rows, Columns, Values or Filters. For the value: right-click, Summarize Values By, and the kind. For a share: Show Values As, % of Grand Total. For dates: right-click a date, Group, and Months and Years. For "Largest first": right-click a total, Sort, Sort Largest to Smallest.
-- **Google Sheets:** select the rows, Insert, Pivot table, Create. Add under Rows, Columns, Values and Filters. Under Values, "Summarize by" has SUM, COUNTA, COUNTUNIQUE and the others. A share is "Show as", "% of grand total". For dates: right-click a date in the table, Create pivot date group, Year-Month.
-- A last step tells how to check it: "The grand total should be 48,210. Does yours say the same?"
+- **Excel:** click in the rows, Insert, PivotTable, OK (with the check mark for the Data Model when it is needed). Drag each column to Rows, Columns, Values or Filters. For the value: right-click, Summarize Values By, and the kind. For a share: Show Values As, % of Grand Total. For dates: right-click a date, Group, and what fits the step: Days, Months and Years; Months and Years; Quarters and Years; or Years. Excel may already have grouped them when you dragged them. For the filter: open it at the top and choose the value, such as Paid. For "Largest first": right-click a total, Sort, Sort Largest to Smallest. These are the menus of Excel on Windows. A line says that they have other names on a Mac and in the browser. When the rows change later: right-click, Refresh.
+- **Google Sheets:** select all cells with the headings, Insert, Pivot table, Create. Add under Rows, Columns, Values and Filters. Under Values, "Summarize by" has SUM, COUNTA, COUNTUNIQUE and the others. A share is "Show as", "% of grand total". For dates: right-click a date in the table, Create pivot date group, and the one that fits the step: Year-Month-Day, Year-Month, Year-Quarter or Year. Under Filters, "Filter by values" and only the value, such as Paid.
+- A last step tells how to check it: "The grand total should be 48,210. Does yours say the same?" For a share it is the share of the largest group, because the total is always 100%.
+- For a count, the steps drag a column without empty cells to Values. When every column has some, they first add a column with 1 in each row.
 - "Copy the steps" copies them as text. "Copy the result" copies the table as cells.
 
 ### R13. Sample pivots
@@ -290,7 +295,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 
 ## Acceptance criteria
 
-### Pivots
+### Pivots (step 75.4)
 
 - **AC-1 (allows)** Given no pivots, when I choose "Start your first pivot", then a new pivot called "Untitled pivot" is created, selected and open, with its title ready to type over.
 - **AC-2 (allows)** Given a pivot, when I choose "New pivot", then it goes to the top of the list and opens.
@@ -298,14 +303,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-4 (allows)** Given a pivot, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
 - **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled pivot" again.
 
-### The rows
+### The rows (step 75.1)
 
 - **AC-6 (allows)** Given a CSV or rows copied from a sheet, then the columns come in with their kinds.
 - **AC-7 (refuses)** Given a file over the limits of the shared reader, then nothing is read and a line says the limit.
 - **AC-8 (allows)** Given rows and a plan, when I refresh, then the plan and the steps are still there, nothing that is saved holds a row or a result, and the page says so.
 - **AC-9 (allows)** Given another file with the same columns, then the plan stays. Given a column that is gone, then its field is empty and it is named.
 
-### The question and the result
+### The question and the result (step 75.2)
 
 - **AC-10 (allows)** Given each of the four kinds, then the fields that it needs show, the question is there in words, and the result is what the rows say.
 - **AC-11 (allows)** Given "side by side", then the result has a column for each value, and totals on both sides.
@@ -317,36 +322,36 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-17 (edge)** Given 100,000 rows, then the result shows within 2 seconds.
 - **AC-18 (refuses)** Given 3/4/2027 without proof, then the tool asks which comes first, and shows no result by month until then.
 
-### What was found
+### What was found (step 75.3)
 
 - **AC-19 (refuses)** Given a total of a column that is an ID or a year, then it is flagged, and a count is offered.
 - **AC-20 (refuses)** Given an average of a column that is a rate, then it is flagged.
 - **AC-21 (refuses)** Given a count of rows and an ID that is there more than once, then the tool gives both numbers.
 - **AC-22 (allows)** Given "How many different ones" and Excel, then the page says that the Data Model is needed, and the steps have it.
-- **AC-23 (refuses)** Given dates or amounts that are text, empty cells or a space too many, then each is flagged with its number.
+- **AC-23 (refuses)** Given dates or amounts that are text, empty cells, codes or a space too many, then each is flagged with its number.
 - **AC-24 (refuses)** Given a result of 51 rows or 13 columns, then it is flagged. Given 50 and 12, then it isn't.
 - **AC-25 (allows)** Given a column that the tool calls an ID, when I say that it is an amount, then nothing is flagged and it stays that way.
 - **AC-26 (allows)** Given a finding, when I write a reason, then it stays with less weight and the status can be "Ready".
 
-### The steps
+### The steps (step 75.3)
 
-- **AC-27 (allows)** Given a plan, then the steps for Excel and for Google Sheets have the names of my columns.
+- **AC-27 (allows)** Given a plan, then the steps for Excel and for Google Sheets have the names of my columns, the step of my dates and the value of my filter.
 - **AC-28 (allows)** Given a result, then the last step says the grand total to compare with.
 - **AC-29 (allows)** Given the result, when I copy it and paste it in a sheet, then it is in cells. A text that starts with "=" doesn't run.
 
-### Status
+### Status (step 75.4)
 
 - **AC-30 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
 - **AC-31 (allows)** Given everything that is needed, then the status is "Ready" and no callout shows.
 
-### Saving
+### Saving (step 75.4)
 
 - **AC-32 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same pivot is open.
 - **AC-33 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-34 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-35 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
-### Exports
+### Exports (step 75.5)
 
 - **AC-36 (allows)** Given a pivot, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
 - **AC-37 (allows)** Given pivots with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a pivot without any.
@@ -354,7 +359,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-39 (refuses)** Given existing pivots, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-40 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
-### Import
+### Import (step 75.5)
 
 - **AC-41 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two pivots with the same title.
 - **AC-42 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that pivot, and adding it gives the same work.
@@ -367,7 +372,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-49 (refuses)** Given pasted text with a note after the pivot, when I preview it, then the note is named and is not in any field.
 - **AC-50 (refuses)** Given I have just imported three pivots and changed one, then Undo is no longer offered.
 
-### Agent instructions and skill
+### Agent instructions and skill (step 75.5)
 
 - **AC-51 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-52 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
@@ -376,14 +381,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-55 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-56 (allows)** Given the row is open, when I choose "Download skill", then I get `plan-pivot-table.zip`, which holds only `plan-pivot-table/SKILL.md`, with a name and a description that agents accept.
 
-### Use
+### Use (step 75.4)
 
 - **AC-57 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-58 (allows)** Given only a keyboard, then I can make a pivot, copy it, delete it and bring it back.
 - **AC-59 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a pivot, then the page does not scroll sideways.
 - **AC-60 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
 
-### Sample pivots
+### Sample pivots (step 75.5)
 
 - **AC-61 (allows)** Given no pivots, when I choose "See it with sample pivots", then the tool opens with 12 sample pivots, and every status is there.
 - **AC-62 (refuses)** Given I have pivots of my own, when I change or delete a sample, then my own pivots are unchanged, and "Go to your own pivots" shows them.

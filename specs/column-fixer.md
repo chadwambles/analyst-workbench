@@ -128,21 +128,22 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | Written as | Read as |
 | --- | --- |
 | 2027-03-04, 2027/3/4, 20270304 | Year, month, day. Nothing to ask |
-| 4 March 2027, 4-Mar-27, March 4, 2027, Mar 4 2027, Thursday, March 4, 2027 | The month has a name in English. Nothing to ask |
-| 14/3/2027, 14.3.27 | Day, month, year, because 14 can't be a month |
+| 14.3.27 | The year is last, and never first. Then as the ones below, and the century is asked |
+| 4 March 2027, 4-Mar-27, March 4, 2027, Mar 4 2027, Thursday, March 4, 2027 | The month has a name in English. Nothing to ask, apart from the century of 27 |
+| 14/3/2027, 14.3.2027 | Day, month, year, because 14 can't be a month |
 | 3/14/2027 | Month, day, year, because 14 can't be a month |
 | 3/4/2027 | Only with proof or an answer |
-| 45000 | A number of days, only when the visitor says so: "45000 is March 15, 2023 in Excel and Google Sheets. Are these numbers dates?" |
+| 45000 | A number of days, only when the visitor says so: "45000 is March 15, 2023 in most files. Are these numbers dates?" A line says that a file made on an old Mac can count from 1904, and is then 4 years and a day apart |
 
 - **Proof.** When at least one value can only be day first, and none only month first, all are day first. The tool names the first one: "14/3/2027 on line 17 proves that the day comes first." The other way around is the same.
 - **No proof.** It asks once: "Is 3/4/2027 March 4 or April 3?", with those two as buttons. The answer can be changed.
 - **Both.** When the column has values that prove each order, it says: "This column has both orders. No formula can fix this, because 3/4/2027 could be either." Values that prove their own order become clean. The others are listed as unclear.
 - When a day and its month are the same, such as 3/3/2027, nothing is unclear.
 - **A warning about values that a sheet already changed.** When the pasted column has unclear dates and also dates that are written in another way, a line says: "Your sheet may already have turned some of these into dates, with day and month the wrong way around. Compare a few with the source."
-- **A year of two digits** is asked once when there is one: "Up to 29 in the 2000s, and the rest in the 1900s, as Excel does" or "All in the 2000s".
-- A date that doesn't exist, such as 31/4/2027 or 29/2/2027, is left.
+- **A year of two digits** is asked once when there is one: "Up to 29 in the 2000s, and the rest in the 1900s, as Excel usually does" or "All in the 2000s".
+- A date that doesn't exist, such as 31/4/2027 or 29/2/2027, is left. So is one before 1900, because Excel can't keep it as a date.
 - A time behind the date, such as 14:30 or 2:30 PM, is kept: the clean value is 2027-03-04 14:30.
-- The clean value is 2027-03-04. "Show as" can also give 3/4/2027 or 4/3/2027 for copying, with a line that says which one it is.
+- The clean value is 2027-03-04. "Show as" can also give 3/4/2027 or 4/3/2027 for copying, with a warning: "A sheet that writes dates in the other order will swap day and month again."
 
 ### R9. Numbers
 
@@ -151,12 +152,12 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | 1.234,56 | 1234.56 | Both signs are there, so the last one is for decimals |
 | 1,234.56 | 1234.56 | The same |
 | 1,234,567 | 1234567 | The sign is there twice, so it is for thousands |
-| 1,5 or 0,75 or 12,3456 | 1.5, 0.75, 12.3456 | Not three digits behind it, or a zero alone in front, so it is for decimals |
+| 1,5 or 0,75 or 12,3456 or 1234,567 | 1.5, 0.75, 12.3456, 1234.567 | Not three digits behind it, a zero alone in front, or more than three digits in front, so it is for decimals |
 | 1,234 or 1.234 | Only with proof or an answer | Another value in the column can prove it. Otherwise it asks once |
 | 1 200 or 1'200 | 1200 | Also with a hidden space |
 | (500) or 500- or -500 | -500 | As in accounting |
-| 12% | 0.12 | A line says that the sheet shows it as 12% when the cell is set to percent |
-| $1,200 or 1.200 € or USD 1,200 | 1200 | The signs are left out. Different currencies in one column are a finding |
+| 12% | 0.12 | A line says that the sheet shows it as 12% when the cell is set to percent. With 12 in the same column, it is a finding: one is 0.12 and the other is 12 |
+| $1,200.00 or 1.200,00 € or USD 1,200.00 | 1200 | The signs are left out. What is left follows the rows above, so $1,200 alone needs proof or an answer. Different currencies in one column are a finding |
 
 - The values together have to agree. `1.234,56` and `1,234.56` in one column are two ways: each of them is clear by itself, and those that aren't clear are listed as left.
 - **Never a number:** a value that looks like an ID. That is one with zeros in front, such as 00123, or with more than 15 digits, because Excel changes the digits after the 15th to zeros. It is left as text, and a line says why.
@@ -171,22 +172,28 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 
 ### R11. The clean values
 
-- "Copy the clean values" copies one value on each line, for all lines, so they can be pasted back next to the column. A value that is left is copied as it was.
+- "Copy the clean values" copies one value on each line, for all lines, so they can be pasted back next to the column.
+- **A value that is left would be changed again by the sheet**: an unclear 3/4/2027 becomes a date, and a long ID loses its last digits. So the values are copied as a table too, in which each of these cells says that it is text. Excel follows that. For a program that doesn't, a line says: "Set the empty column to Text first. Then paste, and change only the clean ones back."
+- "My sheet writes 1,5" copies numbers with a decimal comma. A line next to it says that a sheet with a decimal comma doesn't read 1234.56 as a number.
+- A line says: "Paste in a column that isn't set to Text, or the dates stay text."
 - Dates go as 2027-03-04, which Excel and Google Sheets read as a date in every country.
-- An ID with zeros in front is copied with an apostrophe in front, so the sheet keeps the zeros.
-- A value that starts with `=`, `+`, `-` with letters, or `@` gets an apostrophe in front, so nothing runs.
+- An ID with zeros in front goes as text, as above. No apostrophe is added, because a sheet can show a pasted apostrophe as part of the value.
+- A value that starts with `=`, `+`, `-` with letters, or `@` goes as text in the table. In the plain text it has a space in front, so nothing runs.
 
 ### R12. The formula
 
 "The formula" gives a formula for the first cell, to copy down, with "First cell" (A2 for a new column).
 
-- It does the same as the page for the ways of writing that are in the column. When one formula can't do them all, it covers the most common ones, and a line says: "The formula does 328 of the 340 values. The other 12 give an empty cell, so you can find them." It never gives a wrong value for the others.
-- For dates it takes the text apart and builds the date with DATE. It never uses DATEVALUE for a date with a slash, because that depends on the settings of the computer.
+- It does the same as the page for a cell that is still text, for the ways of writing that are in the column.
+- **It can't repair a cell that the sheet already changed.** 3/4/2027 that became March 4, and 1.234 that became a little more than one, are real dates and numbers there, so the formula leaves them. The page says how to see it: "=ISTEXT(A2) says TRUE for a cell that the formula can fix." A date such as 20270304 is a number in a sheet, and the formula has a part of its own for it. When one formula can't do them all, it covers the most common ones, and a line says: "The formula does 328 of the 340 values. The other 12 say "check", so you can find them." It never gives a wrong value for the others. An empty cell stays empty.
+- For dates it takes the text apart and builds the date with DATE. DATE never refuses: it makes May 1 of 31 April. So the formula compares the day and month with what was written, and says "check" when they differ. A line says to set the cells to Date, or 46450 shows.
+- It takes out hidden spaces by name, with SUBSTITUTE and CHAR(160) and UNICHAR(8239), because TRIM doesn't. It never uses DATEVALUE for a date with a slash, because that depends on the settings of the computer.
 - A cell that is already a real date or number stays as it is, because its value is a number. The line about dates that a sheet already changed is repeated here.
-- For numbers it uses NUMBERVALUE in Excel. For Google Sheets, which doesn't have it, SUBSTITUTE and VALUE.
+- For numbers it uses NUMBERVALUE in Excel, with a check for an empty text, of which it makes 0. It reads (500), $ and %, and not 500-, which gets a part of its own. A text in which the signs are in the wrong place, such as 1,5 with a period for decimals, says "check", because NUMBERVALUE makes 15 of it.
+- For Google Sheets it takes the whole part and the decimals apart, and adds them up as whole numbers. It doesn't use VALUE on 1234.56, because what that gives depends on the country of the sheet.
 - It never needs a function from after Excel 2013, and the page says so.
 - "My sheet uses ;" shows it with ";" between the parts.
-- LibreOffice calculates the formulas of the tests on GitHub, for every way of writing in R8 and R9, and each cell has to be what the page says or empty.
+- LibreOffice calculates the formulas of the tests on GitHub, for every way of writing in R8 and R9, and each cell has to be what the page says or "check". `docs/check-in-excel.xlsx` has them too, for Excel and Google Sheets, because LibreOffice proves neither.
 
 ### R13. Sample columns
 
@@ -275,7 +282,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 
 ## Acceptance criteria
 
-### Columns
+### Columns (step 74.4)
 
 - **AC-1 (allows)** Given no columns, when I choose "Start your first column", then a new column called "Untitled column" is created, selected and open, with its title ready to type over.
 - **AC-2 (allows)** Given a column, when I choose "New column", then it goes to the top of the list and opens.
@@ -283,53 +290,53 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-4 (allows)** Given a column, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
 - **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled column" again.
 
-### The values
+### The values (step 74.1)
 
 - **AC-6 (allows)** Given up to 10,000 values, when I paste them, then the result shows within a second, and empty lines stay in their place.
 - **AC-7 (refuses)** Given 10,001 values or two columns, then nothing is read and a line says why.
 - **AC-8 (allows)** Given pasted values, when I refresh, then the choices, the counts and the formula are still there, no value is saved, and the page says so.
 
-### Dates
+### Dates (step 74.1)
 
 - **AC-9 (allows)** Given 3/4/2027 and 14/3/2027, then all are day first, and the page names the value that proves it.
 - **AC-10 (refuses)** Given only 3/4/2027 and 5/6/2027, then nothing is changed until I say which comes first, and it asks once.
 - **AC-11 (refuses)** Given 14/3/2027 and 3/14/2027, then the tool says that no formula can fix it, and lists 3/4/2027 as unclear.
 - **AC-12 (allows)** Given each way of writing in the table of R8, then it becomes the right date.
-- **AC-13 (refuses)** Given 31/4/2027 or 29/2/2027, then it is left, with "Doesn't exist". Given 29/2/2028, then it is a date.
+- **AC-13 (refuses)** Given 31/4/2027 or 29/2/2027, then it is left, with "Doesn't exist", and the formula says "check". Given 29/2/2028, then it is a date.
 - **AC-14 (allows)** Given 3/4/31, then it asks which century, once.
 - **AC-15 (edge)** Given 3/3/2027 only, then nothing is asked.
 - **AC-16 (edge)** Given a date with a time, then the time is kept.
 
-### Numbers
+### Numbers (step 74.2)
 
 - **AC-17 (allows)** Given each way of writing in the table of R9, then it becomes the number in the table.
 - **AC-18 (refuses)** Given only 1,234 and 5,678, then it asks what the comma means. Given 1,5 in the same column, then it doesn't.
 - **AC-19 (refuses)** Given 00123, or a number of 16 digits, then it stays text, and the page says why.
-- **AC-20 (refuses)** Given $ and € in one column, then it is named.
+- **AC-20 (refuses)** Given $ and € in one column, or 12% and 12, then it is named.
 - **AC-21 (refuses)** Given 5 kg, abc or #N/A, then it is left and counted.
 - **AC-22 (edge)** Given a hidden space from a website, then 1 200 is 1200.
 
-### The clean values and the formula
+### The clean values and the formula (step 74.3)
 
 - **AC-23 (allows)** Given clean values, when I copy them and paste them in a sheet, then each is on its own row, and a date is a date in every country.
-- **AC-24 (allows)** Given 00123 and a text that starts with "=", then both are copied with an apostrophe, and nothing runs.
-- **AC-25 (allows)** Given a column, then the formula gives the same values as the page, or an empty cell, and says for how many it works.
+- **AC-24 (allows)** Given 00123, 3/4/2027 without an answer and a text that starts with "=", when I copy and paste them in Excel, then all are texts, nothing runs, and none has changed.
+- **AC-25 (allows)** Given a column, then the formula gives the same values as the page for cells that are text, or "check", and says for how many it works.
 - **AC-26 (refuses)** Given a date with a slash, then the formula has no DATEVALUE in it.
-- **AC-27 (allows)** Given the formulas and values of the tests, when LibreOffice calculates them, then every cell is what the page says or empty.
+- **AC-27 (allows)** Given the formulas and values of the tests, when LibreOffice calculates them, then every cell is what the page says or "check".
 
-### Status
+### Status (step 74.4)
 
 - **AC-28 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
 - **AC-29 (allows)** Given everything that is needed, then the status is "Ready" and no callout shows.
 
-### Saving
+### Saving (step 74.4)
 
 - **AC-30 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same column is open.
 - **AC-31 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-32 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-33 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
-### Exports
+### Exports (step 74.5)
 
 - **AC-34 (allows)** Given a column, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
 - **AC-35 (allows)** Given columns with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a column without any.
@@ -337,7 +344,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-37 (refuses)** Given existing columns, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-38 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
-### Import
+### Import (step 74.5)
 
 - **AC-39 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two columns with the same title.
 - **AC-40 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that column, and adding it gives the same work.
@@ -350,7 +357,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-47 (refuses)** Given pasted text with a note after the column, when I preview it, then the note is named and is not in any field.
 - **AC-48 (refuses)** Given I have just imported three columns and changed one, then Undo is no longer offered.
 
-### Agent instructions and skill
+### Agent instructions and skill (step 74.5)
 
 - **AC-49 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-50 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
@@ -359,14 +366,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-53 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-54 (allows)** Given the row is open, when I choose "Download skill", then I get `fix-dates-and-numbers.zip`, which holds only `fix-dates-and-numbers/SKILL.md`, with a name and a description that agents accept.
 
-### Use
+### Use (step 74.4)
 
 - **AC-55 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-56 (allows)** Given only a keyboard, then I can make a column, copy it, delete it and bring it back.
 - **AC-57 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a column, then the page does not scroll sideways.
 - **AC-58 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
 
-### Sample columns
+### Sample columns (step 74.5)
 
 - **AC-59 (allows)** Given no columns, when I choose "See it with sample columns", then the tool opens with 12 sample columns, and every status is there.
 - **AC-60 (refuses)** Given I have columns of my own, when I change or delete a sample, then my own columns are unchanged, and "Go to your own columns" shows them.
@@ -389,5 +396,5 @@ Chosen as the simplest option that fits the notes. Waiting for the product owner
 | --- | --- |
 | Are the values saved? | No. Only the choices and the counts |
 | What about a column with both orders? | Values that prove their own order become clean. The others are never guessed |
-| How does the formula show what it can't do? | An empty cell. A wrong date would look right |
+| How does the formula show what it can't do? | "check". A wrong date would look right, and an empty cell looks like one that was empty before |
 | How are copied dates written? | 2027-03-04, because every country reads that the same |

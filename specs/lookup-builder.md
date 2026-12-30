@@ -142,8 +142,10 @@ Every change is saved within half a second. If saving fails, the tool says so in
 Pasted cells don't say if 123 is a number or a text, so the tool asks when it matters.
 
 - When every value of a column to match looks like a number without zeros in front, "Is it a number or text in your sheet?" shows for that column, with "Number" and "Text", and how to see it: "=ISNUMBER(A2) says TRUE for a number."
-- When a value has a letter in it, or a zero in front, the column is text, and nothing is asked. A column with both kinds is a finding.
-- A date is matched as it is written. When the dates of the two tables are written in two ways, that is a finding.
+- When every value looks like a number and one has a zero in front, such as 00123, it asks too, because a sheet can show zeros in front of a real number. 0.5 has no zero in front in this sense.
+- When a value has a letter in it, the column is text, and nothing is asked. A column with both kinds is a finding.
+- Numbers are compared by their value: 1,000 and 1000 match, and so do 5% and 0.05. A line says: "A sheet can show 12.35 for 12.3456. Then it matches here, and not in your sheet."
+- **Dates.** When every value is a date, it asks: "Are these real dates in your sheet?" Real dates are compared as days, also when they are written in two ways. When day and month aren't clear, it asks which comes first. Dates that are text are compared as they are written.
 
 ### R10. How the result is worked out
 
@@ -152,9 +154,9 @@ The page works out what the formula would give, in the way Excel does.
 - Capital letters don't matter: "ab1" matches "AB1". Spaces do: "AB1" and "AB1 " are different.
 - A number never matches a text.
 - When a value is there twice, the first one from the top counts.
-- XLOOKUP looks for a text as it is. In VLOOKUP and MATCH, `*`, `?` and `~` in the value to find have a meaning (R11).
+- XLOOKUP looks for a text as it is. In VLOOKUP and MATCH, `*`, `?` and `~` in the value to find have a meaning (R11). The result on the page is that of XLOOKUP. When another formula would give something else for a row, a line under that formula says so and names the rows.
 - An empty cell that is brought back shows as 0 in Excel, and as an empty cell in Google Sheets. The page shows "empty", with a line that says so.
-- An empty value to find has no match.
+- An empty value to find is listed as "Nothing to look for", and is not looked up. A line says that a sheet can still give something there: in Excel, XLOOKUP finds an empty cell, and MATCH and VLOOKUP find a 0.
 - "The result" is a table with the value, what comes back, and "No match", "There 2 times, the first one counts" or nothing. The rows with something to look at come first. It shows 50 rows, with "Show all 340 rows".
 - "Copy the results" copies them as cells, in the order of the first table.
 
@@ -162,20 +164,20 @@ The page works out what the formula would give, in the way Excel does.
 
 | Finding | When | Words |
 | --- | --- | --- |
-| No match | A value of the first table isn't in the second | "3 values have no match: P-17, P-20 and P-31." |
+| No match | For an exact match: a value of the first table isn't in the second | "3 values have no match: P-17, P-20 and P-31." |
 | There twice | A value that is looked for is in the second table more than once, for an exact match | "P-04 is there 2 times, and the rows differ. Only the first one is found." When the rows give the same: "It makes no difference here, because they say the same." |
 | A space | A value has no match, but it has one without the spaces in front or behind, or with a common space in place of a hidden one | "P-09 has a space at the end in the second table. Without it, it matches." |
-| Number and text | The kinds of R9 differ, or one column has both | "ID is a number in the first table and text in the second, so nothing matches. Make them the same." |
-| Out of order | The mode is steps, and the numbers of the second table don't go up, or are there twice, or aren't numbers | "The steps have to go up. 5,000 comes after 10,000." |
-| Below the first step | The mode is steps, and a value is smaller than the first step | "2 values are below the first step, so they give #N/A." |
-| A sign with a meaning | A value to find has `*`, `?` or `~` | "A* finds everything that starts with A in VLOOKUP and MATCH. XLOOKUP looks for the sign itself." |
+| Number and text | The kinds of R9 differ, or one column has both | "ID is a number in the first table and text in the second, so nothing matches. Make them the same." When one column has both: "12 of the 40 values in ID are text. Those don't match a number." |
+| Out of order | The mode is steps, and the numbers of the second table don't go up, or are there twice, or aren't numbers. When a step is there twice, XLOOKUP takes the first one, and VLOOKUP and MATCH the last one | "The steps have to go up. 5,000 comes after 10,000." |
+| Below the first step | The mode is steps, and a value is smaller than the first step | "2 values are below the first step, so they give #N/A." Or, with a text for "nothing found": "so they show that text." |
+| A sign with a meaning | For an exact match in Excel: a value to find has `*`, `?` or `~` | "A* finds the first value that starts with A in VLOOKUP and MATCH. XLOOKUP looks for the sign itself. In the other two, ~ in front of a sign means the sign itself, so use XLOOKUP or write ~*." |
 | To the left | What to bring back is to the left of the column to match | "VLOOKUP can't look to the left, so it isn't offered." |
-| Too long | A value to find has more than 255 characters | "VLOOKUP and MATCH give #VALUE! for it." |
+| Too long | A value to find has more than 255 characters | "In Excel, VLOOKUP and MATCH give #VALUE! for it, and IFNA doesn't hide that. XLOOKUP can do it." |
 
 - Up to 5 values are named, and "and 12 more".
-- "Keep it because" under the list takes a reason in the visitor's own words, and closes all findings but "Number and text" and "Out of order". Those have to be fixed in the sheet, or need a reason of their own words too: the button says "Keep it anyway".
+- "Keep it because" under the list takes a reason in the visitor's own words, and closes all findings.
 - "To the left" is a line of information, and needs no reason.
-- When nothing is found: "Every value has exactly one match." That sentence shows only when it is true for the pasted rows, with "in the 40 rows you pasted" behind it.
+- When nothing is found, for an exact match: "Every value has exactly one match, in the 40 rows you pasted." For steps: "Every value has a step, in the 40 rows you pasted." It shows only when that is true.
 
 ### R12. The formulas
 
@@ -187,11 +189,14 @@ For each column to bring back, a formula for the first row, to copy down. With t
 | INDEX with MATCH | `=IFNA(INDEX(Prices!$C$2:$C$90,MATCH(A2,Prices!$A$2:$A$90,0)),"not found")` | The same with 1 in place of 0 | Every version. IFNA needs Excel 2013 | Always |
 | VLOOKUP | `=IFNA(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),"not found")` | The same with TRUE in place of FALSE | Every version. IFNA needs Excel 2013 | What to bring back is to the right of the column to match |
 
-- Without a text for "nothing found", the fourth part of XLOOKUP and IFNA are left out.
+- Without a text for "nothing found", IFNA is left out, and so is the fourth part of XLOOKUP. With steps, the fourth part stays there, empty: `XLOOKUP(A2,...,...,,-1)`. Without that comma, -1 would become the text for "nothing found".
+- A double quote in that text is written twice.
+- The value to find is the cell of the column to match in the first row, not always A2. The range of VLOOKUP starts at the column to match in the second table, and the column number is counted from there.
 - The exact match is always asked for. TRUE and 1 are only there for steps.
-- The range goes to the last pasted row. A line says: "Will the list grow? Change 90 to a higher number, or make it a table."
-- The name of a sheet with a space or a sign in it is in single quotes, and a single quote in it is written twice.
-- "My sheet uses ;" shows the formulas with ";" between the parts. It is remembered for the lookup.
+- The range goes to the last pasted row, with empty rows in between counted. "Last row of the list" can be changed, with a line: "Did you copy all of it? Rows that a filter hides aren't copied. Will the list grow? Then choose a higher number."
+- The name of a sheet is always in single quotes, unless it has only letters and isn't a cell, `RC`, `TRUE` or `FALSE`. So 2027 and Q1 have quotes. A single quote in it is written twice.
+- Under XLOOKUP: "In Excel 2019 or older this shows #NAME?. Do others open your file? Then INDEX with MATCH is safer."
+- "My sheet uses ;" shows the formulas with ";" between the parts. It is remembered for the lookup. Next to it: "An Excel in another language also has other names for its functions. This tool only knows the English ones."
 - With each formula stands what it does in one line, from the formula explainer's words when they are there.
 
 ### R13. Tested against a real program
@@ -286,7 +291,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 
 ## Acceptance criteria
 
-### Lookups
+### Lookups (step 72.4)
 
 - **AC-1 (allows)** Given no lookups, when I choose "Start your first lookup", then a new lookup called "Untitled lookup" is created, selected and open, with its title ready to type over.
 - **AC-2 (allows)** Given a lookup, when I choose "New lookup", then it goes to the top of the list and opens.
@@ -294,27 +299,27 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-4 (allows)** Given a lookup, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
 - **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled lookup" again.
 
-### The two tables
+### The two tables (step 72.1)
 
 - **AC-6 (allows)** Given rows copied from a sheet, when I paste them, then the columns are read with their headings, also when a cell has a line break in it.
 - **AC-7 (refuses)** Given 1,001 rows for the first table or 5,001 for the second, then nothing is read and a line says the limit.
 - **AC-8 (allows)** Given pasted tables, when I refresh, then the formula and the counts are still there, the rows aren't, nothing that is saved holds a value from them, and the page says so.
 - **AC-9 (allows)** Given a heading that is in both tables, then it is suggested, and not chosen until I press it.
 
-### The result
+### The result (step 72.2)
 
 - **AC-10 (allows)** Given each row, then I see what comes back, and the rows with something to look at are first.
 - **AC-11 (refuses)** Given a value without a match, then it is named, and the result says "No match".
 - **AC-12 (refuses)** Given a value that is in the second table twice with different rows, then it is named, and the first one is shown.
 - **AC-13 (refuses)** Given a space at the end, or a hidden space, then the tool says that it would match without it.
-- **AC-14 (refuses)** Given a column that is a number in one table and text in the other, then the status is "Fix the values first" and nothing matches.
+- **AC-14 (refuses)** Given a column that is a number in one table and text in the other, then the status is "Fix the values first" and nothing matches. Given one column with both, then only the ones that differ don't match.
 - **AC-15 (allows)** Given columns that look like numbers, then the tool asks once for each, and says how to see it.
-- **AC-16 (allows)** Given steps that go up, then each value gets the largest step that isn't above it, also exactly on a step.
+- **AC-16 (allows)** Given steps that go up, then each value gets the largest step that isn't above it, also exactly on a step, and every formula gives that too without a text for "nothing found".
 - **AC-17 (refuses)** Given steps that don't go up, then the tool names the first one that is out of order.
-- **AC-18 (edge)** Given "ab1" and "AB1", then they match. Given an empty cell that is brought back, then the page says what Excel shows.
+- **AC-18 (edge)** Given "ab1" and "AB1", then they match. Given 2027-03-04 and 4 March 2027, both real dates, then they match. Given an empty cell that is brought back, then the page says what Excel shows.
 - **AC-19 (edge)** Given 1,000 and 5,000 rows, then the result shows within a second.
 
-### The formula
+### The formula (step 72.3)
 
 - **AC-20 (allows)** Given my choices, then I get XLOOKUP, INDEX with MATCH and VLOOKUP, each with the version it needs.
 - **AC-21 (refuses)** Given a column to bring back that is to the left, then VLOOKUP isn't offered and a line says why.
@@ -324,19 +329,19 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-25 (allows)** Given the formulas and rows of the tests, when LibreOffice calculates them, then every cell is what the page says.
 - **AC-26 (allows)** Given a finding, when I write a reason, then the status can become "Ready" and the finding still shows.
 
-### Status
+### Status (step 72.4)
 
 - **AC-27 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
 - **AC-28 (allows)** Given everything that is needed, then the status is "Ready" and no callout shows.
 
-### Saving
+### Saving (step 72.4)
 
 - **AC-29 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same lookup is open.
 - **AC-30 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-31 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-32 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
-### Exports
+### Exports (step 72.5)
 
 - **AC-33 (allows)** Given a lookup, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
 - **AC-34 (allows)** Given lookups with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a lookup without any.
@@ -344,7 +349,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-36 (refuses)** Given existing lookups, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-37 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
-### Import
+### Import (step 72.5)
 
 - **AC-38 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two lookups with the same title.
 - **AC-39 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that lookup, and adding it gives the same work.
@@ -357,7 +362,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-46 (refuses)** Given pasted text with a note after the lookup, when I preview it, then the note is named and is not in any field.
 - **AC-47 (refuses)** Given I have just imported three lookups and changed one, then Undo is no longer offered.
 
-### Agent instructions and skill
+### Agent instructions and skill (step 72.5)
 
 - **AC-48 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-49 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
@@ -366,14 +371,14 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-52 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-53 (allows)** Given the row is open, when I choose "Download skill", then I get `build-lookup.zip`, which holds only `build-lookup/SKILL.md`, with a name and a description that agents accept.
 
-### Use
+### Use (step 72.4)
 
 - **AC-54 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-55 (allows)** Given only a keyboard, then I can make a lookup, copy it, delete it and bring it back.
 - **AC-56 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a lookup, then the page does not scroll sideways.
 - **AC-57 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
 
-### Sample lookups
+### Sample lookups (step 72.5)
 
 - **AC-58 (allows)** Given no lookups, when I choose "See it with sample lookups", then the tool opens with 12 sample lookups, and every status is there.
 - **AC-59 (refuses)** Given I have lookups of my own, when I change or delete a sample, then my own lookups are unchanged, and "Go to your own lookups" shows them.
