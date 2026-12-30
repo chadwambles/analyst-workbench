@@ -98,6 +98,11 @@ async function giveFile(page, button, name, mimeType, content) {
 export const chooseCsv = (page, content) =>
   giveFile(page, 'Choose a CSV file', 'some.csv', 'text/csv', content);
 export async function pasteText(page, text) {
+  // Otherwise a browser writes what is pasted to a file of its own.
+  await expect(field(page, 'Or paste text')).toHaveAttribute(
+    'autocomplete',
+    'off',
+  );
   await field(page, 'Or paste text').fill(text);
   await press(page, 'Preview the text');
 }

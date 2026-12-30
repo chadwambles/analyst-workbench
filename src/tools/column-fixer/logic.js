@@ -340,7 +340,10 @@ const USUAL = {
     'dn.4.:0',
     ...['+s', '+d', '+p'],
   ],
-  number: () => ['np...g.d..:0', 'nm...g.d..:0'],
+  number: ({ mark }) =>
+    mark === ''
+      ? ['np......:0', 'nm......:0']
+      : ['np...g.d..:0', 'nm...g.d..:0'],
 };
 export function choicesFor(item) {
   const forms = tokens(item).filter((one) => !one.startsWith(OPEN));

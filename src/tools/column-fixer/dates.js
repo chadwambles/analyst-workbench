@@ -55,8 +55,8 @@ function readTime(text) {
     seconds && 's',
     isT && 'T',
     join.startsWith(',') && 'c',
-    // The formula doesn't read 2:30PM and 2:30 p.m.
-    half && (space === '' || point) && 'x',
+    // The formula doesn't read 2:30PM, 2:30 p.m. and a small t.
+    ((half && (space === '' || point)) || join === 't') && 'x',
   ];
   return {
     rest,

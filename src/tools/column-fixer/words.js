@@ -71,6 +71,16 @@ function ask(id, rows) {
       ],
     };
   }
+  // After a refresh nothing shows which sign the column has.
+  if (id === 'mark' && !rows)
+    return {
+      words: 'Which sign is for decimals in this column?',
+      about: 'With a period, 1.5 is one and a half. With a comma, 1,5 is.',
+      answers: [
+        ['period', 'The period'],
+        ['comma', 'The comma'],
+      ],
+    };
   if (id === 'mark') {
     const { either, front } = readNumber(value).digits;
     // The sign in it is for thousands, or for decimals.
@@ -184,7 +194,8 @@ export function howRead(item, found, waits, isOpen) {
   if (used && used !== 'ymd') {
     const from = isDate ? item.orderFrom : item.markFrom;
     return {
-      words: `${upper}. ${from === 'answer' ? 'You said so.' : 'A value in the column proved it.'}`,
+      words:
+        `${upper}. ${{ answer: 'You said so.', proof: 'A value in the column proved it.' }[from] ?? ''}`.trim(),
     };
   }
   if (!found) return { words: 'Paste the column again to see each value.' };

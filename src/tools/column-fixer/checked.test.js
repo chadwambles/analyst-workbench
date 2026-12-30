@@ -47,7 +47,8 @@ describe('a year of two digits that may be in front', () => {
 test('a number with more digits than a sheet keeps is not counted for the formula', () => {
   const { item } = pasted(['0.30000000000000004', '1.5', '0.0000000000000012']);
   expect(item.clean).toBe('3');
-  expect(coveredIn(item)).toBe(2);
+  // The formula puts a 1 before the 16 decimals of the last one.
+  expect(coveredIn(item)).toBe(1);
   expect(said(['0.30000000000000004', '1.5'])).toEqual([
     'Some numbers have more than 15 digits. A sheet keeps 15, so the last ones become 0.',
   ]);

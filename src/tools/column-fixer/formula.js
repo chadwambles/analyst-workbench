@@ -30,10 +30,13 @@ const SPACES = { '\u2009': 8201, '\u2212': 8722, '\u2019': 8217 };
 // ---- What the clean rows have ----
 
 // The way that one value is written, as a token without anything of the value in it.
-export function formOf({ value }) {
+const CLEAN_DATE = /^\d{4}-\d{2}-\d{2}/;
+export function formOf({ value, becomes }) {
   const text = tidy(value);
-  if (isDays(text)) return 'days';
-  const date = readDate(text);
+  // 12500 and 20270304 are plain numbers in a column of numbers.
+  const isNumber = Boolean(becomes) && !CLEAN_DATE.test(becomes);
+  if (!isNumber && isDays(text)) return 'days';
+  const date = isNumber ? null : readDate(text);
   if (date) {
     const { way, a, b, year, clock } = date;
     const own = way === 'dm' && a === b ? 'same' : way;
@@ -45,9 +48,11 @@ export function formOf({ value }) {
   const { digits, shape, isPercent, money, joints } = number;
   const length = (digits.whole ?? digits.front + digits.behind).length;
   const group = digits.group ?? 'g';
-  // A sheet keeps 15 digits, so with more the formula can't prove its answer.
+  // A sheet keeps 15 digits, so with more the formula can't prove its answer. It puts a 1
+  // before the decimals, so that their zeros stay.
   const all = `${digits.whole ?? digits.front + digits.behind}${digits.part ?? ''}`;
-  const isLong = all.replace(/^0+/, '').length > 15;
+  const isLong =
+    all.replace(/^0+/, '').length > 15 || (digits.part ?? '').length > 14;
   const isLeft = digits.isBare || isLong || (group && length > 9);
   return [
     `n${shape}`,
@@ -404,9 +409,11 @@ function made(choices) {
   let formula = '';
   for (const { form } of countsIn(choices.forms)) {
     if (!can(form) || isRead(chosen, form)) continue;
-    const next = make(choices, [...chosen, form]);
+    // Without the ones that the new one reads too.
+    const all = [...chosen.filter((one) => !isRead([form], one)), form];
+    const next = make(choices, all);
     if (lengthInSheet(next, choices.cell) > MAX_LENGTH) continue;
-    chosen = [...chosen, form];
+    chosen = all;
     formula = next;
   }
   return { chosen, formula };
