@@ -129,6 +129,7 @@ const tool = toolFor(sheet, {
     'Add a rule',
     'Not covered',
     'Try it',
+    'Try it, scrolls',
     'Total, in a row of your own',
     'The formula',
     'Copy the IFS formula',

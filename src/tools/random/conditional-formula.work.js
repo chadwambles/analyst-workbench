@@ -6,10 +6,7 @@ import { PLACES, readAnswer } from '../conditional-formula/parts.js';
 // A rule set as the tool can have it: a condition belongs to a column and goes with its
 // kind, what isn't used is empty, and nobody types a space around a value.
 const FREE = { op: 'any', a: '', b: '' };
-const plain = (text) =>
-  text
-    .replace(/\band\b/gi, 'or')
-    .trim();
+const plain = (text) => text.replace(/\band\b/gi, 'or').trim();
 const kindOf = (text) => (text === '' ? 'text' : readAnswer(text));
 
 function possible(item) {

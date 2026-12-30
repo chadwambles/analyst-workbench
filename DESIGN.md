@@ -325,7 +325,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once" |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once" A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number |
 | `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
@@ -336,7 +336,7 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | Component | Notes |
 |---|---|
 | `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
-| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3` |
+| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3` `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column |
 | `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
 | `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes no focus. Of several like it, the button is 13px and names which one it copies |
@@ -619,6 +619,26 @@ What someone gives on the left, what they get on the right. What to notice: firs
 | The first row looks like data | It asks before it reads it, because headings are saved |
 | The rows are gone after a refresh | The choices, the formula and the counts as they were. What was found is there as numbers, without values |
 | Everything chosen, in one column | "The two tables" and "What to match" start folded, so what was found is in the first screen |
+
+## The conditional formula builder
+
+Rules that read as words, and what they do. What to notice: first the one next step, then the rules, then what no rule covers. With one column there are two sides, as in the lookup builder. With two or three, the rules have the whole width, with "Try it" and "The formula" side by side under them.
+
+| Part | How it looks |
+|---|---|
+| "The columns" | Name, kind and first cell. Folded once they are complete, with one line that says it |
+| "The rules" | A condition is a dropdown and its values in one cell, as in "between 100 and 500". "anything" is `--ink-3`. What waits in a row is how the answer is read, its place, and "Delete". "Otherwise" is the last line, without a number. On a phone a rule is "under 100" with "gets Small" under it |
+| A line under a rule | `--ink-3` for how an answer was read, such as "The answer is: a cell". With a "!" and `--warn-ink` for a rule that is never reached, or a value that isn't a number |
+| "Empty cells" | Only there when an empty cell gets an answer nobody chose. With a reason, it is `--ink-3` |
+| "Not covered" | The first case with a "!", up to 9 more under it, and then how many more. One line about two rules that fit the same |
+| "Try it" | A long `ResultTable` with narrow columns. What isn't typed, such as "empty" or "a text", is `--ink-3`. Under it a row of your own, which isn't saved |
+| "The formula" | IFS is open, IF in IF is folded. Without a formula, one line says what it waits for |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The first column, open, and "Add a rule" |
+| An unfinished rule | The rest works without it, and a line says which rule isn't in it yet |
+| A total | One rule without a number, an answer or "Otherwise" |
 
 ## The SQL translator
 

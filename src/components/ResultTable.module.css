@@ -94,11 +94,9 @@
   min-width: 44px;
 }
 
-@media (max-width: 699.98px) {
-  .tight :is(th, td) {
-    min-width: 56px;
-    padding-right: var(--space-3);
-  }
+.table.tight :is(th, td) {
+  min-width: 56px;
+  padding-right: var(--space-3);
 }
 
 /* Rows are taller here, and half of the seventh stays in view. */

@@ -763,10 +763,10 @@ Fill in a small table of rules and get one formula. It flags the case that no ru
 | # | Step | Done when |
 |---|---|---|
 | 73.1 ✅ | `formula-checker` writes the 120 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
-| 73.2 | The rules, what isn't covered and what is never reached, tests first, by `spec-tester` | Checked against trying every value around every limit, for random rules |
-| 73.3 | The formulas for a label and for a total, and the answers on both sides of each limit | LibreOffice gives the same as the page in every cell |
-| 73.4 | The screen, on the shared engine, after `ui-designer` designed it: the table of rules, what isn't covered and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 73.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 73.2 ✅ | The rules, what isn't covered and what is never reached, tests first, by `spec-tester` | Checked against trying every value around every limit, for random rules |
+| 73.3 ✅ | The formulas for a label and for a total, and the answers on both sides of each limit | LibreOffice gives the same as the page in every cell |
+| 73.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the table of rules, what isn't covered and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 73.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 73.6 | Open the closed half of the questions | Zero wrong answers |
 | 73.7 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
