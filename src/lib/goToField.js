@@ -12,6 +12,8 @@ export function unfoldAround(field) {
 // Goes to a button of a tool, or to a folded section, by its data-place. It opens.
 export function goToPlace(page, place) {
   const button = page.querySelector(`[data-place="${CSS.escape(place)}"]`);
+  // It can still be on its way, such as the causes of a formula that was just pasted.
+  if (!button) return;
   unfoldAround(button);
   if (button.matches('[data-fold][aria-expanded="false"]')) button.click();
   button.focus();

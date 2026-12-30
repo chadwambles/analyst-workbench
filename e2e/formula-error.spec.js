@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { CAUSES, ERRORS } from '../src/tools/formula-error/causes.js';
+import { CAUSES, causesOf, ERRORS } from '../src/tools/formula-error/causes.js';
 import { sheet, STATUS } from '../src/tools/formula-error/logic.js';
 import { LIVE } from './live.js';
 import {
   callout,
   choice,
   copied,
+  download,
   extraWidth,
   field,
   isPhone,
@@ -133,6 +134,15 @@ test('AC-6: each error shows its words and its causes', async ({ page }) => {
     await list.selectOption(error);
     await expect(part(page, 'What you see')).toContainText(`${words}.`);
     await expect(causes(page)).not.toContainText('Choose the error');
+    // This formula has a cause for most of them, and the screen shows those of the tool.
+    const all = causesOf({
+      program: 'excel',
+      error,
+      formula: '=VLOOKUP(A2,B2:C9,2,FALSE)/D2',
+    });
+    await expect(lines(page)).toHaveCount(all.length);
+    if (all.length > 0)
+      await expect(lines(page).first()).toContainText(all[0].name);
   }
 });
 
@@ -264,6 +274,31 @@ test('AC-17: "Not this" goes on to the next cause', async ({ page }) => {
   await expect(causes(page)).toContainText('What you saw: Ctrl+F finds it');
   await causes(page).getByText('What you saw: Ctrl+F finds it').click();
   await expect(saw).toBeFocused();
+});
+
+test('AC-17: a backup from before an answer takes its place', async ({
+  page,
+}) => {
+  test.skip(
+    page.viewportSize().width < 1000,
+    'There the list, with its backup, covers the error',
+  );
+  await startError(page, 'na', PRICE);
+  const { text } = await download(page, 'Download backup');
+  await answer(page, 'Not this', FIRST);
+  await expect(field(page, `What you saw, ${FIRST}`)).toBeVisible();
+  await tool.restore(page, text);
+  await press(page, 'Replace my errors');
+  await expectCounts(page, ['6 causes', '0 checked']);
+  await expect(line(page, FIRST)).toBeVisible();
+});
+
+test('"The cause" stays empty when only the note changes', async ({ page }) => {
+  await startError(page, 'na', PRICE);
+  await answer(page, 'This is it', FIRST);
+  await field(page, 'The cause').fill('');
+  await field(page, `What you saw, ${FIRST}`).fill('x');
+  await expect(field(page, 'The cause')).toHaveValue('');
 });
 
 test('AC-17: an answer can be taken back, and a note with it comes back too', async ({

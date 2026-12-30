@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { causesOf } from './causes.js';
+import { answer, answerTo } from './logic.js';
 
 // What the check of the finished screen found.
 
@@ -39,4 +40,22 @@ test.each([
     ({ id }) => id === 'other-cell',
   );
   expect(cause.ask).toBe(ask);
+});
+
+test('A cause that a file has twice counts once, and an answer replaces both', () => {
+  const row = (id, result) => ({ id, cause: 'not-in-list', result, note: '' });
+  const item = {
+    program: 'excel',
+    error: 'na',
+    formula: '=VLOOKUP(A2,B2:C9,2,FALSE)',
+    cell: '',
+    cause: '',
+    fix: '',
+    checks: [row('a', 'no'), row('b', 'yes')],
+  };
+  expect(answerTo(item, 'not-in-list').id).toBe('b');
+  expect(answer(item, 'not-in-list', 'no', '').checks).toHaveLength(1);
+  expect(answer(item, 'not-in-list', '', '').checks).toEqual([]);
+  // Emptied by the visitor: a note doesn't fill it again.
+  expect(answer(item, 'not-in-list', 'yes', 'x').cause).toBe('');
 });

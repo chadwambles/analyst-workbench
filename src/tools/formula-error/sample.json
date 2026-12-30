@@ -223,7 +223,7 @@
           "id": "sample-13-check-1",
           "cause": "list-moved",
           "result": "yes",
-          "note": "Row 30 looks in A31:C109"
+          "note": "Row 30 looks in A30:C108"
         }
       ],
       "updatedAt": "2027-03-28T09:00:00.000Z"

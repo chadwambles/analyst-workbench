@@ -68,8 +68,11 @@ const shape = {
   },
 };
 
-export const answerTo = ({ checks }, id) =>
-  checks.find(({ cause }) => cause === id);
+// A file can have a cause twice. Then the one that was it counts.
+export function answerTo({ checks }, id) {
+  const own = checks.filter(({ cause }) => cause === id);
+  return own.find(({ result }) => result === 'yes') ?? own[0];
+}
 
 // The likely causes, each with its answer: { result, note }, or without one.
 export const causesFor = (item) =>
@@ -83,10 +86,13 @@ export const causesFor = (item) =>
 export function answer(item, id, result, note) {
   const old = answerTo(item, id);
   const words = CAUSES[id];
-  let { cause, checks } = item;
+  let { cause } = item;
+  let checks = item.checks.filter((one) => one === old || one.cause !== id);
   // The tool's own words go with the answer that put them there.
   if (old?.result === 'yes' && result !== 'yes' && cause === words) cause = '';
-  if (result === 'yes' && !isFilled(cause)) cause = words;
+  // Not when only the note changes: then the visitor emptied it.
+  if (result === 'yes' && old?.result !== 'yes' && !isFilled(cause))
+    cause = words;
 
   if (result === '') checks = checks.filter((one) => one !== old);
   else if (old)

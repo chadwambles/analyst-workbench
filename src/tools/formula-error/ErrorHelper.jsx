@@ -37,7 +37,10 @@ export default function ErrorHelper({ item, change, changeAll, copy, went }) {
   const noteId = useId();
   const [isTooLong, setIsTooLong] = useState(false);
   const mark = useFormulaMark(went, item.formula);
-  const [said, setSaid] = useState('');
+  // It gives way to what is read out after "Go to that check".
+  const [lastSaid, setLastSaid] = useState({ words: '', went });
+  const said = lastSaid.went === went ? lastSaid.words : '';
+  const setSaid = (words) => setLastSaid({ words, went });
   // The causes follow when the typing rests.
   const formula = useRest(item.formula, REST);
   const inCell = useRest(item.cell, REST);

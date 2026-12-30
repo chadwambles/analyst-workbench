@@ -133,7 +133,10 @@ export default function Cause({
           )}
         </div>
       )}
-      {!isOpen && isJustNot && <div className={styles.body}>{saw()}</div>}
+      {/* Without an answer when a backup took its place. */}
+      {!isOpen && isJustNot && answer && (
+        <div className={styles.body}>{saw()}</div>
+      )}
       {!isOpen && !isJustNot && answer?.note && (
         // The line above does the same for the keyboard.
         <p className={styles.note} onClick={onOpenNote}>

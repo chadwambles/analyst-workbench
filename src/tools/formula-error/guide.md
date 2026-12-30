@@ -16,7 +16,7 @@ Each error says something else:
 - **#NAME?:** I don't know that word.
 - **#DIV/0!:** You asked me to divide by nothing.
 
-That's half the work. If you know it's #N/A, you can stop counting parentheses. The formula is fine. The list isn't.
+That's half the work. If you know it's #N/A, you can stop counting parentheses. The formula works. It looked, and it found nothing.
 
 ## Two that look the same
 

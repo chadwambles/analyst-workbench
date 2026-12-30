@@ -73,7 +73,8 @@ export default function Causes({
       return goTo(after.id);
     }
     hide(cause);
-    say(after ? '' : `All ${causes.length} causes are checked.`);
+    const isAll = causesFor(changed).every((one) => one.answer);
+    say(isAll ? `All ${causes.length} causes are checked.` : '');
     // Folded, so goToPlace would open it.
     listRef.current
       .querySelector(`[data-place="${CSS.escape(placeOf(id))}"]`)
@@ -120,9 +121,11 @@ export default function Causes({
             isJustNot={cause.id === justNot}
             isMarked={mark.id === placeOf(cause.id)}
             onFold={() => handleFold(cause)}
-            onMark={() =>
-              isRested && mark.press(placeOf(cause.id), cause.marks)
-            }
+            onMark={() => {
+              if (!isRested) return;
+              say('');
+              mark.press(placeOf(cause.id), cause.marks);
+            }}
             onAnswer={(result) => handleAnswer(cause, result)}
             onNote={(note) =>
               change((own) => answer(own, cause.id, cause.answer.result, note))
