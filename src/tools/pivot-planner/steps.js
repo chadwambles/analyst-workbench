@@ -219,6 +219,8 @@ function lastStep(item, result) {
       : `The share of ${mark(largest.label)} should be ${mark(showShare(largest.total))}. Does yours say the same?`;
   }
   const { total } = result;
+  if (total === null)
+    return 'Check the grand total. There is no number to compare it with here.';
   // With the decimals of the table, or somebody sees two numbers for one total.
   const said = mark(showCell(total ?? 0, item, decimalsIn(result)));
   if (result.notes.includes('sheets-differ'))

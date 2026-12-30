@@ -8,6 +8,7 @@ import {
   asSaid,
   foundIn,
   isOrderOpen,
+  hasKept,
   lostIn,
   withoutRows,
   withRows,
@@ -33,7 +34,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   const [said, setSaid] = useState('');
   const { table = null, name = '' } = useRows(item);
   // The columns that the rows from before had and these don't, for their opening.
-  const [lost, setLost] = useState({ opened: '', places: [] });
+  const [lost, setLost] = useState({ opened: '', places: [], value: '' });
   // In one column, one with nothing missing opens with its result in view.
   const [startsFolded, setStartsFolded] = useState(false);
   const wasDone = useRef(missingIn(item) === null && !isOrderOpen(item));
@@ -89,14 +90,23 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   }
   function take(read, file) {
     const opened = keepRows(read, file);
-    const gone = lostIn(item, read);
-    const make = (own) => withRows({ ...own, opened }, read);
+    const lostValue =
+      !lostIn(item, read).includes(item.filter) && !hasKept(item, read);
+    const gone = [...lostIn(item, read), ...(lostValue ? [item.keepOnly] : [])];
+    const make = (own) =>
+      withRows(
+        { ...own, opened, ...(lostValue ? { keepOnly: '' } : {}) },
+        read,
+      );
     const words = `${sizeOf(make(item))} read.`;
     setLost({
       opened,
       places: ['value', 'by', 'across', 'date', 'filter'].flatMap((place) =>
-        gone.includes(item[place]) ? [{ place, name: item[place] }] : [],
+        lostIn(item, read).includes(item[place])
+          ? [{ place, name: item[place] }]
+          : [],
       ),
+      value: lostValue ? `${item.keepOnly.trim()} in ${item.filter}` : '',
     });
     if (gone.length > 0) changeAll(make, words);
     else change(make);
@@ -107,11 +117,14 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   const lostNames =
     lost.opened === item.opened
       ? [
-          ...new Set(
-            lost.places
+          ...new Set([
+            ...lost.places
               .filter(({ place }) => item[place] === '')
               .map((one) => one.name),
-          ),
+            ...(lost.value && item.filter && !item.keepOnly
+              ? [lost.value]
+              : []),
+          ]),
         ]
       : [];
 

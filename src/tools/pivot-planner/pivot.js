@@ -83,6 +83,9 @@ const createCount = () => ({
   // Amounts that aren't a number.
   texts: 0,
   sum: 0,
+  // What the computer lost in adding up, and how large the amounts are without their sign.
+  lost: 0,
+  size: 0,
   low: Infinity,
   high: -Infinity,
   different: null,
@@ -94,9 +97,20 @@ function add(count, amount, one) {
   if (amount === undefined) count.texts += 1;
   if (typeof amount !== 'number') return;
   count.amounts += 1;
-  count.sum += amount;
+  const sum = count.sum + amount;
+  count.lost +=
+    Math.abs(count.sum) >= Math.abs(amount)
+      ? count.sum - sum + amount
+      : amount - sum + count.sum;
+  count.sum = sum;
+  count.size += Math.abs(amount);
   if (amount < count.low) count.low = amount;
   if (amount > count.high) count.high = amount;
+}
+// 0.1 + 0.2 - 0.3 is 0 in Excel too.
+function sumOf({ sum, lost, size }) {
+  const own = sum + lost;
+  return Math.abs(own) <= size * 1e-15 ? 0 : own;
 }
 const amountIn = (table, at, text) =>
   numberIn(table, at, text) ??
@@ -105,14 +119,14 @@ const amountIn = (table, at, text) =>
 function resultOf(count, measure) {
   if (!count) return null;
   if (measure === 'count') return count.rows;
-  if (measure === 'different') return count.different.size;
+  if (measure === 'different') return count.different?.size ?? 0;
   // Excel adds up only texts to 0.
   if (count.amounts === 0)
     return measure === 'sum' && count.texts > 0 ? 0 : null;
   return tidy(
     {
-      sum: count.sum,
-      average: count.sum / count.amounts,
+      sum: sumOf(count),
+      average: sumOf(count) / count.amounts,
       lowest: count.low,
       highest: count.high,
     }[measure],
@@ -179,7 +193,7 @@ export function pivotOf(
   const rowGroup = group(rowName, { step, order });
   const sideGroup = sideAt === -1 ? null : group(side);
   const oneOf = measure === 'different' ? group(value) : null;
-  const isKept = hasFilter(item) ? keptBy(group(item.filter), item) : null;
+  const isKept = hasFilter(item) ? keptIn(table, item) : null;
 
   const rows = new Map();
   const columns = new Map();
@@ -290,15 +304,28 @@ export function pivotOf(
   };
 }
 
-// The value of the filter may have been typed, so it need not be in the rows.
-function keptBy(group, { keepOnly }) {
-  const plain = (text) => text.trim().toLowerCase();
-  const wanted = plain(keepOnly);
-  return (text) => {
+// text => whether the filter keeps a row with it. The value may have been typed, so it need
+// not be in the rows. Excel keeps "North" apart from "North " with a space behind it, but not
+// in its Data Model. When only the one with a space is there, that is the one.
+export function keptIn(table, item) {
+  const withoutEnd = isModel(item);
+  const group = groupsOf(table, item.filter, {
+    order: orderFor(table, item, item.filter),
+    withoutEnd,
+  });
+  const small = (text) => text.toLowerCase();
+  const wanted = small(item.keepOnly.trim());
+  const isIt = (text) => {
     const { label, rank } = group(text);
     if (rank === 3) return wanted === BLANK;
-    return plain(text) === wanted || plain(label) === wanted;
+    return small(text.trim()) === wanted || small(label.trim()) === wanted;
   };
+  const isExact = (text) =>
+    small(withoutEnd ? text.trimEnd() : text) === wanted;
+  const { cells } = table.info[placeOf(table, item.filter)];
+  const hasExact = [...cells.keys()].some(isExact);
+  return (text) =>
+    isIt(text) && (!hasExact || isExact(text) || text === text.trim());
 }
 // The values that a filter can keep, in order: up to most of them, or null when there are
 // more.

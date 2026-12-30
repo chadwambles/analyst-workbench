@@ -1056,6 +1056,30 @@ test('AC-59: neither do the longest names and values', async ({ page }) => {
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
 });
 
+test('AC-6: a new file without the value of the filter is read, and asks for another one', async ({
+  page,
+}) => {
+  const rows = (...all) => ['Region,Client,St', ...all].join('\n');
+  await start(page);
+  await openFile(page, rows('North,C1,Paid', 'South,C2,Open'), 'jan.csv');
+  await askFor(page, 'How many different ones', {
+    'Show how many different': 'Client',
+    'for each': 'Region',
+    'only where': 'St',
+    'is which value': 'Paid',
+  });
+  await press(page, 'Open other rows');
+  await press(page, 'Paste rows');
+  await paste(page, rows('North,C1,Open', 'East,C2,Open'));
+  await expect(part(page, 'Your rows')).toContainText('2 rows and 3 columns');
+  await expect(part(page, 'Your rows')).toContainText(
+    "Paid in St isn't in these rows",
+  );
+  await expect(callout(page)).toContainText(
+    'Which value of St do you want to keep?',
+  );
+});
+
 // spreadsheets.spec.js looks through every file of the live site.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });

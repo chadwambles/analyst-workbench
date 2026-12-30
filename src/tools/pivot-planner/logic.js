@@ -7,9 +7,9 @@ import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { FINDINGS, formatsFor } from './files.js';
 import { findingsFor, findingsWithoutRows, wordsWithoutRows } from './found.js';
-import { pivotOf } from './pivot.js';
+import { keptIn, pivotOf } from './pivot.js';
 import { isOrderOpen, KINDS, MEASURES, missingIn, STEPS } from './question.js';
-import { dateOrder, NAME } from './rows.js';
+import { dateOrder, NAME, placeOf } from './rows.js';
 import { inWords, isStep, stepsFor } from './steps.js';
 
 export const STATUS = {
@@ -178,6 +178,13 @@ export const lostIn = (item, table) => [
     ),
   ),
 ];
+// Whether the rows have the value that the filter keeps.
+export function hasKept(item, table) {
+  const at = placeOf(table, item.filter);
+  if (at === -1 || !isFilled(item.keepOnly)) return true;
+  const isKept = keptIn(table, item);
+  return table.rows.some((row) => isKept(row[at] ?? ''));
+}
 // The item with these rows, after they were opened or something was chosen.
 export function withRows(item, table) {
   const lost = lostIn(item, table);

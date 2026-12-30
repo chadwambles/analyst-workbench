@@ -52,21 +52,37 @@ const isCode = (text) =>
 // { kind }: 'empty', 'number' with number and other, 'code' with number, 'date' with
 // order, year, month and day, or 'text'. other: what it is in a file with a comma for
 // decimals, where 12.000 is twelve thousand.
+// What a sheet reads as a number too, and that people don't write: 1E+05, .5, +5 and 12.
+const POWER = /^[-+]?(\d+\.?\d*|\.\d+)e[-+]?\d+$/i;
+const inFull = (text) =>
+  text
+    .replace(/^\+\s*(?=[\d.])/, '')
+    .replace(/^-\s+(?=[\d.])/, '-')
+    .replace(/^(-?)\.(?=\d)/, '$10.')
+    .replace(/^(-?\d+)\.$/, '$1');
+// 1,250, which is 1.25 in a column with a comma for decimals.
+const ONE_COMMA = /^\D*[1-9]\d{0,2},\d{3}\D*$/;
+
 function readCell(cell) {
-  const text = cell.trim();
-  if (text === '') return { kind: 'empty' };
+  const typed = cell.trim();
+  if (typed === '') return { kind: 'empty' };
+  if (POWER.test(typed) && Number.isFinite(Number(typed)))
+    return { kind: 'number', number: Number(typed), isShare: false };
+  const text = inFull(typed);
   const read = readValue(text);
   if (read.kind === 'date') return read;
   if (read.kind !== 'number') return { kind: 'text' };
   if (isCode(text)) return { kind: 'code', number: Number(text) };
   const isShare = text.endsWith('%');
+  const other = ONE_COMMA.test(text) ? read.number / 1000 : read.other;
   const own = (number) =>
     number === undefined ? undefined : isShare ? share(number) : number;
   return {
     kind: 'number',
     number: own(read.number),
-    other: own(read.other),
+    other: own(other),
     hasComma: Boolean(read.comma),
+    hasPeriod: Boolean(read.period),
     isShare,
   };
 }
@@ -131,6 +147,7 @@ function createColumn(name) {
   const orders = {};
   const seen = { filled: 0, isWhole: true, isYear: true, hasShare: false };
   let hasComma = false;
+  let hasPeriod = false;
   let example = '';
   return {
     add(text) {
@@ -152,6 +169,7 @@ function createColumn(name) {
         seen.isYear = false;
       if (cell.isShare) seen.hasShare = true;
       if (cell.hasComma) hasComma = true;
+      if (cell.hasPeriod) hasPeriod = true;
     },
     close(rows) {
       const { number = 0, code = 0, date = 0, empty = 0 } = kinds;
@@ -170,6 +188,7 @@ function createColumn(name) {
         info: {
           cells,
           hasComma,
+          hasPeriod,
           empty,
           codes: code,
           order: orderIn(orders),
@@ -215,6 +234,19 @@ export function numberIn(table, at, text) {
   const { cells, hasComma } = table.info[at];
   const { number, other } = cells.get(text) ?? {};
   return (hasComma ? (other ?? number) : number) ?? null;
+}
+
+// A number that can be read in two ways, in a column that doesn't show which one is right:
+// { text, isBoth }, or null. isBoth: the column has a comma for decimals and a period too.
+export function twoWays(table, at) {
+  const { cells, hasComma, hasPeriod } = table.info[at];
+  if (hasComma !== hasPeriod) return null;
+  for (const [text, { other }] of cells) {
+    if (other === undefined) continue;
+    // 1,250 alone is one thousand, as in every English file.
+    if (hasComma || !text.includes(',')) return { text, isBoth: hasComma };
+  }
+  return null;
 }
 
 // { order, isOpen, example }. order: what the values prove. isOpen: nothing does. example:

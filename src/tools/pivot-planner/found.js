@@ -1,6 +1,6 @@
 // What gives a wrong or empty number. R11 in specs/pivot-planner.md.
 import { isFilled } from '../../lib/sheet/work.js';
-import { isModel, pivotOf } from './pivot.js';
+import { isModel, keptIn, pivotOf } from './pivot.js';
 import {
   addsUp,
   hasFilter,
@@ -12,7 +12,7 @@ import {
   sideBySide,
   usesAmounts,
 } from './question.js';
-import { dateOrder, numberIn, placeOf, wordsOf } from './rows.js';
+import { dateOrder, numberIn, placeOf, twoWays, wordsOf } from './rows.js';
 
 export const MOST_ROWS = 50;
 export const MOST_COLUMNS = 12;
@@ -65,15 +65,10 @@ export const wordsWithoutRows = ({ finding, column }, item, isQuoted) =>
 function textsIn(table, item, name) {
   const at = placeOf(table, name);
   const filterAt = hasFilter(item) ? placeOf(table, item.filter) : -1;
-  const wanted = item.keepOnly.trim().toLowerCase();
+  const isKept = filterAt === -1 ? null : keptIn(table, item);
   const found = new Map();
   for (const cells of table.rows) {
-    if (
-      filterAt !== -1 &&
-      (cells[filterAt] ?? '').trim().toLowerCase() !==
-        (wanted === '(blank)' ? '' : wanted)
-    )
-      continue;
+    if (isKept && !isKept(cells[filterAt] ?? '')) continue;
     const text = cells[at] ?? '';
     found.set(text, (found.get(text) ?? 0) + 1);
   }
@@ -178,14 +173,23 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     const { cells } = infoOf(item.date);
     const at = placeOf(table, item.date);
     let wrong = 0;
-    for (const row of table.rows)
-      if (!['date', 'empty'].includes(cells.get(row[at] ?? '')?.kind))
-        wrong += 1;
+    let old = 0;
+    for (const row of table.rows) {
+      const { kind, year } = cells.get(row[at] ?? '') ?? {};
+      if (!['date', 'empty'].includes(kind)) wrong += 1;
+      else if (year < 1900 && item.program === 'excel') old += 1;
+    }
     if (dateOrder(table, item.date).isBoth && item.step !== 'year')
       add(
         'orders',
         item.date,
         `${CALM.orders(item.date)} So no ${item.step} is sure. The date and number fixer can help.`,
+      );
+    if (wrong === 0 && old > 0)
+      add(
+        'dates',
+        item.date,
+        `${many(old, 'date')} ${old === 1 ? 'is' : 'are'} before 1900. Excel reads ${old === 1 ? 'it' : 'them'} as text, and then it refuses to group by ${item.step}.`,
       );
     if (wrong > 0)
       add(
@@ -206,7 +210,18 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
       wrong += 1;
       first ||= text.trim();
     }
-    if (wrong > 0)
+    const twice = twoWays(table, at);
+    if (table.columns[at].kind === 'date')
+      add(
+        'numbers',
+        value,
+        `${value} has dates, and this page only works with numbers. ${
+          addsUp(item)
+            ? 'Adding up dates means nothing.'
+            : `In a pivot table, ${item.measure === 'lowest' ? 'Min gives the first' : 'Max gives the last'} one. Set the cells to Date to read it.`
+        }`,
+      );
+    else if (wrong > 0)
       add(
         'numbers',
         value,
@@ -214,9 +229,20 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
           ? `1 amount isn't a number: ${cut(first)}. A pivot table leaves it out of the total, or counts in place of adding up.`
           : `${say(wrong)} amounts aren't numbers, such as ${cut(first)}. A pivot table leaves them out of the total, or counts in place of adding up.`,
       );
+    if (wrong === 0 && twice)
+      add(
+        'numbers',
+        value,
+        twice.isBoth
+          ? `${value} has a comma for decimals in some rows, and a period in others. So ${twice.text.trim()} can be two numbers. The date and number fixer can help.`
+          : `${twice.text.trim()} can be a little more than ${Number.parseInt(twice.text.replace(/^\D+/, ''), 10)}, or thousands. Nothing in ${value} shows which. This page reads it with decimals.`,
+      );
   }
   for (const name of groups) {
     const empty = sum(texts(name), (text) => text.trim() === '');
+    const spaces = isModel(item)
+      ? 0
+      : sum(texts(name), (text) => text !== '' && text.trim() === '');
     if (empty === 0) continue;
     // Excel puts them under "<" and the first date, once the dates are in groups.
     const end =
@@ -227,8 +253,8 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
       'empty',
       name,
       empty === 1
-        ? `1 row has no ${name}. It is in (blank)${end}.`
-        : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.`,
+        ? `1 row has no ${name}. It is in (blank)${end}.${spaces ? ' There is a space in that cell, so a pivot table makes a group of its own of it.' : ''}`
+        : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.${spaces ? ` ${spaces === empty ? 'Those have' : `${say(spaces)} of those ${spaces === 1 ? 'has' : 'have'}`} a space in that cell, and a pivot table makes a group of its own of them.` : ''}`,
     );
   }
   for (const name of codedIn(item)) {
@@ -241,9 +267,23 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         `Set the column to Text before you paste, or ${code} becomes ${asInSheet(code)}.`,
       );
   }
-  for (const name of groups) {
+  // The texts of the filter are those of all rows.
+  const allTexts = (name) => textsIn(table, { ...item, filter: '' }, name);
+  for (const name of [...groups, item.filter].filter(isFilled)) {
     if (isOverTime(item) && name === item.date) continue;
-    const found = spaceIn(texts(name), !isModel(item));
+    const isFilter = name === item.filter;
+    const found = isFilter
+      ? spaceIn(
+          new Map(
+            [...allTexts(name)].filter(
+              ([text]) =>
+                text.trim().toLowerCase() ===
+                item.keepOnly.trim().toLowerCase(),
+            ),
+          ),
+          !isModel(item),
+        )
+      : spaceIn(texts(name), !isModel(item));
     if (!found) continue;
     const where = [found.isFront && 'in front', found.isEnd && 'at the end']
       .filter(Boolean)
@@ -251,7 +291,7 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     add(
       'space',
       name,
-      `${cut(found.word)} is there twice, once with a space ${where}.`,
+      `${cut(found.word)} is there twice, once with a space ${where}.${isFilter ? ' The filter keeps only one of them.' : ''}`,
     );
   }
   const rows = result?.rows.length ?? 0;
@@ -306,7 +346,8 @@ export function findingsWithoutRows(item, known) {
   for (const name of codedIn(item))
     if (columnOf(name).kind === 'code' || wasFound('code', name))
       add('code', name);
-  for (const name of groups) if (wasFound('space', name)) add('space', name);
+  for (const name of [...groups, item.filter])
+    if (isFilled(name) && wasFound('space', name)) add('space', name);
   if (wasFound('large', '')) add('large', '');
   return all;
 }
