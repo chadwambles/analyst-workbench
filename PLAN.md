@@ -802,12 +802,12 @@ Open an Excel file and see what could be wrong in it. It never changes the file,
 
 | # | Step | Done when |
 |---|---|---|
-| 76.1 | Unpacking and reading an `.xlsx` without a package, with both limits, in three browsers | A small file that unpacks to more than 50 MB is stopped before that in each browser. Files that Excel saved are read, with the formulas of copied columns |
-| 76.2 | The 12 findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
-| 76.3 | Answers, a newer version of the file, what is kept and the list for the owner | No value of a cell is saved or exported unless the visitor chose it |
-| 76.4 | The screen, on the shared engine, after `ui-designer` designed it: the file, the findings and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 76.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 76.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+| 76.1 ✅ | Unpacking and reading an `.xlsx` without a package, with both limits, in three browsers | A small file that unpacks to more than 50 MB is stopped before that in each browser. Files that Excel saved are read, with the formulas of copied columns |
+| 76.2 ✅ | The 12 findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
+| 76.3 ✅ | Answers, a newer version of the file, what is kept and the list for the owner | No value of a cell is saved or exported unless the visitor chose it |
+| 76.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the file, the findings and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 76.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 76.6 ✅ | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 77: Formula converter
 

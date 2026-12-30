@@ -504,3 +504,11 @@ What is left hasn't been gone through one by one.
 - opened.js, the rows that are only kept while the page is open: the browser tests cover it.
 
 What is left hasn't been gone through one by one.
+
+## Workbook checker
+
+`said.test.js` writes down everything that is found in many small workbooks, and `said.txt` has what was read and approved.
+
+- opened.js, the file that is only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one.
