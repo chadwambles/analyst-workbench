@@ -135,7 +135,13 @@ export default function Result({
       note={notes.length > 0 ? notes.join(' ') : undefined}
     >
       <div ref={boxRef}>
-        <ResultTable name="The result" columns={columns} rows={table} isLong />
+        <ResultTable
+          name="The result"
+          columns={columns}
+          rows={table}
+          isLong
+          narrowAt={1}
+        />
       </div>
       {!isAll && all.length > SHOWN && (
         <div className={styles.press}>

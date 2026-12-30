@@ -38,6 +38,7 @@ function doesWords(id, item, name) {
 
 const same = (one, other) => one.toLowerCase() === other.toLowerCase();
 
+const short = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
 // R12.
 export default function Formulas({ item, result, set, copy }) {
   const all = formulasFor(item);
@@ -73,8 +74,7 @@ export default function Formulas({ item, result, set, copy }) {
     .map(({ value, back }) => {
       const own = result.rows.find((row) => same(row.value, value)).back;
       const place = back ? back.findIndex((one, at) => one !== own[at]) : 0;
-      const short = value.length > 40 ? `${value.slice(0, 40)}...` : value;
-      return `For ${short} it gives something else: ${back ? back[place] || 'empty' : '#VALUE!'} in place of ${own[place] || 'empty'}.`;
+      return `For ${short(value)} it gives something else: ${back ? short(back[place]) || 'empty' : '#VALUE!'} in place of ${short(own[place]) || 'empty'}.`;
     })
     .join(' ');
 

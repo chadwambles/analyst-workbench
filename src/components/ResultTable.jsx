@@ -5,7 +5,8 @@ import styles from './ResultTable.module.css';
 // warnAt is the place of a cell that says what is missing, a list of them, or null.
 // isData: for rows of a file or a query. The box is never taller than the window,
 // and a date stays on one line, as a number always does. isLong: the box shows about six
-// rows, and the headings and the first column stay in view. quietAt, of a row: the
+// rows, and the headings and the first column stay in view. narrowAt: the
+// place of a column that is only as wide as its words. quietAt, of a row: the
 // places of cells that aren't the visitor's own words, such as "empty".
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
 // Broken in two, a number reads as a smaller one.
@@ -13,7 +14,14 @@ const isNumber = (words) => /^-?\d[\d,.]*%?$/.test(words);
 // Numbers of rows, such as "2, 3, 7". One of them alone starts where the others do.
 const isList = (words) => /^\d+(, \d+)+$/.test(words);
 
-export default function ResultTable({ name, columns, rows, isData, isLong }) {
+export default function ResultTable({
+  name,
+  columns,
+  rows,
+  isData,
+  isLong,
+  narrowAt,
+}) {
   const isIn = (places, index) => [places].flat().includes(index);
   const isAligned = (words) => isNumber(words) || (isData && isDate(words));
   // The word on top is level with what is under it.
@@ -28,6 +36,10 @@ export default function ResultTable({ name, columns, rows, isData, isLong }) {
   const hasList = columns.map((_, index) =>
     rows.some(({ cells }) => isList(cells[index])),
   );
+  // A quiet cell, such as "not found", goes with the column that it is in.
+  const isOnRight = (words, index, quietAt) =>
+    !hasList[index] &&
+    (isAligned(words) || (alignedAt[index] && isIn(quietAt, index)));
 
   return (
     // Nothing in here takes focus, so the box does, to scroll by keyboard.
@@ -44,9 +56,9 @@ export default function ResultTable({ name, columns, rows, isData, isLong }) {
               <th
                 key={index}
                 scope="col"
-                className={alignedAt[index] ? styles.number : ''}
+                className={`${alignedAt[index] ? styles.number : ''} ${index === narrowAt ? styles.narrow : ''}`}
               >
-                {words}
+                {isLong ? <span className={styles.top}>{words}</span> : words}
               </th>
             ))}
           </tr>
@@ -57,7 +69,7 @@ export default function ResultTable({ name, columns, rows, isData, isLong }) {
               {cells.map((words, index) => (
                 <td
                   key={index}
-                  className={`${isIn(warnAt, index) ? styles.warn : ''} ${isIn(quietAt, index) ? styles.quiet : ''} ${isAligned(words) && !hasList[index] ? styles.number : ''}`}
+                  className={`${isIn(warnAt, index) ? styles.warn : ''} ${isIn(quietAt, index) ? styles.quiet : ''} ${isOnRight(words, index, quietAt) ? styles.number : ''} ${index === narrowAt ? styles.narrow : ''}`}
                 >
                   {words}
                 </td>

@@ -119,6 +119,7 @@ function Bring({ item, choose }) {
   );
 }
 
+const short = (name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name);
 // R8 and R9.
 export default function Matching({
   item,
@@ -164,7 +165,7 @@ export default function Matching({
     <ResultBox
       heading="What to match"
       startsOpen={startsOpen}
-      summary={`${item.find} with ${item.match}, to bring back ${names.map(({ name }) => name).join(', ')}`}
+      summary={`${short(item.find)} with ${short(item.match)}, to bring back ${names.map(({ name }) => short(name)).join(', ')}`}
     >
       <div className={styles.tables} data-fields>
         <div className={styles.group}>

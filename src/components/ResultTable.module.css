@@ -57,6 +57,17 @@
   z-index: 1;
   top: 0;
   background: var(--panel);
+  /* A border would scroll away with the rows. */
+  border-bottom: 0;
+  box-shadow: inset 0 -1px var(--line);
+}
+
+/* So that long headings leave room for the rows. */
+.top {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .long :is(th, td):first-child {
@@ -77,4 +88,8 @@
     min-width: 112px;
     overflow-wrap: break-word;
   }
+}
+
+.table .narrow {
+  min-width: 44px;
 }

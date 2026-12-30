@@ -307,7 +307,13 @@ export function withTable(item, which, table) {
     ...item,
     // What was found was about other rows. The questions stay until both tables are there.
     ...NO_FINDINGS,
-    ...(isSame ? { other: codesAsked(item) } : {}),
+    other: [
+      isSame ? codesAsked(item) : '',
+      // The page still needs the rows of the other one.
+      which === 'first' ? 'needsSecond' : 'needsFirst',
+    ]
+      .filter(Boolean)
+      .join(' '),
     ...(isThere
       ? {}
       : { [part]: '', [`${part}Kind`]: '', [`${part}Order`]: '' }),
@@ -363,6 +369,7 @@ export const isChecked = ({ noMatch }) => noMatch !== '';
 const isUnchecked = (item) =>
   (item.rows !== '' || item.secondRows !== '') && !isChecked(item);
 
+const openTable = (item) => (codesOf(item).needsSecond ? 'second' : 'first');
 const needsReason = (ids) => (item) => {
   const codes = codesOf(item);
   return !isFilled(item.keep) && ids.some((id) => codes[id]);
@@ -479,9 +486,13 @@ const rules = fromGaps(
     {
       status: STATUS.look,
       when: isUnchecked,
-      ask: "The rows weren't checked since the last change. Paste both tables again, and see what has no match.",
-      action: 'Go to the first table',
-      goTo: { part: 'first-again' },
+      ask: (item) => {
+        const { needsFirst, needsSecond } = codesOf(item);
+        const which = needsFirst ? 'first' : 'second';
+        return `The rows weren't checked since the last change. Paste ${needsFirst || needsSecond ? `the ${which} table too` : 'both tables again'}, and see what has no match.`;
+      },
+      action: (item) => `Go to the ${openTable(item)} table`,
+      goTo: (item) => ({ part: `${openTable(item)}-again` }),
     },
     {
       status: STATUS.look,

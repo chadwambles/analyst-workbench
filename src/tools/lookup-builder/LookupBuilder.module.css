@@ -107,7 +107,7 @@
 }
 
 .beside {
-  align-self: end;
+  align-self: start;
 }
 
 .suggest {
@@ -120,7 +120,7 @@
 .boxes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
-  gap: 0 var(--space-4);
+  gap: var(--space-1) var(--space-4);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -210,6 +210,11 @@
 
 .kinds {
   gap: var(--space-1);
+}
+
+/* What is open stands apart from the next one. */
+.kinds > section:has(> h2 [aria-expanded='true']) {
+  padding-bottom: var(--space-3);
 }
 
 .no {

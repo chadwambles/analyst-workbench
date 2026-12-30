@@ -203,3 +203,14 @@ describe('after the repairs', () => {
     expect(workOut(item, { first, second: GOOD }).others).toEqual([]);
   });
 });
+
+test('after a refresh, it asks for the table that is still missing', () => {
+  const ready = build(FIRST, GOOD);
+  const ask = (item) => nextStep(item);
+  const first = withFound(withTable(ready, 'first', FIRST), { first: FIRST });
+  expect(ask(first).message).toContain('Paste the second table too');
+  expect(ask(first).goTo).toEqual({ part: 'second-again' });
+  const second = withFound(withTable(ready, 'second', GOOD), { second: GOOD });
+  expect(ask(second).message).toContain('Paste the first table too');
+  expect(ask(second).goTo).toEqual({ part: 'first-again' });
+});
