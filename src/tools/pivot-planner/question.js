@@ -61,3 +61,11 @@ export function missingIn(item) {
   if (!isOverTime(item) && !isFilled(item.by)) return 'by';
   return hasFilter(item) && !isFilled(item.keepOnly) ? 'keepOnly' : null;
 }
+
+// Whether somebody has to say what comes first. By year it makes no difference.
+export const isOrderOpen = (item) =>
+  isOverTime(item) &&
+  isFilled(item.date) &&
+  item.step !== 'year' &&
+  item.columns.find(({ name }) => name === item.date)?.order === 'open' &&
+  item.order === '';

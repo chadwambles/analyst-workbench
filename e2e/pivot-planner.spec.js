@@ -622,6 +622,9 @@ test('AC-18: dates without proof are asked about, and nothing shows until then',
     'The numbers come once you say which comes first.',
   );
   await expect(result(page).getByRole('table')).toHaveCount(0);
+  await expect(steps(page)).toContainText(
+    'Say which comes first, and the number to compare it with is here.',
+  );
   await expect(callout(page)).toContainText('Is 3/4/2027 March 4 or April 3?');
   await go(page).click();
   await expect(ask(page)).toBeFocused();

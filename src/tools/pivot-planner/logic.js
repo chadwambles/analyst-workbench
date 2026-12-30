@@ -8,7 +8,7 @@ import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { FINDINGS, formatsFor } from './files.js';
 import { findingsFor, findingsWithoutRows, wordsWithoutRows } from './found.js';
 import { pivotOf } from './pivot.js';
-import { isOverTime, KINDS, MEASURES, missingIn, STEPS } from './question.js';
+import { isOrderOpen, KINDS, MEASURES, missingIn, STEPS } from './question.js';
 import { dateOrder, NAME } from './rows.js';
 import { inWords, isStep, stepsFor } from './steps.js';
 
@@ -210,13 +210,7 @@ export const foundIn = ({ keeps }) =>
   keeps.filter(({ gone }) => gone !== 'yes');
 const openIn = (item) =>
   missingIn(item) ? [] : foundIn(item).filter(({ why }) => !isFilled(why));
-// Whether somebody has to say what comes first. By year it makes no difference.
-export const isOrderOpen = (item) =>
-  isOverTime(item) &&
-  isFilled(item.date) &&
-  item.step !== 'year' &&
-  columnOf(item, item.date)?.order === 'open' &&
-  item.order === '';
+export { isOrderOpen };
 
 // ---- R1 and R3 ----
 

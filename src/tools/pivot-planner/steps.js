@@ -5,6 +5,7 @@ import { roundedShare } from './pivot.js';
 import {
   hasFilter,
   isCount,
+  isOrderOpen,
   isOverTime,
   measureOf,
   missingIn,
@@ -206,6 +207,8 @@ function inSheets(item, counted) {
 }
 
 function lastStep(item, result) {
+  if (!result && isOrderOpen(item))
+    return 'Check the grand total. Say which comes first, and the number to compare it with is here.';
   if (!result)
     return 'Check the grand total. Open the rows again, and the number to compare it with is here.';
   if (item.kind === 'share') {
