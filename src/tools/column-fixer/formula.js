@@ -9,7 +9,7 @@ import {
   WEEKDAY_NAMES,
   WEEKDAYS,
 } from './dates.js';
-import { readNumber } from './numbers.js';
+import { CURRENCIES, readNumber } from './numbers.js';
 import { tidy } from './read.js';
 
 // Excel takes 8,192 characters, also of the longer names that it saves UNICHAR and
@@ -86,13 +86,27 @@ export function formsIn(rows) {
     ...new Set(isDone.flatMap(({ value }) => extrasOf(value))),
   ];
 }
-const countsIn = (forms) =>
-  forms
-    .filter((form) => !/^[+?]/.test(form))
-    .map((form) => {
-      const at = form.lastIndexOf(':');
-      return { form: form.slice(0, at), count: Number(form.slice(at + 1)) };
-    });
+// What formOf can give. Saved work and files can have been changed by hand, and a formula
+// that is made of something else would break the page, so nothing else is ever used.
+const DATE_FORM =
+  /^(?:(?:w?(?:dn|nd)|iso|dm|same)\.[24]\.(?:h(?:12|24)s?T?c?x?)?|dig\.4\.)$/;
+const NUMBER_FORM = new RegExp(
+  `^n[pmab]\\.%?\\.(?:${Object.keys(CURRENCIES)
+    .map((sign) => sign.replace('$', '\\$'))
+    .join('|')})?\\.[gsq]?\\.d?\\.[0-4]{0,5}\\.x?$`,
+);
+const isForm = (form) =>
+  ['days', 'old', 'science'].includes(form) ||
+  DATE_FORM.test(form) ||
+  NUMBER_FORM.test(form);
+// A form with how many there are, such as dm.4.:16.
+export function readForm(token) {
+  const [, form, count] = /^(.*):(\d{1,6})$/.exec(token) ?? [];
+  return form !== undefined && isForm(form)
+    ? { form, count: Number(count) }
+    : null;
+}
+const countsIn = (forms) => forms.map(readForm).filter(Boolean);
 const has = (forms, extra) => forms.includes(`+${extra}`);
 
 // ---- Pieces of a formula ----
@@ -221,7 +235,7 @@ function dateParts({ cell, forms, order, years }, form) {
 const canDate =
   ({ order }) =>
   (form) =>
-    form !== 'old' &&
+    (form === 'days' || DATE_FORM.test(form)) &&
     !form.endsWith('x') &&
     !(form.startsWith('dm.') && order === '');
 
@@ -264,7 +278,7 @@ const grouped = (sign) =>
 const canNumber =
   ({ mark }) =>
   (form) => {
-    if (!form.startsWith('n')) return false;
+    if (!NUMBER_FORM.test(form)) return false;
     const [, , , group, part, , isLeft] = form.split('.');
     return !isLeft && (mark !== '' || (group !== 'g' && !part));
   };

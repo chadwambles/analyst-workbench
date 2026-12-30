@@ -10,7 +10,7 @@ import { isEmpty, isHeading, readValues } from './read.js';
 import { many, signIn } from './words.js';
 
 const SAVED =
-  'Your values are never saved. They are gone when you close or refresh the page. Only your choices and the counts are kept.';
+  'Your values are never saved. They are gone when you close or refresh the page. Only your choices, the counts and the ways of writing are kept, such as with € in front.';
 const LAST = 'the last time you pasted them';
 
 function sizeOf({ total }, values) {

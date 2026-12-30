@@ -247,7 +247,7 @@ test('AC-8: a refresh keeps the choices, the counts and the formula, and no valu
   await expectCounts(page, ['3 values', '2 clean', '1 left']);
   const before = await code(page).textContent();
   await expect(column(page)).toContainText(
-    'Your values are never saved. They are gone when you close or refresh the page. Only your choices and the counts are kept.',
+    'Your values are never saved. They are gone when you close or refresh the page. Only your choices, the counts and the ways of writing are kept, such as with € in front.',
   );
   await page.waitForTimeout(700);
   const text = await saved(page);

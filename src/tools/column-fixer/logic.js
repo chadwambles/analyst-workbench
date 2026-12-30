@@ -5,7 +5,7 @@ import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { cleanColumn, REASONS } from './clean.js';
 import { isDays } from './dates.js';
-import { coveredCount, formsIn, formulaFor } from './formula.js';
+import { coveredCount, formsIn, formulaFor, readForm } from './formula.js';
 import { isEmpty, isHeading, suggestKind, tidy } from './read.js';
 
 export const STATUS = {
@@ -93,10 +93,10 @@ const sumOf = (reasons) =>
     0,
   );
 // What can be in "ways of writing". A file can say anything there.
-const FORM =
-  /^(\?(serial|order|mark|years|mixed|again)|\+\w{1,5}|[^\s:+?][^\s:]{0,40}:\d{1,6})$/;
+const EXTRA =
+  /^(\?(serial|order|mark|years|mixed|again)|\+([sdp]|8201|8722|8217))$/;
 const knownForms = (forms) =>
-  forms.split(/\s+/).filter((one) => FORM.test(one));
+  forms.split(/\s+/).filter((one) => EXTRA.test(one) || readForm(one));
 // A file has no values and no counts of them. What was left is in its rows.
 function fromFiles(item) {
   const own = isDate(item)

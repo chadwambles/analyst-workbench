@@ -130,6 +130,8 @@ export default function ImportPanel({
               id={pasteId}
               aria-describedby={hintId}
               className={styles.text}
+              // Without it, Chrome and Edge write what is in here to a file of their own.
+              autoComplete="off"
               rows={8}
               value={text}
               onChange={(event) => setText(event.target.value)}

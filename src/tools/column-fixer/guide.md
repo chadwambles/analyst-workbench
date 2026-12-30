@@ -44,7 +44,7 @@ That's not broken. A sheet keeps a date as a number of days. Set the cells to Da
 
 ## Your values stay with you
 
-You paste your column in this page, and it stays in this page. It's never saved. Refresh, and it's gone. What stays is what you chose, and how many were clean and how many were left.
+You paste your column in this page, and it stays in this page. It's never saved. Refresh, and it's gone. What stays is what you chose, how many were clean and how many were left, and in which ways they were written, such as with € in front.
 
 ## Keeping your work
 
