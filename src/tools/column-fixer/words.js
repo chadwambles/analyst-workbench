@@ -250,6 +250,8 @@ export function findsFor({ finds, rows, asks }) {
     percent:
       'In this column, 12% becomes 0.12, and a 12 without the sign stays 12. Are both percentages?',
     science: '1.2E+05 is 120000. If it was an ID, its last digits are lost.',
+    exact:
+      'Some numbers have more than 15 digits. A sheet keeps 15, so the last ones become 0.',
     'serial-1904': MAC,
   };
   return finds.flatMap((id) =>

@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
-import { cleaned, coveredIn, sheet, withAnswer, withPaste } from './logic.js';
+import {
+  cleaned,
+  coveredIn,
+  sheet,
+  withAnswer,
+  withKind,
+  withPaste,
+} from './logic.js';
 import { bothMarks, findsFor, howRead, questionFor } from './words.js';
 
 // What formula-checker and ui-designer found in the finished tool, and the words that no
@@ -41,6 +48,10 @@ test('a number with more digits than a sheet keeps is not counted for the formul
   const { item } = pasted(['0.30000000000000004', '1.5', '0.0000000000000012']);
   expect(item.clean).toBe('3');
   expect(coveredIn(item)).toBe(2);
+  expect(said(['0.30000000000000004', '1.5'])).toEqual([
+    'Some numbers have more than 15 digits. A sheet keeps 15, so the last ones become 0.',
+  ]);
+  expect(said(['123456789012.345', '0.000000000000000012'])).toEqual([]);
 });
 
 test('currencies are named once each, however they are written', () => {
@@ -74,4 +85,25 @@ test.each([
   expect(question.words).toBe(words);
   // The first answer is thousands.
   expect(question.answers[0][0]).toBe(value === '1.234' ? 'comma' : 'period');
+});
+
+test('a reason goes when an answer or a kind leaves other values', () => {
+  const values = ['14/3/2027', '31/4/2027', 'later'];
+  const item = { ...pasted(values).item, keep: 'Cancelled' };
+  expect(withKind(item, 'number', values).keep).toBe('');
+  const days = ['2027-03-04', '46461', 'later'];
+  const own = withAnswer(
+    withKind(pasted(days).item, 'date', days),
+    'serial',
+    'yes',
+    days,
+  );
+  const said = { ...own, keep: 'Cancelled' };
+  expect(withAnswer(said, 'serial', 'no', days).keep).toBe('');
+  expect(withAnswer(said, 'serial', 'yes', days).keep).toBe('Cancelled');
+});
+
+test('one way with a T does for the same way with a space', () => {
+  const { item } = pasted(['2027-03-04T14:30', '2027-03-05 14:30']);
+  expect(coveredIn(item)).toBe(2);
 });

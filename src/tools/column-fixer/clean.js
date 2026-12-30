@@ -162,6 +162,11 @@ function cleanNumber(number, mark) {
   );
 }
 
+// With decimals, and more digits than a sheet keeps.
+const isTooExact = (text) =>
+  !/e/i.test(text) &&
+  text.replace(/\D/g, '').replace(/^0+/, '').length > MAX_DIGITS;
+
 function cleanNumbers(counted, { mark }) {
   const all = counted.map((one) => {
     const number = readNumber(one.text);
@@ -194,6 +199,7 @@ function cleanNumbers(counted, { mark }) {
       money.size > 1 && 'currencies',
       read.some(isPercent) && !read.every((one) => isPercent(one)) && 'percent',
       numbers.some(({ science }) => science) && 'science',
+      read.some(({ text }) => isTooExact(text)) && 'exact',
     ],
   };
 }

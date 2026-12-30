@@ -185,20 +185,23 @@ export function withValues(item, values) {
       })),
   };
 }
-// The item after new values were pasted. The kind that they show wins from one of before.
 // A reason for what was left stays as long as the same is left.
+const about = ({ reasons }) =>
+  reasons
+    .map(({ reason, count }) => `${reason} ${count}`)
+    .toSorted()
+    .join();
+const withKeep = (item, next) => ({
+  ...next,
+  keep: about(item) === about(next) || !wasPasted(item) ? item.keep : '',
+});
+// The item after new values were pasted. The kind that they show wins from one of before.
 export function withPaste(item, values) {
   const next = withValues(
     { ...item, kind: suggestKind(values) || item.kind },
     values,
   );
-  const about = ({ reasons }) =>
-    reasons
-      .map(({ reason, count }) => `${reason} ${count}`)
-      .toSorted()
-      .join();
-  const isSame = about(item) === about(next);
-  return { ...next, keep: isSame || !wasPasted(item) ? item.keep : '' };
+  return withKeep(item, next);
 }
 
 const ANSWERS = {
@@ -210,7 +213,7 @@ const ANSWERS = {
 // The item after an answer. Without the values it can't count again.
 export function withAnswer(item, id, answer, values) {
   const next = { ...item, ...ANSWERS[id](answer) };
-  if (values) return withValues(next, values);
+  if (values) return withKeep(item, withValues(next, values));
   const forms = tokens(item).filter(
     (one) => ![OPEN + id, `${OPEN}again`].includes(one),
   );
@@ -232,7 +235,7 @@ export function withKind(item, kind, values) {
     years: '',
     serial: areDays ? 'yes' : '',
   };
-  if (values) return withValues(next, values);
+  if (values) return withKeep(item, withValues(next, values));
   return { ...next, reasons: [], forms: `${OPEN}again` };
 }
 

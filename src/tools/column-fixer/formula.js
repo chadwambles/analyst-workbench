@@ -389,6 +389,12 @@ function numberFormula({ cell, forms, mark, program }, chosen) {
 
 // ---- The formula ----
 
+// What reads 2027-03-04T14:30 or 14/3/2027, 14:30 reads the same with only a space too.
+const isRead = (chosen, form) =>
+  chosen.some(
+    (one) =>
+      one === form || one.replace(/(\.h(?:12|24)s?)T?c?$/, '$1') === form,
+  );
 // The most common ways of writing that fit in one formula.
 function made(choices) {
   const isDate = choices.kind === 'date';
@@ -397,7 +403,7 @@ function made(choices) {
   let chosen = [];
   let formula = '';
   for (const { form } of countsIn(choices.forms)) {
-    if (!can(form)) continue;
+    if (!can(form) || isRead(chosen, form)) continue;
     const next = make(choices, [...chosen, form]);
     if (lengthInSheet(next, choices.cell) > MAX_LENGTH) continue;
     chosen = [...chosen, form];
@@ -419,11 +425,11 @@ export function formulaFor(choices) {
 export const coversRow = (row, choices) =>
   row.becomes !== '' &&
   !/^1900-/.test(row.becomes) &&
-  made(choices).chosen.includes(formOf(row));
+  isRead(made(choices).chosen, formOf(row));
 // For how many of the values it works, which can also be said when the values are gone.
 export function coveredCount(choices) {
   const { chosen } = made(choices);
   return countsIn(choices.forms)
-    .filter(({ form }) => chosen.includes(form))
+    .filter(({ form }) => isRead(chosen, form))
     .reduce((sum, { count }) => sum + count, 0);
 }

@@ -96,6 +96,9 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
     });
     return next;
   }
+  function applyWithUndo(make) {
+    changeAll(make, 'What the values gave is gone.');
+  }
   function takeValues(all) {
     const paste = keepValues(all);
     const make = (own) => ({ ...withPaste(own, all), paste });
@@ -137,7 +140,9 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
 
   // The fold with the box can be closed.
   function goPaste() {
-    flushSync(() => setAsksPaste((times) => times + 1));
+    // What is typed there already stays.
+    if (!fieldOf('values')?.getClientRects().length)
+      flushSync(() => setAsksPaste((times) => times + 1));
     const box = fieldOf('values');
     if (box) return box.focus();
     fieldOf('again').click();
@@ -161,7 +166,8 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
               )
             }
             chooseKind={(value) =>
-              apply(
+              // Without the values, what they gave can't be worked out again.
+              (values || !isPasted ? apply : applyWithUndo)(
                 (own) => withKind(own, value, values),
                 (next) =>
                   openQuestion(next) || needsValues(next) ? '' : result(next),

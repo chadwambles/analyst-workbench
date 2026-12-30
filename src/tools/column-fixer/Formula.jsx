@@ -23,7 +23,10 @@ function lineFor(item) {
   const covered = coveredIn(item);
   const rest = total - covered;
   if (rest === 0) return null;
-  return `The formula does ${count(covered)} of the ${count(total)} values. The other ${rest === 1 ? 'one says' : `${count(rest)} say`} "check", so you can find ${rest === 1 ? 'it' : 'them'}.`;
+  const says = `The formula does ${count(covered)} of the ${count(total)} values. The other ${rest === 1 ? 'one says' : `${count(rest)} say`} "check", so you can find ${rest === 1 ? 'it' : 'them'}.`;
+  return item.kind === 'date' && item.serial === 'no'
+    ? `${says} A number such as 45000 stays a number in it.`
+    : says;
 }
 
 // R12. rested: the item once the typing rests.
@@ -83,7 +86,7 @@ export default function Formula({ item, rested, found, question, set, copy }) {
       {line && <p className={styles.small}>{line}</p>}
       {isEmpty && (
         <p className={styles.quiet}>
-          {!isDate && item.mark === '' && Number(item.clean) > 0
+          {found?.isMixedMark
             ? 'The comma is for decimals in some and for thousands in others, so no formula can do them all. Copy the clean values.'
             : 'There is nothing in this column that a formula can clean.'}
         </p>

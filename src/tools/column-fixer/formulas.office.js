@@ -16,20 +16,20 @@ const canCalculate = ({ formula }) => !ONLY_GOOGLE.test(formula);
 // 2027-03-04 14:30 as days, as a sheet counts them. Excel has a 29 February 1900 that
 // never was, so there the days before it are one less.
 function dayOf(text) {
-  const [year, month, day, hours = 0, minutes = 0] = text
+  const [year, month, day, hours = 0, minutes = 0, seconds = 0] = text
     .split(/[- :]/)
     .map(Number);
   const days =
     (Date.UTC(year, month - 1, day) - Date.UTC(1899, 11, 30)) / 86_400_000;
   const inProgram = isExcel && days < 61 ? days - 1 : days;
-  return inProgram + (hours * 60 + minutes) / 1440;
+  return inProgram + (hours * 3600 + minutes * 60 + seconds) / 86_400;
 }
 const valueOf = (kind, text) => (kind === 'date' ? dayOf(text) : Number(text));
-// Times to the minute, and numbers to the last of 12 digits.
+// Times to the second, and numbers to the last of 12 digits.
 function isSame(kind, one, two) {
   if (typeof one !== 'number' || typeof two !== 'number') return one === two;
   return kind === 'date'
-    ? Math.round(one * 1440) === Math.round(two * 1440)
+    ? Math.round(one * 86_400) === Math.round(two * 86_400)
     : Math.abs(one - two) <= Math.abs(one) * 1e-12;
 }
 
@@ -99,6 +99,9 @@ const DATES = {
   dmyDash: ['14-03-2027', '03-04-2027', '31-04-2027'],
   dmySpace: ['14 3 2027', '3 4 2027', '31 4 2027'],
   dmyTime: ['14/3/2027 14:30', '3/4/2027 2:30 PM', '3/4/2027 12:00 AM'],
+  isoT: ['2027-03-04T14:30', '2027-03-04T14:30:15', '2027-02-29T14:30'],
+  dmyComma: ['14/3/2027, 14:30', '3/4/2027, 2:30 PM'],
+  dmySeconds: ['14/3/2027 14:30:15', '3/4/2027 2:30:59 PM', '3/4/2027 0:00:01'],
   dmyNoon: ['14/3/2027 12:00 PM', '3/4/2027 00:00', '14/3/2027 23:59'],
   dmyOld: ['31/12/1899', '14/3/1900', '31/1/1900', '31/12/9999'],
   dmyHidden: ['14/3/2027\u00a0', '\u00a03/4/2027', ' 5/6/2027 '],
@@ -137,6 +140,7 @@ const NUMBERS = {
     decimals: ['1.5', '0.75', '12.3456', '1234.567', '1.234', '0.750'],
     minus: ['(1,234.56)', '1,234.56-', '-1,234.56', '(500)', '500-', '-500'],
     percent: ['12.5%', '-5%', '100%', '7%'],
+    apart: ['12 %', '500 -', '( 500 )', '- 500', '\u2212500', '1\u2019200.5'],
     money: ['$1,200.00', '$1,200', '($1,200.00)', '-$5.50'],
     word: ['USD 1,200.00', 'USD 5'],
     spaces: ['1 200', '1\u00a0200', '1\u202f200', '1\u2009200', "1'200.5"],
@@ -149,6 +153,7 @@ const NUMBERS = {
     decimals: ['1,5', '0,75', '12,3456', '1234,567', '1,234', '0,750'],
     minus: ['(1.234,56)', '1.234,56-', '-1.234,56', '(500)', '500-', '-500'],
     percent: ['12,5%', '-5%', '100%'],
+    apart: ['12 %', '500 -', '( 500 )', '\u2212500', '1\u2019200,5'],
     money: ['1.200,00 €', '1.200 €', '€5,50', '-5,50 €'],
     word: ['1.200,00 EUR', 'EUR 5'],
     spaces: ['1 200', '1\u00a0200', '1\u202f200,50', "1'200,5"],

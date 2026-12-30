@@ -93,6 +93,8 @@ describe('AC-24: in the text, nothing runs', () => {
     ['=HYPERLINK("x")', ' =HYPERLINK("x")'],
     ['+abc', ' +abc'],
     ['-abc', ' -abc'],
+    ['-1+1', ' -1+1'],
+    ['-1,234', '-1,234'],
     ['@SUM(A1)', ' @SUM(A1)'],
     ['5 kg', '5 kg'],
     ['00123', '00123'],

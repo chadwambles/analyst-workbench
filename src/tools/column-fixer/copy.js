@@ -15,8 +15,8 @@ export function shown(becomes, { show, comma }) {
   return comma ? becomes.replace('.', ',') : becomes;
 }
 
-// What a sheet would run.
-const RUNS = /^\s*[=+@-]/;
+// What a sheet would run. A number such as -1,234 is none of those.
+const RUNS = /^\s*(?:[=@]|[+-](?![\s\d.,]*$))/;
 export const asText = (rows, looks) =>
   rows
     .map(({ value, becomes }) => {

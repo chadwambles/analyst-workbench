@@ -519,6 +519,11 @@ test('after a refresh, the clean values bring the box to paste in', async ({
     name: 'Paste the column here, one value on each line',
   });
   await expect(box).toBeFocused();
+  // What is typed there stays.
+  await box.fill('5/6/2027');
+  await press(page, 'Paste them here again');
+  await expect(box).toHaveValue('5/6/2027');
+  await expect(box).toBeFocused();
   // Also when the column is folded.
   await press(page, 'The column');
   await press(page, 'Paste them here again');
@@ -810,3 +815,20 @@ test.describe('the live site', () => {
 test('AC-59: the samples show every status', ({ page }) => check.samples(page));
 test('AC-60: samples and own columns stay apart', ({ page }) =>
   check.ownApart(page));
+
+test('AC-8: after a refresh, another kind can be undone whole', async ({
+  page,
+}) => {
+  await start(page, '14/3/2027', '3/4/2027');
+  await expect(code(page)).toBeVisible();
+  await page.reload();
+  const words = await code(page).textContent();
+  // On a phone, a finished one opens with its column folded.
+  if (!(await choice(page, 'These are').isVisible()))
+    await press(page, 'The column');
+  await choice(page, 'These are').selectOption('number');
+  await expect(code(page)).toHaveCount(0);
+  await press(page, 'Undo');
+  await expect(choice(page, 'These are')).toHaveValue('date');
+  await expect(code(page)).toHaveText(words);
+});
