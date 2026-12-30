@@ -344,6 +344,64 @@ const partsOf = (name, inside) => ({
   'xl/worksheets/sheet1.xml': `<worksheet xmlns="${MAIN}" xmlns:r="${REL}">${inside}</worksheet>`,
 });
 
+test('AC-12, AC-16, AC-17: what only looks wrong is left alone', async ({
+  page,
+}) => {
+  const text = (place, words) =>
+    `<c r="${place}" t="inlineStr"><is><t>${words}</t></is></c>`;
+  const number = (place, value) => `<c r="${place}"><v>${value}</v></c>`;
+  const formula = (place, words, value, more = '') =>
+    `<c r="${place}"><f${more}>${words}</f><v>${value}</v></c>`;
+  const heads = ['Code', 'Amount', 'Year', 'Share', 'With tax', 'Twice'];
+  const rows = [
+    heads.map((words, index) => text(`${'ABCDEF'[index]}1`, words)),
+    ...[2, 3, 4, 5].map((row) => [
+      text(`A${row}`, `0012${row}`),
+      number(`B${row}`, row * 10),
+      formula(`C${row}`, `B${row}*12`, row * 120),
+      formula(`D${row}`, `B${row}/100`, row / 10),
+      formula(`E${row}`, `B${row}*1.07`, row * 10.7),
+      // One formula with four answers.
+      row === 2
+        ? formula('F2', 'B2:B5*2', 40, ' t="array" ref="F2:F5"')
+        : number(`F${row}`, row * 20),
+    ]),
+    [text('A6', 'Total'), formula('B6', 'SUBTOTAL(9,B2:B5)', 140)],
+  ];
+  const all = rows
+    .map((cells, index) => `<row r="${index + 1}">${cells.join('')}</row>`)
+    .join('');
+  await start(page);
+  await openBytes(
+    page,
+    packed(partsOf('Calc', `<sheetData>${all}</sheetData>`)),
+  );
+  await expect.poll(() => lines(page)).toEqual(['Calc, E2 to E5|1.07']);
+});
+
+test('AC-22: a part with a DOCTYPE, or with ".." in its name, is never read', async ({
+  page,
+}) => {
+  const evil =
+    '<sheetData><row r="1"><c r="A1"><f>1/0</f><v>1</v></c></row></sheetData>';
+  const good = partsOf('Mine', '<sheetData/>');
+  await start(page);
+  const path = 'xl/workbook.xml';
+  const words = `<!DOCTYPE workbook [<!ENTITY a "Evil">]>${good[path]}`;
+  await openBytes(page, packed({ ...good, [path]: words }));
+  await expect(file(page).getByRole('alert')).toContainText(
+    "This file can't be read.",
+  );
+  await expect(file(page)).toContainText('No file yet.');
+  const other = partsOf('Evil', evil)['xl/worksheets/sheet1.xml'];
+  await openBytes(
+    page,
+    packed({ 'xl/../xl/worksheets/sheet1.xml': other, ...good }),
+  );
+  await expect(file(page)).toContainText('Test.xlsx, 1 sheet');
+  await expect(file(page)).not.toContainText('1 formula');
+});
+
 test('AC-8: a file that unpacks to more than 50 MB stops before that', async ({
   page,
 }) => {
@@ -688,12 +746,16 @@ test('AC-26: a change while the question is open closes it', async ({
   page,
 }) => {
   await budget(page);
+  // What another test copied can still be there.
+  await page.evaluate(() => navigator.clipboard.writeText('before'));
   const notice = page.locator('[data-tells]');
   await press(page, 'Copy as Markdown');
   await expect(notice.getByRole('alert')).toBeVisible();
   await field(page, 'Name of the workbook').fill('Another name');
   await expect(notice).toHaveCount(0);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'before',
+  );
 });
 
 test('an Excel file that is dropped beside its place is refused in words', async ({
