@@ -109,9 +109,9 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
       setSaid(
         [
           !isPasted && read,
-          how && how.value
+          how?.value
             ? `${how.value} on line ${count(how.line)} ${how.words}`
-            : how.words,
+            : how?.words,
         ]
           .filter(Boolean)
           .join(' '),

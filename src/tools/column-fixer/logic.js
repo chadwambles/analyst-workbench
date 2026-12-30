@@ -308,16 +308,27 @@ const rules = fromGaps(
 export const { nextStep } = rules;
 
 // R4.
-export const counts = (item) => [
-  countOf('values', Number(item.total), 'value'),
-  countOf('clean', Number(item.clean), 'clean', 'clean'),
-  countOf('left', left(item), 'left', 'left'),
-];
+export const counts = (item) => {
+  const ofLeft = countOf('left', left(item), 'left', 'left');
+  // After an import only what was left is known.
+  if (item.total === '' && left(item) > 0) return [ofLeft];
+  return [
+    countOf('values', Number(item.total), 'value'),
+    countOf('clean', Number(item.clean), 'clean', 'clean'),
+    ofLeft,
+  ];
+};
 
 // ---- The formula ----
 
 export const isCell = (text) =>
   /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/i.test(text.trim());
+// The formula is copied down, so its row can't be fixed.
+export const cellIn = ({ cell }) =>
+  cell
+    .trim()
+    .toUpperCase()
+    .replace(/\$(?=\d)/, '');
 // What an agent wrote has no ways of writing. These are the most common ones.
 const USUAL = {
   date: ({ order }) => [
@@ -336,7 +347,7 @@ export function choicesFor(item) {
     mark: item.mark,
     years: item.years,
     forms: forms.length > 0 || item.total ? forms : USUAL[item.kind](item),
-    cell: item.cell.trim().toUpperCase(),
+    cell: cellIn(item),
     program: item.program,
     semicolon: item.semicolon === 'yes',
   };

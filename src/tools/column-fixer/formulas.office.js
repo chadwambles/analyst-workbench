@@ -111,7 +111,23 @@ const SHORT_YEARS = {
   mdyShort: ['3/14/27', '3/4/29', '3/4/30', '3/4/99', '2/29/32'],
   monthShort: ['4-Mar-27', '4-Mar-29', '4-Mar-30', '31-Apr-27'],
 };
-const LEFT_DATES = ['soon', '#N/A', '3/4', '14/3/2027/5', '14/13/2027'];
+const LEFT_DATES = [
+  'soon',
+  '#N/A',
+  '3/4',
+  '14/3/2027/5',
+  '14/13/2027',
+  // One sign or one zero too many. The page leaves them, so the formula has to as well.
+  '3/4/2027/',
+  '3.4.2027.',
+  '003/4/2027',
+  '3/004/2027',
+  '2027-003-04',
+  '2027-3-4-',
+  'March 004, 2027',
+  '3/4/2027 14:30/',
+  '3/4/31/',
+];
 
 // Every way of writing in R9, by the sign for decimals.
 const NUMBERS = {
@@ -139,7 +155,18 @@ const NUMBERS = {
     ids: ['00123', '1234567890123456', '007,5', '0'],
   },
 };
-const LEFT_NUMBERS = ['5 kg', 'abc', '#N/A', '=1+1', '--5', '5 👍'];
+const LEFT_NUMBERS = [
+  '5 kg',
+  'abc',
+  '#N/A',
+  '=1+1',
+  '--5',
+  '5 👍',
+  '(-500)',
+  '(-5%)',
+  '($-7)',
+  '-5-',
+];
 
 const orderOf = (name) =>
   name.startsWith('dmy') ? 'dmy' : name.startsWith('mdy') ? 'mdy' : '';

@@ -164,6 +164,10 @@ function dateParts({ cell, forms, order, years }, form) {
         : `${y}+IF(${y}*1<30,2000,1900)`;
   const day = `DATE(${year},${month},${d})`;
   const checks = [
+    // 3/4/2027/ has something after its last part.
+    `RIGHT(${own},1)<>" "`,
+    `LEN(${d})<3`,
+    ...(isNamed ? [] : [`LEN(${m})<3`]),
     digits === '4' ? `YEAR(${day})&""=${y}` : `RIGHT(YEAR(${day}),2)=${y}`,
     `TEXT(DAY(${day}),"00")=RIGHT("0"&${d},2)`,
     isNamed
@@ -316,6 +320,8 @@ function numberFormula({ cell, forms, mark, program }, chosen) {
     ...groups.map((sign) => `${whole}=TEXT(${digits}*1,${grouped(sign)})`),
   ];
   const checks = [
+    // A minus that is still there is one too many, as in (-500).
+    `LEFT(${bare},1)<>"-"`,
     `LEN(${digits})<16`,
     ways.length > 1 ? `OR(${ways.join(',')})` : ways[0],
   ];

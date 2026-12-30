@@ -2,7 +2,14 @@ import CodeBox from '../../components/CodeBox.jsx';
 import { ChoiceField, TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import styles from './ColumnFixer.module.css';
-import { coveredIn, formulaOf, isCell, needsValues, sheet } from './logic.js';
+import {
+  cellIn,
+  coveredIn,
+  formulaOf,
+  isCell,
+  needsValues,
+  sheet,
+} from './logic.js';
 import { count } from './words.js';
 
 const { program, cell } = sheet.fields;
@@ -35,7 +42,7 @@ export default function Formula({ item, rested, found, question, set, copy }) {
   const isDate = item.kind === 'date';
   const hasTime = /\.h(12|24)/.test(item.forms);
   const formula = formulaOf(rested);
-  const at = rested.cell.trim().toUpperCase();
+  const at = cellIn(rested);
   const isWrong = !isCell(item.cell);
   const line = formula && lineFor(item);
   const isEmpty = isCell(rested.cell) && !formula;
@@ -70,7 +77,9 @@ export default function Formula({ item, rested, found, question, set, copy }) {
       {line && <p className={styles.small}>{line}</p>}
       {isEmpty && (
         <p className={styles.quiet}>
-          There is nothing in this column that a formula can clean.
+          {!isDate && item.mark === '' && Number(item.clean) > 0
+            ? 'The comma is for decimals in some and for thousands in others, so no formula can do them all. Copy the clean values.'
+            : 'There is nothing in this column that a formula can clean.'}
         </p>
       )}
       {!formula && !isEmpty && (
@@ -88,7 +97,8 @@ export default function Formula({ item, rested, found, question, set, copy }) {
             actionName="Copy the formula"
             text={formula}
             wraps
-            onCopy={() => copy(formula, 'formula')}
+            // For the cell in the field, also right after typing it.
+            onCopy={() => copy(formulaOf(item) || formula, 'formula')}
           />
           <div className={styles.lines}>
             {isDate && (
