@@ -688,6 +688,18 @@ The CSV masker stays closed. Its mutation score of 95 counts changes that only m
 | 68.5 ✅ | Fix the faults that these tests find. Then `breaker`, `privacy-checker` and `reviewer` | Each fault has a test that failed first |
 | 68.6 ✅ | `STATUS.md` and the full run | `npm run milestone` passes |
 
+## Milestone 69: No more white page
+
+A new version of the site pushes the older one aside, also while a page is loading. In Chrome, a page that is caught in that moment waits forever for its parts and stays white. The older version can already hand out every page and part of a newer one, so nothing has to be pushed. The spec stays as it is.
+
+| # | Step | Done when |
+|---|---|---|
+| 69.1 ✅ | A test that catches the white page | It fails on the code of milestone 68 |
+| 69.2 ✅ | Take the forced change of version away | That test passes in all three browsers, and at least 150 changes of version in Chrome give no white page |
+| 69.3 ✅ | Keep the right copies when several versions come while a tab stays open | An open page still gets all of its own parts, and old copies go |
+| 69.4 ✅ | Test the move from the version that is live now, and the off switch | No work is lost, and both work without the internet |
+| 69.5 | `breaker`, `privacy-checker` and `reviewer`, then `STATUS.md` and the full run | `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |

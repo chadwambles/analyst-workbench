@@ -7,14 +7,14 @@
 const { name, files, pages, parts } = __SITE__;
 
 const START = 'aw-copy-';
-// The one in use and the two before it, for pages that are still open.
+// The newest and the two before it, for pages that are still open.
 const KEPT = 3;
 const AT_ONCE = 6;
-// How long a page needs at most to get its parts out of a copy.
-const PAUSE = 4000;
 
-// In every whole copy: when it was last taken into use.
+// In every whole copy: a number, which is the highest for the newest. The header is
+// on the one whose version answers for the pages.
 const WHOLE = '/aw-whole';
+const IN_USE = 'x-in-use';
 
 const isPart = (path) => path.startsWith('/assets/');
 const openCopy = () => caches.open(name);
@@ -56,42 +56,69 @@ async function add(copy, path) {
   await copy.put(path, await plain(answer));
 }
 
-// Every copy, the newest first: [{ one, used }]. used: 0 for one that isn't whole.
+// Every copy, the newest first: [{ one, used, isInUse }]. used: 0 for one that isn't
+// whole.
 async function copies() {
   const names = (await caches.keys()).filter((one) => one.startsWith(START));
   const all = await Promise.all(
     names.map(async (one) => {
       const used = await (await caches.open(one)).match(WHOLE);
-      return { one, used: used ? Number(await used.text()) : 0 };
+      return {
+        one,
+        used: used ? Number(await used.text()) : 0,
+        isInUse: Boolean(used?.headers.has(IN_USE)),
+      };
     }),
   );
   return all.sort((a, b) => b.used - a.used);
 }
 
+const mark = (copy, used, isInUse) =>
+  copy.put(
+    WHOLE,
+    new Response(String(used), { headers: isInUse ? { [IN_USE]: 'yes' } : {} }),
+  );
+
 // Says that this copy is whole, and the newest. The clock can have been wrong before, so
-// the number is higher than any other.
-async function sayWhole(copy) {
-  const others = (await copies()).filter(({ one }) => one !== name);
+// the number is higher than any other. isInUse: this version answers for the pages now.
+async function sayWhole(copy, isInUse) {
+  const all = await copies();
+  const others = all.filter(({ one }) => one !== name);
+  // Only one is in use. A version can come back, after one that was withdrawn.
+  if (isInUse) {
+    for (const other of others.filter((copied) => copied.isInUse)) {
+      await mark(await caches.open(other.one), other.used, false);
+    }
+  }
   const newest = Math.max(Date.now(), (others[0]?.used ?? 0) + 1);
-  await copy.put(WHOLE, new Response(String(newest)));
+  const wasInUse = all.some(({ one, isInUse: was }) => one === name && was);
+  await mark(copy, newest, isInUse || wasInUse);
 }
 
 // The whole site, or this version is never used. What is there already stays, so the
 // next try goes on from there.
-async function fill() {
+async function fill(isInUse = false) {
   const copy = await openCopy();
   const left = [...files];
   const work = async () => {
     while (left.length > 0) await add(copy, left.shift());
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
-  await sayWhole(copy);
+  await sayWhole(copy, isInUse);
 }
 
-async function clean() {
-  const older = (await copies()).filter(({ one }) => one !== name);
+// isComing: whether yet another version is being downloaded now.
+async function clean(isComing) {
+  const all = await copies();
+  // The pages that are open need the version that answers for them, however old it is.
+  // A worker from before milestone 69 doesn't say which one that is. Then all stay.
+  const inUse = all.find(({ isInUse }) => isInUse)?.one;
+  if (!inUse) return;
+  const older = all.filter(({ one }) => one !== name);
   // One that never became whole was never used.
-  const gone = older.filter(({ used }, at) => used === 0 || at >= KEPT - 1);
+  const gone = older.filter(({ one, used }, at) =>
+    used === 0 ? !isComing : one !== inUse && at >= KEPT - 1,
+  );
   await Promise.all(gone.map(({ one }) => caches.delete(one)));
 }
 
@@ -108,31 +135,47 @@ async function kept(path) {
   }
 }
 
-// The page of a whole version that is newer than this one, and takes over in a moment.
-// Nothing when there is none, or when it was broken off: that version can be withdrawn.
+// The page of a whole version that is newer than this one, and waits to take its place.
+// This one can give a page all of its parts, see kept(). Nothing when there is none, or when it was broken off: that version can be withdrawn.
 async function newerPage() {
   const { installing, waiting } = self.registration;
   if (!installing && !waiting) return undefined;
   try {
     const [{ one, used }] = await copies();
     if (one === name || used === 0) return undefined;
-    // Without its number, this copy is being made again.
-    if (!(await (await openCopy()).match(WHOLE))) return undefined;
     return await (await caches.open(one)).match('/');
   } catch {
     return undefined;
   }
 }
 
+// Makes this copy again, after the browser threw it away.
+let again;
+function fillAgain() {
+  again ??= fill(true)
+    .catch(() => {})
+    .finally(() => {
+      again = undefined;
+    });
+  return again;
+}
+
+const isWhole = async () => Boolean(await kept(WHOLE));
+
 // A page is always the newest whole version.
 async function page(event, path) {
   const { request } = event;
   if (pages.includes(path)) {
     const own = await kept('/');
-    if (own) return (await newerPage()) ?? own;
-    // The browser threw the copy away. It is made again for the next time.
-    event.waitUntil(fill().catch(() => {}));
-    return fetch(request);
+    if (own && (await isWhole())) return (await newerPage()) ?? own;
+    event.waitUntil(fillAgain());
+    try {
+      return await fetch(request);
+    } catch (problem) {
+      const other = (await newerPage()) ?? own;
+      if (!other) throw problem;
+      return other;
+    }
   }
   try {
     return await fetch(request);
@@ -148,32 +191,30 @@ async function page(event, path) {
 // page that was opened earlier still gets its own.
 const part = async (request, path) => (await kept(path)) ?? fetch(request);
 
+// While one version takes the place of another, a page that is loading can lose its parts
+// and stay white. So a new version never asks for that. It waits until no page of the
+// site is open, and until then the older one hands out its pages. The first version of
+// all has nothing to wait for.
 self.addEventListener('install', (event) => {
-  // Firefox gets the parts of a page from the site while one version takes over from
-  // another, and there the old ones are gone. So a page that began to load in the old
-  // version gets the time to finish. One that begins now is of this version already. The
-  // first version of all has nothing to wait for.
-  const pause = () =>
-    self.registration.active &&
-    new Promise((done) => {
-      setTimeout(done, PAUSE);
-    });
   event.waitUntil(
-    fill()
-      .then(pause)
-      .then(() => self.skipWaiting()),
+    // It works with too many copies as well.
+    fill().then(() => clean(false).catch(() => {})),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      await sayWhole(await openCopy());
-      await clean();
-    })()
-      // It works with too many copies as well.
-      .catch(() => {})
-      .then(() => self.clients.claim()),
+      const all = await copies();
+      const isFirst = !all.some(({ one, used }) => one !== name && used > 0);
+      // Unless the browser threw it away while this version waited. See page().
+      if (all.some(({ one, used }) => one === name && used > 0)) {
+        await sayWhole(await openCopy(), true);
+        await clean(self.registration.installing !== null);
+      }
+      // So that the page of the first visit works without the internet too.
+      if (isFirst) await self.clients.claim();
+    })().catch(() => self.clients.claim()),
   );
 });
 
