@@ -700,12 +700,139 @@ A new version of the site pushes the older one aside, also while a page is loadi
 | 69.4 ✅ | Test the move from the version that is live now, and the off switch | No work is lost, and both work without the internet |
 | 69.5 ✅ | `breaker`, `privacy-checker` and `reviewer`, then `STATUS.md` and the full run | `npm run milestone` passes |
 
+## Milestones 70 to 77: a new group, Spreadsheets
+
+Eight tools for formulas and workbooks, one in each milestone, under a new heading "Spreadsheets" after "SQL". Each has the same parts as every other tool. All eight stay "Coming soon", and the live site shows nothing of the group, not even its heading, until the product owner opens the first one. One branch for each milestone, each based on the one before. None is merged before the product owner says so.
+
+What must not overlap: the decision table asks what a rule should be, and the conditional formula builder starts when the rules are known. The CSV inspector reads rows of data, and the workbook checker reads what a CSV doesn't have. The category cleaner groups spellings, and the date and number fixer only does dates and numbers. The join checker is for SQL, and the lookup builder is for a sheet. The formula explainer works like the query checker and the SQL translator: written rules, nothing is run, a finding can be kept with a reason, "nothing found" never means "correct", and it is never called AI.
+
+How we know that the answers are right:
+
+- **LibreOffice 24.8 or newer, in the tests on GitHub only.** It calculates a workbook with the made formulas, and each cell is compared with what the tool says. It is not part of the site and not a package.
+- **Real Excel, by hand, once.** `docs/check-in-excel.xlsx`, made in 77.
+- **`formula-checker`** checks every spec before it is built and the finished formulas after. For 70, 73 and 77 it also writes the test questions, with a fresh context and without ever seeing the code. Half of them stay closed until the end. A closed question that gets a wrong answer without a warning blocks the milestone.
+- **DAX can't be tested here.** The converter has a short list for it, says so on the page, and the product owner tries ten examples in Power BI.
+
+For all eight: a formula has a "Copy" button and a font in which `l`, `1`, `O` and `0` differ. Excel and Google Sheets are named only to say what a formula works in, without logos. In a CSV, a formula is protected as in the other tools. Rows pasted from a sheet come in with their columns, and results go back into cells.
+
+## Milestone 70: Formula explainer
+
+Paste a formula and read in plain words what it does. This milestone also makes what the whole group needs: the heading, the shared reader of formulas and the tests that calculate with LibreOffice. Spec: `specs/formula-explainer.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 70.1 | `formula-checker` writes the 120 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
+| 70.2 | The group "Spreadsheets" after "SQL", in development and previews only, with the eight tools as "Coming soon". The live build leaves out the heading, the names and every file of the group | A test makes the live build and finds nothing of the group in any file of it. The counts on the live site stay the same |
+| 70.3 | LibreOffice in the tests on GitHub, 24.8 or newer, in a job of its own: write a workbook, calculate it, compare each cell. And a workbook that a test makes without a package | A wrong formula, put in on purpose, makes the job fail |
+| 70.4 | The shared reader in `src/lib/formula/`, with the list of functions, tests first, by `spec-tester` | Both ways of writing, every form of a cell and both limits have tests. 8,192 characters with an error at the end take under a tenth of a second |
+| 70.5 | The explanation and the 11 traps, tests first | Each function has words. Each trap has three formulas that it flags and three that it leaves alone |
+| 70.6 | The screen, on the shared engine, after `ui-designer` designed it: the formula, the steps that point at their part, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 70.7 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 70.8 | Open the closed half of the questions | Zero wrong answers |
+| 70.9 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 71: Formula error helper
+
+Choose the error, paste the formula, and get what to check first. It finds the cause before it hides the error. Spec: `specs/formula-error.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 71.1 | The causes for each error, tests first, by `spec-tester`, with the shared reader | Each cause has a formula that shows it and one that doesn't |
+| 71.2 | Checking, the cause and what fixed it | IFERROR and IFNA are nowhere on the page before the cause is known, unless they are in the formula |
+| 71.3 | The screen, on the shared engine, after `ui-designer` designed it: the error, the formula and the causes to tick off. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 71.4 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 71.5 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 72: Lookup builder
+
+Say what to find and what to bring back, and get the formula. It shows which values have no match, and which are there twice, before you trust the result. Spec: `specs/lookup-builder.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 72.1 | Reading two pasted tables, with the shared reader of pasted cells, and what is saved of them | Nothing that is saved holds a value from a row |
+| 72.2 | The result for each row and what was found, tests first, by `spec-tester` | Every finding in the spec has a test that finds it and one that leaves it alone |
+| 72.3 | XLOOKUP, INDEX with MATCH and VLOOKUP, with the version each one needs | LibreOffice gives the same as the page in every cell |
+| 72.4 | The screen, on the shared engine, after `ui-designer` designed it: two tables, the choices, the result and the formulas. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 72.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 72.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 73: Conditional formula builder
+
+Fill in a small table of rules and get one formula. It flags the case that no rule covers, and a rule that can never be reached. Spec: `specs/conditional-formula.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 73.1 | `formula-checker` writes the 120 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
+| 73.2 | The rules, what isn't covered and what is never reached, tests first, by `spec-tester` | Checked against trying every value around every limit, for random rules |
+| 73.3 | The formulas for a label and for a total, and the answers on both sides of each limit | LibreOffice gives the same as the page in every cell |
+| 73.4 | The screen, on the shared engine, after `ui-designer` designed it: the table of rules, what isn't covered and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 73.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 73.6 | Open the closed half of the questions | Zero wrong answers |
+| 73.7 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 74: Date and number fixer
+
+Paste a messy column of dates or numbers, and get clean values and the formula that does it. It never guesses between March 4 and April 3. Spec: `specs/column-fixer.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 74.1 | Dates: every way of writing in the spec, proof, one question, and a column with both orders. Tests first, by `spec-tester` | No date is changed without proof or an answer |
+| 74.2 | Numbers, and what is never a number | An ID with zeros in front or of more than 15 digits stays as it is |
+| 74.3 | The clean values to copy, and the formula for Excel and Google Sheets | LibreOffice gives what the page says, or an empty cell, for every way of writing |
+| 74.4 | The screen, on the shared engine, after `ui-designer` designed it: the column, the question, what was found and what is left. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 74.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 74.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 75: Pivot planner
+
+Say your question, and get what goes in rows, columns, values and filters, with the result. It flags a total that means nothing. Spec: `specs/pivot-planner.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 75.1 | The rows, with the shared reader of CSV files, and what each column is | Rows are never saved |
+| 75.2 | The four kinds of question and the result, tests first, by `spec-tester` | The result is the same as a second way of counting, for random rows |
+| 75.3 | What was found, and the steps for Excel and Google Sheets | Every finding has a test that finds it and one that leaves it alone. `formula-checker` confirms the steps from the makers' own pages |
+| 75.4 | The screen, on the shared engine, after `ui-designer` designed it: the question, the result and the steps. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 75.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 75.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 76: Workbook checker
+
+Open an Excel file and see what could be wrong in it. It never changes the file, and nothing in it is run. Spec: `specs/workbook-checker.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 76.1 | Unpacking and reading an `.xlsx` without a package, with both limits, in three browsers | A small file that unpacks to more than 50 MB is stopped before that in each browser. Files that Excel saved are read, with the formulas of copied columns |
+| 76.2 | The 11 findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
+| 76.3 | Answers, a newer version of the file, what is kept and the list for the owner | No value of a cell is saved or exported unless the visitor chose it |
+| 76.4 | The screen, on the shared engine, after `ui-designer` designed it: the file, the findings and the answers. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 76.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 76.6 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 77: Formula converter
+
+Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. It says what will behave differently, and says no when there is no equal. Spec: `specs/formula-converter.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 77.1 | `formula-checker` writes the 150 questions of the accuracy test, before any code exists. Half stays closed until the last step | The questions are in the project with a fingerprint of the closed half |
+| 77.2 | Between Excel and Google Sheets, tests first, by `spec-tester` | LibreOffice gives the same for both, where it has the function |
+| 77.3 | To SQL: which column each cell is, a row or a total, and the queries | Each query gives the same as the formula on the databases that the tests can run. The page names only those |
+| 77.4 | To DAX, with a line that nobody ran it | Ten examples for the product owner to try in Power BI |
+| 77.5 | What it refuses and what will differ | No refused formula ever gives a result |
+| 77.6 | The screen, on the shared engine, after `ui-designer` designed it: the formula, the columns, the result and what differs. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 77.7 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 77.8 | Open the closed half of the questions | Zero wrong answers |
+| 77.9 | `docs/check-in-excel.xlsx`: about 60 formulas that the tools of this group made, next to the expected values, with one cell on top that says how many differ | It opens in Excel and in Google Sheets. The product owner reports that one number |
+| 77.10 | `formula-checker` checks the finished formulas and explanations. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `formula-checker` can't confirm is in the report. `npm run milestone` passes |
+| 77.11 | `AWAY-REPORT.md` | It has the preview link, the tests, every choice, what to test by hand, and what `formula-checker` couldn't confirm |
+
 ## Decisions already made
 
 | Decision | Choice |
 |---|---|
 | Name | Analyst Workbench |
-| Structure | Separate tools under seven headings. The headings only help to find a tool. No phases, no shared project |
+| Structure | Separate tools under eight headings. The eighth, Spreadsheets, only shows on the live site when its first tool opens. The headings only help to find a tool. No phases, no shared project |
 | Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
 | AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |

@@ -1,0 +1,462 @@
+# Spec: Formula converter
+
+Tool id: `formula-converter`
+Status: draft
+
+## Purpose
+
+Takes a formula from Excel or Google Sheets to the other one, to SQL or to DAX. The tool's point of view: a formula that looks the same can give another number. It says what will behave differently, and it says no, by name, when there is no equal.
+
+## What the visitor can do
+
+1. Create, rename, duplicate and delete conversions.
+2. Paste a formula, and choose where it has to go: Excel, Google Sheets, PostgreSQL, SQL Server, MySQL or DAX.
+3. Say which column each cell or range stands for, when it goes to SQL or DAX.
+4. Get the result, with what will differ.
+5. See by name what can't be converted, and why.
+6. Keep a difference, with a reason.
+7. See at a glance which conversions are ready and what each unready one is missing.
+8. Export one conversion or all of them.
+9. Import conversions from a CSV file or pasted text.
+10. Copy instructions, or download a skill, that lets their own AI agent do the work the same way.
+
+## Data
+
+Saved under the key `aw:formula-converter:v1`.
+
+```
+{
+  "conversions": [
+    {
+      "id": "string, unique",
+      "title": "string, up to 80 characters",
+      "from": "excel or sheets",
+      "to": "empty, excel, sheets, postgresql, sqlserver, mysql or dax",
+      "formula": "string, up to 8192 characters",
+      "table": "string, up to 80 characters",
+      "tested": "no or yes",
+      "testedNote": "string, up to 200 characters",
+      "keep": "string, up to 300 characters",
+      "refs": [
+        {
+          "id": "string, unique within the conversion",
+          "ref": "string, up to 120 characters",
+          "table": "string, up to 80 characters",
+          "column": "string, up to 80 characters",
+          "kind": "empty, whole, number, text, date or yesno",
+          "empties": "empty, no or yes"
+        }
+      ],
+      "updatedAt": "ISO date and time"
+    }
+  ],
+  "selectedId": "string or null"
+}
+```
+
+A conversion holds up to 40 cells and ranges. "ref" is the cell or range as it is in the formula. The result and the differences are worked out each time, and never saved.
+
+## Rules
+
+### R1. Status of a conversion
+
+Worked out in this order. The first rule that matches wins.
+
+| Order | Condition | Status shown |
+| --- | --- | --- |
+| 1 | There is no formula | "Paste a formula" |
+| 2 | It isn't chosen where it has to go | "Choose where it goes" |
+| 3 | The formula can't be read | "Find what isn't closed" |
+| 4 | It has something that can't be converted (R11) | "Can't be converted" |
+| 5 | A cell or range has no column or no kind, for SQL or DAX | "Say what each cell is" |
+| 6 | There are differences, and "I have looked at these" is empty | "Look at what differs" |
+| 7 | "I tried it" isn't checked | "Try it" |
+| 8 | Otherwise | "Converted" |
+
+Text that is only spaces counts as empty.
+
+### R2. Title
+
+New conversions are added at the top of the list, titled "Untitled conversion". A title can't be empty: clearing it gives "Untitled conversion" again. A duplicate is titled "Copy of [title]", cut at 80 characters, and goes at the top of the list.
+
+### R3. The callout
+
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the status is "Converted" the callout is not shown.
+
+| Status | Message | Button |
+| --- | --- | --- |
+| Paste a formula | Paste the formula you want to take somewhere else. | Go to "Formula" |
+| Choose where it goes | Where do you want to use it? | Go to "To" |
+| Find what isn't closed | The parenthesis at character 12 is never closed. | Show it |
+| Can't be converted | OFFSET is about the place of a cell. A table in a database has no places, so there is no equal. | Show it |
+| Say what each cell is | Which column is B2:B500? | Go to B2:B500 |
+| Look at what differs | Dividing two whole numbers drops the decimals here. Read what differs before you use it. | Go to "What differs" |
+| Try it | Run it on a few rows where you know the answer, and check "I tried it". | Go to "I tried it" |
+
+### R4. Counts
+
+The bottom bar shows, for the open conversion: how many cells and ranges have a column ("2 of 3 columns named"), and how many differences there are ("4 differences"). Between Excel and Google Sheets only the second one shows. A count of zero is still shown.
+
+### R5. Deleting
+
+Deleting takes effect at once and shows "Deleted. Undo" for 8 seconds. Undo puts it back in the same position.
+
+Only the last delete can be undone. A double click counts once. The 8 seconds wait while the pointer or keyboard focus is on the message. While it shows, Ctrl+Z (Cmd+Z on a Mac) does the same as Undo, except in a text field, where it undoes typing.
+
+### R6. Saving
+
+Every change is saved within half a second. If saving fails, the tool says so in plain words and keeps the work on screen.
+
+- If another tab changes the work, this tab stops saving and says so. The visitor chooses to load the newer work or keep what is here.
+- If the saved work cannot be read, nothing is saved over it until the visitor chooses "Start again". The old file can be downloaded first.
+
+### R7. From and to
+
+"Formula" is read by the shared reader in `src/lib/formula/`, in both ways of writing, with its limits and messages. "From" has Excel and Google Sheets. "To" has the other one, PostgreSQL, SQL Server, MySQL and DAX for Power BI. From SQL or DAX to a formula isn't possible, and the page says so.
+
+Changing "To" keeps the columns that were named.
+
+### R8. Which column is it?
+
+For SQL and DAX. "What each cell is" has a line for each different cell or range: "Table", "Column", "Kind" (whole number, number with decimals, text, date, yes or no) and "Can it be empty?".
+
+- `B2`, `$B2` and `B$2` are one line. A table name such as `Sales[Amount]` fills in its table and column.
+- A range on another sheet gets the name of the sheet as its table, as a suggestion.
+- "Table" has one value for the whole conversion, unless a lookup brings in a second one.
+- A name with a space or a sign is quoted in the way of the program: `"Order date"`, `[Order date]`, `\`Order date\``, and in DAX `'Sales 2027'[Order date]`.
+
+### R9. A row or a total
+
+- **A formula about one row** has only single cells, all on one row, such as `=B2*C2`. It becomes a calculation for each row: a column in a `SELECT`, or a calculated column in DAX.
+- **A formula about a range**, such as `=SUMIFS(C:C,A:A,"North")`, becomes one total: a `SELECT` with a total, or a measure in DAX.
+- **Both at once**, such as `=B2/SUM(B:B)`, becomes a calculation for each row with `SUM(...) OVER ()` in SQL, and `SUM` in a calculated column in DAX. Only for SUM, AVERAGE, COUNT, COUNTA, MIN and MAX without conditions. A SUMIFS that takes its condition from the row, such as `=SUMIFS(C:C,A:A,A2)`, becomes a `PARTITION BY` when the cell and the range are the same column, and is refused otherwise.
+- Cells of two different rows, such as `=B3-B2`, are refused: "This looks at the row above. A table has no row above, unless you say in which order. The window function builder does that."
+- For DAX the page says which of the two it is, and where to paste it: "This is a measure. In Power BI: Modeling, New measure."
+
+### R10. What it can convert
+
+Anything that isn't in this table is refused by name. "Same" is the same formula. The value of a cell is `x`, and so on.
+
+Between Excel and Google Sheets:
+
+| Formula | To Google Sheets | To Excel |
+| --- | --- | --- |
+| All functions that are in both, in the list of the formula explainer | Same | Same, with the version it needs |
+| CONCAT with other than two parts, or with a range | CONCATENATE for single values, TEXTJOIN("",FALSE,...) for a range | Not in question: it takes two there |
+| SORTBY(range, by, order) | SORT(range, by, TRUE or FALSE) | Not in question |
+| SORT with a number of a column and an order | SORT(range, 2, FALSE), with TRUE and FALSE in place of 1 and -1 | SORT(range, 2, -1) |
+| COUNTUNIQUE(range) | Not in question | SUM(--(COUNTIF...)) is slow and fails on empty cells, so ROWS(UNIQUE(FILTER(range,range<>""))), for Excel 2021 or newer |
+| NUMBERVALUE(text, ",", ".") | VALUE(SUBSTITUTE(SUBSTITUTE(text,".",""),",",".")), with a line about the country of the sheet | Not in question |
+| TEXTBEFORE, TEXTAFTER with one sign | REGEXEXTRACT, or LEFT with FIND and MID with FIND | Not in question |
+| TEXTSPLIT(text, sign) | SPLIT(text, sign, FALSE, FALSE) | Not in question |
+| SPLIT(text, sign) | Not in question | TEXTSPLIT(text, sign), for Excel 2024 or newer, with a line when the sign has more than one letter |
+| REGEXMATCH(text, pattern) | Not in question | REGEXTEST(text, pattern), for Microsoft 365 only |
+| ARRAYFORMULA(...) | Not in question | What is inside it, for Excel 2021 or newer |
+| A2:A | Not in question | A2:A1048576 |
+| AGGREGATE, QUERY, IMPORTRANGE | AGGREGATE is refused | QUERY and IMPORTRANGE are refused |
+
+To SQL and DAX, for one row:
+
+| Formula | PostgreSQL | SQL Server | MySQL | DAX |
+| --- | --- | --- | --- | --- |
+| `+` `-` `*` | Same | Same | Same | Same |
+| `a/b` | `a * 1.0 / NULLIF(b, 0)` | `a * 1.0 / NULLIF(b, 0)` | `a / NULLIF(b, 0)` | `DIVIDE(a, b)` |
+| `a^b` | `POWER(a, b)` | `POWER(a * 1.0, b)` | `POWER(a, b)` | `POWER(a, b)` |
+| `a&b` | `CONCAT(a, b)` | `CONCAT(a, b)` | `CONCAT(COALESCE(a, ''), COALESCE(b, ''))` | `a & b` |
+| `=` `<>` `<` `<=` `>` `>=` | Same | Same | Same | Same |
+| `x=""`, ISBLANK(x) | `x IS NULL`, for a text also `x = ''` | The same | The same | `ISBLANK(x)`, for a text also `x = ""` |
+| IF, IFS, SWITCH | `CASE WHEN ... THEN ... ELSE ... END` | The same | The same | `IF`, `SWITCH(TRUE(), ...)`, `SWITCH` |
+| AND, OR, NOT | `AND`, `OR`, `NOT` | The same | The same | `&&`, `||`, `NOT` |
+| IFERROR(a/b, y) | `COALESCE(a * 1.0 / NULLIF(b, 0), y)` | The same | The same without `* 1.0` | `DIVIDE(a, b, y)` |
+| ROUND(x, n) | `ROUND(x::numeric, n)` | `ROUND(x, n)` | `ROUND(x, n)` | `ROUND(x, n)` |
+| INT(x) | `FLOOR(x)` | `FLOOR(x)` | `FLOOR(x)` | `INT(x)` |
+| ABS, SQRT | Same | Same | Same | Same |
+| MOD(a, b) | `a - b * FLOOR(a * 1.0 / b)` | The same | `a - b * FLOOR(a / b)` | `MOD(a, b)` |
+| LEFT, RIGHT | Same | Same | Same | Same |
+| MID(x, s, n) | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `SUBSTRING(x, s, n)` | `MID(x, s, n)` |
+| LEN(x) | `LENGTH(x)` | `LEN(x)` | `CHAR_LENGTH(x)` | `LEN(x)` |
+| UPPER, LOWER | Same | Same | Same | Same |
+| TRIM(x) | `TRIM(REGEXP_REPLACE(x, ' +', ' ', 'g'))` | `TRIM(x)` | `TRIM(REGEXP_REPLACE(x, ' +', ' '))` | `TRIM(x)` |
+| SUBSTITUTE(x, a, b) | `REPLACE(x, a, b)` | `REPLACE(x, a, b)` | `REPLACE(x, a, b)` | `SUBSTITUTE(x, a, b)` |
+| TODAY() | `CURRENT_DATE` | `CAST(GETDATE() AS date)` | `CURRENT_DATE` | `TODAY()` |
+| DATE(y, m, d) with numbers | `DATE '2027-03-04'` | `CAST('20270304' AS date)` | `DATE '2027-03-04'` | `DATE(2027, 3, 4)` |
+| YEAR, MONTH, DAY | `EXTRACT(YEAR FROM x)` | `YEAR(x)` | `YEAR(x)` | `YEAR(x)` |
+| WEEKDAY(x) and WEEKDAY(x, 2) | `EXTRACT(DOW FROM x) + 1` and `EXTRACT(ISODOW FROM x)` | `(DATEDIFF(day, '19000107', x) % 7) + 1` and the same from `'19000101'` | `DAYOFWEEK(x)` and `WEEKDAY(x) + 1` | `WEEKDAY(x, 1)` and `WEEKDAY(x, 2)` |
+| EDATE(x, n) | `(x + n * INTERVAL '1 month')::date` | `DATEADD(month, n, x)` | `DATE_ADD(x, INTERVAL n MONTH)` | `EDATE(x, n)` |
+| EOMONTH(x, n) | `(DATE_TRUNC('month', x) + (n + 1) * INTERVAL '1 month' - INTERVAL '1 day')::date` | `EOMONTH(x, n)` | `LAST_DAY(DATE_ADD(x, INTERVAL n MONTH))` | `EOMONTH(x, n)` |
+| A date minus a date, DAYS | `a::date - b::date` | `DATEDIFF(day, b, a)` | `DATEDIFF(a, b)` | `DATEDIFF(b, a, DAY)` |
+
+To SQL and DAX, for a range:
+
+| Formula | SQL | DAX |
+| --- | --- | --- |
+| SUM, MIN, MAX | `SUM(x)`, `MIN(x)`, `MAX(x)` | The same |
+| AVERAGE | `AVG(x * 1.0)` | `AVERAGE(x)` |
+| COUNT, COUNTA | `COUNT(x)` | `COUNT(x)`, `COUNTA(x)` |
+| ROWS | `COUNT(*)` | `COUNTROWS(t)` |
+| COUNTUNIQUE, ROWS(UNIQUE(x)) | `COUNT(DISTINCT x)` | `DISTINCTCOUNTNOBLANK(x)`, `DISTINCTCOUNT(x)` |
+| SUMIF, SUMIFS | `SUM(x) ... WHERE` | `CALCULATE(SUM(x), ...)` |
+| COUNTIF, COUNTIFS | `COUNT(*) ... WHERE` | `CALCULATE(COUNTROWS(t), ...)` |
+| AVERAGEIF, AVERAGEIFS | `AVG(x * 1.0) ... WHERE` | `CALCULATE(AVERAGE(x), ...)` |
+| MINIFS, MAXIFS | `MIN(x) ... WHERE` | `CALCULATE(MIN(x), ...)` |
+| SUMPRODUCT of two ranges | `SUM(x * y)` | `SUMX(t, x * y)` |
+| XLOOKUP, VLOOKUP with FALSE, INDEX with MATCH 0 | `LEFT JOIN` | `LOOKUPVALUE(result, search, value)` |
+
+- A condition such as `">=100"` or `">="&F1` becomes `x >= 100`. One with `*` or `?` becomes `LIKE` in SQL, and in DAX it is refused unless it is "starts with", "ends with" or "contains".
+- Two totals with different conditions, such as `=SUMIFS(...)/SUMIFS(...)`, become `SUM(CASE WHEN ... THEN x END)` in SQL.
+- LET is taken apart: `WITH` isn't needed, because each name is put in its place. For DAX it becomes `VAR` and `RETURN`.
+
+### R11. What it refuses
+
+A refusal names the part, marks it in the formula and gives one line why. Then there is no result at all, never half of one.
+
+| Part | Why |
+| --- | --- |
+| OFFSET, INDIRECT, ROW, COLUMN, ADDRESS, CELL, and a cell from another row | "It is about the place of a cell. A table in a database has no places." |
+| VLOOKUP, MATCH or LOOKUP with a near match | "It takes the nearest smaller value. In a database that is a join on a range, and you have to choose what to do with ties." |
+| FILTER, SORT, UNIQUE, SEQUENCE and others that give a list | "It gives more than one value. In a database that is a query of its own." |
+| TEXT | "Each program has its own codes for how a number or a date looks. Do that where it is shown." |
+| IFERROR around something other than a division or a lookup | "It hides every error, and a database stops at an error. Which one do you expect?" |
+| LAMBDA, a name from the file, a cell of another file | "The tool can't see what it stands for." |
+| A function that isn't in R10 | "There is no rule for MEDIAN yet." |
+
+### R12. What will differ
+
+"What differs" lists what applies to this formula and this program. Each has a small example.
+
+| Difference | Shown when | Words |
+| --- | --- | --- |
+| Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same. PostgreSQL doesn't. SQL Server and MySQL usually do, depending on how the database was set up. DAX does |
+| Empty cells | A cell can be empty | In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL: anything added to it is NULL, and a comparison with it is never true. In DAX it is BLANK, which counts as 0 when you add |
+| Dividing by zero | There is a division | A sheet shows #DIV/0!. This gives NULL, or BLANK in DAX |
+| Whole numbers | A division, for PostgreSQL and SQL Server | 5/2 is 2 there with whole numbers, so the tool wrote * 1.0 |
+| The number of a weekday | WEEKDAY | Each program starts at another day. The result was made to start as in the sheet |
+| Rounding | ROUND | 2.5 becomes 3 in all of them for exact numbers. In PostgreSQL and MySQL a number of the kind float can become 2 |
+| A total without rows | SUM, for SQL | A sheet gives 0. SQL gives NULL. Put COALESCE(..., 0) around it if you want 0 |
+| A lookup that finds two | A lookup | A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ |
+| A lookup that finds nothing | A lookup | A sheet gives #N/A. This gives NULL, or BLANK in DAX |
+| Spaces at the end | Texts are compared or LEN, for SQL Server and MySQL | "North " and "North" are the same in SQL Server, and in many MySQL databases. LEN in SQL Server doesn't count them |
+| Dates before March 1900 | Between Excel and Google Sheets | Excel thinks that 1900 was a leap year, so older dates are one day apart |
+| Today | TODAY | A server can be in another time zone |
+| Filters in the report | A measure, for DAX | A measure changes with the filters of the report. A cell in a sheet doesn't |
+
+- Between Excel and Google Sheets, differences are also the version of Excel, and a country that uses ";" between the parts.
+- "I have looked at these" is a field for what was decided, up to 300 characters.
+- When no line applies: "The tool knows no difference for this formula. Still try it on a few rows."
+
+### R13. The result
+
+"The result" shows the formula, query or DAX, with "Copy". SQL is a whole `SELECT` that can be run, with the name of the table.
+
+- Always under it: "This was made by written rules, not AI, and it wasn't run on your data."
+- For DAX: "The tool's tests can't run DAX, so nobody ran this one. Try it in Power BI first."
+- For SQL: "The rules were tested on PostgreSQL, SQL Server and MySQL." It names only the ones that the tests really run.
+- "I tried it" is a check box with a field "How", up to 200 characters. It is cleared when the formula, "To" or a column changes.
+
+### R14. The accuracy test
+
+`formula-checker` writes 150 questions before any code exists, and never sees the code: a formula, where it goes, the columns with a few rows, and the expected value, or that it has to be refused. Half stay closed until the last step, with a fingerprint of them in the project.
+
+- Every formula for a sheet is calculated by LibreOffice on GitHub, and every query is run on PostgreSQL, SQL Server and MySQL, in the way of the accuracy test of the SQL translator. The answers have to be the same as in the sheet, apart from what "What differs" says.
+- DAX is compared as text with the expected answer, because nothing here can run it. The product owner tries ten in Power BI.
+- Zero wrong answers. A wrong answer in the closed half without a warning blocks the milestone.
+
+### R15. Sample conversions
+
+- A "See it with sample conversions" button on the empty state opens `/tools/formula-converter/sample`: the same tool with 16 invented conversions, some ready and some with something missing. Every status is there.
+- A line at the top of that page says "These are sample conversions. Change anything you like. Your own conversions are kept separately.", with a "Go to your own conversions" button.
+- The samples are saved under a key of their own. Nothing done there changes the visitor's conversions.
+- Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample conversions" puts them all back.
+
+## Import
+
+### R16. Import
+
+- An "Import conversions" button sits in the menu above the items and on the empty state.
+- It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
+- Import only ever adds. It never changes or replaces a conversion already there. "Restore backup" stays separate, because it replaces everything.
+- A preview comes first: each conversion found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 conversions" (the real number).
+- CSV: column names may be in any order and any letter case. Required column: formula. Ignored, because the tool works them out: result, differences, missing.
+- Rows with the same "conversion number" belong together. Without that column, neighboring rows with the same title become one conversion.
+- Each row is a cell or range with its column. The other choices can't differ from row to row.
+- "from" is Excel or Google Sheets, and empty is Excel. "to" is Excel, Google Sheets, PostgreSQL, SQL Server, MySQL or DAX.
+- "kind" is whole number, number, text, date, or yes or no. "can be empty" is yes, no or empty.
+- Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
+- Pasted text: a heading starts a new conversion. Code block marks around the text are ignored. Text that is not part of a conversion is named, and never put in a field.
+- Text over the length limits in "Data" is never cut without saying so. That conversion is listed as not imported, with the part that is too long. So is one with more rows than fit.
+- Imported conversions get new ids, go to the end of the list in file order, and the first one opens.
+- "Undo" removes the whole import for 8 seconds. It goes away when an imported conversion is changed.
+- Files over 1 MB are refused.
+- Files are read in the browser and never uploaded.
+
+## Agent instructions and skill
+
+### R17. Agent instructions and skill
+
+- A collapsed row under the work, and on the empty state, reads: "Like this tool? Here are the agentic instructions."
+- Opening it shows one line, "Teach your own AI agent to convert a formula the way this tool does.", then two choices and the full text.
+
+| Button | Line under it | What it does |
+| --- | --- | --- |
+| Copy instructions | "Use it once. Paste it into any AI chat." | Copies the text without the settings block at the top of the file |
+| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a formula in another program, SQL or DAX." | Downloads `convert-formula.zip` |
+
+- Both come from one file, `src/tools/formula-converter/SKILL.md`. The settings block is the part between the two `---` lines.
+- The zip holds one folder, `convert-formula/`, with `SKILL.md` inside. The folder name matches `name` in the file.
+- The text is the same for everyone and never includes the visitor's work. The site does not call any AI service.
+- The format in `SKILL.md` is the "Copy as Markdown" layout, so what the agent writes can be pasted into Import. If one changes, the other changes with it.
+
+## Exports
+
+| Export | Scope | Format |
+| --- | --- | --- |
+| Copy as Markdown | Open conversion | The layout below |
+| Download CSV | All conversions | `conversions.csv`. One row for each cell or range, and one for a conversion without any. Columns: name, from, to, formula, main table, cell, table, column, kind, can be empty, looked at, tried, how, result, differences, missing, conversion number. "name" is the title |
+| Download backup | All conversions | The saved JSON, as a file |
+| Restore backup | All conversions | Reads a backup file. Asks before replacing existing work |
+
+```
+## Sales in the north
+
+- **From:** Excel
+- **To:** PostgreSQL
+- **Table:** sales
+- **Looked at:** Regions are always written the same way
+- **Tried:** Yes, on the rows of March
+
+```
+=SUMIFS(C2:C500,A2:A500,"North")
+```
+
+| Cell | Table | Column | Kind | Can be empty |
+| --- | --- | --- | --- | --- |
+| A2:A500 | sales | region | Text | No |
+| C2:C500 | sales | amount | Number | Yes |
+```
+
+An unfinished conversion exports too. The result and what differs are added under the table, and import leaves them out, because it makes them again.
+
+## Screens
+
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions" with a New conversion button, and the editor.
+
+- **Empty state:** "Take a formula somewhere else", then "Paste a formula from Excel or Google Sheets, and choose the other one, PostgreSQL, SQL Server, MySQL or DAX. You get the result and what will behave differently. When there is no equal, the tool says so.", with "Start your first conversion", "See it with sample conversions", "Import conversions" and "Restore backup".
+- **Editor:** title, with "Export" and a menu with "Duplicate conversion" and "Delete conversion" beside it, then "The formula" with "From" and "To", "What each cell is", "The result" with "I tried it", "What differs", then the agent instructions. The callout and the counts are in the bottom bar.
+- **Formulas** show in `--font-mono`, where `l`, `1`, `O` and `0` are different, and each has a "Copy" button. A long one breaks over several lines, or scrolls inside its own box.
+- **Under 700px:** the list is the first screen. Opening a conversion shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the conversion open, and a new visit starts at the list.
+- **Words that find it:** "excel to sql", "excel formula to google sheets", "excel to dax", "convert formula", "SUMIFS in sql", "VLOOKUP in sql", "power bi formula".
+
+## Acceptance criteria
+
+### Conversions
+
+- **AC-1 (allows)** Given no conversions, when I choose "Start your first conversion", then a new conversion called "Untitled conversion" is created, selected and open, with its title ready to type over.
+- **AC-2 (allows)** Given a conversion, when I choose "New conversion", then it goes to the top of the list and opens.
+- **AC-3 (allows)** Given a conversion, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
+- **AC-4 (allows)** Given a conversion, when I duplicate it, then "Copy of" it is at the top with everything in it, and changing the copy leaves the first as it was.
+- **AC-5 (edge)** Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted. Given a title of only spaces, then it is "Untitled conversion" again.
+
+### The formula
+
+- **AC-6 (allows)** Given a formula in Excel or Google Sheets, in both ways of writing, then I can choose where it goes, and not the other way around.
+- **AC-7 (refuses)** Given a formula that isn't closed, then its place is named and there is no result.
+- **AC-8 (allows)** Given SQL or DAX, then each different cell or range is asked for once, and `$` makes no difference.
+- **AC-9 (allows)** Given `Sales[Amount]`, then its table and column are filled in.
+- **AC-10 (edge)** Given a column called `Order date`, then it is quoted in the way of each program, and a quote in a name can't break out of it.
+
+### The result
+
+- **AC-11 (allows)** Given every row in R10, then the result is as in the table, and gives the same value in LibreOffice, PostgreSQL, SQL Server and MySQL as the formula, for at least three rows of data each.
+- **AC-12 (allows)** Given `=B2*C2`, then it is a calculation for each row. Given `=SUM(B:B)`, then it is a total. Given `=B2/SUM(B:B)`, then it is both.
+- **AC-13 (allows)** Given DAX, then the page says whether it is a calculated column or a measure, and that nobody ran it.
+- **AC-14 (refuses)** Given each part in R11, then it is named with its reason, and there is no result.
+- **AC-15 (refuses)** Given a function that no table has, then it is refused by name.
+- **AC-16 (refuses)** Given `=B3-B2`, then it is refused, and the window function builder is named.
+- **AC-17 (allows)** Given "I tried it", when I change the formula or a column, then the check mark is gone.
+
+### What differs
+
+- **AC-18 (allows)** Given each line in R12, then it shows when it applies, and not when it doesn't.
+- **AC-19 (refuses)** Given two whole numbers and PostgreSQL or SQL Server, then 5/2 is 2.5 in the result.
+- **AC-20 (refuses)** Given a text and a column with empty cells, then the page says what NULL does.
+- **AC-21 (allows)** Given differences, then the status waits until I write that I looked at them.
+
+### Accuracy
+
+- **AC-22 (refuses)** Given the 150 questions of R14, then no answer is wrong without a warning, and none that has to be refused gets a result.
+
+### Status
+
+- **AC-23 (refuses)** Given each condition in R1, then the status and the callout say what the tables in R1 and R3 say, and the button goes there.
+- **AC-24 (allows)** Given everything that is needed, then the status is "Converted" and no callout shows.
+
+### Saving
+
+- **AC-25 (allows)** Given I have made a change, when I refresh the page after one second, then the change is still there and the same conversion is open.
+- **AC-26 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
+- **AC-27 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
+- **AC-28 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
+
+### Exports
+
+- **AC-29 (allows)** Given a conversion, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
+- **AC-30 (allows)** Given conversions with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a conversion without any.
+- **AC-31 (edge)** Given text containing a comma, a double quote and a formula that starts with "=", when I download CSV, then that cell is intact when opened in Excel, and no formula runs.
+- **AC-32 (refuses)** Given existing conversions, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
+- **AC-33 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
+
+### Import
+
+- **AC-34 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then everything matches the original, including commas, quotes, text that starts with "=", and two conversions with the same title.
+- **AC-35 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that conversion, and adding it gives the same work.
+- **AC-36 (refuses)** Given I have two conversions, when I import three more, then I have five, the first two are unchanged, and Undo within 8 seconds removes all three and nothing else.
+- **AC-37 (refuses)** Given the preview is open, when I cancel, then nothing is added.
+- **AC-38 (refuses)** Given a CSV with no "formula" column, when I choose it, then nothing is added and the message names the missing column.
+- **AC-39 (edge)** Given a file with one good conversion and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
+- **AC-40 (edge)** Given a CSV saved by Excel with semicolons, Windows accents and columns in a different order, then it imports correctly.
+- **AC-41 (refuses)** Given a CSV with text after the last column, then that conversion is left out with the reason. Given text under a column with no heading, then the preview says it will not be imported.
+- **AC-42 (refuses)** Given pasted text with a note after the conversion, when I preview it, then the note is named and is not in any field.
+- **AC-43 (refuses)** Given I have just imported three conversions and changed one, then Undo is no longer offered.
+
+### Agent instructions and skill
+
+- **AC-44 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
+- **AC-45 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
+- **AC-46 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one conversion with nothing missing, with no errors.
+- **AC-47 (refuses)** Given `SKILL.md`, then it says to ask which column each cell stands for, to say whether it is about one row or a total, to refuse a formula about the place of a cell, to list what will differ, and to say that it wasn't run.
+- **AC-48 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
+- **AC-49 (allows)** Given the row is open, when I choose "Download skill", then I get `convert-formula.zip`, which holds only `convert-formula/SKILL.md`, with a name and a description that agents accept.
+
+### Use
+
+- **AC-50 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
+- **AC-51 (allows)** Given only a keyboard, then I can make a conversion, copy it, delete it and bring it back.
+- **AC-52 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a conversion, then the page does not scroll sideways.
+- **AC-53 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+
+### Sample conversions
+
+- **AC-54 (allows)** Given no conversions, when I choose "See it with sample conversions", then the tool opens with 16 sample conversions, and every status is there.
+- **AC-55 (refuses)** Given I have conversions of my own, when I change or delete a sample, then my own conversions are unchanged, and "Go to your own conversions" shows them.
+
+## Out of scope
+
+- Sending conversions to another tool, or importing another tool's files
+- Any AI on the site
+- From SQL or DAX to a formula
+- Other databases, and Power Query (M)
+- A whole sheet at once
+- Running anything on the visitor's data
+- Macros and Apps Script
+
+## Decisions
+
+Chosen as the simplest option that fits the notes. Waiting for the product owner.
+
+| Question | Choice |
+| --- | --- |
+| What does dividing by zero give in SQL? | NULL, with NULLIF, because an error would stop the whole query. The page says so |
+| Is there half a result when one part is refused? | No. A half query that runs is worse than none |
+| When is it done? | When the visitor tried it. The tool can't |
+| Are lookups converted? | Yes, for an exact match, to a LEFT JOIN, with the warning about two matches |
+| Is TEXT converted? | No. The codes differ in every program, and a wrong month and minute look alike |
