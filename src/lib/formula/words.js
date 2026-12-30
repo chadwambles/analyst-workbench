@@ -12,7 +12,12 @@
 // - x.count     how many parts there are
 // - x.inSheets  whether it is for Google Sheets
 // - x.pairs(1)  the parts from there on, two by two
-// - x.listed(1) the parts from there on that are true or not, in one list
+// - x.listed(1) the parts from there on that are true or not, in one list, without the
+//               texts, which are in x.texts(1)
+// - x.typed(1)  the texts that are typed in it, also when they are joined to a cell
+// - x.inList(1) how many values it has between braces, or 0
+// - x.divides(1) whether there is a division in it
+// - x.isYesNo(1) whether it gives TRUE or FALSE
 const and = (all) =>
   all.length < 2
     ? all.join('')
@@ -86,8 +91,8 @@ const NEAREST =
   'takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger';
 // "*" and "?" in a text that is typed in, where they have a meaning.
 function signs(x, index) {
-  const text = x.is(index);
-  if (typeof text !== 'string' || text.includes('~')) return '';
+  const text = x.typed(index);
+  if (text.includes('~')) return '';
   const found = [
     text.includes('*') && 'The * in it stands for any text.',
     text.includes('?') && 'The ? in it stands for any one sign.',
@@ -260,7 +265,8 @@ const between = (x, side) => {
           : `number ${which} of ${x.p(1)}`;
   const none = given(x, 5) ? x.p(5) : '#N/A';
   const isFromEnd = which < 0;
-  const isMissing = `It gives ${none} when ${x.p(1)} isn't there.`;
+  const count = Math.abs(which);
+  const isMissing = `It gives ${none} when ${count > 1 ? `there are fewer than ${count} of ${x.p(1)}` : `${x.p(1)} isn't there`}.`;
   // With 1, the end of the text counts as one of them too.
   const end = choice(
     x,
@@ -284,18 +290,36 @@ const inOrder = (order) =>
       ? 'down, from the largest to the smallest'
       : 'up, from the smallest to the largest';
 
+// SUMPRODUCT(A2:A9="x",C2:C9): it doesn't take TRUE as 1.
+const notCounted = (x) => {
+  const index = Array.from({ length: x.count }, (_, one) => one).find(
+    x.isYesNo,
+  );
+  if (index === undefined) return '';
+  return ` But ${x.p(index)} is TRUE or FALSE, and ${x.inSheets ? 'Excel counts those as 0. Put -- in front of it, so it counts in both' : 'SUMPRODUCT counts those as 0, so the total is always 0. Put -- in front of it'}.`;
+};
+const loose = (x) => {
+  const texts = x.texts();
+  if (texts.length === 0) return '';
+  return ` ${and(texts)} ${texts.length > 1 ? 'are texts and no conditions, so nothing is compared with them' : 'is a text and no condition, so nothing is compared with it'}.`;
+};
+const forEach = (x, index) =>
+  x.inList(index) > 1
+    ? ` It gives ${x.inList(index)} answers, one for each value between the braces.`
+    : '';
+
 export const WORDS = {
   SUM: (x) => `adds up ${all(x)}. ${SKIPS}`,
   SUMIF: (x) =>
     x.has(2)
-      ? `adds up the numbers of ${x.p(2)}, only for the rows where ${x.p(0)} ${x.fits(1)}. When the two ranges have another size, it takes as many cells as the first one has, from the first cell of the second one.`
-      : `adds up the numbers of ${x.p(0)} that fit: where it ${x.fits(1)}.`,
+      ? `adds up the numbers of ${x.p(2)}, only for the rows where ${x.p(0)} ${x.fits(1)}. When the two ranges have another size, it takes as many cells as the first one has, from the first cell of the second one.${forEach(x, 1)}`
+      : `adds up the numbers of ${x.p(0)} that fit: where it ${x.fits(1)}.${forEach(x, 1)}`,
   SUMIFS: (x) =>
     `adds up the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. ${NO_ROWS}`,
   SUMPRODUCT: (x) =>
     x.count === 1
-      ? `adds up ${x.p(0)}. It works out each row by itself first.`
-      : `multiplies ${all(x)} row by row, and adds up those answers. A text counts as 0.`,
+      ? `adds up ${x.p(0)}. It works out each row by itself first.${notCounted(x)}`
+      : `multiplies ${all(x)} row by row, and adds up those answers. A text counts as 0.${notCounted(x)}`,
   SUBTOTAL: (x) => {
     const number = x.is(0);
     if (
@@ -357,7 +381,8 @@ export const WORDS = {
     `counts how many cells of ${all(x)} are filled in. A formula that shows nothing ("") counts too.`,
   COUNTBLANK: (x) =>
     `counts how many cells of ${all(x)} are empty. A formula that shows nothing ("") counts as empty.`,
-  COUNTIF: (x) => `counts the cells of ${x.p(0)} where the value ${x.fits(1)}.`,
+  COUNTIF: (x) =>
+    `counts the cells of ${x.p(0)} where the value ${x.fits(1)}.${forEach(x, 1)}`,
   COUNTIFS: (x) =>
     `counts the rows where ${conditions(x, 0)}.${x.count > 2 ? ` ${NO_ROWS}` : ''}`,
   AVERAGE: (x) =>
@@ -424,13 +449,13 @@ export const WORDS = {
     return `compares ${x.p(0)} with each value: ${lines.join('; ')}. ${end}`;
   },
   AND: (x) =>
-    `gives TRUE when all of these are true, and otherwise FALSE: ${x.listed()}.`,
+    `gives TRUE when all of these are true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
   OR: (x) =>
-    `gives TRUE when at least one of these is true, and otherwise FALSE: ${x.listed()}.`,
+    `gives TRUE when at least one of these is true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
   NOT: (x) =>
     `turns it around: gives FALSE when ${x.when(0)}, and otherwise TRUE.`,
   XOR: (x) =>
-    `gives TRUE when an odd number of these are true, such as only one of two, and otherwise FALSE: ${x.listed()}.`,
+    `gives TRUE when an odd number of these are true, such as only one of two, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
   IFERROR: (x) =>
     `gives ${x.has(1) ? answer(x, 1) : 'nothing'} when ${x.p(0)} is an error, whatever the error is. Otherwise it gives ${x.p(0)}.`,
   IFNA: (x) =>
@@ -455,7 +480,7 @@ export const WORDS = {
   XLOOKUP: (x) =>
     `looks for ${x.p(0)} in ${x.p(1)}, and gives what is in the same place in ${x.p(2)}, from the ${x.is(5) === -1 ? 'last' : 'first'} ${x.isRow(1) ? 'column' : 'row'} where it finds it. ${modes(x, 4, 5)} It gives ${x.has(3) && !x.isEmpty(3) ? x.p(3) : '#N/A'} when nothing is found. ${SAME_KIND}`,
   LOOKUP: (x) =>
-    `looks for ${x.p(0)} in ${x.has(2) ? x.p(1) : `the first column or row of ${x.p(1)}`}, and gives what is in the same place in ${x.has(2) ? x.p(2) : 'its last column or row'}. It ${NEAREST}.`,
+    `looks for ${x.p(0)} in ${x.has(2) ? x.p(1) : `the first column or row of ${x.p(1)}`}, and gives what is in the same place in ${x.has(2) ? x.p(2) : 'its last column or row'}. ${x.divides(1) ? `Errors in ${x.p(1)} are skipped, so with a number that is larger than all of them it gives the last one that isn't an error.` : `It ${NEAREST}.`}`,
   INDEX: (x) => {
     const row = x.has(1) ? x.is(1) : 0;
     const column = x.has(2) ? x.is(2) : undefined;
@@ -523,6 +548,8 @@ export const WORDS = {
   COLUMNS: (x) => `counts how many columns ${x.p(0)} has, filled in or not.`,
   FILTER: (x) => {
     const line = x.hasRow(1) ? 'column' : 'row';
+    if (x.inSheets && x.texts(1).length > 0)
+      return `gives an error, because ${and(x.texts(1))} isn't a condition. In Google Sheets, FILTER has only conditions behind its range. Put IFNA around it to show something when no ${line} fits.`;
     if (x.inSheets)
       return `gives the ${line}s of ${x.p(0)} where ${x.listed(1)}${x.count > 2 ? ', all at once' : ''}. It gives #N/A when no ${line} fits. It fills as many cells as it needs.`;
     const none = x.has(2)
@@ -542,6 +569,8 @@ export const WORDS = {
         ),
       )}.`;
     }
+    if (given(x, 2) && ![1, -1, true, undefined].includes(x.is(2)))
+      return `gives #VALUE!, because the order is ${x.p(2)}. In Excel it has to be 1 (up) or -1 (down).`;
     const by = x.is(3) ? 'row' : 'column';
     const order =
       x.has(2) && !x.isEmpty(2)
@@ -649,11 +678,13 @@ export const WORDS = {
   HOUR: (x) => `gives the hour of ${x.p(0)}, from 0 to 23.`,
   MINUTE: (x) => `gives the minutes of ${x.p(0)}, from 0 to 59.`,
   WEEKDAY: (x) => {
+    if (x.isEmpty(1) && !x.inSheets)
+      return `gives #NUM!, because the last part is there but empty, which counts as 0. Write 1 there for a week that starts on Sunday, or 2 for Monday.`;
     const type = x.has(1) ? x.is(1) : 1;
     return `gives the day of the week of ${x.p(0)} as a number, ${(x.inSheets && type > 3 ? null : WEEKDAYS[type]) ?? `and ${x.p(1)} says which day is the first`}.${x.has(1) ? '' : ' That is because the last part is left out.'}`;
   },
   WEEKNUM: (x) => {
-    const type = x.has(1) ? x.is(1) : 1;
+    const type = given(x, 1) ? x.is(1) : 1;
     if (type === 21)
       return `gives the week number of ${x.p(0)} as in Europe (ISO): weeks start on Monday, and week 1 has the first Thursday of the year.`;
     return `gives the week number of ${x.p(0)}. Week 1 is the week with January 1, and weeks start on ${WEEKS[type] ?? `the day that ${x.p(1)} says`}${x.has(1) ? '' : ', because the last part is left out'}. The week numbers of Europe (ISO) can be different.`;

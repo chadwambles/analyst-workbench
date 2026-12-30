@@ -112,6 +112,10 @@ const ROW_WORDS = {
 const ONE_ROW =
   'One row down, it looks in the next row. One column to the right, its first column is missing.';
 
+const ONLY_DOWN =
+  'One row down, the list starts one row lower too, so its first row is missing.';
+const ONLY_RIGHT = 'One column to the right, it looks in the next column.';
+
 const COMPARES = ['=', '<>', '<', '>', '<=', '>='];
 const TURNED = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
 const isCompare = (node) =>
@@ -194,15 +198,16 @@ const isCell = (node) =>
   (node.type === 'ref' && node.kind === 'cell') ||
   (node.type === 'table' && node.thisRow) ||
   (node.type === 'name' && !node.isOwn);
-function valuesOf(node, same) {
+// isAny: also about a calculation, such as SUM(B2:B9)=0.
+function valuesOf(node, same, isAny = false) {
   const one = bare(node);
   if (!isCompare(one)) return null;
   const [left, right] = [bare(one.left), bare(one.right)];
-  const isTurned = isCell(right);
+  const isTurned = isAny ? typeof typedValue(left) === 'number' : isCell(right);
   const [cell, other] = isTurned ? [right, left] : [left, right];
   const value = typedValue(other);
-  if (!isCell(cell) || other.type === 'empty' || typeof value !== 'number')
-    return null;
+  if (!isAny && !isCell(cell)) return null;
+  if (other.type === 'empty' || typeof value !== 'number') return null;
   const sign = (isTurned && TURNED[one.sign]) || one.sign;
   const all = { low: -Infinity, high: Infinity };
   const takes = {
@@ -263,7 +268,7 @@ function factsOf(condition, isTrue, same) {
     if (isCall(one, isTrue ? 'AND' : 'OR')) left.push(...one.parts.map(bare));
     else if (one.type === 'yesno' && one.value && !isTrue) facts.push(ALWAYS);
     else {
-      const values = valuesOf(one, same);
+      const values = valuesOf(one, same, true);
       if (values) facts.push({ ...values, isTrue });
     }
   }
@@ -290,6 +295,27 @@ const isNeverZero = (cell, facts) =>
       one.cell === cell &&
       (one.isTrue ? areApart(ZERO, one.takes) : isWithin(ZERO, one.takes)),
   );
+
+// The words that a condition keeps from being 0, or tests in a way that leaves that open.
+// =IF(B2>0,"",A2/B2) tests B2, and divides by it just when it can be 0.
+function testedIn(condition, isTrue, same) {
+  const facts = factsOf(condition, isTrue, same);
+  const words = insideOut(condition).map((one) => same.get(one));
+  const one = bare(condition);
+  if (!isCompare(one)) return words;
+  const own = valuesOf(one, same, true);
+  return own && !isNeverZero(own.cell, facts)
+    ? words.filter((word) => word !== own.cell)
+    : words;
+}
+
+// LOOKUP(2,1/(A2:A9<>""),...) and AGGREGATE(14,6,...) skip the errors of a division.
+const skipsErrors = ({ name, parts }, index) =>
+  (name === 'LOOKUP' && index === 1) ||
+  (name === 'AGGREGATE' &&
+    index === 2 &&
+    typedValue(parts[0]) >= 14 &&
+    [2, 3, 6, 7].includes(typedValue(parts[1])));
 
 // The functions that give a list back for a list, so what is in them is still a part of
 // the list that a lookup needs.
@@ -479,6 +505,8 @@ const isMissing = (node, { program, version }) => {
   }
   if (node.type === 'table') return node.thisRow && program === 'sheets';
   if (node.type !== 'ref') return false;
+  // Cells from several sheets at once, as in North:West!D8.
+  if (/:/.test(node.sheet ?? '') && !node.file) return program === 'sheets';
   if (node.isTrimmed) return program === 'sheets' || version !== '365';
   if (node.kind === 'open') return program === 'excel';
   return (
@@ -563,7 +591,6 @@ function walk(tree, same, options, find) {
 
     const needsList =
       NEED_LIST.test(name) || (about.needsList && PASS_ON.test(name));
-    const wordsIn = (part) => insideOut(part).map((one) => same.get(one));
     if (name === 'IF' && parts.length > 1) {
       const [condition, ...answers] = parts;
       const never = whyNeverTrue(condition, about.facts, same);
@@ -577,12 +604,12 @@ function walk(tree, same, options, find) {
       go(condition, { needsList, checked: [...about.checked, ...divisors] });
       const more = {
         needsList,
-        tested: [...about.tested, ...wordsIn(condition)],
         checked: [...about.checked, ...emptyChecks(condition, same)],
       };
       answers.forEach((answer, index) =>
         go(answer, {
           ...more,
+          tested: [...about.tested, ...testedIn(condition, index === 0, same)],
           facts: [...about.facts, ...factsOf(condition, index === 0, same)],
         }),
       );
@@ -606,15 +633,15 @@ function walk(tree, same, options, find) {
           facts,
           checked: [...checked, ...divisors],
         });
-        tested = [...tested, ...wordsIn(condition)];
         checked = [...checked, ...emptyChecks(condition, same)];
         if (answer)
           go(answer, {
             needsList,
-            tested,
+            tested: [...tested, ...testedIn(condition, true, same)],
             checked,
             facts: [...facts, ...factsOf(condition, true, same)],
           });
+        tested = [...tested, ...testedIn(condition, false, same)];
         facts = [...facts, ...factsOf(condition, false, same)];
       }
       continue;
@@ -627,6 +654,7 @@ function walk(tree, same, options, find) {
         ...more,
         isGuarded:
           about.isGuarded ||
+          skipsErrors(node, index) ||
           (index === 0 && ['IFERROR', 'ISERROR'].includes(name)),
       }),
     );
@@ -691,6 +719,19 @@ const OTHER_FORM = {
   why: "Your program can't read this way of writing cells, so it gives an error there.",
   check: 'Write the cells in the way of your program.',
 };
+// XLOOKUP and XMATCH with match mode 1 or -1. They don't need a list that is in order,
+// unless they search in halves.
+function nearInX({ name, parts }) {
+  const { match, search } = MODES[name];
+  const way = typedValue(parts[match]) === 1 ? 'larger' : 'smaller';
+  const isInHalves = Math.abs(typedValue(parts[search] ?? parts[0])) === 2;
+  return {
+    why: `When there is no exact match, it takes the next ${way} value, without an error.${isInHalves && parts[search] ? ' It also searches in halves, so the list has to be in order.' : ''}`,
+    check:
+      'Is that what you want? If not, put 0 there, for only an exact match.',
+  };
+}
+
 // The words of a finding, for the cases where those of the table don't fit.
 function wordsOf(trap, node, { program, version }, reason) {
   if (trap.id === 'column' && node.name === 'HLOOKUP')
@@ -698,9 +739,16 @@ function wordsOf(trap, node, { program, version }, reason) {
   if (
     trap.id === 'moves' &&
     node.kind === 'range' &&
-    node.start.row === node.end.row
+    node.start.row === node.end.row &&
+    movesRight(node, program)
   )
     return { ...trap, why: ONE_ROW };
+  if (trap.id === 'moves' && !movesRight(node, program))
+    return { ...trap, why: ONLY_DOWN };
+  if (trap.id === 'moves' && !movesDown(node))
+    return { ...trap, why: ONLY_RIGHT };
+  if (trap.id === 'near' && /^X/.test(node.name) && isNearMatch(node))
+    return { ...trap, ...nearInX(node) };
   if (trap.id === 'never' && reason === 'apart')
     return { ...trap, ...TURNED_AWAY };
   if (trap.id === 'near' && !isNearMatch(node))

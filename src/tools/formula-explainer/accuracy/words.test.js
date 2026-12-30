@@ -129,3 +129,85 @@ describe('a division and the condition around it', () => {
     expect(/gives #DIV\/0! when C6 is 0/.test(words)).toBe(!isSafe);
   });
 });
+
+// What formula-checker found in the finished tool with formulas of its own. The facts
+// about Excel were tried in Excel itself, on 30 December 2026.
+describe('found in the finished tool', () => {
+  const OLD = { version: '2016' };
+  const SHEETS = { program: 'sheets' };
+  test.each([
+    ['=SUMPRODUCT(A2:A9="x",C2:C9)', {}, /the total is always 0\. Put -- in/],
+    ['=SUM(A2:A9*B2:B9)', OLD, /needs Ctrl\+Shift\+Enter in Excel 2019/],
+    ['=SUM(A2:A9*B2:B9)', SHEETS, /needs ARRAYFORMULA around it/],
+    ['=SUM(IF(A2:A9>5,B2:B9))', OLD, /needs Ctrl\+Shift\+Enter/],
+    ['=SUMPRODUCT(IF(A2:A9>5,B2:B9))', OLD, /needs Ctrl\+Shift\+Enter/],
+    [
+      '=INDEX(C2:C9,MATCH(1,(A2:A9="x")*(B2:B9="y"),0))',
+      OLD,
+      /only 1 when both are true[\s\S]*needs Ctrl\+Shift\+Enter/,
+    ],
+    ['=LEN(A2:A9)', { version: '2019' }, /for each cell by itself/],
+    ['=IF(OR(A2="a","b"),"yes","no")', {}, /"b" is a text and no condition/],
+    ['=SUBTOTAL(9,Jan:Dec!A1)', {}, /gives an error, because SUBTOTAL/],
+    ['=SUM(Jan:Dec!A1)', SHEETS, /isn't in your program/],
+    ['=FILTER(A2:C9,B2:B9="x","none")', SHEETS, /"none" isn't a condition/],
+    ['=SORT(A2:B9,2,FALSE)', {}, /gives #VALUE!, because the order/],
+    ['=TEXTBEFORE(A2,"-",3)', {}, /fewer than 3 of "-"/],
+    ['=VLOOKUP(B3&"*",F2:G9,2,FALSE)', {}, /The \* in it stands for any text/],
+    ['=WEEKDAY(A2,)', {}, /Gives #NUM!/],
+    ['=(A2="Open")+(A2="New")', {}, /when at least one of the two is true/],
+    ['=[@Qty]*2', {}, /the Qty of its own row/],
+    ['=COUNTIF(A2:A9,{"Open","New"})', {}, /gives 2 answers/],
+    ['=LOOKUP(2,1/(A2:A9<>""),A2:A9)', {}, /Errors in .* are skipped/],
+    [
+      '=IF(SUM(B2:B9)=0,0,C2/SUM(B2:B9))',
+      {},
+      /The answer of step 1 isn't 0 or empty here/,
+    ],
+  ])('%s %o', (formula, options, words) => {
+    expect(wordsFor(formula, options)).toMatch(words);
+  });
+
+  test.each([
+    ['=SUM(A2:A9*B2:B9)', {}],
+    ['=SUMPRODUCT(LEN(A2:A9))', OLD],
+    ['=SUMPRODUCT((A2:A9="x")*(B2:B9="y"))', OLD],
+    ['{=SUM(A2:A9*B2:B9)}', OLD],
+    ['=SUM({1,2}*{3,4})', OLD],
+    ['=ARRAYFORMULA(SUM(A2:A9*B2:B9))', SHEETS],
+    ['=SUM(A2:A9)', OLD],
+  ])('%s %o works by itself', (formula, options) => {
+    expect(wordsFor(formula, options)).not.toMatch(/needs (Ctrl|ARRAY)/);
+  });
+
+  test('XLOOKUP with a near match says which one, and what it gives without', () => {
+    const words = wordsFor('=XLOOKUP(C4,A2:A9,B2:B9,"none",1)');
+    expect(words).toMatch(/it takes the next larger value, without an error/);
+    expect(words).not.toMatch(/tax band|only gives #N\/A|VLOOKUP/);
+  });
+
+  test.each([
+    ['=IF(B2=0,A2/B2,0)', true],
+    ['=IF(B2>0,"",A2/B2)', true],
+    ['=IF(B2>0,A2/B2,"")', false],
+    ['=IF(B2="","",A2/B2)', false],
+    ['=IF(COUNT(B2:B9)=0,"",A2/COUNT(B2:B9))', false],
+    ['=LOOKUP(2,1/(A2:A9<>""),A2:A9)', false],
+    ['=AGGREGATE(14,6,B2:B9/(A2:A9="x"),1)', false],
+    ['=AGGREGATE(14,4,B2:B9/(A2:A9="x"),1)', true],
+  ])('%s can divide by zero: %s', (formula, isFound) => {
+    const ids = findTraps(formula).map(({ id }) => id);
+    expect(ids.includes('zero')).toBe(isFound);
+  });
+
+  test.each([
+    ['=VLOOKUP(A2,$C2:$D9,1,0)', /starts one row lower/, /column to the right/],
+    ['=VLOOKUP(A2,C$2:D$9,1,0)', /column to the right/, /row lower/],
+  ])('%s says how it moves', (formula, must, mustNot) => {
+    const { why } = findTraps(formula, { copied: 'both' }).find(
+      ({ id }) => id === 'moves',
+    );
+    expect(why).toMatch(must);
+    expect(why).not.toMatch(mustNot);
+  });
+});

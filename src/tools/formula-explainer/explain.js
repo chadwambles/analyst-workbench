@@ -48,6 +48,40 @@ const COMPARES = {
 const RANGES = [':', ' ', ','];
 const GIVES_YES = /^(?:AND|OR|NOT|XOR|EXACT|IS[A-Z]+|REGEXMATCH)$/;
 
+// Whether it gives TRUE or FALSE, and no number.
+const isYesNo = (node) => {
+  const one = bare(node);
+  return (
+    one.type === 'yesno' ||
+    (one.type === 'sign' && one.sign in COMPARES) ||
+    (one.type === 'call' && !one.isOwn && GIVES_YES.test(one.name))
+  );
+};
+// Cells from several sheets at once, as in North:West!D8.
+const isSheets = (node) => {
+  const one = bare(node);
+  return one.type === 'ref' && /:/.test(one.sheet ?? '') && !one.file;
+};
+
+// These work on one value, so with a range they give an answer for each cell.
+const EACH =
+  /^(?:IF|IFERROR|IFNA|LEN|UPPER|LOWER|PROPER|TRIM|CLEAN|LEFT|RIGHT|MID|VALUE|TEXT|FIND|SEARCH|SUBSTITUTE|EXACT|YEAR|MONTH|DAY|HOUR|MINUTE|WEEKDAY|DATEVALUE|ABS|ROUND|ROUNDUP|ROUNDDOWN|INT|MOD|SQRT|NOT|IS(?:NUMBER|TEXT|BLANK|ERROR|NA))$/;
+const isEachCall = (node) =>
+  node.type === 'call' && !node.isOwn && EACH.test(node.name);
+// In these, a calculation with whole ranges works by itself, also in an older Excel. In
+// IF it doesn't, whatever IF is in.
+const ARRAYS = {
+  excel: /^(?:SUMPRODUCT|LOOKUP|AGGREGATE|INDEX|MMULT|FREQUENCY)$/,
+  sheets:
+    /^(?:ARRAYFORMULA|SUMPRODUCT|LOOKUP|FILTER|SORT|SORTN|INDEX|MMULT|FREQUENCY|MAP|REDUCE|SCAN|BYROW|BYCOL|MAKEARRAY)$/,
+};
+const NEEDS_ARRAY = {
+  excel:
+    ' The calculation with whole ranges in it needs Ctrl+Shift+Enter in Excel 2019 and 2016. With only Enter it takes one cell of each range, or gives #VALUE!.',
+  sheets:
+    ' The calculation with whole ranges in it needs ARRAYFORMULA around it in Google Sheets. Without that it can take one cell of each range, or give an error.',
+};
+
 const isMinus = (node) => node.type === 'before' && node.sign === '-';
 
 // Steps with a number of their own. parent: what it is in.
@@ -103,7 +137,10 @@ function sizeOf(node, sizes) {
     return node.thisRow || isOne ? null : 'many';
   }
   if (node.type === 'before' && node.sign === '@') return null;
-  if (!['sign', 'before', 'percent', 'group', 'array'].includes(node.type))
+  if (
+    !['sign', 'before', 'percent', 'group', 'array'].includes(node.type) &&
+    !isEachCall(node)
+  )
     return null;
   const inner = inside(node)
     .map((one) => sizes.get(one))
@@ -190,7 +227,7 @@ function sayNumberText(one, other, words, isSame) {
 function sayZero(node, words, { isSafe }) {
   if (typedValue(node)) return '';
   return isSafe(node)
-    ? ` ${words} isn't 0 or empty here, because of the condition around it.`
+    ? ` ${capital(words)} isn't 0 or empty here, because of the condition around it.`
     : ` It gives #DIV/0! when ${words} is 0 or empty.`;
 }
 
@@ -243,11 +280,11 @@ function saySign(node, info) {
   }
   switch (sign) {
     case '+':
-      return `adds ${one} and ${other}${each}.`;
+      return `adds ${one} and ${other}${each}.${isYesNo(left) && isYesNo(right) ? ' TRUE counts as 1, so the answer is more than 0 when at least one of the two is true.' : ''}`;
     case '-':
       return `takes ${other} away from ${one}${each}.`;
     case '*':
-      return `multiplies ${one} by ${other}${each}.`;
+      return `multiplies ${one} by ${other}${each}.${isYesNo(left) && isYesNo(right) ? ' TRUE counts as 1, so the answer is only 1 when both are true.' : ''}`;
     case '/':
       return `divides ${one} by ${other}${each}.${sayZero(right, other, info(node))}`;
     case '^':
@@ -265,8 +302,8 @@ function sayPlain(node, text, info) {
     case 'empty':
       return 'nothing';
     case 'table':
-      return node.thisRow && node.table && node.columns.length === 1
-        ? `${own} (the ${node.columns[0]} of its own row in ${node.table})`
+      return node.thisRow && node.columns.length === 1
+        ? `${own} (the ${node.columns[0]} of its own row${node.table ? ` in ${node.table}` : ''})`
         : own;
     case 'ref':
       if (/:/.test(node.sheet ?? '') && !node.file) {
@@ -369,7 +406,33 @@ function factsOf(node, info, program) {
       }
       return pairs;
     },
-    listed: (from = 0) => and(parts.slice(from).map((one) => info(one).when)),
+    // A text that is typed in is no condition.
+    listed: (from = 0) =>
+      and(
+        parts
+          .slice(from)
+          .filter((one) => typeof typedValue(one) !== 'string')
+          .map((one) => info(one).when),
+      ),
+    texts: (from = 0) =>
+      parts
+        .slice(from)
+        .filter((one) => typeof typedValue(one) === 'string')
+        .map((one) => info(one).words),
+    isYesNo: (index) => isYesNo(parts[index]),
+    // The texts in it that are typed in, also when they are joined to a cell.
+    typed: (index) =>
+      insideOut(parts[index])
+        .filter(({ type }) => type === 'text')
+        .map(({ value }) => value)
+        .join(''),
+    // How many values are in a list between braces, or 0.
+    inList: (index) => {
+      const one = bare(parts[index]);
+      return one.type === 'list' ? one.rows.flat().length : 0;
+    },
+    divides: (index) =>
+      insideOut(parts[index]).some(({ sign }) => sign === '/'),
     isRow: (index) => isRow(bare(parts[index])),
     hasRow: (index) => insideOut(parts[index]).some(isRow),
     isBlock: (index) => isBlock(bare(parts[index])),
@@ -377,6 +440,8 @@ function factsOf(node, info, program) {
   return x;
 }
 
+const NOT_OVER_SHEETS =
+  /^(?:SUBTOTAL|AGGREGATE|(?:COUNT|SUM|AVERAGE)IFS?|SUMPRODUCT|VLOOKUP|MATCH|ROUND)$/;
 function sayStep(node, info, program) {
   if (node.type === 'apply')
     return `uses ${info(node.what).words} with ${and(node.parts.map((one) => info(one).words))}.`;
@@ -387,7 +452,12 @@ function sayStep(node, info, program) {
     const like = likelyMeant(node.name);
     return `${DOESNT_KNOW}${like.length > 0 ? ` Did you mean ${like.join(' or ')}?` : ''}`;
   }
-  return WORDS[node.name](factsOf(node, info, program));
+  if (NOT_OVER_SHEETS.test(node.name) && node.parts.some(isSheets))
+    return `gives an error, because ${node.name} can't take cells from several sheets at once.`;
+  const each = info(node)?.isEach
+    ? ' It does that for each cell by itself.'
+    : '';
+  return `${WORDS[node.name](factsOf(node, info, program))}${each}`;
 }
 
 // The first sentence. The points in the formula's own words are hidden, see hide.
@@ -457,7 +527,29 @@ function sayOutermost(node, info, program) {
   }
 }
 
-function explainOnce(text, { program = 'excel' } = {}) {
+// Whether it calculates with whole ranges in a place where that doesn't go by itself.
+function needsArray(node, sizes, parents, program) {
+  const isEach =
+    isEachCall(node) ||
+    ['percent', 'before'].includes(node.type) ||
+    (node.type === 'sign' && !RANGES.includes(node.sign));
+  if (!isEach || !sizes.get(node)) return false;
+  let isInIf = false;
+  let last = node;
+  for (let one = node; one; last = one, one = parents.get(one)) {
+    if (one.type === 'array') return false;
+    if (one.type !== 'call' || one.isOwn) continue;
+    // SUMPRODUCT(IF(...)) needs it too, in Excel.
+    if (one.name === 'IF') isInIf = program === 'excel';
+    // INDEX does it for its list only, and not for the MATCH behind that.
+    if (one.name === 'INDEX' && program === 'excel' && one.parts[0] !== last)
+      continue;
+    if (one !== node && ARRAYS[program].test(one.name)) return isInIf;
+  }
+  return true;
+}
+
+function explainOnce(text, { program = 'excel', version = '365' } = {}) {
   const { problem, tree, note, decimalComma } = readFormula(text, { program });
   if (problem)
     return { problem, note: null, sentence: '', steps: [], unknown: [] };
@@ -576,6 +668,11 @@ function explainOnce(text, { program = 'excel' } = {}) {
         ' It is entered with Ctrl+Shift+Enter, so it works out each cell of a range by itself.';
     else if (sizes.get(outer))
       last.says += sayFills(sizes.get(outer), program === 'sheets');
+    else if (
+      (program === 'sheets' || ['2016', '2019'].includes(version)) &&
+      nodes.some((node) => needsArray(node, sizes, parents, program))
+    )
+      last.says += NEEDS_ARRAY[program];
   }
   for (const step of steps) step.says = unhide(step.says);
   return { problem: null, note, sentence, steps, unknown };

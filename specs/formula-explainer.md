@@ -451,7 +451,10 @@ Approved by the product owner on 29 December 2026.
 | "Did you mean" | For names of four letters or more. Two letters that changed places count as one. With two known names as close, it asks about both |
 | A name from LET that is used as a function | It is a step, "f, the LAMBDA of this formula" |
 | Small letters | Function names are read in any letter case, and shown in capitals |
-| A trap whose words don't fit this case | It has words of its own: a list that has to be in order for a search in halves (trap 1), two conditions that can't both be true (trap 5), OFFSET and INDIRECT (trap 7), why a function isn't there, such as "It came with Excel 2024" (trap 8), and a division by a calculation (trap 9) |
+| A trap whose words don't fit this case | It has words of its own: a list that has to be in order for a search in halves, and XLOOKUP and XMATCH with match mode 1 or -1 (trap 1), a range that can move one way only (trap 4), two conditions that can't both be true (trap 5), OFFSET and INDIRECT (trap 7), why a function isn't there, such as "It came with Excel 2024" (trap 8), and a division by a calculation (trap 9) |
 | A division behind a condition that keeps the 0 out | The step says that it isn't 0 there, and doesn't say that it gives #DIV/0! |
+| A calculation with whole ranges inside a function, as in `=SUM(A2:A9*B2:B9)` | The last step says that it needs Ctrl+Shift+Enter in Excel 2019 and 2016, or ARRAYFORMULA in Google Sheets |
+| Trap 9, an IF that tests the cell the wrong way, as in `=IF(B2>0,"",A2/B2)` | Flagged, because it divides just when B2 can be 0 |
+| Trap 9, inside LOOKUP or AGGREGATE | Not flagged where they skip errors, as in `=LOOKUP(2,1/(A2:A9<>""),A2:A9)` |
 | A range such as `$B$2:B2` | The step says that it grows when it is copied down |
 | A table that is copied to the right | Flagged, as trap 4 says. Filling moves its column. Copying and pasting doesn't |
