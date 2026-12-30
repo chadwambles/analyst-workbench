@@ -55,9 +55,9 @@ const tool = toolFor(sheet, {
   // Where there is one column, a finished lookup has these folded.
   async unfold(page) {
     for (const name of ['The two tables', 'What to match']) {
-      const button = page.getByRole('button', { name });
-      if ((await button.getAttribute('aria-expanded')) === 'false')
-        await button.click();
+      // A lookup that isn't finished has nothing to unfold.
+      const button = page.getByRole('button', { name, expanded: false });
+      if ((await button.count()) > 0) await button.click();
     }
   },
   good: { title: 'Price for each order', text: WHOLE },
