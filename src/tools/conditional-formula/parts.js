@@ -1,0 +1,119 @@
+// What a rule set has filled in. R1 in specs/conditional-formula.md.
+import { isFilled } from '../../lib/sheet/work.js';
+import { conditionProblem, isNumber } from './conditions.js';
+
+export const PLACES = [1, 2, 3];
+// The condition of a rule on one column: { op, a, b }.
+export const conditionAt = (rule, at) => ({
+  op: rule[`op${at + 1}`],
+  a: rule[`a${at + 1}`],
+  b: rule[`b${at + 1}`],
+});
+export const isTotal = ({ kind }) => kind === 'total';
+// For a total, only the first rule counts.
+export const rulesOf = (set) =>
+  isTotal(set) ? set.rules.slice(0, 1) : set.rules;
+
+// 'Prices'!$A$2, or a range: { sheet, first, last }, where each is { column, row } and a
+// whole column has no rows. Or null.
+const SHEET = String.raw`(?:('(?:[^'\\/?*[\]:]|'')+'|[\p{L}_][\p{L}\p{N}_.]*)!)?`;
+const CELL = new RegExp(
+  String.raw`^${SHEET}\$?([A-Z]{1,3})\$?([1-9]\d{0,6})$`,
+  'iu',
+);
+const RANGE = new RegExp(
+  String.raw`^${SHEET}\$?([A-Z]{1,3})\$?([1-9]\d{0,6})?:\$?([A-Z]{1,3})\$?([1-9]\d{0,6})?$`,
+  'iu',
+);
+export const LAST_ROW = 1048576;
+const columnOf = (letters) =>
+  [...letters.toUpperCase()].reduce(
+    (sum, letter) => sum * 26 + letter.charCodeAt(0) - 64,
+    0,
+  );
+const isInSheet = ({ column, row }) => column <= 16384 && row <= LAST_ROW;
+const place = (letters, digits) => ({
+  letters: letters.toUpperCase(),
+  column: columnOf(letters),
+  row: Number(digits),
+});
+export function readCell(text) {
+  const [, sheet = '', letters, digits] = CELL.exec(text.trim()) ?? [];
+  if (!letters) return null;
+  const one = place(letters, digits);
+  return isInSheet(one) ? { sheet, ...one } : null;
+}
+export function readRange(text) {
+  const [, sheet = '', from, top, to, bottom] = RANGE.exec(text.trim()) ?? [];
+  if (!from || Boolean(top) !== Boolean(bottom)) return null;
+  const isWhole = !top;
+  const [one, two] = [place(from, top ?? 1), place(to, bottom ?? LAST_ROW)];
+  if (!isInSheet(one) || !isInSheet(two)) return null;
+  return {
+    sheet,
+    isWhole,
+    first: one,
+    last: two,
+    rows: Math.abs(two.row - one.row) + 1,
+    columns: Math.abs(two.column - one.column) + 1,
+  };
+}
+
+export const answerProblem = (answer, answerKind) => {
+  if (answerKind === 'number' && !isNumber(answer))
+    return `"${answer.trim()}" isn't a number. Write it as 1200.50, or choose "Text".`;
+  if (answerKind === 'cell' && !readCell(answer))
+    return `"${answer.trim()}" isn't a cell. Write it as B2, or choose "Text".`;
+  return null;
+};
+// The answer for what no rule covers, or null.
+export const otherwiseOf = ({ otherwise, otherwiseKind }) =>
+  otherwiseKind !== 'empty' &&
+  isFilled(otherwise) &&
+  !answerProblem(otherwise, otherwiseKind)
+    ? { answer: otherwise, answerKind: otherwiseKind }
+    : null;
+
+// The first column without a name or a cell, with what is wrong, or null.
+export function columnGap(set) {
+  const { columns } = set;
+  if (columns.length === 0) return { index: 0, part: 'name', words: null };
+  for (const [index, { name, cell }] of columns.entries()) {
+    if (!isFilled(name)) return { index, part: 'name', words: null };
+    if (!isFilled(cell)) return { index, part: 'cell', words: null };
+    const words = cellProblem(set, cell);
+    if (words) return { index, part: 'cell', words };
+  }
+  return null;
+}
+export function cellProblem(set, cell) {
+  if (!isFilled(cell)) return null;
+  if (isTotal(set))
+    return readRange(cell)
+      ? null
+      : `"${cell.trim()}" isn't a range. Write it as A2:A500, or A:A.`;
+  return readCell(cell)
+    ? null
+    : `"${cell.trim()}" isn't one cell. Write the first one, such as A2.`;
+}
+// The first condition that isn't finished: { number, at, words }, or null.
+export function conditionGap(set) {
+  for (const [index, rule] of rulesOf(set).entries())
+    for (const [at, column] of set.columns.entries()) {
+      const { op, a, b } = conditionAt(rule, at);
+      const words = conditionProblem(column, op, a, b);
+      if (words) return { number: index + 1, at, words };
+    }
+  return null;
+}
+// An average can't be made from a total less that day.
+export const leavesOutDay = (set) =>
+  isTotal(set) &&
+  rulesOf(set).some((rule) =>
+    set.columns.some(
+      ({ kind }, at) => kind === 'date' && conditionAt(rule, at).op === 'not',
+    ),
+  );
+// Whether the rules can be worked out: every column and every condition is there.
+export const isWorkable = (set) =>
+  !columnGap(set) && set.rules.length > 0 && !conditionGap(set);
