@@ -1,12 +1,17 @@
 // Random items for a tool with fields and tables, for the tests that send them
 // out and read them back in. Only tests use this file.
 import * as fc from 'fast-check';
-import { line, oneOf, title } from '../../tools/random/work.js';
+import { line, oneOf, text, title } from '../../tools/random/work.js';
 import { fromCsv, fromText } from './in.js';
 import { csvColumns, csvRows, toMarkdown } from './out.js';
 import { createItem, isFilled, isSavedWork, newRow } from './work.js';
 
-const valueOf = ({ limit, choices, start = '', rowOf }) => {
+const valueOf = ({ limit, choices, start = '', rowOf, isCode, isNeeded }) => {
+  // The tool never makes a row without it.
+  if (isNeeded && choices) return oneOf(Object.keys(choices));
+  if (isNeeded) return line(limit).filter(isFilled);
+  if (isCode)
+    return text(limit).map((typed) => (isFilled(typed) ? typed : start));
   if (choices) return oneOf([start, ...Object.keys(choices)]);
   // Which row, or none. It becomes an id once the rows are there.
   if (rowOf) return fc.nat(5);

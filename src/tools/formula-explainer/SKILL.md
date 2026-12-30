@@ -1,6 +1,6 @@
 ---
 name: explain-formula
-description: Explains a formula from Excel or Google Sheets in plain words, step by step from the inside out, and points to traps that give a wrong number without an error. Use when someone wants to know what a formula does, or whether it can be trusted.
+description: Explains an Excel or Google Sheets formula in plain words, step by step, and points to traps. Use when someone asks what a formula does, or whether it can be trusted.
 ---
 
 # Explain a formula
@@ -62,7 +62,7 @@ Put the formula in one code block of four backticks, exactly like this, with not
 =IFERROR(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),"not found")
 ```
 
-1. VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE): looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found.
+1. VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE): looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2. IFERROR(step 1, "not found"): gives "not found" when the answer of step 1 is an error, whatever the error is. Otherwise it gives the answer of step 1.
 
 | Trap | Part | Why that's fine |

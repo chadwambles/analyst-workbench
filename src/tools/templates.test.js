@@ -800,6 +800,11 @@ test.each([
     'PostgreSQL,SQL Server,MySQL',
   ],
   [
+    'formula-explainer',
+    ['name', 'for', 'version', 'copy it', 'formula'],
+    'Excel,Google Sheets',
+  ],
+  [
     'definition-of-done',
     [
       'checklist',
