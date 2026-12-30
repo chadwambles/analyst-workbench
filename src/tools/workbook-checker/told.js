@@ -48,7 +48,7 @@ export function tellAll(items) {
   const names = [...new Set(items.flatMap(namesOf))];
   const sheets =
     names.length > 0
-      ? ` The sheets are ${listed(names.length > MOST_NAMES ? [...names.slice(0, MOST_NAMES), `${names.length - MOST_NAMES} more`] : names)}.`
+      ? ` The sheet${names.length === 1 ? ' is' : 's are'} ${listed(names.length > MOST_NAMES ? [...names.slice(0, MOST_NAMES), `${names.length - MOST_NAMES} more`] : names)}.`
       : '';
   return `This has ${items.length} workbooks, with the names of their files and sheets, and the cells and the formulas that were found.${sheets} ${sayValues(count)}`;
 }

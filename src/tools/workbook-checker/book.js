@@ -395,6 +395,8 @@ function inRuns(numbers) {
 async function readFilter(file, path, sheet) {
   const xml = await file.read(path);
   let range = '';
+  // Without the row with totals.
+  let filtered = '';
   let headings = 1;
   let totals = 0;
   while (xml.next()) {
@@ -404,8 +406,9 @@ async function readFilter(file, path, sheet) {
       headings = Number(xml.attribute('headerRowCount') ?? 1);
       totals = Number(xml.attribute('totalsRowCount') ?? 0);
     }
+    if (xml.name === 'autoFilter') filtered = xml.attribute('ref') ?? '';
     if (xml.name === 'filterColumn') {
-      sheet.filters.push(range);
+      sheet.filters.push(filtered || range);
       break;
     }
   }

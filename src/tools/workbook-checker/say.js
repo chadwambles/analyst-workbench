@@ -44,7 +44,8 @@ const SAY = {
   },
   link({ detail }) {
     const [file, name] = inTwo(detail, ' in the name ');
-    const other = file || 'another file';
+    // [1] is what is left when the file itself isn't named.
+    const other = /^\d*$/.test(file) ? 'another file' : file;
     return name
       ? `the name ${name} points to ${other}`
       : `there is a link to ${other}`;

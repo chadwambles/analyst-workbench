@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import process from 'node:process';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { makeWorkbook } from '../../../scripts/office/workbook.js';
@@ -787,10 +788,12 @@ describe('R8: formulas', () => {
     const start = performance.now();
     const book = await openRows(rows);
     findIn(book);
-    expect(performance.now() - start).toBeLessThan(5000);
+    // With the code of the mutation tests in it, everything takes longer.
+    const SOON = process.env.TOOL ? 60_000 : 5000;
+    expect(performance.now() - start).toBeLessThan(SOON);
     expect(book.formulas).toBe(100_000);
     expect(formulaAt(book, 'B100000')).toBe('=A100000*2');
-  }, 60_000);
+  }, 90_000);
 });
 
 describe('R8: errors', () => {

@@ -398,8 +398,14 @@ const valueOf = ({ value, error }) =>
       : String(value);
 
 // 3. The rows between the range and the total, or next to the range on its other side.
-const isYear = ({ value, hasFormula }) =>
-  !hasFormula && Number.isInteger(value) && value >= 1900 && value <= 2100;
+// =B1+1 beside 2026, or beside week 1: typed or not, it is the next one.
+const isTyped = ({ hasFormula, formula }) =>
+  !hasFormula || /^=\$?[a-z]{1,3}\$?\d+[+-]1$/i.test(formula);
+const isYear = (cell) =>
+  isTyped(cell) &&
+  Number.isInteger(cell.value) &&
+  cell.value >= 1900 &&
+  cell.value <= 2100;
 const runsOf = (numbers) => {
   const runs = [];
   for (const number of [...numbers].sort((one, two) => one - two)) {
@@ -453,7 +459,7 @@ function isUsedWith(finder, number, total) {
 // Weeks, days or rooms above their columns: the first of its column, with one more or one
 // less beside it.
 const isCounter = (sheet, cell) =>
-  !cell.hasFormula &&
+  isTyped(cell) &&
   Number.isInteger(cell.value) &&
   !sheet.at(cell.row - 1, cell.column) &&
   (NAMES_ROWS.test(sheet.at(cell.row, cell.column - 1)?.text.trim() ?? '') ||
@@ -461,6 +467,30 @@ const isCounter = (sheet, cell) =>
       const beside = sheet.at(cell.row, cell.column + step);
       return beside?.isNumber && beside.value === cell.value + step;
     }));
+// A subtotal that the total counts has these rows in it already.
+function inSubtotals(finder, places) {
+  const areas = [];
+  for (const { start, end } of places) {
+    const rows = [start.row, end.row].sort((one, two) => one - two);
+    const columns = [start.column, end.column].sort((one, two) => one - two);
+    if ((rows[1] - rows[0] + 1) * (columns[1] - columns[0] + 1) > 5000)
+      continue;
+    for (let row = rows[0]; row <= rows[1]; row += 1)
+      for (let column = columns[0]; column <= columns[1]; column += 1) {
+        const cell = finder.sheet.at(row, column);
+        if (finder.isTotal(cell))
+          areas.push(...cellsIn(cell).filter(isHere).map(areaOf));
+      }
+  }
+  return areas;
+}
+const cellsIn = ({ formula }) => [...allNodes(readFormula(formula).tree)];
+const areaOf = ({ start, end }) => ({
+  top: Math.min(start.row, end.row),
+  bottom: Math.max(start.row, end.row),
+  left: Math.min(start.column, end.column),
+  right: Math.max(start.column, end.column),
+});
 const isHere = ({ type, kind, sheet, file }) =>
   type === 'ref' && ['cell', 'range'].includes(kind) && !sheet && !file;
 function* findShortTotals(finder) {
@@ -468,13 +498,13 @@ function* findShortTotals(finder) {
   for (const cell of cells) {
     if (finder.isTurn()) yield;
     if (!cell.hasFormula || !finder.about(cell).isTotal) continue;
-    const { tree } = readFormula(cell.formula);
-    const nodes = [...allNodes(tree)];
+    const nodes = cellsIn(cell);
     const refs = nodes.filter(isHere);
     const inTotals = nodes
       .filter(({ type, name }) => type === 'call' && TOTALS.has(name))
       .flatMap(({ parts }) => parts.filter(isHere));
     const missed = { rows: new Set(), columns: new Set() };
+    let subtotals = null;
     for (const { start, end } of inTotals) {
       const isDown = start.column === cell.column && end.column === cell.column;
       const isAcross = start.row === cell.row && end.row === cell.row;
@@ -484,13 +514,9 @@ function* findShortTotals(finder) {
       const from = Math.min(start[own], end[own]);
       const to = Math.max(start[own], end[own]);
       const isCounted = (at) =>
-        refs.some(({ start: one, end: two }) =>
-          isWithin(at, {
-            top: Math.min(one.row, two.row),
-            bottom: Math.max(one.row, two.row),
-            left: Math.min(one.column, two.column),
-            right: Math.max(one.column, two.column),
-          }),
+        refs.some((one) => isWithin(at, areaOf(one))) ||
+        (subtotals ??= inSubtotals(finder, refs)).some((one) =>
+          isWithin(at, one),
         );
       for (const [first, step] of [
         [to, 1],
@@ -565,11 +591,12 @@ function* findErrors(finder) {
 
 // 5. 007 is a code. Over 15 digits a real number loses the last ones. "1,250", "$40", "12%"
 // and "(500)" are numbers to Excel too.
-const NUMBER = /^-?[$€£¥]?-?(0|[1-9]\d*|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?%?$/;
+const NUMBER =
+  /^(?:[-+]?[$€£¥]?|[$€£¥]-)(?:(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)(?:\.\d*)?|\.\d+)%?$/;
 const isNumberText = (cell) =>
   Boolean(cell?.text) &&
   !cell.hasFormula &&
-  NUMBER.test(cell.text.trim().replace(/^\((.*)\)$/, '$1')) &&
+  NUMBER.test(cell.text.trim().replace(/^\(([^-+].*)\)$/, '$1')) &&
   cell.text.replace(/\D/g, '').length <= 15;
 // 02139, 10235B or AB-1023: then the others in that column are codes as well.
 const CODE = /^(0\d+|\d{4,}[a-z]|[a-z]{1,4}-?\d{2,})$/i;
@@ -586,7 +613,9 @@ function* findTexts(finder) {
       const isHeading =
         sheet.headings.has(cell.place) ||
         (!sheet.at(cell.row - 1, cell.column) &&
-          !isNumberText(sheet.at(cell.row + 1, cell.column)));
+          !isNumberText(sheet.at(cell.row + 1, cell.column)) &&
+          // Below numbers and an empty cell, only a year can be a new heading.
+          (!own.hasNumber || /^(?:19|20)\d\d$/.test(cell.text.trim())));
       if (!isHeading) own.texts.push(cell);
     }
   }
