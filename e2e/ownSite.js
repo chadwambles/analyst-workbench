@@ -117,7 +117,7 @@ export function makeNewer(folder) {
     const path = join(folder, one);
     const before = readFileSync(path, 'utf8');
     const after = before
-      .replace(/[\w-]+\.[a-z0-9]+/g, (name) => renamed.get(name) ?? name)
+      .replace(/[\w-][\w.-]*\.[a-z0-9]+/g, (name) => renamed.get(name) ?? name)
       .replace(OLD, () => {
         changed += 1;
         return NEW;

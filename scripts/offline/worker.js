@@ -20,6 +20,21 @@ const IN_USE = 'x-in-use';
 
 const isPart = (path) => path.startsWith('/assets/');
 const openCopy = () => caches.open(name);
+const namesOfCopies = async () =>
+  (await caches.keys()).filter((one) => one.startsWith(START));
+
+// A part, from any copy of the site. Something else at the same address, such as another
+// project on this computer, can have a cache too.
+async function partOfAny(path) {
+  for (const one of await namesOfCopies()) {
+    const found = await caches.match(path, {
+      cacheName: one,
+      ignoreVary: true,
+    });
+    if (found) return found;
+  }
+  return undefined;
+}
 
 // A plain answer, also when the server sent it on from another address.
 async function plain(answer) {
@@ -36,7 +51,7 @@ async function add(copy, path) {
   if (await copy.match(path)) return;
   if (isPart(path)) {
     // The same name is the same file, so an older copy can have it already.
-    const had = await caches.match(path, { ignoreVary: true });
+    const had = await partOfAny(path);
     if (had) {
       await copy.put(path, had);
       return;
@@ -61,7 +76,7 @@ async function add(copy, path) {
 // Every copy, the newest first: [{ one, used, isInUse }]. used: 0 for one that isn't
 // whole.
 async function copies() {
-  const names = (await caches.keys()).filter((one) => one.startsWith(START));
+  const names = await namesOfCopies();
   const all = await Promise.all(
     names.map(async (one) => {
       const used = await (await caches.open(one)).match(WHOLE);
@@ -82,31 +97,40 @@ const mark = (copy, used, isInUse) =>
   );
 
 // Says that this copy is whole, and the newest. The clock can have been wrong before, so
-// the number is higher than any other. isInUse: this version answers for the pages now.
-async function sayWhole(copy, isInUse) {
+// the number is higher than any other.
+async function sayWhole(copy) {
   const all = await copies();
   const others = all.filter(({ one }) => one !== name);
-  // Only one is in use. A version can come back, after one that was withdrawn.
-  if (isInUse) {
-    for (const other of others.filter((copied) => copied.isInUse)) {
-      await mark(await caches.open(other.one), other.used, false);
-    }
-  }
   const newest = Math.max(Date.now(), (others[0]?.used ?? 0) + 1);
-  const wasInUse = all.some(({ one, isInUse: was }) => one === name && was);
-  await mark(copy, newest, isInUse || wasInUse);
+  // The version in use can come again, after one that was withdrawn.
+  const isInUse = all.some((copied) => copied.one === name && copied.isInUse);
+  await mark(copy, newest, isInUse);
+}
+
+// Says that this version answers for the pages now, and no other. It keeps its number,
+// because a newer one can be there already. Returns whether its copy is whole.
+async function sayInUse() {
+  const all = await copies();
+  const own = all.find(({ one }) => one === name);
+  if (!own?.used) return false;
+  for (const { one, used, isInUse } of all) {
+    if (isInUse && one !== name)
+      await mark(await caches.open(one), used, false);
+  }
+  await mark(await openCopy(), own.used, true);
+  return true;
 }
 
 // The whole site, or this version is never used. What is there already stays, so the
 // next try goes on from there.
-async function fill(isInUse = false) {
+async function fill() {
   const copy = await openCopy();
   const left = [...files];
   const work = async () => {
     while (left.length > 0) await add(copy, left.shift());
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
-  await sayWhole(copy, isInUse);
+  await sayWhole(copy);
 }
 
 // Emptied first, because Chrome doesn't give the room of a full copy back soon.
@@ -119,9 +143,8 @@ async function remove(one) {
   await caches.delete(one);
 }
 
-// most: how many whole ones stay. isComing: whether yet another version is being
-// downloaded now.
-async function clean(most, isComing = false) {
+// most: how many whole ones stay.
+async function clean(most) {
   const all = await copies();
   // The worker that answers for the pages needs its own copy, however old it is. One
   // from before milestone 69 doesn't say which one that is. Then all whole ones stay.
@@ -129,27 +152,28 @@ async function clean(most, isComing = false) {
   const older = all.filter(({ one }) => one !== name);
   const gone = older.filter(({ one, used }, at) => {
     // One that never became whole was never used.
-    if (used === 0) return !isComing;
+    if (used === 0) return true;
     return inUse && one !== inUse && at >= most - 1;
   });
-  await Promise.all(gone.map(({ one }) => remove(one)));
+  for (const { one } of gone) await remove(one);
 }
 
-// From this copy, or from an older one for a part. Nothing when it isn't there, or when
+// From this copy, or from another one for a part. Nothing when it isn't there, or when
 // the browser's own storage fails. Then the site works as it does without a copy.
 async function kept(path) {
   try {
     const copy = await openCopy();
     const own = await copy.match(path, { ignoreVary: true });
     if (own || !isPart(path)) return own;
-    return await caches.match(path, { ignoreVary: true });
+    return await partOfAny(path);
   } catch {
     return undefined;
   }
 }
 
 // The page of a whole version that is newer than this one, and waits to take its place.
-// This one can give a page all of its parts, see kept(). Nothing when there is none, or when it was broken off: that version can be withdrawn.
+// This one can give a page all of its parts, see kept(). Nothing when there is none, or
+// when it was broken off: that version can be withdrawn.
 async function newerPage() {
   const { installing, waiting } = self.registration;
   if (!installing && !waiting) return undefined;
@@ -165,7 +189,8 @@ async function newerPage() {
 // Makes this copy again, after the browser threw it away.
 let again;
 function fillAgain() {
-  again ??= fill(true)
+  again ??= fill()
+    .then(sayInUse)
     .catch(() => {})
     .finally(() => {
       again = undefined;
@@ -215,8 +240,9 @@ self.addEventListener('install', (event) => {
       await clean(KEPT_FOR_PAGES).catch(() => {});
       try {
         await fill();
-      } catch {
-        // Perhaps there is still too little room.
+      } catch (problem) {
+        // Only for more room do pages that are open lose a copy.
+        if (problem.name !== 'QuotaExceededError') throw problem;
         await clean(KEPT);
         await fill();
       }
@@ -227,13 +253,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const all = await copies();
-      const isFirst = !all.some(({ one, used }) => one !== name && used > 0);
-      // Unless the browser threw it away while this version waited. See page().
-      if (all.some(({ one, used }) => one === name && used > 0)) {
-        await sayWhole(await openCopy(), true);
-        await clean(KEPT, self.registration.installing !== null);
-      }
+      const isFirst = !(await copies()).some(
+        ({ one, used }) => one !== name && used > 0,
+      );
+      // The browser can have thrown the copy away while this version waited. See page().
+      // And yet another version can be coming now, which needs what is there.
+      const isInUse = await sayInUse();
+      if (isInUse && !self.registration.installing) await clean(KEPT);
       // So that the page of the first visit works without the internet too.
       if (isFirst) await self.clients.claim();
     })().catch(() => self.clients.claim()),

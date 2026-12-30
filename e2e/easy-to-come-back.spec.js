@@ -1816,6 +1816,94 @@ test.describe('the copy of the site in the browser', () => {
     await expect(page.getByText(NEW)).toBeVisible();
   });
 
+  // Whole copies that came later, the oldest first. size: of what is in each, in bytes.
+  const plant = (page, count, size = 0) =>
+    page.evaluate(
+      async ([many, bytes]) => {
+        for (let at = 1; at <= many; at += 1) {
+          const one = await caches.open(`aw-copy-later-${at}`);
+          if (bytes) {
+            // Not all the same, or it could be packed.
+            const parts = Array.from({ length: bytes / 65536 }, () =>
+              crypto.getRandomValues(new Uint8Array(65536)),
+            );
+            await one.put('/assets/large', new Response(new Blob(parts)));
+          }
+          const number = String(Date.now() + at * 1e6);
+          await one.put('/aw-whole', new Response(number));
+        }
+      },
+      [count, size],
+    );
+  const later = (...all) => all.map((at) => `aw-copy-later-${at}`);
+
+  test('AC-48 with more than ten versions, the oldest go, but never the one in use', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    await visit(page, '/tools/risk-log');
+    const [own] = await copies(page);
+    await page.getByRole('button', { name: /^Start your first / }).click();
+    await plant(page, 12);
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    await hasNewer(page);
+    const left = await copies(page);
+    expect(left.filter((name) => name.includes('later'))).toEqual(
+      later(4, 5, 6, 7, 8, 9, 10, 11, 12),
+    );
+    expect(left).toContain(own);
+    expect(left).toHaveLength(11);
+    await site.stop();
+    await openAbout(page);
+    await expect(page.getByText(OLD)).toBeVisible();
+  });
+
+  test('AC-48 AC-50 a download that is cut takes no copy away', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    await plant(page, 5);
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    site.breakAfter(60);
+    await expect(hasNewer(page)).rejects.toThrow();
+    expect(await copies(page)).toEqual(
+      expect.arrayContaining(later(1, 2, 3, 4, 5)),
+    );
+  });
+
+  test('AC-50 with no room for a new version, the oldest whole ones go', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can limit the room');
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    const [own] = await copies(page);
+    await plant(page, 4, 3 * 1024 * 1024);
+    const used = await page.evaluate(
+      async () => (await navigator.storage.estimate()).usage,
+    );
+    const tools = await page.context().newCDPSession(page);
+    await tools.send('Storage.overrideQuotaForOrigin', {
+      origin: site.address,
+      quotaSize: used + 1024 * 1024,
+    });
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    await hasNewer(page);
+    expect(await copies(page)).toEqual([
+      own,
+      ...later(3, 4),
+      expect.not.stringMatching(/later/),
+    ]);
+  });
+
   test('AC-48 a tab of a version in between keeps its parts too', async ({
     page,
   }, testInfo) => {
@@ -1845,6 +1933,42 @@ test.describe('the copy of the site in the browser', () => {
     await openAbout(second);
     await expect(second.getByText(NEW)).toBeVisible();
     await expect(second.getByText(DIDNT_LOAD)).toHaveCount(0);
+  });
+
+  test('AC-48 a newer version is whole by itself, and takes nothing from other copies', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    const about = readdirSync(`${newer}/assets`).find((name) =>
+      /^AboutPage-.*\.js$/.test(name),
+    );
+    await visit(page, '/about');
+    // Something else at the same address, such as another project on this computer.
+    await page.evaluate(async (path) => {
+      const other = await caches.open('not-ours');
+      await other.put(
+        path,
+        new Response('export default () => null;', {
+          headers: { 'Content-Type': 'text/javascript' },
+        }),
+      );
+    }, `/assets/${about}`);
+    site.show(newer);
+    await hasNewer(page);
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    // Without the older one, every part has to be its own.
+    await comeBack(page);
+    await page.evaluate(async () => {
+      const [older] = await caches.keys();
+      await caches.delete(older);
+    });
+    await site.stop();
+    await page.goto(`${site.address}/tools/risk-log`);
+    await page.getByRole('button', { name: /^Start your first / }).click();
+    await expect(page.locator('[data-title]')).toBeVisible();
   });
 
   test('AC-50 with little room left, what came halfway goes for the next version', async ({
@@ -1915,18 +2039,15 @@ test.describe('the copy of the site in the browser', () => {
     await page.goto(`${site.address}/tools/risk-log`);
     await page.getByRole('button', { name: /^Start your first / }).click();
 
-    // The first one is published again, and two after that.
+    // The first one is published again, and many after that.
     site.show(PUBLISHED);
     await hasNewer(page);
-    await page.evaluate(async () => {
-      const one = await caches.open('aw-copy-third');
-      await one.put('/aw-whole', new Response(String(Date.now() + 1e6)));
-    });
+    await plant(page, 12);
     const another = testInfo.outputPath('another');
     makeAnother(another);
     site.show(another);
     await hasNewer(page);
-    expect(await copies(page)).toHaveLength(4);
+    expect(await copies(page)).toHaveLength(11);
     expect(await copies(page)).toContain(open);
     await site.stop();
     await openAbout(page);
@@ -2166,8 +2287,11 @@ test.describe('the copy of the site in the browser', () => {
     await page.goto(`${site.address}/about`);
     await expect(page.getByText(OLD)).toBeVisible();
     await expect
-      .poll(() =>
-        page.evaluate(async () => Boolean(await caches.match('/aw-whole'))),
+      .poll(
+        () =>
+          page.evaluate(async () => Boolean(await caches.match('/aw-whole'))),
+        // The whole site has to come again, and on a busy computer that takes a while.
+        { timeout: 60_000 },
       )
       .toBe(true);
     await site.stop();
