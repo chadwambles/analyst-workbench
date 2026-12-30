@@ -336,6 +336,21 @@ test('AC-26: the field of a reason stays in its place', async ({ page }) => {
     .click();
   const why = found(page).getByLabel(/^That's fine because/);
   const top = () => why.evaluate((own) => own.getBoundingClientRect().top);
+  // The page brings the whole field into view first, one frame after the press.
+  await why.evaluate(
+    (own) =>
+      new Promise((done) => {
+        let [last, frames] = [null, 0];
+        const look = () => {
+          const { top: now } = own.getBoundingClientRect();
+          frames = now === last ? frames + 1 : 0;
+          last = now;
+          if (frames < 5) requestAnimationFrame(look);
+          else done();
+        };
+        look();
+      }),
+  );
   const before = await top();
   await page.keyboard.type('x');
   await expect(why).toHaveValue('x');
