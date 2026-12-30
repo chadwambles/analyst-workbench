@@ -93,3 +93,17 @@
 .table .narrow {
   min-width: 44px;
 }
+
+@media (max-width: 699.98px) {
+  .tight :is(th, td) {
+    min-width: 56px;
+    padding-right: var(--space-3);
+  }
+}
+
+/* Rows are taller here, and half of the seventh stays in view. */
+@media (max-width: 699.98px) {
+  .long {
+    max-height: 292px;
+  }
+}

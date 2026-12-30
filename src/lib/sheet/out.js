@@ -9,7 +9,7 @@
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';
-import { isFilled, isReady, isSameText } from './work.js';
+import { inFormat, isFilled, isReady, isSameText } from './work.js';
 
 export const ROW = 'row';
 export const MISSING = 'missing';
@@ -59,7 +59,8 @@ const isPlainNumber = (text) =>
   /^(0|-?[1-9]\d{0,8}|-?0(?=\.))(\.\d?[1-9])?$/.test(text);
 
 // { key, label, isReference } for toCsv. A name that two tables share is one column.
-export function csvColumns(sheet) {
+export function csvColumns(given) {
+  const sheet = inFormat(given, 'csv');
   const fields = Object.values(inFiles(sheet.fields));
   const shapes = [
     { name: sheet.column },
@@ -105,7 +106,8 @@ const named = (sheet, item, shapes, holder, toName = ({ name }) => name) =>
 
 // One row for each row of each table. An item without any gets a row of its own.
 // The number keeps two with the same title apart when they come back.
-export const csvRows = (sheet, data) =>
+export const csvRows = (given, data) => rowsFor(inFormat(given, 'csv'), data);
+const rowsFor = (sheet, data) =>
   data[sheet.key].flatMap((saved, index) => {
     const status = sheet.status(saved);
     const item = forFiles(sheet, saved);
@@ -183,11 +185,16 @@ function codeText({ language, toText }, rows) {
 }
 
 function tableText(sheet, item, table) {
-  const { items, parts, code } = sheet.tables[table];
+  const { items, parts: all, code } = sheet.tables[table];
+  const parts = Object.fromEntries(
+    Object.entries(all).filter(([, { isIn }]) => isIn?.(item) ?? true),
+  );
   if (code) return codeText(code, item[table]);
   const worked = workedRows(sheet, table);
   const names = [
-    ...Object.values(inFiles(parts)).map(({ name }) => name),
+    ...Object.values(inFiles(parts)).map(
+      ({ name, heading }) => heading?.(item) ?? name,
+    ),
     ...worked.map(([name]) => name),
   ];
   const lines = toMarkdownTable(
@@ -198,7 +205,9 @@ function tableText(sheet, item, table) {
     ]),
     Object.keys(inFiles(parts)).length,
   );
-  return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
+  return tables(sheet).length > 1 && !sheet.header
+    ? `### ${toLabel(items)}\n\n${lines}`
+    : lines;
 }
 
 // Whether every field is as a new item has it.
@@ -221,7 +230,8 @@ function stepText(step) {
 }
 
 // One item, for the clipboard, also when it is not ready.
-export function toMarkdown(sheet, saved) {
+export function toMarkdown(given, saved) {
+  const sheet = inFormat(given, 'text');
   const item = forFiles(sheet, saved);
   const all = Object.entries(sheet.fields);
   const [code] = all.find(([, { isCode }]) => isCode) ?? [];

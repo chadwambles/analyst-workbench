@@ -29,6 +29,7 @@ import {
 import {
   addRows,
   createItem,
+  inFormat,
   isFilled,
   isReady,
   isSameText,
@@ -301,7 +302,9 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   );
   return {
     title,
-    detail: `${words.join(', ')}.`,
+    detail: [`${words.join(', ')}.`, sheet.about?.(item)]
+      .filter(Boolean)
+      .join(' '),
     status,
     ready: isReady(sheet, status),
     value: item,
@@ -470,7 +473,8 @@ function withNeeded(sheet, rows) {
   });
 }
 
-export function fromCsv(sheet, text) {
+export function fromCsv(given, text) {
+  const sheet = inFormat(given, 'csv');
   const columns = [
     ...csvColumns(sheet),
     ...closedNames(sheet).map((label) => ({ label })),
@@ -607,7 +611,8 @@ function itemFromLines(sheet, heading, lines) {
       isPart = true;
       const cells = cellsOf(line);
       if (!header) {
-        header = readHeader(sheet, cells, underHeading);
+        header =
+          sheet.header?.(cells, rows) ?? readHeader(sheet, cells, underHeading);
         problem ??= header.problem ?? null;
         header.isNew = true;
       } else if (header.isNew && isRule(line)) header.isNew = false;
@@ -763,7 +768,8 @@ function hasOpenBlock(lines) {
   return false;
 }
 
-export function fromText(sheet, text) {
+export function fromText(given, text) {
+  const sheet = inFormat(given, 'text');
   const typed = text.replace(/\r\n?/g, '\n').split('\n');
   const own = codeOf(sheet);
   const read = own ? insideLongBlocks(typed) : insideCodeBlocks(typed);

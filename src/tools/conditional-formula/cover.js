@@ -2,12 +2,14 @@
 // in specs/conditional-formula.md. Each column is cut into kinds of cells that every rule
 // treats the same: below, on and between the limits, each text, and an empty cell.
 import { dateOf, daysOf, LAST_DAY } from './conditions.js';
-import { conditionAt, isTotal, isWorkable } from './parts.js';
+import { conditionAt, isTotal, isWorkable, numberOf } from './parts.js';
 import { anotherText, fits, namedIn } from './result.js';
 
 // "Total" becomes "total", and "ID" stays.
 const small = (name) =>
-  name.trim().replace(/^\p{Lu}(?=\p{Ll})/u, (letter) => letter.toLowerCase());
+  (name.trim() || 'value').replace(/^\p{Lu}(?=\p{Ll})/u, (letter) =>
+    letter.toLowerCase(),
+  );
 const a = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 
 // A number between two others, with as few decimals as it can have.
@@ -190,7 +192,7 @@ export function never(set) {
   if (cases.length === 0) return [];
   return set.rules.flatMap((_, index) => {
     const own = cases.filter(({ bits }) => bits & (1 << index));
-    const number = index + 1;
+    const number = numberOf(set, index);
     if (own.length === 0)
       return [
         {
@@ -211,11 +213,12 @@ export function never(set) {
             (first, second) => first - second,
           )
         : [one + 1];
+    const named = by.map((earlier) => numberOf(set, earlier - 1));
     return [
       {
         number,
-        by,
-        words: `Rule ${number} is never reached. Everything that fits it already fits ${or(by)}.`,
+        by: named,
+        words: `Rule ${number} is never reached. Everything that fits it already fits ${or(named)}.`,
       },
     ];
   });
@@ -251,9 +254,9 @@ export function twoFit(set) {
           : sayCase(kinds).replace(/^./, (letter) => letter.toUpperCase());
       pairs.set(key, {
         cells,
-        first: first + 1,
-        second: second + 1,
-        words: `${what} fits rule ${first + 1} and rule ${second + 1}. The first one wins, so it gets ${sayAnswer(one)}.`,
+        first: numberOf(set, first),
+        second: numberOf(set, second),
+        words: `${what} fits rule ${numberOf(set, first)} and rule ${numberOf(set, second)}. The first one wins, so it gets ${sayAnswer(one)}.`,
       });
     }
   }
@@ -304,7 +307,8 @@ export function emptyGets(set) {
       const isSize = kind !== 'text';
       const gets = `so it gets ${sayAnswer(set.rules[rule], true)}.`;
       return {
-        rule: rule + 1,
+        rule: numberOf(set, rule),
+        at,
         isSize,
         words: isSize
           ? `${sayEmpty(set, at)} counts as 0, ${gets}`

@@ -1,0 +1,1134 @@
+{
+  "sets": [
+    {
+      "id": "sample-1",
+      "title": "Size of an order",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "Check",
+      "otherwiseKind": "text",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-1-column-1",
+          "name": "Total",
+          "kind": "number",
+          "cell": "B2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-1-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No total yet",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-1-rule-2",
+          "op1": "under",
+          "a1": "100",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Small",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-1-rule-3",
+          "op1": "between",
+          "a1": "100",
+          "b1": "500",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Middle",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-1-rule-4",
+          "op1": "over",
+          "a1": "500",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Large",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Shipping price",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-2-column-1",
+          "name": "Weight",
+          "kind": "number",
+          "cell": "B2"
+        },
+        {
+          "id": "sample-2-column-2",
+          "name": "Region",
+          "kind": "text",
+          "cell": "C2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-2-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No weight",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-2-rule-2",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "4.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-2-rule-3",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "6.00",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-2-rule-4",
+          "op1": "between",
+          "a1": "2",
+          "b1": "20",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "9.75",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-2-rule-5",
+          "op1": "between",
+          "a1": "2",
+          "b1": "20",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "12.00",
+          "answerKind": "number"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Sales in March, in the north",
+      "program": "excel",
+      "kind": "total",
+      "total": "sum",
+      "add": "C2:C500",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-3-column-1",
+          "name": "Sold on",
+          "kind": "date",
+          "cell": "A2:A500"
+        },
+        {
+          "id": "sample-3-column-2",
+          "name": "Region",
+          "kind": "text",
+          "cell": "B2:B500"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-3-rule-1",
+          "op1": "between",
+          "a1": "2027-03-01",
+          "b1": "2027-03-31",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Label for each score",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-4-column-1",
+          "name": "Score",
+          "kind": "number",
+          "cell": "C2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-4-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No score",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-4-rule-2",
+          "op1": "least",
+          "a1": "50",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Pass",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-4-rule-3",
+          "op1": "between",
+          "a1": "70",
+          "b1": "84",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Good",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-4-rule-4",
+          "op1": "least",
+          "a1": "85",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Excellent",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-4-rule-5",
+          "op1": "under",
+          "a1": "50",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Fail",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Stock to order again",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-5-column-1",
+          "name": "In stock",
+          "kind": "number",
+          "cell": "C2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-5-rule-1",
+          "op1": "most",
+          "a1": "10",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Order now",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-5-rule-2",
+          "op1": "under",
+          "a1": "40",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Order soon",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-5-rule-3",
+          "op1": "least",
+          "a1": "40",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Enough",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Quarter of an invoice",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-6-column-1",
+          "name": "Sent on",
+          "kind": "date",
+          "cell": "D2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-6-rule-1",
+          "op1": "under",
+          "a1": "2027-01-01",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Last year",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-6-rule-2",
+          "op1": "between",
+          "a1": "2027-01-01",
+          "b1": "Marhc 31",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "First quarter",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-6-rule-3",
+          "op1": "least",
+          "a1": "2027-04-01",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Later",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Average of what was paid",
+      "program": "excel",
+      "kind": "total",
+      "total": "average",
+      "add": "C2:C400",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-7-column-1",
+          "name": "Total",
+          "kind": "number",
+          "cell": "B2:B500"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-7-rule-1",
+          "op1": "over",
+          "a1": "0",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Price for every parcel",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "Ask the depot",
+      "otherwiseKind": "text",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-8-column-1",
+          "name": "Weight",
+          "kind": "number",
+          "cell": "B2"
+        },
+        {
+          "id": "sample-8-column-2",
+          "name": "Region",
+          "kind": "text",
+          "cell": "C2"
+        },
+        {
+          "id": "sample-8-column-3",
+          "name": "Speed",
+          "kind": "text",
+          "cell": "D2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-8-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Weigh it first",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-8-rule-2",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "5.75",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-3",
+          "op1": "between",
+          "a1": "2",
+          "b1": "10",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "8.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-4",
+          "op1": "between",
+          "a1": "10",
+          "b1": "20",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "11.25",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-5",
+          "op1": "between",
+          "a1": "20",
+          "b1": "31.5",
+          "op2": "is",
+          "a2": "North",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "14.00",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-6",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "5.75",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-7",
+          "op1": "between",
+          "a1": "2",
+          "b1": "10",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "8.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-8",
+          "op1": "between",
+          "a1": "10",
+          "b1": "20",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "11.25",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-9",
+          "op1": "between",
+          "a1": "20",
+          "b1": "31.5",
+          "op2": "is",
+          "a2": "South",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "14.00",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-10",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "East",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "5.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-11",
+          "op1": "between",
+          "a1": "2",
+          "b1": "10",
+          "op2": "is",
+          "a2": "East",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "8.25",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-12",
+          "op1": "between",
+          "a1": "10",
+          "b1": "20",
+          "op2": "is",
+          "a2": "East",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "11.00",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-13",
+          "op1": "between",
+          "a1": "20",
+          "b1": "31.5",
+          "op2": "is",
+          "a2": "East",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "13.75",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-14",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "is",
+          "a2": "West",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "5.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-15",
+          "op1": "between",
+          "a1": "2",
+          "b1": "10",
+          "op2": "is",
+          "a2": "West",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "8.25",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-16",
+          "op1": "between",
+          "a1": "10",
+          "b1": "20",
+          "op2": "is",
+          "a2": "West",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "11.00",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-17",
+          "op1": "between",
+          "a1": "20",
+          "b1": "31.5",
+          "op2": "is",
+          "a2": "West",
+          "b2": "",
+          "op3": "is",
+          "a3": "Standard",
+          "b3": "",
+          "answer": "13.75",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-18",
+          "op1": "over",
+          "a1": "31.5",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Ask the depot",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-8-rule-19",
+          "op1": "under",
+          "a1": "2",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "is",
+          "a3": "Next day",
+          "b3": "",
+          "answer": "19.50",
+          "answerKind": "number"
+        },
+        {
+          "id": "sample-8-rule-20",
+          "op1": "between",
+          "a1": "2",
+          "b1": "31.5",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "is",
+          "a3": "Next day",
+          "b3": "",
+          "answer": "24.50",
+          "answerKind": "number"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Rate for each customer",
+      "program": "sheets",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-9-column-1",
+          "name": "Orders",
+          "kind": "number",
+          "cell": "B2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-9-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No orders",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-9-rule-2",
+          "op1": "under",
+          "a1": "10",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Q1",
+          "answerKind": "cell"
+        },
+        {
+          "id": "sample-9-rule-3",
+          "op1": "least",
+          "a1": "10",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "0.10",
+          "answerKind": "number"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Discount for members",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-10-column-1",
+          "name": "Years a member",
+          "kind": "number",
+          "cell": ""
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-10-rule-1",
+          "op1": "under",
+          "a1": "3",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "5%",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Large and small orders",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-11-column-1",
+          "name": "Total",
+          "kind": "number",
+          "cell": "B2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-11-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No total yet",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-11-rule-2",
+          "op1": "under",
+          "a1": "100",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Small",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-11-rule-3",
+          "op1": "over",
+          "a1": "100",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "Large",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Open orders over 100",
+      "program": "excel",
+      "kind": "total",
+      "total": "count",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-12-column-1",
+          "name": "Total",
+          "kind": "number",
+          "cell": "B2:B500"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-12-rule-1",
+          "op1": "over",
+          "a1": "100",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Grade for each course",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-13-column-1",
+          "name": "Points",
+          "kind": "number",
+          "cell": "E2"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sample-13-rule-1",
+          "op1": "blank",
+          "a1": "",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "No points yet",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-13-rule-2",
+          "op1": "least",
+          "a1": "90",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "A",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-13-rule-3",
+          "op1": "between",
+          "a1": "75",
+          "b1": "89",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "",
+          "answerKind": "text"
+        },
+        {
+          "id": "sample-13-rule-4",
+          "op1": "under",
+          "a1": "75",
+          "b1": "",
+          "op2": "any",
+          "a2": "",
+          "b2": "",
+          "op3": "any",
+          "a3": "",
+          "b3": "",
+          "answer": "C",
+          "answerKind": "text"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Region of a warehouse",
+      "program": "excel",
+      "kind": "label",
+      "total": "sum",
+      "add": "",
+      "otherwise": "",
+      "otherwiseKind": "empty",
+      "keep": "",
+      "copies": "",
+      "sameCell": "",
+      "semicolon": "",
+      "columns": [
+        {
+          "id": "sample-14-column-1",
+          "name": "Warehouse",
+          "kind": "text",
+          "cell": "A2"
+        }
+      ],
+      "rules": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

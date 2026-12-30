@@ -114,6 +114,31 @@ export const leavesOutDay = (set) =>
       ({ kind }, at) => kind === 'date' && conditionAt(rule, at).op === 'not',
     ),
   );
-// Whether the rules can be worked out: every column and every condition is there.
+// Whether the rules can be worked out. A column without a name or a cell is no trouble.
 export const isWorkable = (set) =>
-  !columnGap(set) && set.rules.length > 0 && !conditionGap(set);
+  set.columns.length > 0 && set.rules.length > 0 && !conditionGap(set);
+// The set without the rules that aren't finished. Those that stay keep their number.
+export function finished(set) {
+  const isDone = (rule) =>
+    set.columns.every((column, at) => {
+      const { op, a, b } = conditionAt(rule, at);
+      return conditionProblem(column, op, a, b) === null;
+    });
+  const numbered = set.rules.map((rule, index) => ({
+    ...rule,
+    number: index + 1,
+  }));
+  return { ...set, rules: numbered.filter(isDone) };
+}
+export const numberOf = ({ rules }, index) => rules[index].number ?? index + 1;
+
+// What an answer is: 0.10 is a number, Q1 a cell, and 007 and the rest are texts.
+export function readAnswer(text) {
+  if (isNumber(text) && !/^-?0\d/.test(text.trim())) return 'number';
+  return readCell(text) ? 'cell' : 'text';
+}
+// The kind after a change of the text. One that the visitor chose stays.
+export const kindAfter = (before, kind, text) =>
+  !isFilled(before) || kind === 'empty' || kind === readAnswer(before)
+    ? readAnswer(text)
+    : kind;

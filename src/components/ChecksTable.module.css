@@ -452,3 +452,140 @@
     background: CanvasText;
   }
 }
+
+/* The dropdown is as wide as its words, and a value follows it as in a sentence. */
+.condition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.condition > .op {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.condition > .value {
+  flex: 0 1 auto;
+  min-width: 24px;
+  max-width: 100%;
+}
+
+.condition > .value > * {
+  padding-left: var(--space-1);
+}
+
+.condition > .value::after {
+  left: var(--space-1);
+}
+
+.condition > .any .words,
+.and,
+.last {
+  color: var(--ink-3);
+}
+
+.and {
+  padding: var(--space-2) var(--space-1) var(--space-2) 0;
+}
+
+.calendars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fields > .calendars {
+  flex: 0 1 100%;
+}
+
+.calendar {
+  position: relative;
+}
+
+/* Only the place where its calendar opens. */
+.picker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.question .wrong {
+  color: var(--warn-ink);
+}
+
+.short .answer {
+  color: var(--ink);
+}
+
+.lastWords {
+  grid-column: 2 / -2;
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+.lastField {
+  grid-column: -2 / -1;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.stacked .lastWords,
+.stacked .lastField {
+  grid-column: 2;
+}
+
+.stacked .lastWords {
+  padding-bottom: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.last.stacked:not(.open) {
+  cursor: auto;
+}
+
+/* One row is always open for typing, so its fields keep their lines. */
+.row.single {
+  background: none;
+  cursor: auto;
+}
+
+.row.single.stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.single .waiting,
+.single .question {
+  grid-column: 1 / -1;
+}
+
+.single .text::after,
+.single .choice::before {
+  background: var(--field-line);
+}
+
+.single .text.empty::after {
+  top: auto;
+  right: var(--space-2);
+  bottom: var(--space-1);
+  width: auto;
+}
+
+@media (max-width: 699.98px) {
+  .condition > .op,
+  .condition > .value {
+    min-width: 44px;
+  }
+
+  .and {
+    padding-block: 11px;
+  }
+}

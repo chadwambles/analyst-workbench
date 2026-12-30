@@ -3,7 +3,14 @@
 
 const NUMBER = 44;
 const TEXT = 136;
-const LEAST = { number: 56, short: 80, amount: 132, line: 176, even: TEXT };
+const LEAST = {
+  number: 56,
+  short: 80,
+  amount: 132,
+  line: 176,
+  even: TEXT,
+  condition: 176,
+};
 const DROPDOWN = 144;
 const PAIR = 172;
 const VALUE = 72;
@@ -18,6 +25,7 @@ const leastOf = ({ size, options, narrow, isPair, isValue }) => {
 
 // How the rest of the room is shared: all of it to text, and some to what is short.
 const shareOf = ({ size, options, narrow, isPair }) => {
+  if (size === 'condition') return '1fr';
   if (isPair) return '1.4fr';
   if (size === 'amount') return '0.4fr';
   if (size === 'even') return '1fr';
@@ -25,8 +33,8 @@ const shareOf = ({ size, options, narrow, isPair }) => {
   return narrow ? '0.5fr' : '1fr';
 };
 
-const sum = (columns) =>
-  columns.reduce((all, one) => all + leastOf(one), NUMBER);
+const sum = (columns, start) =>
+  columns.reduce((all, one) => all + leastOf(one), start);
 
 // A value and its text share a column: { ...value, isPair, text: the text's column }.
 function paired(columns) {
@@ -40,13 +48,14 @@ function paired(columns) {
 // columns: as ChecksTable gets them. room: the width of the table. Returns
 // { line, waiting, isStacked, template }: the columns in the line and those that wait,
 // both in order. isStacked: not even the line fits, so a row is words and fields under
-// each other. template: for the grid of a row.
-export function fitColumns(columns, room, isPhone = false) {
+// each other. template: for the grid of a row. number: how wide the number of a row is, or 0.
+export function fitColumns(columns, room, isPhone = false, number = NUMBER) {
+  const width = (line) => sum(line, number);
   const waits = columns.filter((column) => column.waits);
   let line = paired(columns.filter((column) => !column.waits));
   const gone = new Set(waits);
 
-  if (sum(line) > room && line.some(({ isPair }) => isPair)) {
+  if (width(line) > room && line.some(({ isPair }) => isPair)) {
     // The texts of all pairs wait together, and the values stay.
     line = line.map((column) => {
       if (!column.isPair) return column;
@@ -54,17 +63,17 @@ export function fitColumns(columns, room, isPhone = false) {
       return { ...column, isPair: false, isValue: true, text: undefined };
     });
   }
-  while (sum(line) > room) {
+  while (width(line) > room) {
     const last = line.findLast(({ below, isValue }) => below && !isValue);
     if (!last) break;
     line = line.filter((column) => column !== last);
     gone.add(columns.find(({ part }) => part === last.part));
   }
-  if (isPhone || sum(line) > room)
+  if (isPhone || width(line) > room)
     return { line: [], waiting: columns, isStacked: true, template: undefined };
 
   const template = [
-    `${NUMBER}px`,
+    ...(number ? [`${number}px`] : []),
     ...line.map((column) => {
       const share = shareOf(column);
       const least = `${leastOf(column)}px`;

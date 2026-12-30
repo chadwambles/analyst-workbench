@@ -96,7 +96,8 @@ const countWords = ({ item, items }, number) =>
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
-//     copy(text, what), download(name, content, type), went,
+//     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
+//     add(table, parts), remove(table, id) } for a table that it shows itself,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does.
 // }
@@ -698,6 +699,12 @@ export default function SheetTool({
           download={handleDownload}
           sayFailed={sayFailed}
           went={went}
+          rows={{
+            newId: newRowId,
+            newPart,
+            add: handleAddRow,
+            remove: handleDeleteRow,
+          }}
           goTo={(goTo) => handleNextStep({ goTo })}
         />
       );

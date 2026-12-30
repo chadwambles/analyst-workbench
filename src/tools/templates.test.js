@@ -828,6 +828,25 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'conditional-formula',
+    [
+      'name',
+      'for',
+      'column 1',
+      'kind 1',
+      'cell 1',
+      'column 2',
+      'kind 2',
+      'cell 2',
+      'condition 1',
+      'condition 2',
+      'answer',
+      'otherwise',
+      "that's fine because",
+    ],
+    'Excel,Google Sheets',
+  ],
+  [
     'formula-error',
     [
       'name',

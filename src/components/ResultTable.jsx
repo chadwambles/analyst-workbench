@@ -6,7 +6,8 @@ import styles from './ResultTable.module.css';
 // isData: for rows of a file or a query. The box is never taller than the window,
 // and a date stays on one line, as a number always does. isLong: the box shows about six
 // rows, and the headings and the first column stay in view. narrowAt: the
-// place of a column that is only as wide as its words. quietAt, of a row: the
+// place of a column that is only as wide as its words. isTight: on a phone, values of a
+// few characters stay beside their answer. quietAt, of a row: the
 // places of cells that aren't the visitor's own words, such as "empty".
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
 // Broken in two, a number reads as a smaller one.
@@ -21,6 +22,7 @@ export default function ResultTable({
   isData,
   isLong,
   narrowAt,
+  isTight,
 }) {
   const isIn = (places, index) => [places].flat().includes(index);
   const isAligned = (words) => isNumber(words) || (isData && isDate(words));
@@ -44,7 +46,7 @@ export default function ResultTable({
   return (
     // Nothing in here takes focus, so the box does, to scroll by keyboard.
     <div
-      className={`${styles.scroll} ${isData ? styles.data : ''} ${isLong ? styles.long : ''}`}
+      className={`${styles.scroll} ${isData ? styles.data : ''} ${isLong ? styles.long : ''} ${isTight ? styles.tight : ''}`}
       role="group"
       aria-label={`${name}, scrolls`}
       tabIndex={0}

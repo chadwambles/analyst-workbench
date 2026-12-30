@@ -33,6 +33,7 @@ export const tools = [
     description:
       'Fill in a small table of rules, and get one formula that covers them all',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'column-fixer',

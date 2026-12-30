@@ -4,6 +4,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { daysOf, LAST_DAY, shiftDate } from './conditions.js';
 import {
   answerProblem,
+  columnGap,
   conditionAt,
   isTotal,
   isWorkable,
@@ -263,13 +264,27 @@ export function rangesProblem(set) {
   }
   return null;
 }
+// The place of the column whose range has another size than most, or -1 for the numbers.
+export function oddRange(set) {
+  const all = set.columns.map(({ cell }) => readRange(cell)?.rows);
+  const add = set.total === 'count' ? null : (readRange(set.add)?.rows ?? null);
+  if (set.total !== 'count' && add === null) return -1;
+  const rows = [...all, ...(add === null ? [] : [add])];
+  const usual = rows.toSorted(
+    (one, two) =>
+      rows.filter((row) => row === two).length -
+      rows.filter((row) => row === one).length,
+  )[0];
+  const place = all.findLastIndex((row) => row !== usual);
+  return place === -1 && add === usual ? all.length - 1 : place;
+}
 export const hasAnswer = ({ answer: words, answerKind }) =>
   isFilled(words) && answerProblem(words, answerKind) === null;
 
 // The formulas: { id, name, formula, worksIn }. None while something isn't finished, and
 // none that is longer than Excel takes.
 export function writeAll(set) {
-  if (!isWorkable(set)) return [];
+  if (columnGap(set) || !isWorkable(set)) return [];
   if (isTotal(set)) {
     if (rangesProblem(set)) return [];
     if (set.total === 'average' && leavesOutDay(set)) return [];

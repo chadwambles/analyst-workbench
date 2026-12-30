@@ -2,10 +2,11 @@
 // what a row gets, cover.js what no rule covers, and formula.js makes the formulas.
 // src/lib/sheet/ holds, saves, exports and imports the rule sets.
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
-import { isFilled } from '../../lib/sheet/work.js';
+import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { isFor, KINDS, OPS, sayInRule, valuesOf } from './conditions.js';
 import { emptyGets, never, uncovered, uncoveredCount } from './cover.js';
-import { hasAnswer, rangesProblem } from './formula.js';
+import { aboutAnswers, formatsFor } from './files.js';
+import { formulasFor, hasAnswer, oddRange, rangesProblem } from './formula.js';
 import {
   answerProblem,
   columnGap,
@@ -47,6 +48,9 @@ const shape = {
   untitled: 'Untitled rule set',
   column: 'name',
   main: 'rules',
+  required: 'answer',
+  hasNoRow: true,
+  example: 'Size of an order',
   fields: {
     program: {
       name: 'for',
@@ -102,6 +106,47 @@ const shape = {
   },
 };
 
+// A new rule set shows one empty column. It is saved once something is in it.
+export const FIRST_COLUMN = newRow(shape, 'columns', 'columns-1');
+export const columnsIn = ({ columns }) =>
+  columns.length > 0 ? columns : [FIRST_COLUMN];
+// How a new rule starts.
+export const newRule = (set) => ({
+  op1: columnsIn(set)[0].kind === 'text' ? 'is' : 'under',
+});
+// A deleted column takes its conditions along.
+export function withoutColumn(set, id) {
+  const gone = set.columns.findIndex((column) => column.id === id);
+  const kept = [0, 1, 2].filter((at) => at !== gone);
+  return {
+    ...set,
+    columns: set.columns.filter((column) => column.id !== id),
+    rules: set.rules.map((rule) => {
+      const next = { ...rule };
+      for (const at of [0, 1, 2]) {
+        const from = kept[at];
+        const { op, a, b } =
+          from === undefined
+            ? { op: 'any', a: '', b: '' }
+            : conditionAt(rule, from);
+        Object.assign(next, {
+          [`op${at + 1}`]: op,
+          [`a${at + 1}`]: a,
+          [`b${at + 1}`]: b,
+        });
+      }
+      return next;
+    }),
+  };
+}
+
+// The range that differs from the others, or the numbers.
+function rangePlace(set) {
+  const odd = oddRange(set);
+  return odd === -1
+    ? { part: 'add' }
+    : { row: set.columns[odd].id, part: 'cell' };
+}
 const isLabel = (set) => !isTotal(set);
 const toRule = (number) => `Go to rule ${number}`;
 const COLUMN_ASK =
@@ -165,7 +210,7 @@ const rules = fromGaps(
       action: (set) => `Go to the ${PLACES[columnGap(set).index]} column`,
       goTo: (set) => {
         const { index, part } = columnGap(set);
-        return { place: 'columns', index, part };
+        return { row: set.columns[index]?.id ?? FIRST_COLUMN.id, part };
       },
     },
     {
@@ -173,7 +218,7 @@ const rules = fromGaps(
       when: ({ rules: all }) => all.length === 0,
       ask: 'What is the first rule?',
       action: 'Add a rule',
-      goTo: { place: 'add' },
+      goTo: (set) => ({ add: 'rules', parts: newRule(set) }),
     },
     {
       status: STATUS.condition,
@@ -210,7 +255,7 @@ const rules = fromGaps(
       when: (set) => rangesProblem(set) !== null,
       ask: rangesProblem,
       action: 'Go to the ranges',
-      goTo: { place: 'ranges' },
+      goTo: rangePlace,
     },
     {
       status: STATUS.never,
@@ -227,7 +272,7 @@ const rules = fromGaps(
       when: (set) => isLabel(set) && otherwiseProblem(set) !== null,
       ask: otherwiseProblem,
       action: 'Go to "Otherwise"',
-      goTo: { place: 'otherwise' },
+      goTo: { part: 'otherwise' },
     },
     {
       status: STATUS.otherwise,
@@ -235,7 +280,7 @@ const rules = fromGaps(
       ask: (set) =>
         `No rule covers ${uncovered(set, 1)[0].words}. What should it get?`,
       action: 'Go to "Otherwise"',
-      goTo: { place: 'otherwise' },
+      goTo: { part: 'otherwise' },
     },
     {
       status: STATUS.empty,
@@ -259,4 +304,23 @@ export function counts(set) {
   return [own, countOf('uncovered', left, 'not covered', 'not covered')];
 }
 
-export const sheet = { ...shape, ready: STATUS.ready, status: rules.status };
+export const sheet = {
+  ...shape,
+  ...formatsFor(shape),
+  about: aboutAnswers,
+  ready: STATUS.ready,
+  status: rules.status,
+  worked: {
+    isOnlyInCsv: true,
+    fields: {
+      'not covered': (set) =>
+        isTotal(set) || otherwiseOf(set) ? '' : String(uncoveredCount(set)),
+      formula: (set) => formulasFor(set)[0]?.formula ?? '',
+    },
+    steps: (set) =>
+      formulasFor(set).map(({ name, formula }) => ({
+        words: name,
+        code: formula,
+      })),
+  },
+};
