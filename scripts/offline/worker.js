@@ -121,15 +121,36 @@ async function sayInUse() {
   return true;
 }
 
-// The whole site, or this version is never used. What is there already stays, so the
-// next try goes on from there.
-async function fill() {
-  const copy = await openCopy();
+// The files that aren't in the copy.
+async function missing(copy) {
+  const there = new Set(
+    (await copy.keys()).map(({ url }) => new URL(url).pathname),
+  );
+  return files.filter((path) => !there.has(path));
+}
+
+async function addAll(copy) {
   const left = [...files];
   const work = async () => {
     while (left.length > 0) await add(copy, left.shift());
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
+}
+
+// The whole site, or this version is never used. What is there already stays, so the
+// next try goes on from there.
+async function fill() {
+  let copy = await openCopy();
+  await addAll(copy);
+  // After a try that was cut, Safari can lose files without saying so. Then only a new
+  // copy keeps them.
+  if ((await missing(copy)).length > 0) {
+    await caches.delete(name);
+    copy = await openCopy();
+    await addAll(copy);
+    const lost = await missing(copy);
+    if (lost.length > 0) throw new Error(`${lost[0]} was not kept`);
+  }
   await sayWhole(copy);
 }
 

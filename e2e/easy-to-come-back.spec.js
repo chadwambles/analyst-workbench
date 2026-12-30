@@ -1683,6 +1683,23 @@ test.describe('the copy of the site in the browser', () => {
         },
       )
       .toContain(NEW);
+    // And it is whole. Safari can lose files that it was given again after a cut.
+    const [, had, wanted] = await page.evaluate(async () => {
+      const names = (await caches.keys()).filter((one) =>
+        one.startsWith('aw-copy-'),
+      );
+      const all = await Promise.all(
+        names.map(async (one) => {
+          const copy = await caches.open(one);
+          const whole = await copy.match('/aw-whole');
+          const { length } = await copy.keys();
+          return [whole ? Number(await whole.text()) : 0, length];
+        }),
+      );
+      const [newest, before] = all.sort((one, two) => two[0] - one[0]);
+      return [newest[0], newest[1], before[1]];
+    });
+    expect(had).toBe(wanted);
     // It goes on where it was. Other browsers can throw away what came before.
     const parts = site.asked.filter((path) => path.startsWith('/assets/'));
     if (browserName === 'chromium') {
