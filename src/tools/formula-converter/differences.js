@@ -74,7 +74,7 @@ const LINES = [
     words:
       '5/2 is 2 there with whole numbers, so the tool made the first one a number with decimals',
     example: '5/2 is 2, and 5::numeric/2 or CAST(5 AS float)/2 is 2.5.',
-    says: 'Dividing two whole numbers drops the decimals here.',
+    says: 'The result keeps the decimals when it divides whole numbers.',
   },
   {
     id: 'weekday',
@@ -82,7 +82,7 @@ const LINES = [
     words:
       'Each program starts at another day. The result was made to start as in the sheet',
     example: 'Sunday is 1 in WEEKDAY of a sheet, and 0 in PostgreSQL.',
-    says: 'The days of the week have other numbers here.',
+    says: 'The number of a weekday was made to start as in the sheet.',
   },
   {
     id: 'rounding',
@@ -90,7 +90,7 @@ const LINES = [
     words:
       '2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL',
     example: 'Without that, 2.5 can become 2.',
-    says: 'A database can round 2.5 to 2.',
+    says: 'The result makes an exact number before it rounds.',
   },
   {
     id: 'norows',

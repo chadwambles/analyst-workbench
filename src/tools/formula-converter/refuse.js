@@ -71,6 +71,8 @@ export const WHY = {
     "These ranges don't start and end at the same row, so a sheet gives an error or takes other rows.",
   typedNumber:
     'This has to be a typed number of 0 or more here, because a database does something else below 0.',
+  fewColumns: 'The table has fewer columns than this asks for.',
+  tooLarge: 'This number is too large for any of these programs.',
   typedPlace: 'The number of the column has to be a typed one here.',
   yesnoOnly: 'Only something that is true or false can be here.',
   wholeRows:

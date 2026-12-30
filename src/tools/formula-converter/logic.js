@@ -115,7 +115,7 @@ const rules = fromGaps(
   [
     {
       status: STATUS.formula,
-      when: ({ formula }) => !isFilled(formula),
+      when: ({ formula }) => !isFilled(formula) || formula.trim() === '=',
       ask: 'Paste the formula you want to take somewhere else.',
       action: 'Go to "Formula"',
       goTo: { part: 'formula' },

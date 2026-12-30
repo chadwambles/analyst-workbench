@@ -92,6 +92,11 @@ function checkParts(tree) {
     if (type === 'ref' && node.kind === 'spill') refuse(node, WHY.list);
     if (type === 'before' && node.sign === '@')
       refuse(node, 'It takes one value of a range. Type that cell.');
+    if (type === 'number' && !Number.isFinite(node.value))
+      refuse(node, WHY.tooLarge);
+    // Two words are no ranges that share a cell.
+    if (type === 'sign' && node.sign === ' ' && bare(node.left).type === 'name')
+      refuse(node, WHY.unseen);
     if (type === 'sign' && [':', ' ', ','].includes(node.sign))
       refuse(node, WHY.place);
     if (type !== 'call') continue;
@@ -1430,7 +1435,7 @@ function pass(setting, { mode, hasRow: wasRow }) {
       if (one.items?.length > 0) refuse(node, WHY.list);
       if (nth) {
         const info = known.get(keyOf(one, nth));
-        if (!info) refuse(node, WHY.typedPlace);
+        if (!info) refuse(node, WHY.fewColumns);
         if (one.type === 'ref' && one.start.rowFixed !== one.end.rowFixed)
           refuse(one, WHY.running);
         if (one.type === 'ref' && !one.start.rowFixed && one.start.row !== null)

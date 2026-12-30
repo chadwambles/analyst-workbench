@@ -153,3 +153,27 @@ test('a name in another file is refused between the two programs', () => {
   const item = start("='Bonus 2027.xlsx'!Total", 'sheets');
   expect(convert(item).refused.why).toContain("can't see another file");
 });
+
+test.each([
+  ['=1e400*B2', 'too large'],
+  ['=VLOOKUP(A2,A2:D500,9,FALSE)', 'fewer columns'],
+  ['hello world', "can't see what it stands for"],
+])('%s is refused with the real reason', (formula, why) => {
+  const { refused, result } = convert(start(formula, 'postgresql'));
+  expect(result).toBe('');
+  expect(refused.why).toContain(why);
+});
+test('only "=" is no formula yet', () => {
+  const item = start('=', 'mysql');
+  expect(sheet.status(item)).toBe('Paste a formula');
+  expect(nextStep(item).goTo).toEqual({ part: 'formula' });
+});
+test.each(['=ROUND(B2,2)', '=B2/C2', '=WEEKDAY(B2)'])(
+  'the bar about %s does not deny what the result does',
+  (formula) => {
+    const item = start(formula, 'postgresql', {
+      B2: { kind: formula.includes('WEEK') ? 'date' : 'number' },
+    });
+    expect(nextStep(item).message).not.toMatch(/can round|drops|other numbers/);
+  },
+);

@@ -241,7 +241,7 @@ describe('AC-23, R1, R3: the status and the callout', () => {
 
   test('R3: dividing two whole numbers', () => {
     expect(nextStep(filled('=B2/2', 'postgresql')).message).toBe(
-      'Dividing two whole numbers drops the decimals here. Read what differs before you use it.',
+      'The result keeps the decimals when it divides whole numbers. Read what differs before you use it.',
     );
   });
 
