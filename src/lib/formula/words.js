@@ -127,12 +127,24 @@ function signs(x, index) {
 }
 const PLAIN_SIGNS = ' The signs * and ? stand for themselves here.';
 
+// A column or a row that the range doesn't have. Tried in Excel on 30 December 2026.
+function notThere(x, kind) {
+  const asked = x.is(2);
+  if (typeof asked !== 'number') return '';
+  const error = (name) => (x.inSheets ? 'an error' : name);
+  if (asked < 1)
+    return ` But there is no ${kind} ${asked}, so it gives ${error('#VALUE!')} when it finds the value.`;
+  const has = x.size(1)?.[`${kind}s`];
+  return has && Math.floor(asked) > has
+    ? ` But ${x.p(1)} only has ${many(has, kind)}, so it gives ${error('#REF!')} when it finds the value.`
+    : '';
+}
 function lookup(x, line, kind) {
   const type = x.is(3);
   const other = kind === 'column' ? 'row' : 'column';
   // With a near match and equal values it is mostly the last of them.
   const isExact = x.has(3) && type !== undefined && !type;
-  const start = `looks for the value of ${x.p(0)} in the first ${line} of ${x.p(1)}, and gives what is in ${nth(x, 2, kind)} of the ${isExact ? `first ${other} where it finds it` : `${other} that it finds`}.`;
+  const start = `looks for the value of ${x.p(0)} in the first ${line} of ${x.p(1)}, and gives what is in ${nth(x, 2, kind)} of the ${isExact ? `first ${other} where it finds it` : `${other} that it finds`}.${notThere(x, kind)}`;
   if (!x.has(3))
     return `${start} Because the last part is left out, it ${NEAREST}. ${SAME_KIND}`;
   if (type === undefined)
@@ -684,7 +696,13 @@ export const WORDS = {
   },
   SEQUENCE: (x) => {
     const step = x.has(3) && !x.isEmpty(3) ? x.p(3) : '1';
-    return `makes a list of numbers: ${x.p(0)} rows and ${x.has(1) && !x.isEmpty(1) ? x.p(1) : '1'} columns, from ${x.has(2) && !x.isEmpty(2) ? x.p(2) : '1'}, with ${step} more each time.`;
+    const lines = (index, one) => {
+      const count = given(x, index) ? x.is(index) : 1;
+      return typeof count === 'number'
+        ? many(count, one)
+        : `${x.p(index)} ${one}s`;
+    };
+    return `makes a list of numbers: ${lines(0, 'row')} and ${lines(1, 'column')}, from ${x.has(2) && !x.isEmpty(2) ? x.p(2) : '1'}, with ${step} more each time.`;
   },
   TRANSPOSE: (x) =>
     `turns ${x.p(0)}: its rows become columns, and its columns become rows.`,
@@ -794,6 +812,8 @@ export const WORDS = {
       : `gives the last day of a month: that of ${x.p(0)}, ${months(x)}. ${SERIAL}`,
   DATEDIF: (x) => {
     const unit = String(x.is(2) ?? '').toUpperCase();
+    if (typeof x.is(2) === 'string' && !UNITS[unit])
+      return `gives ${x.inSheets ? 'an error' : '#NUM!'}, because there is no unit ${x.p(2)}. It can be "Y", "M", "D", "MD", "YM" or "YD".`;
     return `counts the ${UNITS[unit] ?? `time, in the unit that ${x.p(2)} says,`} from ${x.p(0)} to ${x.p(1)}. It gives #NUM! when the start is after the end.${unit === 'MD' ? ' Microsoft warns that "MD" can give a wrong number.' : ''}`;
   },
   DAYS: (x) =>

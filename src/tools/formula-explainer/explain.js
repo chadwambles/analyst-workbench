@@ -262,6 +262,7 @@ function sayNumberText(one, other, words, isSame) {
 // Not when a condition around it already says that it isn't 0.
 function sayZero(node, words, { isSafe }) {
   if (typedValue(node)) return '';
+  if (typedValue(node) === 0) return ' Dividing by 0 gives #DIV/0!.';
   return isSafe(node)
     ? ` ${capital(words)} isn't 0 or empty here, because of the condition around it.`
     : ` It gives #DIV/0! when ${words} is 0 or empty.`;
@@ -298,6 +299,8 @@ function saySign(node, info) {
   if (node.type === 'percent')
     return `divides ${words(node.of)} by 100, because of the %.`;
   if (node.type === 'before') {
+    if (isMinus(node.of) && isMinus(bare(node.of.of)))
+      return `turns the sign of ${words(node.of.of)} around twice, so it stays the same.`;
     if (isMinus(node.of))
       return `makes a number of ${words(node.of.of)}: TRUE becomes 1, FALSE becomes 0, and a text that looks like a number becomes that number.`;
     return info(node).isBeforePower
@@ -478,6 +481,11 @@ function factsOf(node, info, program) {
     cellsOf: (index) => [
       ...new Set(ownCells(parts[index]).map((one) => info(one).words)),
     ],
+    // { rows, columns } of a range, or nothing for a whole column or a table.
+    size: (index) => {
+      const one = bare(parts[index]);
+      return one.type === 'ref' && one.kind === 'range' ? sizeOf(one) : null;
+    },
     isMany: (index) => info(parts[index]).isEach || isRange(parts[index]),
     // What makes one value of the whole ranges in it, such as "AND".
     isOne: (index) => oneValueOf(parts[index], info) || undefined,

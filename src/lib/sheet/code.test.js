@@ -116,6 +116,18 @@ describe('in', () => {
     ).toEqual([good(['Cut']), good(['Boil'], 'Tea')]);
   });
 
+  test('the end of a long block with a word behind it starts no other one', () => {
+    const steps = ['Cut ```', '# Boil'];
+    const both = ['Soup', 'Tea'].map((title) =>
+      toMarkdown(recipes, recipe(steps, { title })),
+    );
+    expect(both[0]).toContain('````cook');
+    expect(read(both.join('\n')).found).toEqual([
+      good(steps),
+      good(steps, 'Tea'),
+    ]);
+  });
+
   test('a longer block without a recipe in it is no wrapper', () => {
     expect(read('## Soup\n````\nCut\n### b\n````').found).toEqual([
       good(['Cut', '### b']),

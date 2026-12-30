@@ -76,7 +76,7 @@ Put the formula in one code block of four backticks, exactly like this, with not
 - Keep the formula as I wrote it, with its line breaks.
 - The steps are for the reader. The tool leaves them out and works them out again.
 - The table only has traps that I gave a reason for. Never make up a reason. Without any, leave the table out.
-- "Trap" is one of the 11 names above. For a function you don't know, it is "The tool doesn't know it". "Part" is that piece of the formula, up to 200 characters. Write | as \|.
+- "Trap" is one of the 11 names above. For a function you don't know, it is "The tool doesn't know it". "Part" is that piece of the formula. When it has more than 200 characters, write the first 120, then ` ... `, then the last 75. Write | as \|.
 
 ## After the block
 

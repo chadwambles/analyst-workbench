@@ -20,10 +20,19 @@ export const STATUS = {
   ready: 'Explained',
 };
 
-// The part of a finding as a reason keeps it.
-// A file has it on one line.
+// The part of a finding as a reason keeps it. A file has it on one line. Of a long one,
+// it is the start and the end, because long parts often start with the same words.
 const PART = shape.tables.keeps.parts.part.limit;
-export const partOf = ({ part }) => cutText(oneLine(part), PART);
+const END = 75;
+const DOTS = ' ... ';
+export function partOf({ part }) {
+  const line = oneLine(part);
+  return line.length <= PART
+    ? line
+    : cutText(line, PART - DOTS.length - END) +
+        DOTS +
+        line.slice(-END).replace(/^[\uDC00-\uDFFF]/, '');
+}
 
 // The reason for a finding, or undefined. It belongs to the words, not to the place, so
 // it stays when another part of the formula changes.
@@ -92,7 +101,8 @@ const rules = fromGaps(
       status: STATUS.open,
       when: (item) => Boolean(problemOf(item)),
       ask: (item) => sayProblem(problemOf(item)),
-      action: 'Show it',
+      action: (item) =>
+        problemOf(item).kind === 'empty' ? 'Go to "Formula"' : 'Show it',
       goTo: (item) => ({ part: 'formula', at: problemOf(item).at }),
     },
     {

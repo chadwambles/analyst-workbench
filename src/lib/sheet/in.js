@@ -679,12 +679,17 @@ function insideLongBlocks(lines) {
   let leftOut = false;
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at];
-    const end = /^\s*(?:`{4,}|~{4,})\s*$/.test(line) ? endOf(lines, at) : -1;
+    const [, fence, words] = markOf(line) ?? [];
+    const end = fence?.length > 3 ? endOf(lines, at) : -1;
     const own = end === -1 ? [] : lines.slice(at + 1, end);
-    if (own.some((one) => /^\s{0,3}#{1,2}\s/.test(one))) {
+    if (!words && own.some((one) => /^\s{0,3}#{1,2}\s/.test(one))) {
       inside.push(...own);
       at = end;
-    } else leftOut ||= isFilled(line);
+    } else {
+      leftOut ||= isFilled(line);
+      // The end of another block isn't the start of one.
+      if (end !== -1) at = end;
+    }
   }
   return inside.length > 0
     ? { lines: inside, leftOut }

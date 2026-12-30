@@ -21,9 +21,9 @@ const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
 // What tools share, tried as if they were tools too: the engine of the newer ones, and
-// the backup and what the home page finds and remembers, and the reader of SQL.
+// the backup and what the home page finds and remembers, and the readers of SQL and formulas.
 const SHARED = 'sheet';
-const PARTS = [SHARED, 'back', 'sql'];
+const PARTS = [SHARED, 'back', 'sql', 'formula'];
 const folderOf = (tool) =>
   PARTS.includes(tool) ? `src/lib/${tool}` : `src/tools/${tool}`;
 

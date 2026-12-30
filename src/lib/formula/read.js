@@ -208,7 +208,8 @@ function parse(text, pieces, { decimalComma, end }) {
     stop('odd', here ? here.from : end, { sign: here?.sign ?? '' });
   }
   function cantBeHere(piece) {
-    if (piece.sign === ',') stop('mixed', piece.from, { sign: ',' });
+    if (piece.sign === ',' && usesDecimalComma(pieces))
+      stop('mixed', piece.from, { sign: ',' });
     stop('odd', piece.from, { sign: piece.sign ?? '' });
   }
 
