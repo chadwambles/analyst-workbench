@@ -92,6 +92,11 @@ const tool = toolFor(sheet, {
     'Never guess',
   ],
   example: { title: 'Sales in the north', detail: '2 cells.' },
+  // Without a cell in the formula there is no such part.
+  unfold: async (page) => {
+    if ((await part(page, 'What each cell is').count()) > 0)
+      await unfoldCells(page);
+  },
   stops: [
     'Copy the formula',
     'Formula',
@@ -397,9 +402,9 @@ test('AC-19, AC-20: whole numbers and empty cells keep the answer of the sheet',
     'COALESCE(boxes, 0)::numeric / NULLIF(COALESCE(people, 0), 0)',
   );
   await expect(differs(page)).toContainText(['Empty cells.', 'Whole numbers.']);
-  await expect(page.getByText('"Not sure" counts as yes.')).toBeVisible({
-    visible: !isPhone(page),
-  });
+  // In one column, cells that are all named stay folded.
+  await unfoldCells(page);
+  await expect(page.getByText('"Not sure" counts as yes.')).toBeVisible();
 });
 
 test('AC-22: the page says that the rules were made by hand, and not run', async ({
@@ -596,7 +601,7 @@ test('AC-48: when copying is blocked, the text is selected', ({ page }) =>
   check.blockedCopy(page));
 test('AC-49: the skill is one file in a zip', ({ page }) => check.zip(page));
 test('AC-50: Tab reaches everything', ({ page }) => {
-  test.skip(isPhone(page), 'The cells are folded there');
+  test.skip(isPhone(page), 'Each cell is a row to unfold there');
   return check.tabOrder(page);
 });
 test('AC-51: everything works with only a keyboard', ({ page }) =>
