@@ -1,3 +1,5 @@
+import * as spreadsheets from './spreadsheets.previews.js';
+
 // The words people use for what each tool does, for "What do you need to do?". Rule R5
 // in specs/easy-to-come-back.md. Between commas is one word, or a few that belong
 // together. Endings don't matter: "compare" also finds "comparing". The words in a
@@ -116,4 +118,5 @@ export const needs = {
   // Not that it can write SQL. That is in previews only.
   'sql-translator':
     'explain this sql, what does this query do, plain english, translate sql, read a query, understand sql, sql in plain words, explain a query, what does this sql mean, colleague left a query, inherited a query, somebody sent me sql, query in plain words, read a query from a colleague, sql in words',
+  ...spreadsheets.needs,
 };

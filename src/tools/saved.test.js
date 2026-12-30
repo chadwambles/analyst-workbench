@@ -12,11 +12,12 @@ import { contentsOf } from '../lib/back/contents.js';
 import { itemsIn } from '../lib/back/home.js';
 import { isKnown } from '../lib/back/known.js';
 import { newId } from '../lib/ids.js';
-import { tools } from './registry.js';
+import { withPages } from './registry.js';
 import { hasSaved, loadSaved } from './saved.js';
 
-// Rule R9 in specs/easy-to-come-back.md, for every tool, also those that wait.
-const ids = tools.map(({ id }) => id);
+// Rule R9 in specs/easy-to-come-back.md, for every tool, also those that wait
+// and have their pages in previews.
+const ids = withPages.map(({ id }) => id);
 const sampleOf = (id) =>
   JSON.parse(readFileSync(new URL(`./${id}/sample.json`, import.meta.url)));
 

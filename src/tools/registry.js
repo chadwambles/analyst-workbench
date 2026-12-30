@@ -1,3 +1,5 @@
+import * as spreadsheets from './spreadsheets.previews.js';
+
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
 // Set available to true to turn a tool into a link. One with inPreviews has its pages
 // in previews and in the browser tests, and is still "Coming soon" everywhere.
@@ -387,11 +389,17 @@ export const tools = [
       'Map where the numbers in a report come from, and find the weak spots',
     available: true,
   },
+  ...spreadsheets.tools,
 ];
 
 // The tools whose pages exist in previews only.
 export const inPreviews = tools.filter(
   (tool) => !tool.available && tool.inPreviews,
+);
+
+// Those with pages, here or on the live site. Not those that still have to be made.
+export const withPages = tools.filter(
+  (tool) => tool.available || tool.inPreviews,
 );
 
 export function toolPath(tool) {
@@ -475,6 +483,7 @@ export const groups = [
       'sql-translator',
     ],
   },
+  ...spreadsheets.groups,
   {
     id: 'measuring',
     name: 'Measuring',

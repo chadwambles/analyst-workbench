@@ -22,7 +22,7 @@ async function expectInView(page, name) {
   await expect(link(page, name)).toBeInViewport({ ratio: 1 });
 }
 
-for (const group of GROUPS) {
+for (const group of GROUPS.filter(({ tools: open }) => open.length > 0)) {
   test(`${group.name}: the open tool is in view and its group expanded`, async ({
     page,
   }) => {

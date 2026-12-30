@@ -132,7 +132,7 @@ A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templ
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
 - While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 21 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all eight groups are in that screen, also when every title takes two lines.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 22, or 21 with seven headings, in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all eight groups are in that screen, also when every title takes two lines.
 - What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
 - Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 

@@ -1,6 +1,6 @@
 import { itemsIn } from './frame.js';
 import { expect, test } from './test.js';
-import { tools } from '../src/tools/registry.js';
+import { withPages } from '../src/tools/registry.js';
 
 // Each test sets its own width, so one project is enough.
 test.skip(({ viewport }) => viewport.width !== 1280, 'Sets its own widths');
@@ -39,7 +39,9 @@ const hidden = (page) =>
 
 // These have no table.
 const WITHOUT = ['kpi-cards', 'query-checker'];
-for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
+for (const { id, name } of withPages.filter(
+  (tool) => !WITHOUT.includes(tool.id),
+)) {
   for (const width of [1280, 1440, 1920]) {
     test(`${name}: nothing in a table is out of view at ${width}px`, async ({
       page,
