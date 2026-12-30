@@ -62,7 +62,7 @@ describe('a last row above the end of the rows', () => {
 
 describe('one table pasted again', () => {
   const first = table(['ID'], ['a'], ['x']);
-  test('what was found the last time still counts until the other is there', () => {
+  test('it is to look at until the other one is there too', () => {
     const item = build(first, LIST);
     expect(sheet.status(item)).toBe(STATUS.look);
     const again = withFound(withTable(item, 'first', first), { first });

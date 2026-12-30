@@ -4,7 +4,13 @@
 import { newId } from '../../lib/ids.js';
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
-import { indexOf, isCell, letterOf } from './columns.js';
+import {
+  indexOf,
+  isCell,
+  letterOf,
+  MOST_COLUMNS as MOST_COLUMNS_OF_SHEET,
+  MOST_ROWS as MOST_ROWS_OF_SHEET,
+} from './columns.js';
 import {
   areOnTop,
   columnsOf,
@@ -270,6 +276,10 @@ export function askedOf(item) {
       }),
   );
 }
+const codesAsked = (item) =>
+  askedOf(item)
+    .map(({ table, kind, at }) => `${table}-${kind}:${at}`)
+    .join(' ');
 const openQuestion = (item) => askedOf(item).find(({ answer }) => !answer);
 
 // The item with the columns of a table that was pasted. What was chosen stays for a column
@@ -295,8 +305,9 @@ export function withTable(item, which, table) {
   const isSame = isThere && brought.every(({ name }) => names.includes(name));
   return {
     ...item,
-    // Until the other table is there too, what was found the last time still counts.
-    ...(isSame ? {} : NO_FINDINGS),
+    // What was found was about other rows. The questions stay until both tables are there.
+    ...NO_FINDINGS,
+    ...(isSame ? { other: codesAsked(item) } : {}),
     ...(isThere
       ? {}
       : { [part]: '', [`${part}Kind`]: '', [`${part}Order`]: '' }),
@@ -344,13 +355,13 @@ export function withChoice(item, parts, tables) {
   const next = { ...item, ...parts };
   if (tables.first && tables.second) return withFound(next, tables);
   const isOther = 'find' in parts || 'match' in parts;
-  const asked = isOther
-    ? []
-    : askedOf(next).map(({ table, kind, at }) => `${table}-${kind}:${at}`);
-  return { ...next, ...NO_FINDINGS, other: asked.join(' ') };
+  return { ...next, ...NO_FINDINGS, other: isOther ? '' : codesAsked(next) };
 }
 // Whether the values were looked at since the last choice.
 export const isChecked = ({ noMatch }) => noMatch !== '';
+// There were rows, and they weren't looked at since. An imported lookup never had any.
+const isUnchecked = (item) =>
+  (item.rows !== '' || item.secondRows !== '') && !isChecked(item);
 
 const needsReason = (ids) => (item) => {
   const codes = codesOf(item);
@@ -398,6 +409,19 @@ function askLook(item) {
   return `A value ${sign ? 'has a sign with a meaning in' : 'is too long for'} VLOOKUP and MATCH. Do you use XLOOKUP? If so, say why it is fine.${sign && long ? ' One is too long for them, too.' : ''}`;
 }
 
+// Why there is no formula, or one that looks in the wrong place: { part, words }, or null.
+function placeProblem(item) {
+  const [part, words] =
+    [
+      ['sheet', isNoSheet(item) && NOT_A_SHEET],
+      ['firstCell', !isCell(item.firstCell) && WHERE.first],
+      ['secondCell', !isCell(item.secondCell) && WHERE.second],
+      ['secondCell', outside(item)],
+      ['lastRow', !hasPlaces(item) && WHERE.last],
+    ].find(([, problem]) => problem) ?? [];
+  return part ? { part, words } : null;
+}
+
 const toFound = { action: 'Go to "What was found"', goTo: { place: 'found' } };
 // R1 and R3.
 const rules = fromGaps(
@@ -439,9 +463,23 @@ const rules = fromGaps(
     },
     {
       status: STATUS.fix,
+      when: (item) => Boolean(placeProblem(item)),
+      ask: (item) => placeProblem(item).words,
+      action: 'Go to that field',
+      goTo: (item) => ({ part: placeProblem(item).part }),
+    },
+    {
+      status: STATUS.fix,
       when: needsReason(['apart', 'kinds', 'order', 'space']),
       ask: askFix,
       ...toFound,
+    },
+    {
+      status: STATUS.look,
+      when: (item) => isUnchecked(item) && !isFilled(item.keep),
+      ask: "The rows weren't checked since the last change. Paste both tables again, and see what has no match.",
+      action: 'Go to the first table',
+      goTo: { part: 'first-again' },
     },
     {
       status: STATUS.look,
@@ -477,6 +515,21 @@ export const hasPlaces = ({ firstCell, secondCell, secondRows, lastRow }) =>
   isCell(firstCell) &&
   isCell(secondCell) &&
   (secondRows !== '' || isRow(lastRow));
+const WHERE = {
+  first:
+    'In which cell is the first row of the first table, under the headings? Write one cell, such as A2.',
+  second:
+    'In which cell is the first row of the second table, under the headings? Write one cell, such as A2.',
+  last: 'In which row does the list in the second table end? The formula needs it.',
+};
+// A list that doesn't fit on a sheet from its first cell on.
+function outside(item) {
+  const { row, column } = startOf(item.secondCell);
+  return column + columnsOf(item, 'second').length > MOST_COLUMNS_OF_SHEET ||
+    row + Math.max(1, Number(item.secondRows)) - 1 > MOST_ROWS_OF_SHEET
+    ? `From ${item.secondCell.trim().toUpperCase()} on, the second table doesn't fit on a sheet.`
+    : null;
+}
 // What is wrong with a cell or a row that was typed, or null.
 export const cellProblem = (text) =>
   isCell(text) ? null : 'Write one cell, such as A2.';
@@ -484,18 +537,20 @@ export const cellProblem = (text) =>
 const NO_NAME = /[\\/?*[\]:]/;
 export const isNoSheet = ({ sheet: name, program }) =>
   program === 'excel' && NO_NAME.test(name);
+const ON_TOP =
+  'Both tables would be on the same cells. Is the second one on another sheet? Type its name.';
 const NOT_A_SHEET =
   "The name of a sheet in Excel can't have \\ / ? * [ ] or : in it.";
 export const sheetProblem = (item) =>
-  isNoSheet(item)
-    ? NOT_A_SHEET
-    : areOnTop(item)
-      ? 'Both tables would be on the same cells. Is this one on another sheet? Type its name.'
-      : null;
+  isNoSheet(item) ? NOT_A_SHEET : areOnTop(item) ? ON_TOP : null;
+export const secondCellProblem = (item) =>
+  cellProblem(item.secondCell) ?? outside(item);
 export function rowProblem(item) {
   const { lastRow, secondCell, secondRows } = item;
   if (!isFilled(lastRow)) return null;
   if (!isRow(lastRow)) return 'Write the number of a row, such as 91.';
+  if (Number(lastRow) > MOST_ROWS_OF_SHEET)
+    return 'A sheet has 1,048,576 rows.';
   const { row } = startOf(secondCell);
   if (Number(lastRow) < row)
     return `The list starts at row ${row}, so this has to be ${row} or more.`;

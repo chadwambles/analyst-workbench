@@ -1,6 +1,6 @@
 // Columns and cells of a sheet, by their letters.
-const MOST_COLUMNS = 16384;
-const MOST_ROWS = 1048576;
+export const MOST_COLUMNS = 16384;
+export const MOST_ROWS = 1048576;
 
 // 0 is A, 25 is Z and 26 is AA.
 export function letterOf(index) {

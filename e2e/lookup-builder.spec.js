@@ -306,6 +306,27 @@ test('AC-8: a refresh keeps the formula and the counts, and no value of a row', 
   );
 });
 
+test('after a refresh, one new table is not enough to call it checked', async ({
+  page,
+}) => {
+  await startPrices(page);
+  await page.waitForTimeout(700);
+  await page.reload();
+  if (isOneColumn(page))
+    await page.getByRole('button', { name: /^The two tables/ }).click();
+  await table(page, SECOND)
+    .getByRole('button', { name: /^Paste the rows/ })
+    .click();
+  await give(page, SECOND, ['Name|Product|Price', 'Pen|X|1']);
+  await expect(found(page)).toContainText('Not checked yet.');
+  await expect(callout(page)).toContainText("weren't checked");
+  await callout(page).getByRole('button').click();
+  await expect(
+    table(page, FIRST).getByRole('button', { name: /^Paste the rows/ }),
+  ).toBeFocused();
+  await expectStatus(page, 'Look at what was found');
+});
+
 test('AC-9: a heading in both tables is suggested, and never chosen by itself', async ({
   page,
 }) => {
@@ -575,7 +596,9 @@ test('no formula shows while a cell is not a cell, and the last row can be highe
   );
   await cell.fill('Prices');
   await cell.press('Tab');
-  await expect(page.getByText('Write one cell, such as A2.')).toBeVisible();
+  await expect(
+    page.getByText('Write one cell, such as A2.', { exact: true }),
+  ).toBeVisible();
   await expect(formula(page)).toContainText(
     'The formula comes once both tables have a first cell',
   );

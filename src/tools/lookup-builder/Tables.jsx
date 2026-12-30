@@ -6,7 +6,13 @@ import ResultBox from '../../components/ResultBox.jsx';
 import { unfoldAround } from '../../lib/goToField.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { columnsOf, pastedEnd } from './formulas.js';
-import { cellProblem, rowProblem, sheet, sheetProblem } from './logic.js';
+import {
+  cellProblem,
+  rowProblem,
+  secondCellProblem,
+  sheet,
+  sheetProblem,
+} from './logic.js';
 import { named } from './found.js';
 import styles from './LookupBuilder.module.css';
 import { hasNoHeadings } from './tables.js';
@@ -227,7 +233,7 @@ export default function Tables({ item, set, tables, read, take, startsOpen }) {
             })}
             {text('secondCell', cell, secondCell, {
               name: `${cell}, in the second table`,
-              problem: cellProblem(item.secondCell),
+              problem: secondCellProblem(item),
             })}
           </div>
           <div className={styles.two}>

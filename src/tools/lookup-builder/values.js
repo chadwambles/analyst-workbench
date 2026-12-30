@@ -79,8 +79,13 @@ function shapeOf(values, hasComma) {
   return numbers > 0 ? 'number' : 'text';
 }
 // What comes first in dates such as 3/4/2027, when another one of the column shows it.
-const orderIn = (dates) =>
-  dates.find(({ order }) => order === 'day' || order === 'month')?.order;
+// A sheet reads all of them in one order. With both, nothing shows which one it is.
+function orderIn(dates) {
+  const [one, other] = ['day', 'month'].filter((order) =>
+    dates.some((date) => date.order === order),
+  );
+  return other ? undefined : one;
+}
 
 // A column to match. said: findKind or matchKind. first: what the visitor said that comes
 // first in a date. asks: what to ask, ['date', 'order']. isOpen: whether one of those has
@@ -90,21 +95,26 @@ const orderIn = (dates) =>
 export function columnOf(cells, said, first, hasComma) {
   const values = cells.filter((text) => isFilled(text) && !isError(text));
   const shape = shapeOf(values, hasComma);
+  const isDate = (text) => {
+    const order = dateIn(text)?.order;
+    // 13/04/2027 is only a text where the month comes first.
+    const isOther = ['day', 'month'].includes(order) && comesFirst;
+    return order !== undefined && (!isOther || order === comesFirst);
+  };
   const isIt = (text) =>
-    shape === 'date'
-      ? dateIn(text) !== null
-      : numberOf(text, hasComma) !== null;
+    shape === 'date' ? isDate(text) : numberOf(text, hasComma) !== null;
   const canBe = { number: ['number', 'text'], date: ['date', 'text'] }[shape];
   const kind = canBe ? (canBe.includes(said) ? said : null) : shape;
   const dates = kind === 'date' ? values.map(dateIn).filter(Boolean) : [];
   const isUnclear =
-    dates.some(({ order }) => order === 'unclear') && !orderIn(dates);
+    dates.some(({ order }) => ['unclear', 'day', 'month'].includes(order)) &&
+    !orderIn(dates);
   const comesFirst = isUnclear ? first : orderIn(dates);
 
   // The type of a cell without anything in it is null.
   const read = (text) => {
     if (!isFilled(text) || isError(text)) return { type: null, key: '' };
-    const date = kind === 'date' ? dateIn(text) : null;
+    const date = kind === 'date' && isDate(text) ? dateIn(text) : null;
     if (date) return { type: 'date', key: dayOf(text, date, comesFirst) };
     const isRead = kind === 'number' || kind === 'date';
     const value = isRead ? numberOf(text, hasComma) : null;

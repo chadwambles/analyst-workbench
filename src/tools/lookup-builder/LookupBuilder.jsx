@@ -109,7 +109,9 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
       if (isAgain) changeAll(next, `${words} read.`);
       else {
         change(next);
-        setSaid(`${words} and ${table.columns.length} columns read.`);
+        setSaid(
+          `${words} and ${table.columns.length} ${table.columns.length === 1 ? 'column' : 'columns'} read.`,
+        );
       }
     });
     const rest = [which === 'first' ? 'second' : 'first', 'find', 'match'];

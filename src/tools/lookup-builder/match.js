@@ -257,10 +257,13 @@ export function workOut(item, pasted) {
       ...say.twice(twice.map((row) => ({ ...row, isSame: isSame(row) }))),
     );
   }
-  if (isSteps && !isApart && steps.length > 0) {
-    const below = missing.filter(
-      ({ type, number }) => type === steps[0].type && number < steps[0].key,
-    );
+  const isBelow = ({ state, type, number }) =>
+    state === 'none' &&
+    steps.length > 0 &&
+    type === steps[0].type &&
+    number < steps[0].key;
+  if (isSteps && !isApart) {
+    const below = missing.filter(isBelow);
     if (below.length > 0)
       findings.push(say.belowFirst(valuesOf(below), isFilled(item.none)));
   }
@@ -351,13 +354,11 @@ export function workOut(item, pasted) {
       ) ?? rows.find(({ state }) => state === 'found'))
     : null;
   return {
-    rows: rows.map(({ nr, value, state, times, back }) => ({
-      nr,
-      value,
-      state,
-      times,
-      back,
-    })),
+    rows: rows.map((row) => {
+      const { nr, value, state, times, back } = row;
+      const more = isBelow(row) ? { isBelow: true } : {};
+      return { nr, value, state, times, back, ...more };
+    }),
     findings,
     good: isGood
       ? `${isSteps ? 'Every value has a step' : 'Every value has exactly one match'}${inRows}`

@@ -19,7 +19,7 @@ const NOTHING =
 const ROUNDED =
   'A sheet can show 12.35 for 12.3456. Then it matches here, and not in your sheet.';
 
-const matchWords = ({ state, times }, isBelow) => {
+const matchWords = ({ state, times, isBelow }) => {
   if (state === 'nothing') return 'Nothing to look for';
   if (state === 'none') return isBelow ? 'Below the first step' : 'No match';
   return times > 1 ? `There ${times} times, the first one counts` : '';
@@ -75,11 +75,10 @@ export default function Result({
       </ResultBox>
     );
   }
-  const { rows, findings } = result;
-  const hasBelow = findings.some(({ id }) => id === 'below');
+  const { rows } = result;
   const all = toShow(rows).map((row) => ({
     ...row,
-    words: matchWords(row, hasBelow),
+    words: matchWords(row),
   }));
   const hasWords = all.some(({ words }) => words);
   const shown = isAll ? all : all.slice(0, SHOWN);
