@@ -137,6 +137,8 @@ test('a file has only what the page shows', () => {
   expect(seen(value('value'))).toContain('48173');
   expect(seen(value('value'))).not.toContain('zebra');
   expect(sheet.text.forFiles({ ...base, to: 'sheets' }).refs).toEqual([]);
+  // While the formula can't be read, the note isn't lost.
+  expect(seen({ ...base, formula: '=B2+', keep: 'heron' })).toContain('heron');
 });
 test('a sign that nobody can see is named, in a formula and in a name', () => {
   const names = (item) => convert(item).differs.map(({ name }) => name);

@@ -292,11 +292,13 @@ const FIELDS = {
 // programs, the value of a cell that is a column now, or what was said about differences
 // that are gone. It is still saved, so it comes back with the choice before.
 function asShown(item) {
-  const { differs } = convert(item);
+  // A formula that can't be read for a moment may still get the same differences.
+  const { differs, problem } = convert(item);
+  const isLookedAt = differs.length > 0 || Boolean(problem);
   const isAsked = item.to === '' || !isSheetProgram(item.to);
   return {
     ...item,
-    keep: differs.length > 0 ? item.keep : '',
+    keep: isLookedAt ? item.keep : '',
     table: isAsked ? item.table : '',
     refs: isAsked
       ? item.refs.map((row) =>
