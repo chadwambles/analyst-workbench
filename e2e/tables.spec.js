@@ -38,7 +38,12 @@ const hidden = (page) =>
     );
 
 // These have no table.
-const WITHOUT = ['kpi-cards', 'query-checker', 'formula-explainer'];
+const WITHOUT = [
+  'kpi-cards',
+  'query-checker',
+  'formula-explainer',
+  'formula-error',
+];
 for (const { id, name } of withPages.filter(
   (tool) => !WITHOUT.includes(tool.id),
 )) {
