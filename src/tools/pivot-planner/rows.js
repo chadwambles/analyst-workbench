@@ -116,14 +116,19 @@ const saysRate = (words) =>
 function usedAs(name, kind, { filled, all, isWhole, isYear, hasShare }) {
   const words = wordsOf(name);
   // "Total number" is an amount, and "Order #" has a number for each.
+  // The "no" of "Paid (yes/no)" is no number.
+  const isAnswer = words.at(-1) === 'no' && words.at(-2) === 'yes';
   const isId =
-    (IDS.has(words.at(-1)) && words[0] !== 'total') || /#\s*$/.test(name);
+    (IDS.has(words.at(-1)) && words[0] !== 'total' && !isAnswer) ||
+    /#\s*$/.test(name);
   if (isId) return kind === 'date' ? '' : 'id';
   if (kind === 'code') return 'id';
   if (kind !== 'number') return '';
   if (isYear && words.includes('year')) return 'category';
   if (saysRate(words) || hasShare) return 'rate';
-  const areDifferent = filled >= MANY && isWhole && all.size === filled;
+  // An empty cell is no value.
+  const values = [...all.values()].filter((cell) => cell.kind === 'number');
+  const areDifferent = filled >= MANY && isWhole && values.length === filled;
   return areDifferent && !words.some((word) => AMOUNTS.has(word))
     ? 'id'
     : 'amount';

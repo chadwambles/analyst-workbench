@@ -140,7 +140,6 @@ export function linesUnder(item, { rows, notes }) {
       'A sheet turns 0012 into 12 when it opens the file, and then two codes can become one.',
     has('names-order') &&
       isExcel &&
-      item.largest !== 'yes' &&
       'Excel puts days and months in the order of the week and the year.',
   ];
   return lines.filter(Boolean).slice(0, MOST_LINES);

@@ -180,7 +180,7 @@ describe('dates and empty cells', () => {
   test('a cell with only a space is named apart', () => {
     const table = tableOf(['Rep', 'Amount'], [' ', '1'], ['', '4'], ['b', '1']);
     expect(words(table)).toEqual([
-      '2 rows have no Rep. They are together in (blank). 1 of those has a space in that cell, and a pivot table makes a group of its own of them.',
+      '2 rows have no Rep. They are together in (blank). 1 of those has a space in that cell, and a pivot table makes a group of its own of it.',
     ]);
   });
 });

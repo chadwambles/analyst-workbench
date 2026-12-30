@@ -94,16 +94,23 @@ function cellsWith(text, separator) {
     separator,
     middle: counts[Math.floor(counts.length / 2)],
     most: counts.at(-1),
+    least: counts[0],
   };
 }
 
-const separatorOf = (text) =>
-  SEPARATORS.map((one) => cellsWith(text, one)).reduce((best, one) =>
+function separatorOf(text) {
+  const all = SEPARATORS.map((one) => cellsWith(text, one));
+  // Cells copied from a sheet have a tab in every row, and as many. The commas are those of
+  // amounts then, such as 1,234,567.
+  const [tab] = all;
+  if (tab.least > 1 && tab.least === tab.most) return tab.separator;
+  return all.reduce((best, one) =>
     one.middle > best.middle ||
     (one.middle === best.middle && one.most > best.most)
       ? one
       : best,
   ).separator;
+}
 
 // How many rows are above the headings, such as a title: those with one filled
 // cell, when most of the first rows have more.

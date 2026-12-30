@@ -21,7 +21,9 @@ export function* readInSteps(text) {
     read.rows.at(-1).number - read.headingsNumber > read.rows.length;
   // A title there is left out here. Excel takes it for the headings.
   const above = text.split(/\r\n?|\n/).slice(0, read.headingsNumber - 1);
-  const hasTitle = above.some((line) => /[^\s,;"]/.test(line));
+  // Excel doesn't show the line that says which sign is between the cells.
+  if (/^\uFEFF?sep=.$/i.test(above[0] ?? '')) above.shift();
+  const hasTitle = above.some((line) => /[^\s,;|"]/.test(line));
   return { ...table, hasGap, hasTitle };
 }
 

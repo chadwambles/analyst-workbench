@@ -135,12 +135,13 @@ const NO_NUMBER = { empty: null, date: DATE };
 const amountIn = (table, at, text) =>
   numberIn(table, at, text) ?? NO_NUMBER[table.info[at].cells.get(text).kind];
 // null when there are no rows, or no amounts among them. A sheet adds up a date as a large
-// number, such as 46450, so there is no total to compare with one then.
+// number, such as 46450, and that can be the highest too. So there is nothing to compare
+// with then.
 function resultOf(count, measure) {
   if (!count) return null;
   if (measure === 'count') return count.rows;
   if (measure === 'different') return count.different?.size ?? 0;
-  if (count.dates > 0 && ['sum', 'average'].includes(measure)) return null;
+  if (count.dates > 0) return null;
   // Excel adds up only texts to 0.
   if (count.amounts === 0)
     return measure === 'sum' && count.texts > 0 ? 0 : null;
@@ -313,7 +314,7 @@ export function pivotOf(
     'filter-case': kept.size > 1,
     gap: Boolean(table.hasGap),
     title: Boolean(table.hasTitle),
-    'names-order': areNames(own) || areNames(sides),
+    'names-order': areNames(sides) || (areNames(own) && !isLargestFirst),
     code: isCode(rowName) || (sideAt !== -1 && isCode(side)),
   }).flatMap(([id, isThere]) => (isThere ? [id] : []));
   return {
@@ -335,16 +336,18 @@ export function keptIn(table, item) {
     order: orderFor(table, item, item.filter),
     withoutEnd,
   });
+  const { cells } = table.info[placeOf(table, item.filter)];
   const small = (text) => text.toLowerCase();
   const wanted = small(item.keepOnly.trim());
   const isIt = (text) => {
     const { label, rank } = group(text);
-    if (rank === 3) return wanted === BLANK;
+    // A cell with only a space isn't in (blank), when there are empty ones too.
+    if (rank === 3)
+      return wanted === BLANK && (withoutEnd || text === '' || !cells.has(''));
     return small(text.trim()) === wanted || small(label.trim()) === wanted;
   };
   const isExact = (text) =>
     small(withoutEnd ? text.trimEnd() : text) === wanted;
-  const { cells } = table.info[placeOf(table, item.filter)];
   // 5 and 5.00 are one number, and 3/4/2027 and 2027-03-04 one date.
   const same = new Set(
     [...cells.keys()]

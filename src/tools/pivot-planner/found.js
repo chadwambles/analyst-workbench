@@ -39,10 +39,12 @@ const namesSomebody = (name) =>
 // quotes.
 const usedAs = (item, name) =>
   item.columns.find((column) => column.name === name)?.use;
+// A name that is in quotes in the bar at the bottom.
+const bare = (name) => (/^"[^]*"$/.test(name) ? name.slice(1, -1) : name);
 const NOTHING = 'gives a number that means nothing.';
 const CALM = {
   ids: (name, item) =>
-    usedAs(item, name) === 'category'
+    usedAs(item, bare(name)) === 'category'
       ? `${name} is a year. Adding up years ${NOTHING}`
       : `${name} is an ID. Adding up IDs ${NOTHING}`,
   average: (name, item) =>
@@ -219,6 +221,7 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
       wrong += 1;
       first ||= text.trim();
     }
+    const isDate = (text) => cells.get(text.trim())?.kind === 'date';
     const twice = twoWays(table, at);
     if (table.columns[at].kind === 'date')
       add(
@@ -235,7 +238,7 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         'numbers',
         value,
         wrong === 1
-          ? `1 amount isn't a number: ${cut(first)}. A pivot table leaves it out of the total, or counts in place of adding up.`
+          ? `1 amount isn't a number: ${cut(first)}. ${isDate(first) ? 'A sheet has a date as a large number, so the result is wrong.' : 'A pivot table leaves it out of the total, or counts in place of adding up.'}`
           : `${say(wrong)} amounts aren't numbers, such as ${cut(first)}. A pivot table leaves them out of the total, or counts in place of adding up.`,
       );
     if (wrong === 0 && twice)
@@ -263,7 +266,7 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
       name,
       empty === 1
         ? `1 row has no ${name}. It is in (blank)${end}.${spaces ? ' There is a space in that cell, so a pivot table makes a group of its own of it.' : ''}`
-        : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.${spaces ? ` ${spaces === empty ? 'Those have' : `${say(spaces)} of those ${spaces === 1 ? 'has' : 'have'}`} a space in that cell, and a pivot table makes a group of its own of them.` : ''}`,
+        : `${say(empty)} rows have no ${name}. They are together in (blank)${end}.${spaces ? ` ${spaces === empty ? 'Those have' : `${say(spaces)} of those ${spaces === 1 ? 'has' : 'have'}`} a space in that cell, and a pivot table makes a group of its own of ${spaces === 1 ? 'it' : 'them'}.` : ''}`,
     );
   }
   // The texts of the filter are those of all rows.
