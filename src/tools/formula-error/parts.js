@@ -92,6 +92,15 @@ export function inner(node) {
   return one;
 }
 
+// A typed share, also when it is 90%.
+export function typedShare(node) {
+  const one = bare(node);
+  const value = typedValue(one.type === 'percent' ? one.of : one);
+  return one.type === 'percent' && typeof value === 'number'
+    ? value / 100
+    : value;
+}
+
 export const cut3 = (nodes) => nodes.slice(0, MOST);
 
 // The parts of a function that are ranges next to each other, as numbers of parts.
@@ -124,12 +133,43 @@ export function differ(name, nodes) {
     ({ rows, columns }) => rows !== first.rows || columns !== first.columns,
   );
 }
-export const sizesOf = (nodes, say) => {
+const isApart = (side, one, two) =>
+  one[side] !== two[side] && one[side] > 1 && two[side] > 1;
+// Whether a calculation with both gives #N/A: one row or column is repeated, others aren't.
+export function dontFit(pair) {
+  const [one, two] = pair.map(sizeOf);
+  if (!one || !two) return true;
+  return ['rows', 'columns'].some((side) => isApart(side, one, two));
+}
+// What differs: 'rows', 'columns', or both. name: the function, or '' in a calculation.
+const sidesOf = (name, nodes) => {
+  const sizes = nodes.map(sizeOf);
+  if (sizes.some((size) => !size)) return ['rows'];
+  const list = { XLOOKUP: 0, FILTER: 1 }[name];
+  if (list !== undefined)
+    return [sizes[list].columns === 1 ? 'rows' : 'columns'];
+  return ['rows', 'columns'].filter((side) =>
+    name === ''
+      ? isApart(side, ...sizes)
+      : sizes.some((size) => size[side] !== sizes[0][side]),
+  );
+};
+export function sizeWords(name, nodes) {
+  const sides = sidesOf(name, nodes);
+  return {
+    same: `the same number of ${sides.join(' and ')}`,
+    count: `Count the ${sides.join(' and ')} of each range.`,
+    isColumns: sides.includes('columns'),
+    fix: `Give them the same first and last ${sides.map((side) => side.slice(0, -1)).join(' and ')}.`,
+  };
+}
+// withColumns: 1 column is worth saying too.
+export const sizesOf = (nodes, say, withColumns) => {
   const known3 = cut3(nodes).filter(sizeOf);
   if (known3.length < 2) return '';
   const told = known3.map((node) => {
     const { rows, columns } = sizeOf(node);
-    return `${say(node)} has ${count(rows, 'row')}${columns > 1 ? ` and ${count(columns, 'column')}` : ''}`;
+    return `${say(node)} has ${count(rows, 'row')}${columns > 1 || withColumns ? ` and ${count(columns, 'column')}` : ''}`;
   });
   return ` ${told[0][0].toUpperCase()}${and(told).slice(1)}.`;
 };

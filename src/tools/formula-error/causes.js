@@ -84,6 +84,7 @@ function questionIn(check) {
 
 // { id, name, ask, check, fix, parts, marks }. ask: the check in one short question. In
 // these texts a formula to type is between backticks. There are up to three parts, and every place of them.
+const tidyDots = (words) => words?.replace(/\.{4,}/g, '...');
 function finished({ id, name }, { about, check, fix, ask }, facts) {
   const { formula, nodes } = facts;
   const places = about
@@ -102,7 +103,17 @@ function finished({ id, name }, { about, check, fix, ask }, facts) {
       return true;
     })
     .toSorted((one, two) => one.from - two.from);
-  return { id, name, ask: ask ?? questionIn(check), check, fix, parts, marks };
+  // A long part ends with dots of its own.
+  const said = tidyDots(check);
+  return {
+    id,
+    name,
+    ask: tidyDots(ask ?? questionIn(said)),
+    check: said,
+    fix: tidyDots(fix),
+    parts,
+    marks,
+  };
 }
 
 // Which program the causes are for, when it isn't the chosen one.

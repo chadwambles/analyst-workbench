@@ -17,7 +17,10 @@ import {
   cut3,
   SAME_SIZE,
   differ,
+  dontFit,
   sizesOf,
+  sizeWords,
+  typedShare,
   ONE_CELL,
   count,
   typedPlaces,
@@ -214,18 +217,23 @@ export const ROWS = [
       const pairs = [
         ...calculations
           .map(({ left, right }) => [bare(left), bare(right)])
-          .filter((pair) => pair.every(isRange) && differ('', pair)),
+          .filter((pair) => pair.every(isRange) && dontFit(pair))
+          .map((pair) => ['', pair]),
         ...filters
-          .map(({ parts }) => parts.slice(0, 2).map(rangeIn).filter(Boolean))
-          .filter((pair) => differ('FILTER', pair)),
+          .flatMap(({ parts: [range, ...conditions] }) =>
+            conditions.map((one) => [range, one].map(rangeIn).filter(Boolean)),
+          )
+          .filter((pair) => differ('FILTER', pair))
+          .map((pair) => ['FILTER', pair]),
       ];
       if (pairs.length === 0) return null;
-      const nodes = pairs.flat();
+      const [[name, first]] = pairs;
+      const words = sizeWords(name, first);
       return {
-        about: nodes,
-        ask: `Do ${and(pairs[0].map(say))} have the same number of rows?`,
-        check: `Count the rows of each range.${sizesOf(pairs[0], say)}`,
-        fix: 'Give them the same first and last row.',
+        about: pairs.flatMap(([, pair]) => pair),
+        ask: `Do ${and(first.map(say))} have ${words.same}?`,
+        check: `${words.count}${sizesOf(first, say, words.isColumns)}`,
+        fix: words.fix,
       };
     },
   },
@@ -312,9 +320,10 @@ export const ROWS = [
       const all = calls('OFFSET');
       if (all.length === 0) return null;
       const [from, rows, columns] = all[0].parts;
+      const isThere = (part) => part && bare(part).type !== 'empty';
       const steps = [
-        rows && `${say(rows)} rows down`,
-        columns && `${say(columns)} columns to the right`,
+        isThere(rows) && `${say(rows)} rows down`,
+        isThere(columns) && `${say(columns)} columns to the right`,
       ].filter(Boolean);
       return {
         about: all,
@@ -521,11 +530,12 @@ export const ROWS = [
         ])
         .filter(([name, nodes]) => differ(name, nodes));
       if (all.length === 0) return null;
+      const words = sizeWords(...all[0]);
       return {
         about: all.flatMap(([, nodes]) => nodes),
-        ask: 'Do the ranges have the same number of rows?',
-        check: `Count the rows of each range.${sizesOf(all[0][1], say)}${program === 'sheets' ? ' In Google Sheets the error can be another one.' : ''}`,
-        fix: 'Give them the same first and last row.',
+        ask: `Do the ranges have ${words.same}?`,
+        check: `${words.count}${sizesOf(all[0][1], say, words.isColumns)}${program === 'sheets' ? ' In Google Sheets the error can be another one.' : ''}`,
+        fix: words.fix,
       };
     },
   },
@@ -663,12 +673,12 @@ export const ROWS = [
     id: 'misspelled',
     error: 'name',
     name: "A function is misspelled, or isn't in this program",
-    find({ unknown, called }) {
+    find({ unknown, called, formula }) {
       if (unknown.length === 0) return null;
       const names = [...new Set(unknown.map(called))].slice(0, MOST);
       const meant = likelyMeant(unknown[0].name);
       return {
-        about: unknown.map(nameOnly),
+        about: unknown.map(nameOnly(formula)),
         check: `${names.length > 1 ? `Are ${and(names)} the right names?` : `Is ${names[0]} the right name?`}${NOT}${meant.length > 0 ? ` Did you mean ${meant.join(' or ')}?` : ''}`,
         fix: 'Correct the name.',
       };
@@ -678,7 +688,7 @@ export const ROWS = [
     id: 'newer',
     error: 'name',
     name: 'The function is only in newer versions',
-    find({ allCalls }, program) {
+    find({ allCalls, formula }, program) {
       const all = allCalls.filter(({ name }) => whyNotThere(name, program));
       if (all.length === 0) return null;
       const names = [...new Set(all.map(({ name }) => name))].slice(0, MOST);
@@ -690,7 +700,7 @@ export const ROWS = [
         names.some((name) => known(name)?.excel !== null);
       const isLookup = names.some((name) => /^X(?:LOOKUP|MATCH)$/.test(name));
       return {
-        about: all.map(nameOnly),
+        about: all.map(nameOnly(formula)),
         ask: `Is ${names[0]} in the version that you have?`,
         check: `${told.join(' ')}${isVersion ? ' Which version do you have? Look in File, then Account.' : ''}`,
         fix: `Use another function.${isLookup ? ' INDEX with MATCH does what XLOOKUP does.' : ''}`,
@@ -756,10 +766,10 @@ export const ROWS = [
     error: 'name',
     name: 'An add-in is off',
     program: 'excel',
-    find({ unknown, called }) {
+    find({ unknown, called, formula }) {
       return (
         unknown.length > 0 && {
-          about: unknown.map(nameOnly),
+          about: unknown.map(nameOnly(formula)),
           check: `Did ${called(unknown[0])} come with an add-in or a macro?`,
           fix: 'Turn it on in File, Options, Add-ins.',
         }
@@ -834,7 +844,7 @@ export const ROWS = [
     find({ calls, signs, say }) {
       const isWholePower = (node) => {
         const power = node && typedValue(node);
-        return Number.isInteger(power) && power > 0;
+        return Number.isInteger(power) && power !== 0;
       };
       const all = [
         ...calls('SQRT', 'LN', 'LOG', 'LOG10').map(({ parts }) => parts[0]),
@@ -851,6 +861,18 @@ export const ROWS = [
           ({ isLoose }) => isLoose,
         );
       if (!isThere) return null;
+      const zeros = [
+        ...calls('POWER').map(({ parts }) => parts),
+        ...signs('^').map(({ left, right }) => [left, right]),
+      ].flatMap(([of, power]) =>
+        of && power && typedValue(power) === 0 ? [of] : [],
+      );
+      if (all.length > 0 && all.every((one) => zeros.includes(one)))
+        return {
+          about: zeros,
+          check: `Is ${say(zeros[0])} 0 or empty? 0 to the power 0 isn't possible.`,
+          fix: 'Leave the power out, or fill in the number.',
+        };
       const words = [...new Set(all.map(say))].slice(0, MOST);
       const hasLog = calls('LN', 'LOG', 'LOG10').length > 0;
       return {
@@ -881,17 +903,27 @@ export const ROWS = [
     error: 'num',
     name: "The part of a percentile isn't between 0 and 1",
     find({ calls, say }) {
-      const isFine = (share) => share >= 0 && share <= 1;
+      const isFine = (name, share) =>
+        name === 'PERCENTILE.EXC'
+          ? share > 0 && share < 1
+          : share >= 0 && share <= 1;
       const all = calls(
         'PERCENTILE',
         'PERCENTILE.INC',
         'PERCENTILE.EXC',
-      ).filter(({ parts }) => !(parts[1] && isFine(typedValue(parts[1]))));
+      ).filter(
+        ({ name, parts }) => !(parts[1] && isFine(name, typedShare(parts[1]))),
+      );
       if (all.length === 0) return null;
-      const share = all[0].parts[1];
+      const [{ name, parts }] = all;
+      const share = parts[1];
+      const between =
+        name === 'PERCENTILE.EXC'
+          ? 'larger than 0 and smaller than 1'
+          : 'between 0 and 1';
       return {
         about: all,
-        check: `Is ${share ? say(share) : 'the second part'} between 0 and 1?${NOT}`,
+        check: `Is ${share ? say(share) : 'the second part'} ${between}?${NOT}`,
         fix: 'For 90 percent, write 0.9 or 90%.',
       };
     },
@@ -945,7 +977,7 @@ export const ROWS = [
       return (
         all.length > 0 && {
           about: all,
-          check: `Did you mean only the cell of ${say(all[0])} on the same row?`,
+          check: `Did you mean only the cell of ${say(all[0])} ${bare(all[0]).kind === 'rows' ? 'in the same column' : 'on the same row'}?`,
           fix: `Write that one cell, or @${say(all[0])}.`,
         }
       );
@@ -1164,9 +1196,10 @@ export const ROWS = [
 const REF_ERROR = /#REF!/gi;
 const refErrors = (formula) => placesIn(formula, REF_ERROR);
 const hasRef = (formula) => refErrors(formula).length > 0;
-const nameOnly = ({ from, written, name }) => ({
-  from,
-  to: from + (written ?? name).length,
+// The name of a function, with _xlfn. in front when that is there.
+const nameOnly = (formula) => (node) => ({
+  from: node.from,
+  to: node.from + /^[^\s(]*/.exec(formula.slice(node.from))[0].length,
 });
 
 const LONGEST_EXAMPLE = 120;
@@ -1233,9 +1266,9 @@ function nearCause({ say }, all) {
   const hasLookup = all.some(({ name }) => name === 'LOOKUP');
   const hasOther = all.some(({ name }) => name !== 'LOOKUP');
   const [value] = all[0].parts;
-  const down = all.some(
-    ({ name, parts }) => name === 'MATCH' && typedValue(parts[2] ?? {}) < 0,
-  );
+  // The words are about the first one.
+  const [{ name: own, parts }] = all;
+  const down = own === 'MATCH' && typedValue(parts[2] ?? {}) < 0;
   return {
     about: all,
     check: `Is ${value ? say(value) : 'the value'} ${down ? 'larger' : 'smaller'} than all of the list, or is the list out of order? It has to go ${down ? 'down for MATCH with -1' : 'up'}.`,
@@ -1276,7 +1309,8 @@ const asksWhere = ({ parent }) =>
   ['ROW', 'ROWS', 'COLUMN', 'COLUMNS'].includes(parent.name);
 
 function ownCell(facts, _, cell) {
-  const { refs, say, formula, calls, tables, names } = facts;
+  const { refs, say, calls, tables, names } = facts;
+  const [root] = facts.nodes;
   const fix = 'Take the cell out of the range.';
   if (!cell.trim())
     return {
@@ -1319,9 +1353,7 @@ function ownCell(facts, _, cell) {
       fix: '',
     };
   const here = within.filter(({ sheet }) => !sheet);
-  const isSum = calls('SUM').some(
-    ({ parts }) => parts.length > 0 && /^\s*'?=\s*SUM\(/i.test(formula),
-  );
+  const isSum = root?.type === 'call' && root.name === 'SUM';
   return {
     about: here.length > 0 ? here : within,
     check:

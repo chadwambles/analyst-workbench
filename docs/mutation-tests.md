@@ -465,3 +465,9 @@ The reader in `src/lib/formula/` has a score of its own, and later tools for spr
 - logic.js, the names of the counts: only React uses them.
 
 What is left hasn't been gone through one by one. Some of it is a real gap, mostly a condition in explain.js or traps.js for a formula that no test has.
+
+## Formula error helper
+
+- causes.js, how many answers are remembered: without it, only slower. It also hides some tests. Only the first test of a formula is counted for the code behind it, so a sentence that a later test checks can be in the list as not noticed.
+- facts.js, how often a broken formula is closed: 20 is more than any test needs.
+- rows.js, an empty list in place of one with nothing in it for this formula: both are left out later.
