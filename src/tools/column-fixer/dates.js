@@ -126,6 +126,15 @@ function readDay(text) {
   };
 }
 
+// 27-03-14 has the year in front in some systems. Read as such, it would be a real date.
+export function couldStartWithYear(text) {
+  const found = /^(\d{2})-(\d{2})-(\d{2})(?!\d)/.exec(text);
+  return (
+    found !== null &&
+    exists(2000 + Number(found[1]), Number(found[2]), Number(found[3]))
+  );
+}
+
 // A date as it is written, or null. text has no hidden spaces.
 export function readDate(text) {
   const { rest, clock, isT, isTime, time } = readTime(text);

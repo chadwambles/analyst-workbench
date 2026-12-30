@@ -36,7 +36,7 @@ The tool leaves these and tells you how many. You decide if that's fine. Then wr
 
 **Use the formula** when a new file comes every month. Put it in an empty column and copy it down. What it can't do says "check". Filter on that word, and you have your list.
 
-One thing the formula can't do: repair a cell that your sheet already changed. If 3/4/2027 became a real date when you opened the file, the old text is gone. Put =ISTEXT(A2) next to it. TRUE means the formula can still help. FALSE means you have to go back to the source.
+One thing the formula can't do: repair a cell that your sheet already changed. If 3/4/2027 became a real date when you opened the file, the old text is gone. Put =ISTEXT(A2) next to it. TRUE means the formula can still help. FALSE means your sheet already made a number or a date of it. Compare a few of those with the source, because day and month may be swapped.
 
 ## Dates that turn into 46450
 

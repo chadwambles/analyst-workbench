@@ -388,8 +388,8 @@ describe('AC-17 to AC-22: random numbers never become another number', () => {
   const columns = fc.array(some, { minLength: 1, maxLength: 12 });
   const signs = fc.constantFrom(',', '.');
 
-  test('without an answer, each is right or left', () => {
-    fc.assert(
+  test('without an answer, each is right or left', async () => {
+    await fc.assert(
       fc.property(columns, signs, (all, decimal) => {
         const found = becomes(all.map((own) => write(own, decimal)));
         found.forEach((text, nr) =>
@@ -399,7 +399,7 @@ describe('AC-17 to AC-22: random numbers never become another number', () => {
       { numRuns: 2000 },
     );
   });
-  test('with an answer, all are right', () => {
+  test('with an answer, all are right', async () => {
     // A space for thousands and three digits behind a sign can be read in two ways.
     const clear = columns.map((all) =>
       all.map((own) =>
@@ -408,7 +408,7 @@ describe('AC-17 to AC-22: random numbers never become another number', () => {
           : own,
       ),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(clear, signs, (all, decimal) => {
         const values = all.map((own) => write(own, decimal));
         const mark = decimal === ',' ? 'comma' : 'period';
@@ -417,10 +417,10 @@ describe('AC-17 to AC-22: random numbers never become another number', () => {
       { numRuns: 2000 },
     );
   });
-  test('with two ways in one column, each is right or left', () => {
+  test('with two ways in one column, each is right or left', async () => {
     const mixed = fc.array(fc.tuple(some, signs), { maxLength: 12 });
     const answers = fc.constantFrom('', 'period', 'comma');
-    fc.assert(
+    await fc.assert(
       fc.property(mixed, answers, (all, mark) => {
         const values = [
           '1.234,56',
@@ -435,8 +435,8 @@ describe('AC-17 to AC-22: random numbers never become another number', () => {
       { numRuns: 2000 },
     );
   });
-  test('percent', () => {
-    fc.assert(
+  test('percent', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 99_999 }), (hundredths) => {
         // 1234 is 12.34%, which is 0.1234.
         const digits = String(hundredths).padStart(5, '0');

@@ -45,7 +45,10 @@ export function formOf({ value }) {
   const { digits, shape, isPercent, money, joints } = number;
   const length = (digits.whole ?? digits.front + digits.behind).length;
   const group = digits.group ?? 'g';
-  const isLeft = digits.isBare || (group && length > 9);
+  // A sheet keeps 15 digits, so with more the formula can't prove its answer.
+  const all = `${digits.whole ?? digits.front + digits.behind}${digits.part ?? ''}`;
+  const isLong = all.replace(/^0+/, '').length > 15;
+  const isLeft = digits.isBare || isLong || (group && length > 9);
   return [
     `n${shape}`,
     isPercent ? '%' : '',

@@ -210,6 +210,8 @@ test('AC-6: 10,000 values show within a second, and empty lines keep their place
   // One second on a computer at work. The ones at GitHub are slower.
   expect(took).toBeLessThan(process.env.CI ? 3000 : 1000);
   await expect(found(page).getByRole('row')).toHaveCount(51);
+  await press(page, 'Show 5,000 of the 9,999 values');
+  await expect(found(page).getByRole('row')).toHaveCount(5001);
   await press(page, 'Show all 9,999 values');
   await expect(found(page).getByRole('row')).toHaveCount(10_000);
   await expect(found(page).getByRole('row').last()).toContainText('10,000');
@@ -228,6 +230,11 @@ test('AC-7: too many values or two columns are not read, and a line says why', a
   );
   await paste(page, `1\n${'9'.repeat(101)}`);
   await expect(column(page).getByRole('alert')).toContainText('Line 2');
+  // A heading alone has nothing to read.
+  await paste(page, 'Order date');
+  await expect(column(page).getByRole('alert')).toHaveText(
+    'There is no date or number in it, so nothing was read.',
+  );
   await expectStatus(page, STATUS.paste);
 });
 
@@ -419,6 +426,15 @@ test('AC-19: an ID stays text, and the page says why', async ({ page }) => {
   );
 });
 
+test('both signs in one column are named with a value of each', async ({
+  page,
+}) => {
+  await start(page, '1.234,56', '1,234.56');
+  await expect(found(page)).toContainText(
+    '1.234,56 on line 1 has the comma for decimals, and 1,234.56 on line 2 has the period.',
+  );
+});
+
 test('AC-20: two currencies, and 12% beside 12, are named', async ({
   page,
 }) => {
@@ -505,7 +521,7 @@ test('AC-23: dates and numbers can be copied for a sheet that writes them anothe
   await press(page, 'Paste it again');
   await paste(page, '1.234,56');
   await expect(clean(page)).toContainText(
-    "A sheet with a decimal comma doesn't read 1234.56 as a number.",
+    "A sheet with a decimal comma doesn't read 1234.56 as a number, and can read 1.234 as 1234.",
   );
   await page.getByRole('checkbox', { name: 'My sheet writes 1,5' }).check();
   expect(await copied(page, 'Copy the clean values')).toBe('1234,56');
@@ -631,6 +647,8 @@ test('an answer after a refresh is kept, and asks for the values again', async (
   await expect(callout(page)).toContainText(
     'Paste the column again to count with this answer.',
   );
+  // What only waited for the answer isn't left.
+  await expect(left(page)).toHaveCount(0);
   await go(page).click();
   await expect(box(page)).toBeFocused();
   await paste(page, '5/6/2027\n7/8/2027');

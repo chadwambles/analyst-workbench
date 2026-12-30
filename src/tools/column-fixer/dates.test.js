@@ -543,8 +543,8 @@ describe('AC-10 to AC-16: random dates never become another date', () => {
       choices,
     ).forEach((found, nr) => expect(['', right(all[nr])]).toContain(found));
 
-  test('without an answer, each is right or left', () => {
-    fc.assert(
+  test('without an answer, each is right or left', async () => {
+    await fc.assert(
       fc.property(columns(1900, 2099), orders, (all, order) => {
         expectRightOrEmpty(all, order, {});
       }),
@@ -554,8 +554,8 @@ describe('AC-10 to AC-16: random dates never become another date', () => {
   test.each([
     ['1900', 1930, 2029],
     ['2000', 2000, 2099],
-  ])('with every answer, all are right (%s)', (years, from, to) => {
-    fc.assert(
+  ])('with every answer, all are right (%s)', async (years, from, to) => {
+    await fc.assert(
       fc.property(columns(from, to), orders, (all, order) => {
         const values = all.map((own) => write(own, order));
         expect(becomes(values, { order, years })).toEqual(all.map(right));
@@ -563,11 +563,11 @@ describe('AC-10 to AC-16: random dates never become another date', () => {
       { numRuns: 1000 },
     );
   });
-  test('with both orders in one column, each is right or left', () => {
+  test('with both orders in one column, each is right or left', async () => {
     const parts = fc.array(fc.tuple(dates(2000, 2099), orders), {
       maxLength: 12,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(parts, orders, (all, order) => {
         const values = [
           '14/3/2027',

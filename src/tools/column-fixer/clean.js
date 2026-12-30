@@ -1,6 +1,13 @@
 // What a column becomes. R8, R9 and R10 in specs/column-fixer.md. Nothing is guessed: a
 // value in the column proves it, or the visitor says so, or it is left.
-import { exists, fromDays, isDays, readDate, written } from './dates.js';
+import {
+  couldStartWithYear,
+  exists,
+  fromDays,
+  isDays,
+  readDate,
+  written,
+} from './dates.js';
 import { asDecimal, CURRENCIES, readNumber } from './numbers.js';
 import { isEmpty, isHeading, tidy } from './read.js';
 
@@ -91,6 +98,7 @@ function cleanDates(counted, { order, years, serial }) {
     (date) => isEither(date) && (isShort(date) || Number(date.year) >= 1900),
   );
   const days = all.filter(({ text }) => isDays(text));
+  const short = all.filter(({ date }) => date?.way === 'dm' && isShort(date));
   const isOpen = (date) => !(isMixed && isEither(date));
   const isOtherWay = dates.some(({ way }) => way !== 'dm') || days.length > 0;
   return {
@@ -112,6 +120,9 @@ function cleanDates(counted, { order, years, serial }) {
         'years',
     ],
     finds: [
+      short.length > 0 &&
+        short.every(({ text }) => couldStartWithYear(text)) &&
+        'year-first',
       either.length > 0 && isOtherWay && 'changed',
       days.length > 0 && serial === 'yes' && 'serial-1904',
     ],

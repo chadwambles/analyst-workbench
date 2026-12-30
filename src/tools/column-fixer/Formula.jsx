@@ -33,6 +33,7 @@ export default function Formula({ item, rested, found, question, set, copy }) {
       </ResultBox>
     );
   const isDate = item.kind === 'date';
+  const hasTime = /\.h(12|24)/.test(item.forms);
   const formula = formulaOf(rested);
   const at = rested.cell.trim().toUpperCase();
   const isWrong = !isCell(item.cell);
@@ -92,12 +93,15 @@ export default function Formula({ item, rested, found, question, set, copy }) {
           <div className={styles.lines}>
             {isDate && (
               <p className={styles.small}>
-                Set the cells to Date, or 46450 shows.
+                {hasTime
+                  ? 'Set the cells to a date with a time, or 46450.6 shows. Date alone hides the time.'
+                  : 'Set the cells to Date, or 46450 shows.'}
               </p>
             )}
             <p className={styles.small}>
               It only fixes a cell that is still text. =ISTEXT({at}) says TRUE
-              for those.
+              for those. A real number or date stays as it is, also an ID that
+              your sheet already changed.
               {found?.finds.includes('changed') &&
                 ' Your sheet may already have turned some into dates, and the formula leaves these.'}
             </p>

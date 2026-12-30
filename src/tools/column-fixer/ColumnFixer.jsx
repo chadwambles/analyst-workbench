@@ -109,7 +109,9 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
       setSaid(
         [
           !isPasted && read,
-          how && [how.value, how.words].filter(Boolean).join(' '),
+          how && how.value
+            ? `${how.value} on line ${count(how.line)} ${how.words}`
+            : how.words,
         ]
           .filter(Boolean)
           .join(' '),
@@ -160,7 +162,7 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
         </div>
         <div className={styles.side}>
           {isPasted && kind && <Left {...parts} />}
-          <Clean {...parts} copy={copy} />
+          <Clean {...parts} copy={copy} say={setSaid} />
           {isPasted && kind && (
             <Formula {...parts} rested={{ ...item, cell }} copy={copy} />
           )}

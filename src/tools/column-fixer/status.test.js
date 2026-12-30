@@ -225,12 +225,12 @@ describe('AC-8: no value is saved', () => {
       expect(saved).not.toContain(word);
     expect(item.title).toBe('Untitled column');
   });
-  test('of any text that is pasted', () => {
+  test('of any text that is pasted', async () => {
     // Nine signs that nothing else in the work has.
     const secret = fc
       .stringMatching(/^[qxz]{9}$/)
       .map((text) => `${text} 14/3/2027`);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(secret, { minLength: 1, maxLength: 9 }),
         fc.constantFrom('date', 'number'),

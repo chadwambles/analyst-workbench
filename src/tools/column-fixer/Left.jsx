@@ -4,7 +4,7 @@ import Sign from '../../components/Sign.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import { REASONS } from './clean.js';
 import styles from './ColumnFixer.module.css';
-import { isMixed, sheet } from './logic.js';
+import { isMixed, needsValues, sheet } from './logic.js';
 import { count, cut } from './words.js';
 
 const SHOWN = 5;
@@ -18,7 +18,10 @@ const WHY = {
 function groupsIn({ item, found, question }) {
   if (!found)
     return item.reasons
-      .filter(({ reason }) => !(question && reason === REASONS.unclear))
+      .filter(
+        ({ reason }) =>
+          !((question || needsValues(item)) && reason === REASONS.unclear),
+      )
       .map((one) => ({ name: one.reason, many: one.count, values: [] }));
   const groups = new Map();
   for (const { line, value, reason } of found.rows) {
@@ -76,7 +79,7 @@ export default function Left({ item, found, question, set }) {
           ))}
         </ul>
       )}
-      {(!question || isKept) && (
+      {((!question && !needsValues(item)) || isKept) && (
         <div className={styles.reason} data-fields>
           <TextField
             label="Leave them because"

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
@@ -7,13 +7,24 @@ import Sign from '../../components/Sign.jsx';
 import { REASONS } from './clean.js';
 import styles from './ColumnFixer.module.css';
 import { formOf } from './formula.js';
-import { bothOrders, count, cut, findsFor, howRead, inOrder } from './words.js';
+import {
+  bothMarks,
+  bothOrders,
+  count,
+  cut,
+  findsFor,
+  howRead,
+  inOrder,
+} from './words.js';
 
 const START = 50;
+// So many at a time, or the page stops for more than half a second.
+const STEP = 5000;
 const LONG = 8;
 const COLUMNS = ['Line', 'Value', 'Becomes'];
 
-function Rows({ found, question }) {
+// It can have thousands of rows, so it isn't drawn again for each letter of a reason.
+const Rows = memo(function Rows({ found, question }) {
   const boxRef = useRef(null);
   const [most, setMost] = useState(START);
   // The rows that show stay where they are, and the others come under them.
@@ -24,6 +35,7 @@ function Rows({ found, question }) {
     const others = [...first, ...rest].filter(({ line }) => !shown.has(line));
     return [...top, ...others.toSorted((one, two) => one.line - two.line)];
   }, [found]);
+  const next = most < STEP ? STEP : most + STEP;
   const rows = all.slice(0, most).map(({ line, value, becomes, reason }) => ({
     id: String(line),
     cells: [
@@ -51,17 +63,19 @@ function Rows({ found, question }) {
           <Button
             variant="small"
             onClick={() => {
-              flushSync(() => setMost(Infinity));
+              flushSync(() => setMost(next));
               boxRef.current.querySelector('[role=group]').focus();
             }}
           >
-            Show all {count(all.length)} values
+            {next < all.length
+              ? `Show ${count(next)} of the ${count(all.length)} values`
+              : `Show all ${count(all.length)} values`}
           </Button>
         </div>
       )}
     </>
   );
-}
+});
 
 // R10. How the column was read, and what each value becomes.
 export default function Found({ item, found, question }) {
@@ -70,7 +84,11 @@ export default function Found({ item, found, question }) {
     ? 0
     : (question.waits?.size ?? Number(unclear?.count ?? 0));
   const { value, line, words } = howRead(item, found, waits, Boolean(question));
-  const both = found?.isMixed ? bothOrders(found.rows) : '';
+  const both = found?.isMixed
+    ? bothOrders(found.rows)
+    : found?.isMixedMark
+      ? bothMarks(found.rows)
+      : '';
   const finds = found ? findsFor(found) : [];
   return (
     <ResultBox heading="What was found" place="found">

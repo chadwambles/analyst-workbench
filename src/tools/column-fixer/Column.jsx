@@ -40,8 +40,12 @@ function Values({ item, values, isPasted, take }) {
   function handleText(text) {
     const read = readValues(text);
     if (read.problem) return setProblem(read.problem);
-    if (read.values.every(isEmpty))
-      return setProblem('There is no value in it, so nothing was read.');
+    const isNothing = (value, index) =>
+      isEmpty(value) || isHeading(value, index);
+    if (read.values.every(isNothing))
+      return setProblem(
+        'There is no date or number in it, so nothing was read.',
+      );
     setProblem(null);
     setHasTyped(false);
     setIsAgain(false);

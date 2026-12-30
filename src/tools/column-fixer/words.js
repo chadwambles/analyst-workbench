@@ -1,5 +1,5 @@
 // What the page says about a column. No React.
-import { fromDays, readDate } from './dates.js';
+import { couldStartWithYear, fromDays, readDate } from './dates.js';
 import { CURRENCIES, readNumber } from './numbers.js';
 import { tidy } from './read.js';
 
@@ -166,7 +166,13 @@ export function howRead(item, found, waits, isOpen) {
         'This column has two ways of writing. In some, the comma is for decimals, and in others the period.',
     };
   const proof = found?.orderProof ?? found?.markProof;
-  if (proof) return { ...proof, words: `proves that ${says}.` };
+  if (proof)
+    return {
+      ...proof,
+      words: found.finds.includes('year-first')
+        ? `shows that ${says}, if the year is last.`
+        : `proves that ${says}.`,
+    };
   if (waits)
     return {
       words:
@@ -188,15 +194,31 @@ export function howRead(item, found, waits, isOpen) {
         words: `Every ${isDate ? 'date' : 'number'}${found.counts.left > 0 ? ' that could be read' : ''} is clear by itself.`,
       };
 }
+// One value of each way, with where it is, in words. first and second: { value, line }.
+const bothWays = (first, second, one, other) =>
+  first && second
+    ? `${cut(first.value.trim())} on line ${count(first.line)} ${one}, and ${cut(second.value.trim())} on line ${count(second.line)} ${other}.`
+    : '';
+export function bothMarks(rows) {
+  const proves = (mark) =>
+    rows.find(({ value, becomes }) => {
+      const digits = readNumber(tidy(value))?.digits;
+      return becomes && digits && !digits.either && digits.mark === mark;
+    });
+  return bothWays(
+    proves('comma'),
+    proves('period'),
+    'has the comma for decimals',
+    'has the period',
+  );
+}
 // The two values that prove another order, in words.
 export function bothOrders(rows) {
   const all = rows.map((row) => ({ ...row, date: readDate(tidy(row.value)) }));
   const dm = all.filter(({ date, becomes }) => date?.way === 'dm' && becomes);
   const day = dm.find(({ date }) => date.a > 12);
   const month = dm.find(({ date }) => date.b > 12);
-  return day && month
-    ? `${day.value.trim()} on line ${count(day.line)} has the day first, and ${month.value.trim()} on line ${count(month.line)} has the month first.`
-    : '';
+  return bothWays(day, month, 'has the day first', 'has the month first');
 }
 
 // $ and USD are one currency. The first way of writing it is used.
@@ -215,7 +237,13 @@ export const CHANGED =
   'Your sheet may already have turned some of these into dates, with day and month the wrong way around. Compare a few with the source.';
 // What is worth a line: [{ id, words, isQuiet }].
 export function findsFor({ finds, rows, asks }) {
+  const first = finds.includes('year-first')
+    ? rows
+        .map(({ value }) => tidy(value))
+        .find((text) => couldStartWithYear(text))
+    : '';
   const words = {
+    'year-first': `In ${first}, the year could also be in front, as in 20${first.slice(0, 8)}. This page reads it as last. Compare a few with the source.`,
     // While the order is open, the question comes first.
     changed: !asks.includes('order') && CHANGED,
     currencies: `There are different currencies in this column: ${listed(moneyIn(rows))}. The clean values don't say which is which.`,

@@ -24,29 +24,22 @@ function lineFor({ values, clean, left }, isOpen) {
   return `${count(clean)} ${clean === 1 ? 'is' : 'are'} clean. The other ${left === 1 ? 'one' : count(left)} ${as}${until}.`;
 }
 
-// What the page says at the moment before pasting.
-function Copied({ isDate, left }) {
-  return (
-    <div className={styles.lines}>
-      <p className={styles.small}>
-        Copied. Paste in a column that isn&apos;t set to Text, or the{' '}
-        {isDate ? 'dates' : 'numbers'} stay text.
-      </p>
-      {left > 0 && (
-        <p className={styles.small}>
-          {left === 1
-            ? "The one that is left goes along as text, so your sheet doesn't change it."
-            : `The ${count(left)} that are left go along as text, so your sheet doesn't change them.`}{' '}
-          Excel follows that. In another program: Set the empty column to Text
-          first. Then paste, and change only the clean ones back.
-        </p>
-      )}
-    </div>
-  );
+// What to know at the moment before pasting.
+function afterCopy(isDate, left) {
+  const first = `Copied. Paste in a column that isn't set to Text, or the ${isDate ? 'dates' : 'numbers'} stay text.`;
+  if (left === 0) return [first];
+  const goes =
+    left === 1
+      ? "The one that is left goes along as text, so your sheet doesn't change it."
+      : `The ${count(left)} that are left go along as text, so your sheet doesn't change them.`;
+  return [
+    first,
+    `${goes} Excel follows that. In another program: Set the empty column to Text first. Then paste, and change only the clean ones back.`,
+  ];
 }
 
 // R11.
-export default function Clean({ item, found, question, isPasted, copy }) {
+export default function Clean({ item, found, question, isPasted, copy, say }) {
   const [show, setShow] = useState('iso');
   const [comma, setComma] = useState(false);
   // What was copied, to say what to do with it until something changes.
@@ -65,6 +58,7 @@ export default function Clean({ item, found, question, isPasted, copy }) {
     );
   const { counts, rows } = found;
   const isDate = item.kind === 'date';
+  const lines = afterCopy(isDate, counts.left);
   const looks = isDate ? { show } : { comma };
   const now = `${show} ${comma}`;
   const isCopied = copied?.rows === rows && copied.now === now;
@@ -80,7 +74,9 @@ export default function Clean({ item, found, question, isPasted, copy }) {
           onClick={async () => {
             const text = asText(rows, looks);
             const html = asTable(rows, looks);
-            if (await copy(text, 'column', '', html)) setCopied({ rows, now });
+            if (!(await copy(text, 'column', '', html))) return;
+            setCopied({ rows, now });
+            say(lines.join(' '));
           }}
         >
           Copy the clean values
@@ -88,7 +84,15 @@ export default function Clean({ item, found, question, isPasted, copy }) {
       }
     >
       <p>{lineFor(counts, Boolean(question))}</p>
-      {isCopied && <Copied isDate={isDate} left={counts.left} />}
+      {isCopied && (
+        <div className={styles.lines}>
+          {lines.map((words) => (
+            <p key={words} className={styles.small}>
+              {words}
+            </p>
+          ))}
+        </div>
+      )}
       {counts.clean > 0 && isDate && (
         <div className={styles.two}>
           <ChoiceField
@@ -115,7 +119,7 @@ export default function Clean({ item, found, question, isPasted, copy }) {
           {hasDecimals && !comma && (
             <p className={styles.small}>
               A sheet with a decimal comma doesn&apos;t read 1234.56 as a
-              number.
+              number, and can read 1.234 as 1234.
             </p>
           )}
           {hasPercent && !found.finds.includes('percent') && (
