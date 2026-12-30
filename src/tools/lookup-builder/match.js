@@ -1,0 +1,316 @@
+// What each row of the first table gets from the second. R9 to R11 in
+// specs/lookup-builder.md. The answer is that of XLOOKUP.
+import { toCells } from '../../lib/export.js';
+import { readValue } from '../../lib/readValue.js';
+import { isFilled } from '../../lib/sheet/work.js';
+import { columnsOf, findCell, isBrought, matchCell } from './formulas.js';
+import * as say from './found.js';
+import { columnOf, sameKey } from './values.js';
+
+const EXCEL_LIMIT = 255;
+
+// The headings that are in both tables.
+export function suggested(item) {
+  const names = new Set(columnsOf(item, 'second').map(({ name }) => name));
+  return columnsOf(item, 'first')
+    .filter(({ name }) => names.has(name))
+    .map(({ name }) => ({ first: name, second: name }));
+}
+
+const cellsIn = (table, name) => {
+  const place = table.columns.indexOf(name);
+  return place === -1 ? null : table.rows.map((row) => row[place]);
+};
+// The two columns to match, read, or null for one that isn't there.
+export function columnsToMatch(item, { first, second }) {
+  const read = (table, name, kind, order) => {
+    const cells = table && isFilled(name) ? cellsIn(table, name) : null;
+    return cells && { cells, ...columnOf(cells, kind, order) };
+  };
+  return {
+    first: read(first, item.find, item.findKind, item.findOrder),
+    second: read(second, item.match, item.matchKind, item.matchOrder),
+  };
+}
+
+const ASK = {
+  number: () => 'Is it a number or text in your sheet?',
+  date: () => 'Are these real dates in your sheet?',
+  order: () =>
+    'Which comes first in a date such as 3/4/2027, the day or the month?',
+};
+// What to ask about the columns to match, also what is answered already.
+export function questions(item, tables) {
+  const columns = columnsToMatch(item, tables);
+  return ['first', 'second'].flatMap((table) =>
+    (columns[table]?.asks ?? []).map((kind) => ({
+      table,
+      kind,
+      words: ASK[kind](),
+      cell: table === 'first' ? findCell(item) : matchCell(item),
+    })),
+  );
+}
+
+// Without the spaces around it, and with a common space in place of a hidden one.
+const loose = (text) => text.replace(/\s/g, ' ').trim();
+const looseKey = (text) => loose(text).toLowerCase();
+
+// The values of some rows, each once, as they are written the first time.
+function valuesOf(rows) {
+  const all = new Map();
+  for (const { key, value } of rows) if (!all.has(key)) all.set(key, value);
+  return [...all.values()];
+}
+
+// The first cell of the steps that isn't a number, or doesn't go up: a finding, or null.
+function stepsWrong(cells) {
+  let before = null;
+  for (const { text, type, key } of cells) {
+    if (type === null) continue;
+    if (type === 'text') return say.outOfOrder('other', text);
+    if (before && key <= before.key)
+      return say.outOfOrder(
+        key === before.key ? 'twice' : 'down',
+        text,
+        before.text,
+      );
+    before = { text, key };
+  }
+  return null;
+}
+
+// What VLOOKUP and MATCH take for a text with * ? or ~ in it.
+function patternOf(text) {
+  const parts = text.match(/~[*?~]|[\s\S]/gu) ?? [];
+  const body = parts.map((part) => {
+    if (part === '*') return '[^]*';
+    if (part === '?') return '[^]';
+    const sign = /^~[*?~]$/.test(part) ? part[1] : part;
+    return sign.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+  });
+  return new RegExp(`^${body.join('')}$`, 'iu');
+}
+
+// null while a choice or an answer is missing. Otherwise { rows, findings, good,
+// example, others }. good: a line when there is nothing to look at. example: for steps,
+// { value, step }. others: the rows for which VLOOKUP and MATCH give something else,
+// [{ value, back }], where back null is #VALUE!.
+export function workOut(item, tables) {
+  const brought = columnsOf(item, 'second').filter(isBrought);
+  const { first, second } = columnsToMatch(item, tables);
+  if (!first || !second || brought.length === 0) return null;
+  if (first.isOpen || second.isOpen) return null;
+  const places = brought.map(({ name }) => tables.second.columns.indexOf(name));
+  if (places.includes(-1)) return null;
+
+  const isSteps = item.mode === 'steps';
+  const inList = second.cells.map((text) => ({ text, ...second.read(text) }));
+  const byKey = new Map();
+  for (const [index, cell] of inList.entries()) {
+    if (cell.type === null) continue;
+    const key = sameKey(cell);
+    if (byKey.has(key)) byKey.get(key).push(index);
+    else byKey.set(key, [index]);
+  }
+  // From small to large. Of two that are the same, the first one counts.
+  const steps = isSteps
+    ? [...byKey.values()]
+        .map(([index]) => ({ index, ...inList[index] }))
+        .filter(({ type }) => type !== 'text')
+        .toSorted((one, two) => one.key - two.key)
+    : [];
+  const stepFor = ({ type, key }) => {
+    let [low, high] = [0, steps.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (steps[middle].key <= key) low = middle + 1;
+      else high = middle;
+    }
+    return low > 0 && steps[low - 1].type === type
+      ? [steps[low - 1].index]
+      : [];
+  };
+  const backFrom = (index) =>
+    places.map((place) => tables.second.rows[index][place]);
+  const none = places.map(() => (isFilled(item.none) ? item.none : '#N/A'));
+
+  const rows = first.cells.map((value, index) => {
+    const cell = first.read(value);
+    const nr = index + 1;
+    const about = {
+      nr,
+      value,
+      type: cell.type,
+      key: sameKey(cell),
+      number: cell.key,
+    };
+    if (cell.type === null)
+      return {
+        ...about,
+        state: 'nothing',
+        times: 0,
+        back: places.map(() => ''),
+      };
+    const found = isSteps
+      ? cell.type === 'text'
+        ? []
+        : stepFor(cell)
+      : (byKey.get(about.key) ?? []);
+    if (found.length === 0)
+      return { ...about, state: 'none', times: 0, back: none };
+    return {
+      ...about,
+      state: 'found',
+      times: found.length,
+      at: found,
+      back: backFrom(found[0]),
+    };
+  });
+
+  const findings = [];
+  const simple = ({ kind }) =>
+    kind === 'both' || kind === 'empty' ? null : kind;
+  const isApart = simple(first) && simple(second) && first.kind !== second.kind;
+  if (isApart) findings.push(say.kindsDiffer(item, first.kind, second.kind));
+  for (const [column, name] of [
+    [first, item.find],
+    [second, item.match],
+  ]) {
+    if (column.kind !== 'both') continue;
+    const texts = column.cells.filter(
+      (text) => column.read(text).type === 'text',
+    );
+    findings.push(say.bothKinds(name, texts.length, column.count));
+  }
+  const wrong = isSteps ? stepsWrong(inList) : null;
+  if (wrong) findings.push(wrong);
+
+  const missing = rows.filter(({ state }) => state === 'none');
+  if (!isSteps && !isApart) {
+    const byLoose = new Map();
+    for (const { text, type } of inList)
+      if (type === 'text' && !byLoose.has(looseKey(text)))
+        byLoose.set(looseKey(text), text);
+    const spaced = valuesOf(missing.filter(({ type }) => type === 'text'))
+      .map((value) => ({ value, other: byLoose.get(looseKey(value)) }))
+      .filter(({ other }) => other !== undefined);
+    findings.push(...say.spaces(spaced, loose));
+    if (missing.length > 0) findings.push(say.noMatch(valuesOf(missing)));
+    const seen = new Set();
+    const twice = rows.filter(({ key, times }) => {
+      if (times < 2 || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const isSame = ({ at }) => {
+      const [start, ...more] = at.map((index) =>
+        JSON.stringify(backFrom(index)),
+      );
+      return more.every((one) => one === start);
+    };
+    findings.push(
+      ...say.twice(twice.map((row) => ({ ...row, isSame: isSame(row) }))),
+    );
+  }
+  if (isSteps && !isApart && steps.length > 0) {
+    const below = missing.filter(
+      ({ type, number }) => type === steps[0].type && number < steps[0].key,
+    );
+    if (below.length > 0)
+      findings.push(say.belowFirst(valuesOf(below), isFilled(item.none)));
+  }
+
+  const others = [];
+  if (item.program === 'excel') {
+    const texts = rows.filter(({ type }) => type === 'text');
+    const long = texts.filter(({ value }) => value.length > EXCEL_LIMIT);
+    if (long.length > 0) {
+      findings.push(say.tooLong(valuesOf(long)));
+      for (const value of valuesOf(long)) others.push({ value, back: null });
+    }
+    const signed = isSteps
+      ? []
+      : texts.filter(({ value }) => /[*?~]/.test(value));
+    if (signed.length > 0) {
+      findings.push(say.signs(valuesOf(signed)));
+      const seen = new Set();
+      for (const { key, value, back } of signed) {
+        if (seen.has(key) || value.length > EXCEL_LIMIT) continue;
+        seen.add(key);
+        const pattern = patternOf(value);
+        const index = inList.findIndex(
+          ({ text, type }) => type === 'text' && pattern.test(text),
+        );
+        const gives = index === -1 ? none : backFrom(index);
+        if (JSON.stringify(gives) !== JSON.stringify(back))
+          others.push({ value, back: gives });
+      }
+    }
+  }
+  const from = columnsOf(item, 'second').findIndex(
+    ({ name }) => name === item.match,
+  );
+  const all = columnsOf(item, 'second');
+  if (brought.some((column) => all.indexOf(column) < from))
+    findings.push(say.toTheLeft());
+
+  const isGood =
+    rows.length > 0 &&
+    findings.every(({ id }) => id === 'left') &&
+    rows.every(
+      ({ state, times }) => state === 'found' && (isSteps || times === 1),
+    );
+  const inRows = `, in the ${rows.length === 1 ? 'row' : `${rows.length.toLocaleString('en-US')} rows`} you pasted.`;
+  const onStep = isSteps
+    ? (rows.find(
+        ({ state, at, key }) =>
+          state === 'found' && sameKey(inList[at[0]]) !== key,
+      ) ?? rows.find(({ state }) => state === 'found'))
+    : null;
+  return {
+    rows: rows.map(({ nr, value, state, times, back }) => ({
+      nr,
+      value,
+      state,
+      times,
+      back,
+    })),
+    findings,
+    good: isGood
+      ? `${isSteps ? 'Every value has a step' : 'Every value has exactly one match'}${inRows}`
+      : null,
+    example: onStep
+      ? { value: onStep.value, step: inList[onStep.at[0]].text }
+      : null,
+    others,
+  };
+}
+
+const isToLookAt = ({ state, times }) => state === 'none' || times > 1;
+// The rows with something to look at first.
+export const toShow = (rows) => [
+  ...rows.filter(isToLookAt),
+  ...rows.filter((row) => !isToLookAt(row)),
+];
+
+// A number, a date and #N/A are for the sheet to read, as it did in the second table. A code
+// such as 007, or with more digits than a sheet keeps, stays the text that it is.
+const MOST_DIGITS = 15;
+function forSheet(text) {
+  const { kind, hasZero } = readValue(text);
+  const isNumber =
+    kind === 'number' &&
+    !hasZero &&
+    text.replace(/\D/g, '').length <= MOST_DIGITS;
+  return isNumber || kind === 'date' || text === '#N/A'
+    ? { asIs: text.trim() }
+    : text;
+}
+// What comes back, as cells in the order of the first table, to paste beside it.
+export const resultCells = (rows) =>
+  toCells(
+    rows
+      .toSorted((one, two) => one.nr - two.nr)
+      .map(({ back }) => back.map(forSheet)),
+  );

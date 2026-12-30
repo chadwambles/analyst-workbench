@@ -27,12 +27,15 @@ import { expect, test } from './test.js';
 //   skill: its name. mustSay: [text]. example: { title, detail }
 //   stops: the names that Tab reaches in the item of good, between its menus and the
 //     agent instructions. A row has its fields and its "Delete", see unfoldRows.
+//     A function gets the page.
 //     absent: those that don't apply to that item. folds: a section to open first
+//   unfold(page): opens the section with the main field, where a finished item has it folded
 //   heading, text: of the first screen. samples: how many
 //   csvName
 //   cell(page): where the rows are typed, when they are no table on the page
 //   main: the field that is typed in, for a tool where that is no table. The rows of a
 //     test are its text then, and table and label are left out
+//   more: parts that every item of a test has, for a field that only shows with them
 //   filled: a value for the column that a file has to have, when =1 isn't one
 // }
 
@@ -109,11 +112,13 @@ export function toolFor(sheet, t) {
         rows: sheet.tables[t.table].items,
       };
   const [first] = Object.keys(parts);
+  // In a CSV, a field can have a shorter name than in Markdown.
+  const firstColumn = parts[first].column ?? parts[first].name;
   // The column that every CSV needs, with something in it.
   const needed = sheet.required ? `,${sheet.required}` : '';
   const filled = sheet.required ? `,${t.filled ?? '=1'}` : '';
   // The same for a file that already has the column of the first part.
-  const isOther = sheet.required && sheet.required !== parts[first].name;
+  const isOther = sheet.required && sheet.required !== firstColumn;
   const [alsoNeeded, alsoFilled] = isOther ? [needed, filled] : ['', ''];
   const path = `/tools/${t.id}`;
   const saved = `aw:${t.id}:v1`;
@@ -218,6 +223,7 @@ export function toolFor(sheet, t) {
   const make = (all) =>
     all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
+      ...t.more,
       title: name,
       ...(t.main
         ? { [t.main]: rest.rows?.[0] ?? '' }
@@ -352,6 +358,7 @@ export function toolFor(sheet, t) {
       const [copy, own] = await savedWork(page);
       expect(own).toEqual(before);
       expect(copy).toEqual({ ...before, title: `Copy of ${before.title}` });
+      await t.unfold?.(page);
       await cell(page, 1).fill('Changed');
       await cell(page, 1).press('Tab');
       await expectSaved(page, 'Changed');
@@ -598,6 +605,7 @@ export function toolFor(sheet, t) {
       await startGood(page);
       await press(page, `Duplicate ${item}`);
       await rename(page, t.good.title);
+      await t.unfold?.(page);
       await cell(page, 1).fill('=SUM(A1), "all"; of them');
       await cell(page, 1).press('Tab');
       const before = await savedWork(page);
@@ -615,6 +623,7 @@ export function toolFor(sheet, t) {
         .context()
         .grantPermissions(['clipboard-read', 'clipboard-write']);
       await startGood(page);
+      await t.unfold?.(page);
       await cell(page, 1).fill('- **Bold:** #1 `code` | x');
       await cell(page, 1).press('Tab');
       const before = await savedWork(page);
@@ -701,7 +710,7 @@ export function toolFor(sheet, t) {
       await page.goto(path);
       await openImport(page);
       const semi = (words) => words.replace(',', ';');
-      const text = `${parts[first].name};${column.toUpperCase()}${semi(alsoNeeded)}\r\n"Café\ntwo";Sales${semi(alsoFilled)}\r\n`;
+      const text = `${firstColumn};${column.toUpperCase()}${semi(alsoNeeded)}\r\n"Café\ntwo";Sales${semi(alsoFilled)}\r\n`;
       await chooseCsv(page, Buffer.from(text, 'latin1'));
       await press(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue('Sales');
@@ -713,7 +722,7 @@ export function toolFor(sheet, t) {
     async strayText(page) {
       await page.goto(path);
       await openImport(page);
-      const { name } = parts[first];
+      const name = firstColumn;
       await chooseCsv(
         page,
         `${column}${alsoNeeded},${name}\nOne${alsoFilled},a, b\nTwo${alsoFilled},c\n`,
@@ -870,9 +879,12 @@ export function toolFor(sheet, t) {
         await expect(page.getByLabel(name, { exact: true })).toHaveCount(0);
       }
       for (const name of folds) await press(page, name);
+      await t.unfold?.(page);
       const stops = await unfoldRows(
         page,
-        t.stops.filter((name) => !absent.includes(name)),
+        (typeof t.stops === 'function' ? t.stops(page) : t.stops).filter(
+          (name) => !absent.includes(name),
+        ),
       );
       await goToTop(page);
       await expectTabOrder(page, [

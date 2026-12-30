@@ -25,6 +25,7 @@ export const tools = [
     description:
       'Get the formula that finds a value in another list, and see what has no match',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'conditional-formula',

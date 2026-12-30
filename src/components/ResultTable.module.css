@@ -42,6 +42,34 @@
   color: var(--warn-ink);
 }
 
+.table .quiet {
+  color: var(--ink-3);
+}
+
+/* Six rows and half of the next, so it is clear that it goes on. */
+.long {
+  max-height: 276px;
+  overflow-y: auto;
+}
+
+.long th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--panel);
+}
+
+.long :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  max-width: 200px;
+  background: var(--panel);
+}
+
+.long th:first-child {
+  z-index: 2;
+}
+
 /* It scrolls, so no word has to break. */
 @media (max-width: 699.98px) {
   .table th,

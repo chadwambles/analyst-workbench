@@ -14,6 +14,12 @@ import { isFilled, isReady, isSameText } from './work.js';
 export const ROW = 'row';
 export const MISSING = 'missing';
 export const numberName = ({ item }) => `${item} number`;
+// The parts that files have.
+export const inFiles = (shapes) =>
+  Object.fromEntries(
+    Object.entries(shapes).filter(([, { isOnlySaved }]) => !isOnlySaved),
+  );
+const forFiles = (sheet, item) => sheet.forFiles?.(item) ?? item;
 // The column of the CSV that a part is in.
 export const columnOf = ({ name, column = name }) => column;
 export const toLabel = (name) => name[0].toUpperCase() + name.slice(1);
@@ -54,12 +60,12 @@ const isPlainNumber = (text) =>
 
 // { key, label, isReference } for toCsv. A name that two tables share is one column.
 export function csvColumns(sheet) {
-  const fields = Object.values(sheet.fields);
+  const fields = Object.values(inFiles(sheet.fields));
   const shapes = [
     { name: sheet.column },
     ...fields.filter(({ isLast }) => !isLast),
     ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
-    ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
+    ...tables(sheet).flatMap(([, { parts }]) => Object.values(inFiles(parts))),
     ...fields.filter(({ isLast }) => isLast),
     // The words of a dropdown are the tool's own.
   ].map((shape) => (shape.choices ? { ...shape, isOurs: true } : shape));
@@ -91,7 +97,7 @@ export function csvColumns(sheet) {
 
 // toName: columnOf for the CSV.
 const named = (sheet, item, shapes, holder, toName = ({ name }) => name) =>
-  Object.entries(shapes).map(([part, shape]) => [
+  Object.entries(inFiles(shapes)).map(([part, shape]) => [
     toName(shape),
     wordsOf(sheet, item, shape, holder[part]),
     shape,
@@ -100,13 +106,14 @@ const named = (sheet, item, shapes, holder, toName = ({ name }) => name) =>
 // One row for each row of each table. An item without any gets a row of its own.
 // The number keeps two with the same title apart when they come back.
 export const csvRows = (sheet, data) =>
-  data[sheet.key].flatMap((item, index) => {
-    const status = sheet.status(item);
+  data[sheet.key].flatMap((saved, index) => {
+    const status = sheet.status(saved);
+    const item = forFiles(sheet, saved);
     const shared = {
       [sheet.column]: item.title,
       ...Object.fromEntries(named(sheet, item, sheet.fields, item, columnOf)),
       ...Object.fromEntries(
-        workedFields(sheet).map(([name, work]) => [name, work(item)]),
+        workedFields(sheet).map(([name, work]) => [name, work(saved)]),
       ),
       [MISSING]: isReady(sheet, status) ? '' : status,
       [numberName(sheet)]: index + 1,
@@ -180,7 +187,7 @@ function tableText(sheet, item, table) {
   if (code) return codeText(code, item[table]);
   const worked = workedRows(sheet, table);
   const names = [
-    ...Object.values(parts).map(({ name }) => name),
+    ...Object.values(inFiles(parts)).map(({ name }) => name),
     ...worked.map(([name]) => name),
   ];
   const lines = toMarkdownTable(
@@ -189,7 +196,7 @@ function tableText(sheet, item, table) {
       ...named(sheet, item, parts, row).map(([, words]) => words),
       ...worked.map(([, work]) => work(item, row)),
     ]),
-    Object.keys(parts).length,
+    Object.keys(inFiles(parts)).length,
   );
   return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
 }
@@ -201,11 +208,12 @@ const isUntouched = ({ fields }, item) =>
   );
 
 // One item, for the clipboard, also when it is not ready.
-export function toMarkdown(sheet, item) {
+export function toMarkdown(sheet, saved) {
+  const item = forFiles(sheet, saved);
   const all = Object.entries(sheet.fields);
   const [code] = all.find(([, { isCode }]) => isCode) ?? [];
   const lines = Object.fromEntries(all.filter(([, one]) => !one.isCode));
-  const steps = sheet.worked?.steps?.(item) ?? [];
+  const steps = sheet.worked?.steps?.(saved) ?? [];
   const fields = [
     // A "#" behind the name of a line starts no heading, as in the error #N/A.
     ...named(sheet, item, lines, item).map(([name, words, { choices }]) => [
@@ -216,7 +224,7 @@ export function toMarkdown(sheet, item) {
       ? []
       : workedFields(sheet).map(([name, work]) => [
           name,
-          ownWords(work(item)),
+          ownWords(work(saved)),
         ])),
   ]
     .filter(([, words]) => isFilled(words))

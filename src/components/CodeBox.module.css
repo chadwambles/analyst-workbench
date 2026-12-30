@@ -41,3 +41,8 @@
   line-height: var(--text-small-line);
   white-space: pre;
 }
+
+.text.wraps {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

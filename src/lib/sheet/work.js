@@ -18,6 +18,8 @@
 //     when that is not "No rows yet."
 //   refuse(item): why an import can't take this one, in words, or null. For what the
 //     tool itself never makes
+//   settle(item): the item that was read from a file, put right, or { problem }
+//   forFiles(item): the item as files have it, when that isn't as it is saved
 //   saysRow: the CSV says "line 1", also when there is one table
 //   hasNoRow: the CSV has no column for the number of a row
 //   required: the column that a CSV has to have, when that is not the title
@@ -43,6 +45,7 @@
 //                             isName: files have only its name, when that is enough
 //                             adds: a name that isn't there yet adds a row
 //                             goesToo: the row goes when that other row is deleted
+// isOnlySaved: files don't have it. After an import it is as in a new one.
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
 // isLast: a field whose place in the CSV is behind the tables.

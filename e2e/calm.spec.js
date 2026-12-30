@@ -18,6 +18,8 @@ const SCREENS = [
   { path: '/tools/formula-explainer/sample', most: 18 },
   // Each likely cause is a line that opens.
   { path: '/tools/formula-error/sample', most: 29 },
+  // Nine of them are headings that fold and checkboxes.
+  { path: '/tools/lookup-builder/sample', most: 30 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];

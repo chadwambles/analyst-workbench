@@ -18,6 +18,7 @@ import {
 import {
   columnOf,
   csvColumns,
+  inFiles,
   noRows,
   numberName,
   ROW,
@@ -108,6 +109,10 @@ function readRow({ tables }, { rowOf, empty }, text, rows) {
 function readParts(shapes, texts) {
   const parts = {};
   for (const [part, shape] of Object.entries(shapes)) {
+    if (shape.isOnlySaved) {
+      parts[part] = shape.start ?? '';
+      continue;
+    }
     // Code keeps its lines.
     const text = shape.isCode
       ? (texts[part] ?? '').replace(/\r\n?/g, '\n')
@@ -204,6 +209,7 @@ const tooMany = (sheet, table, number) => {
 };
 
 // A tool can put right what was read, such as a word that means "nothing here".
+// It can also say what is wrong with it.
 const settled = ({ settle }, item) => (settle ? settle(item) : item);
 
 // What a file calls the parts of a kind that isn't open here.
@@ -286,12 +292,12 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
     item = { ...item, [table]: linked.rows };
   }
   item = settled(sheet, item);
-  // refuse(item): a reason of the tool's own, or null.
-  const refused = sheet.refuse?.(item);
+  // From settle(item), or from refuse(item): a reason of the tool's own, or null.
+  const refused = item.problem ?? sheet.refuse?.(item);
   if (refused) return sayNo(refused);
   const status = sheet.status(item);
   const words = tablesOf(sheet).map(([table, names]) =>
-    count(names, item[table].length),
+    count(names, item[table].filter(names.isCounted ?? Boolean).length),
   );
   return {
     title,
@@ -438,10 +444,16 @@ function itemFromRows(sheet, group) {
   return itemFrom(sheet, { title, fields, rows, problem });
 }
 
+// Whether every row of an item has the same text in the needed column. It hasn't when that
+// is a column of a table.
+const isNeededShared = ({ required, fields }) =>
+  Object.values(fields).some((part) => columnOf(part) === required);
+
 // An empty cell in the needed column means the same as the row above it, when that has
 // the same title and number.
-function withNeeded({ required, column, ...sheet }, rows) {
-  if (!required) return rows;
+function withNeeded(sheet, rows) {
+  const { required, column } = sheet;
+  if (!isNeededShared(sheet)) return rows;
   const cell = (row, name) => row?.values[name]?.trim() ?? '';
   let above;
   return rows.map((row) => {
@@ -484,7 +496,10 @@ export function fromCsv(sheet, text) {
   const groups = groupRows(withNeeded(sheet, table.rows), {
     numberColumn: numberName(sheet),
     // Another text in the needed column is another item, also with the same title.
-    sharedColumns: [...new Set([sheet.column, ...required])],
+    sharedColumns: [
+      sheet.column,
+      ...(isNeededShared(sheet) ? [sheet.required] : []),
+    ],
   });
   return {
     found: groups.map((group) => itemFromRows(sheet, group)),
@@ -518,7 +533,7 @@ function readHeader(sheet, cells, underHeading) {
     .map(([table, { parts }]) => {
       const worked = workedRows(sheet, table).map(([name]) => name);
       const places = cells.map((cell) => {
-        const part = Object.keys(parts).find((one) =>
+        const part = Object.keys(inFiles(parts)).find((one) =>
           isSameText(parts[one].name, cell),
         );
         if (part) return part;
@@ -545,7 +560,10 @@ function readHeader(sheet, cells, underHeading) {
 // lines: what is under one heading of an item.
 function itemFromLines(sheet, heading, lines) {
   const names = [
-    ...Object.entries(sheet.fields).map(([part, { name }]) => [name, part]),
+    ...Object.entries(inFiles(sheet.fields)).map(([part, { name }]) => [
+      name,
+      part,
+    ]),
     ...workedFields(sheet).map(([name]) => [name, null]),
     ...closedNames(sheet).map((name) => [name, null]),
   ];
