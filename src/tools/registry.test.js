@@ -37,6 +37,7 @@ test('every tool is listed, in its place, and available', () => {
     'conditional-formula',
     'column-fixer',
     'pivot-planner',
+    'workbook-checker',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',

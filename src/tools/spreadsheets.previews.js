@@ -57,6 +57,7 @@ export const tools = [
     description:
       'Open an Excel file and see what could be wrong in it, without changing it',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'formula-converter',

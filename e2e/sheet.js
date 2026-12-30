@@ -71,9 +71,17 @@ const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
 const agentText = (page) =>
   page.getByRole('textbox', { name: 'Agent instructions' });
 
+// Presses it, and once more in the question before the first export. There a tool can say
+// what is in it.
+async function pressExport(page, name) {
+  await press(page, name);
+  const question = page.locator('[data-tells]');
+  if (await question.isVisible())
+    await question.getByRole('button', { name, exact: true }).click();
+}
 export async function copied(page, name) {
   await page.evaluate(() => navigator.clipboard.writeText(''));
-  await press(page, name);
+  await pressExport(page, name);
   await expect(status(page)).toContainText('Copied.');
   // That can still be there from the copy before this one.
   const read = () => page.evaluate(() => navigator.clipboard.readText());
@@ -84,7 +92,7 @@ export async function copied(page, name) {
 export async function download(page, name) {
   const [file] = await Promise.all([
     page.waitForEvent('download'),
-    press(page, name),
+    pressExport(page, name),
   ]);
   const text = await readFile(await file.path(), 'utf8');
   return { name: file.suggestedFilename(), text, path: await file.path() };
@@ -989,6 +997,7 @@ export function toolFor(sheet, t) {
                 .map(([part, shape]) => [part, Object.keys(shape.choices)[0]]),
             ),
             ...longest(table.parts),
+            ...t.longest?.[name],
           }),
         ),
       ]);

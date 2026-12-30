@@ -43,6 +43,7 @@ const WITHOUT = [
   'query-checker',
   'formula-explainer',
   'formula-error',
+  'workbook-checker',
 ];
 for (const { id, name } of withPages.filter(
   (tool) => !WITHOUT.includes(tool.id),

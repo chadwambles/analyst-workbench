@@ -864,6 +864,25 @@ test.each([
     'Excel,Google Sheets',
   ],
   [
+    'workbook-checker',
+    [
+      'name',
+      'file',
+      'checked',
+      'sheets',
+      'formulas',
+      'macros',
+      'finding',
+      'sheet',
+      'cell',
+      'cells',
+      'detail',
+      'answer',
+      "why it's fine",
+    ],
+    'No,Yes',
+  ],
+  [
     'pivot-planner',
     [
       'name',
