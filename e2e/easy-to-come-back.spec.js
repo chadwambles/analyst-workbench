@@ -1799,20 +1799,87 @@ test.describe('the copy of the site in the browser', () => {
     makeNewer(newer);
     site.show(newer);
     await hasNewer(page);
-    // The last three, and the one that this page is of.
+    // Another tab can be of any of them.
     await expect
       .poll(() => copies(page))
       .toEqual([
         own,
+        'aw-copy-second',
         'aw-copy-third',
         'aw-copy-fourth',
-        expect.not.stringMatching(/half|second/),
+        expect.not.stringMatching(/half/),
       ]);
     await site.stop();
     await openAbout(page);
     await expect(page.getByText(OLD)).toBeVisible();
     await page.reload();
     await expect(page.getByText(NEW)).toBeVisible();
+  });
+
+  test('AC-48 a tab of a version in between keeps its parts too', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    const first = await copies(page);
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    await hasNewer(page);
+    const between = await newestOf(page, first);
+    const second = await page.context().newPage();
+    await second.goto(`${site.address}/tools/risk-log`);
+    await second.getByRole('button', { name: /^Start your first / }).click();
+    await page.evaluate(async () => {
+      for (const later of [1e6, 2e6, 3e6]) {
+        const one = await caches.open(`aw-copy-later-${later}`);
+        await one.put('/aw-whole', new Response(String(Date.now() + later)));
+      }
+    });
+    const another = testInfo.outputPath('another');
+    makeAnother(another);
+    site.show(another);
+    await hasNewer(page);
+    expect(await copies(page)).toContain(between);
+    await site.stop();
+    await openAbout(second);
+    await expect(second.getByText(NEW)).toBeVisible();
+    await expect(second.getByText(DIDNT_LOAD)).toHaveCount(0);
+  });
+
+  test('AC-50 with little room left, what came halfway goes for the next version', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can limit the room');
+    test.setTimeout(100_000);
+    await visit(page, '/about');
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    site.breakAfter(420);
+    await expect(hasNewer(page)).rejects.toThrow();
+    await expect.poll(() => copies(page)).toHaveLength(2);
+    // Room for one more copy, and not for two.
+    const used = await page.evaluate(
+      async () => (await navigator.storage.estimate()).usage,
+    );
+    const tools = await page.context().newCDPSession(page);
+    await tools.send('Storage.overrideQuotaForOrigin', {
+      origin: site.address,
+      quotaSize: Math.round(used * 1.25),
+    });
+    // Chrome does this by itself after about half a minute. Until then, the room of
+    // what came halfway isn't free.
+    await tools.send('ServiceWorker.enable');
+    await tools.send('ServiceWorker.stopAllWorkers');
+    const another = testInfo.outputPath('another');
+    makeAnother(another);
+    site.show(another);
+    await hasNewer(page);
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    expect(await copies(page)).toHaveLength(2);
   });
 
   // Goes away from the site and back, so that the version that waits is in use.
@@ -2020,6 +2087,16 @@ test.describe('the copy of the site in the browser', () => {
     await page.reload();
     await expect
       .poll(() => copies(page), { timeout: 60_000 })
+      .toContainEqual(
+        expect.not.stringMatching(
+          new RegExp(`newest|oldest|middle|half|${first}`),
+        ),
+      );
+    // A page that is open can be of any version. So the others go when none is.
+    await hasNewer(page);
+    await comeBack(page);
+    await expect
+      .poll(() => copies(page))
       .toEqual([first, 'aw-copy-newest', expect.not.stringMatching(/middle/)]);
     expect(await page.evaluate(() => caches.has('not-ours'))).toBe(true);
   });

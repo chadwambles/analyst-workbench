@@ -7,8 +7,10 @@
 const { name, files, pages, parts } = __SITE__;
 
 const START = 'aw-copy-';
-// The newest and the two before it, for pages that are still open.
+// The newest and the ones before it. While pages are open, each can be of another version
+// and needs its own parts.
 const KEPT = 3;
+const KEPT_FOR_PAGES = 10;
 const AT_ONCE = 6;
 
 // In every whole copy: a number, which is the highest for the newest. The header is
@@ -107,19 +109,30 @@ async function fill(isInUse = false) {
   await sayWhole(copy, isInUse);
 }
 
-// isComing: whether yet another version is being downloaded now.
-async function clean(isComing) {
+// Emptied first, because Chrome doesn't give the room of a full copy back soon.
+async function remove(one) {
+  const copy = await caches.open(one);
+  // First, because from here on it isn't whole.
+  await copy.delete(WHOLE);
+  const paths = await copy.keys();
+  await Promise.all(paths.map((path) => copy.delete(path)));
+  await caches.delete(one);
+}
+
+// most: how many whole ones stay. isComing: whether yet another version is being
+// downloaded now.
+async function clean(most, isComing = false) {
   const all = await copies();
-  // The pages that are open need the version that answers for them, however old it is.
-  // A worker from before milestone 69 doesn't say which one that is. Then all stay.
+  // The worker that answers for the pages needs its own copy, however old it is. One
+  // from before milestone 69 doesn't say which one that is. Then all whole ones stay.
   const inUse = all.find(({ isInUse }) => isInUse)?.one;
-  if (!inUse) return;
   const older = all.filter(({ one }) => one !== name);
-  // One that never became whole was never used.
-  const gone = older.filter(({ one, used }, at) =>
-    used === 0 ? !isComing : one !== inUse && at >= KEPT - 1,
-  );
-  await Promise.all(gone.map(({ one }) => caches.delete(one)));
+  const gone = older.filter(({ one, used }, at) => {
+    // One that never became whole was never used.
+    if (used === 0) return !isComing;
+    return inUse && one !== inUse && at >= most - 1;
+  });
+  await Promise.all(gone.map(({ one }) => remove(one)));
 }
 
 // From this copy, or from an older one for a part. Nothing when it isn't there, or when
@@ -197,8 +210,17 @@ const part = async (request, path) => (await kept(path)) ?? fetch(request);
 // all has nothing to wait for.
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    // It works with too many copies as well.
-    fill().then(() => clean(false).catch(() => {})),
+    (async () => {
+      // First, so that there is room. It works with too many copies as well.
+      await clean(KEPT_FOR_PAGES).catch(() => {});
+      try {
+        await fill();
+      } catch {
+        // Perhaps there is still too little room.
+        await clean(KEPT);
+        await fill();
+      }
+    })(),
   );
 });
 
@@ -210,7 +232,7 @@ self.addEventListener('activate', (event) => {
       // Unless the browser threw it away while this version waited. See page().
       if (all.some(({ one, used }) => one === name && used > 0)) {
         await sayWhole(await openCopy(), true);
-        await clean(self.registration.installing !== null);
+        await clean(KEPT, self.registration.installing !== null);
       }
       // So that the page of the first visit works without the internet too.
       if (isFirst) await self.clients.claim();
