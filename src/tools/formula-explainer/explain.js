@@ -63,6 +63,42 @@ const isSheets = (node) => {
   return one.type === 'ref' && /:/.test(one.sheet ?? '') && !one.file;
 };
 
+const isRange = (node) =>
+  ['range', 'rows', 'columns', 'open'].includes(bare(node).kind);
+// The cells that + - * / ^ and % take as they are, and not only compare. A calculation
+// with a name can have them too, but nobody can see that.
+function ownCells(node) {
+  const one = bare(node);
+  if (isRange(one) || one.type === 'table' || one.kind === 'spill')
+    return [one];
+  if (one.type === 'sign' && /^[-+*/^]$/.test(one.sign))
+    return [...ownCells(one.left), ...ownCells(one.right)];
+  return ['before', 'percent'].includes(one.type) ? ownCells(one.of) : [];
+}
+
+// AND, SUM and the like make one value out of whole ranges.
+const MAKES_ONE =
+  /^(?:AND|OR|XOR|SUM|SUMPRODUCT|COUNT|COUNTA|AVERAGE|MEDIAN|MIN|MAX|PRODUCT)$/;
+// The name of what makes one value of the ranges in a part, null when it is one value
+// without that, and undefined when it can be more than one.
+function oneValueOf(node, info) {
+  const one = bare(node);
+  if (typedValue(one) !== undefined || one.kind === 'cell') return null;
+  if (info(one).isEach) return undefined;
+  if (one.type === 'sign' && !RANGES.includes(one.sign)) {
+    const sides = [one.left, one.right].map((side) => oneValueOf(side, info));
+    return sides.includes(undefined) ? undefined : (sides[0] ?? sides[1]);
+  }
+  if (one.type !== 'call' || one.isOwn) return undefined;
+  const hasMany = (part) => info(part).isEach || isRange(part);
+  if (MAKES_ONE.test(one.name) && one.parts.some(hasMany)) return one.name;
+  if (one.name === 'LOOKUP')
+    return oneValueOf(one.parts[0], info) === undefined ? undefined : one.name;
+  if (!isEachCall(one)) return undefined;
+  const parts = one.parts.map((part) => oneValueOf(part, info));
+  return parts.includes(undefined) ? undefined : (parts.find(Boolean) ?? null);
+}
+
 // These work on one value, so with a range they give an answer for each cell.
 const EACH =
   /^(?:IF|IFERROR|IFNA|LEN|UPPER|LOWER|PROPER|TRIM|CLEAN|LEFT|RIGHT|MID|VALUE|TEXT|FIND|SEARCH|SUBSTITUTE|EXACT|YEAR|MONTH|DAY|HOUR|MINUTE|WEEKDAY|DATEVALUE|ABS|ROUND|ROUNDUP|ROUNDDOWN|INT|MOD|SQRT|NOT|IS(?:NUMBER|TEXT|BLANK|ERROR|NA))$/;
@@ -280,7 +316,7 @@ function saySign(node, info) {
   }
   switch (sign) {
     case '+':
-      return `adds ${one} and ${other}${each}.${isYesNo(left) && isYesNo(right) ? ' TRUE counts as 1, so the answer is more than 0 when at least one of the two is true.' : ''}`;
+      return `adds ${one} and ${other}${each}.${isYesNo(left) && isYesNo(right) ? ' TRUE counts as 1, so the answer is more than 0 when at least one of the two is true, and 2 when both are.' : ''}`;
     case '-':
       return `takes ${other} away from ${one}${each}.`;
     case '*':
@@ -420,6 +456,37 @@ function factsOf(node, info, program) {
         .filter((one) => typeof typedValue(one) === 'string')
         .map((one) => info(one).words),
     isYesNo: (index) => isYesNo(parts[index]),
+    // A calculation with a whole range in it, and not the range itself: 'sign', 'IF' or
+    // 'IFERROR', or 'call' for another function. null for anything else. IF with one
+    // condition gives the range itself, and so do + in front of it and a space.
+    each: (index) => {
+      const one = bare(parts[index]);
+      if (one.type === 'sign' && RANGES.includes(one.sign)) return null;
+      if (one.type === 'before' && one.sign !== '-') return null;
+      if (!info(one).isEach)
+        return one.type === 'sign' &&
+          insideOut(one).some(({ type }) => type === 'name')
+          ? 'call'
+          : null;
+      if (['sign', 'before', 'percent'].includes(one.type))
+        return ownCells(one).length > 0 ? 'sign' : 'call';
+      if (one.type !== 'call') return null;
+      if (one.name === 'IF') return info(one.parts[0]).isEach ? 'IF' : null;
+      return one.name === 'IFERROR' || one.name === 'IFNA' ? one.name : 'call';
+    },
+    // The cells in it that are calculated with as they are.
+    cellsOf: (index) => [
+      ...new Set(ownCells(parts[index]).map((one) => info(one).words)),
+    ],
+    isMany: (index) => info(parts[index]).isEach || isRange(parts[index]),
+    // What makes one value of the whole ranges in it, such as "AND".
+    isOne: (index) => oneValueOf(parts[index], info) || undefined,
+    // Whether the values between braces are in one row, in one column, or in both.
+    wayOf: (index) => {
+      const { rows } = bare(parts[index]);
+      if (rows.length === 1) return 'row';
+      return rows.every((row) => row.length === 1) ? 'column' : 'both';
+    },
     // The texts in it that are typed in, also when they are joined to a cell.
     typed: (index) =>
       insideOut(parts[index])
@@ -452,6 +519,8 @@ function sayStep(node, info, program) {
     const like = likelyMeant(node.name);
     return `${DOESNT_KNOW}${like.length > 0 ? ` Did you mean ${like.join(' or ')}?` : ''}`;
   }
+  if (program === 'sheets' && node.parts.some(isSheets))
+    return "gives an error, because Google Sheets can't take cells from several sheets at once.";
   if (NOT_OVER_SHEETS.test(node.name) && node.parts.some(isSheets))
     return `gives an error, because ${node.name} can't take cells from several sheets at once.`;
   const each = info(node)?.isEach

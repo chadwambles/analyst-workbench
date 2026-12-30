@@ -1,6 +1,6 @@
 import SheetTool from '../../components/SheetTool.jsx';
 import Explainer from './Explainer.jsx';
-import { counts, nextStep, sheet } from './logic.js';
+import { copiedNote, counts, nextStep, sheet } from './logic.js';
 import skill from './SKILL.md?raw';
 
 const VIEW = {
@@ -19,6 +19,7 @@ const VIEW = {
     item: 'the meaning of a formula',
   },
   nextStep,
+  copiedNote,
   counts,
   parts: {},
   layout: [{ Show: Explainer }],

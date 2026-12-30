@@ -168,10 +168,11 @@ function hidesMuch(part) {
 // Trap 4. The functions that need the whole list.
 const NEED_LIST =
   /^(?:[VHX]?LOOKUP|X?MATCH|INDEX|FILTER|SORT|SORTBY|UNIQUE|(?:COUNT|SUM|AVERAGE)IFS?|(?:MIN|MAX)IFS|RANK|RANK\.EQ|LARGE|SMALL|PERCENTILE\.INC)$/;
-function movesDown({ type, kind, start, end }) {
+function movesDown({ type, kind, start }) {
   if (type !== 'ref') return false;
   if (kind === 'open') return start.row !== null && !start.rowFixed;
-  return ['range', 'rows'].includes(kind) && !start.rowFixed && !end.rowFixed;
+  // $A$2:A2 is made to grow. A2:$A$50 loses a row each time.
+  return ['range', 'rows'].includes(kind) && !start.rowFixed;
 }
 function movesRight({ type, kind, start, end, columns, thisRow }, program) {
   // The columns of a table in Excel move when a cell is dragged to the right.
@@ -180,7 +181,7 @@ function movesRight({ type, kind, start, end, columns, thisRow }, program) {
   if (type !== 'ref' || kind === 'cell' || kind === 'spill') return false;
   if (kind === 'rows') return false;
   if (kind === 'open' && end.column === null) return !start.columnFixed;
-  return !start.columnFixed && !end.columnFixed;
+  return !start.columnFixed;
 }
 const isOneCell = ({ kind, start, end }) =>
   kind === 'range' && start.row === end.row && start.column === end.column;
@@ -301,12 +302,27 @@ const isNeverZero = (cell, facts) =>
 function testedIn(condition, isTrue, same) {
   const facts = factsOf(condition, isTrue, same);
   const words = insideOut(condition).map((one) => same.get(one));
-  const one = bare(condition);
-  if (!isCompare(one)) return words;
-  const own = valuesOf(one, same, true);
-  return own && !isNeverZero(own.cell, facts)
-    ? words.filter((word) => word !== own.cell)
-    : words;
+  const open = new Set();
+  const left = [bare(condition)];
+  while (left.length > 0) {
+    const one = left.pop();
+    if (isCall(one, 'AND', 'OR')) {
+      // OR(B2>0,B2<0) is only true when B2 isn't 0: every part of it says so.
+      const cells = one.parts.map((part) => {
+        const own = valuesOf(bare(part), same, true)?.cell;
+        return own !== undefined &&
+          isNeverZero(own, factsOf(part, isTrue, same))
+          ? own
+          : null;
+      });
+      if (cells[0] != null && cells.every((cell) => cell === cells[0]))
+        continue;
+      left.push(...one.parts.map(bare));
+    }
+    const own = valuesOf(one, same, true);
+    if (own && !isNeverZero(own.cell, facts)) open.add(own.cell);
+  }
+  return words.filter((word) => !open.has(word));
 }
 
 // LOOKUP(2,1/(A2:A9<>""),...) and AGGREGATE(14,6,...) skip the errors of a division.
@@ -441,6 +457,17 @@ const canBeZero = (node) => {
     ['ref', 'table', 'name', 'call', 'apply'].includes(type),
   );
 };
+// isKept: whether something keeps a part from being 0. B2*C2 isn't 0 when both aren't.
+function isKeptFromZero(divisor, isKept) {
+  const left = [divisor];
+  while (left.length > 0) {
+    const one = bare(left.pop());
+    if (isKept(one) || !canBeZero(one)) continue;
+    if (one.type !== 'sign' || one.sign !== '*') return false;
+    left.push(one.left, one.right);
+  }
+  return true;
+}
 const divisorOf = (node) => {
   if (node.type === 'sign' && node.sign === '/') return bare(node.right);
   return isCall(node, 'MOD') && node.parts[1] ? bare(node.parts[1]) : null;
@@ -539,14 +566,11 @@ function walk(tree, same, options, find) {
     if (isMissing(node, options)) find('missing', node);
     if (about.needsList && moves(node, copied, program)) find('moves', node);
     const divisor = divisorOf(node);
-    if (divisor && isNeverZero(same.get(divisor), about.facts))
+    const isNever = (one) => isNeverZero(same.get(one), about.facts);
+    const isTested = (one) => about.tested.includes(same.get(one));
+    if (divisor && canBeZero(divisor) && isKeptFromZero(divisor, isNever))
       find('safe', divisor);
-    if (
-      divisor &&
-      !about.isGuarded &&
-      canBeZero(divisor) &&
-      !about.tested.includes(same.get(divisor))
-    )
+    if (divisor && !about.isGuarded && !isKeptFromZero(divisor, isTested))
       find('zero', divisor);
     if (isCompare(node)) {
       const sides = [node.left, node.right];
@@ -732,10 +756,48 @@ function nearInX({ name, parts }) {
   };
 }
 
+const WITHOUT_XLOOKUP =
+  'Use INDEX with MATCH. Or check it each time a column is added.';
+// The others: only what is about this function.
+function nearIn({ name, parts }) {
+  if (
+    name === 'LOOKUP' &&
+    parts[1] &&
+    bare(parts[1]).sign === '/' &&
+    typeof typedValue(bare(parts[1]).left) === 'number' &&
+    typeof typedValue(parts[0]) === 'number'
+  )
+    return {
+      why: 'This is a known way to get the last one that fits: LOOKUP skips the errors of the division. It only works when the first part is larger than every answer of the second one.',
+      check: 'Is it, as 2 is larger than 1/TRUE? Then say why it is fine.',
+    };
+  const isDown =
+    name === 'MATCH' &&
+    typedValue(parts[2] ?? parts[0]) === -1 &&
+    Boolean(parts[2]);
+  const [near, way] = isDown ? ['larger', 'down'] : ['smaller', 'up'];
+  const what =
+    { VLOOKUP: 'the row with ', HLOOKUP: 'the column with ' }[name] ?? '';
+  const list = `the list has to go ${way}`;
+  return {
+    why: `When there is no exact match, it takes ${what}the nearest ${near} value, without an error. It only gives #N/A when there is none. When the list doesn't go ${way}, it can also miss a value that is there.`,
+    check:
+      name === 'LOOKUP'
+        ? `LOOKUP always does this. For an exact match, use INDEX with MATCH and 0. For a step, such as a tax band, ${list}.`
+        : `Put ${name === 'MATCH' ? '0' : 'FALSE'} at the end, unless you look up a step, such as a tax band. Then ${list}.`,
+  };
+}
+
 // The words of a finding, for the cases where those of the table don't fit.
 function wordsOf(trap, node, { program, version }, reason) {
   if (trap.id === 'column' && node.name === 'HLOOKUP')
-    return { ...trap, ...ROW_WORDS };
+    return {
+      ...trap,
+      ...ROW_WORDS,
+      ...(['2016', '2019'].includes(version) && {
+        check: WITHOUT_XLOOKUP.replace('column', 'row'),
+      }),
+    };
   if (
     trap.id === 'moves' &&
     node.kind === 'range' &&
@@ -747,8 +809,13 @@ function wordsOf(trap, node, { program, version }, reason) {
     return { ...trap, why: ONLY_DOWN };
   if (trap.id === 'moves' && !movesDown(node))
     return { ...trap, why: ONLY_RIGHT };
-  if (trap.id === 'near' && /^X/.test(node.name) && isNearMatch(node))
-    return { ...trap, ...nearInX(node) };
+  if (trap.id === 'near' && isNearMatch(node))
+    return {
+      ...trap,
+      ...(/^X/.test(node.name) ? nearInX(node) : nearIn(node)),
+    };
+  if (trap.id === 'column' && ['2016', '2019'].includes(version))
+    return { ...trap, check: WITHOUT_XLOOKUP };
   if (trap.id === 'never' && reason === 'apart')
     return { ...trap, ...TURNED_AWAY };
   if (trap.id === 'near' && !isNearMatch(node))
@@ -769,6 +836,22 @@ function wordsOf(trap, node, { program, version }, reason) {
       ? OTHER_PARTS
       : notThere(node.name, program, version)),
   };
+}
+
+// The range with every $ it needs.
+function fixed(part) {
+  const at = part.lastIndexOf('!') + 1;
+  const cells = part
+    .slice(at)
+    .split(':')
+    .map((side) =>
+      side
+        .replaceAll('$', '')
+        .replace(/[a-z]+/i, '$$$&')
+        .replace(/\d+/, '$$$&'),
+    )
+    .join(':');
+  return part.slice(0, at) + cells;
 }
 
 // The example of a check, for a formula with ";" between its parts.
@@ -819,9 +902,11 @@ function find(text, options) {
       check:
         like.length > 0
           ? `${words.check} Did you mean ${like.join(' or ')}?`
-          : decimalComma
-            ? withSemicolons(words.check)
-            : words.check,
+          : id === 'moves' && node.type === 'ref'
+            ? words.check.replace('$A$2:$B$50', () => fixed(part))
+            : decimalComma
+              ? withSemicolons(words.check)
+              : words.check,
       ask: words.ask(called),
     });
   });

@@ -11,6 +11,7 @@ import {
   press,
   toolFor,
 } from './sheet.js';
+import { LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/formula-explainer.md has a test here or in the tool's own
@@ -586,4 +587,40 @@ test('AC-57: on a phone, what Tab reaches is never under the formula', async ({
     expect(isCovered).toBe(false);
   }
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+// The words of all 120 questions are checked in the tool's own folder. Here a few of the
+// closed ones go through the page: they were written before the code, and kept out of sight.
+const CLOSED = JSON.parse(
+  readFileSync('src/tools/formula-explainer/accuracy/closed.json', 'utf8'),
+);
+for (const { id, formula, order } of CLOSED.filter((one) =>
+  ['c1', 'c2', 'c4'].includes(one.id),
+))
+  test(`AC-29: closed question ${id} shows its steps in order`, async ({
+    page,
+  }) => {
+    await startFormula(page, formula);
+    // The steps with a function, from the inside out.
+    const names = (await steps(page).allInnerTexts())
+      .map((text) => order.find((name) => text.includes(`${name}(`)))
+      .filter(Boolean);
+    expect(names).toEqual(order);
+  });
+
+test('Copying says how many traps are left out', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await startFormula(page, '=VLOOKUP(A2,Prices!$A$2:$C$90,3)');
+  await copied(page, 'Copy as Markdown');
+  await expect(page.getByRole('status').first()).toContainText(
+    "2 traps aren't in it, because they have no reason yet.",
+  );
+});
+
+test.describe('on the live site', () => {
+  test.use({ baseURL: LIVE });
+  test('AC-60: it has no page for this tool', async ({ page }) => {
+    const answer = await page.goto('/tools/formula-explainer');
+    expect(answer.status()).toBe(404);
+  });
 });

@@ -134,6 +134,16 @@ export const counts = (item) => {
   ];
 };
 
+// Said after "Copy as Markdown", which only has the traps with a reason.
+export function copiedNote(item) {
+  // A function that the tool doesn't know is no trap.
+  const open = openOf(item).filter(({ id }) => id !== 'unknown').length;
+  if (open === 0) return '';
+  return open === 1
+    ? "1 trap isn't in it, because it has no reason yet."
+    : `${open} traps aren't in it, because they have no reason yet.`;
+}
+
 export const sheet = {
   ...shape,
   ready: STATUS.ready,

@@ -36,7 +36,7 @@ You explain a formula from Excel or Google Sheets to someone who has to use it o
 | It can return a near match | VLOOKUP or HLOOKUP without its last part, or with TRUE. MATCH without its third part, or with 1 or -1. XLOOKUP and XMATCH with match mode 1 or -1, or search mode 2 or -2. LOOKUP always |
 | The column number is typed in | The third part of VLOOKUP is a number. In HLOOKUP it is a row number |
 | It hides every error | IFERROR is around a function, or around more than one calculation. Around one division is fine |
-| The range moves when you copy it | A range in a lookup, a SUMIF, a COUNTIF or a RANK has no $, and the formula is copied that way. A range such as $A$2:A2 is made to grow |
+| The range moves when you copy it | A range in a lookup, a SUMIF, a COUNTIF or a RANK has no $, and the formula is copied that way. A range such as $A$2:A2 is made to grow. One such as A2:$A$50 loses a row each time |
 | This part is never reached | An earlier condition already takes every value of this one, or two conditions can't both be true |
 | A number is written as text | A number in quotes is an answer, or is compared with a cell. Not a code such as "007" |
 | It recalculates all the time | TODAY, NOW, RAND and RANDBETWEEN. In Excel also OFFSET and INDIRECT |

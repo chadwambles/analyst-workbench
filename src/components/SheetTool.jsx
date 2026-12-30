@@ -84,6 +84,7 @@ const countWords = ({ item, items }, number) =>
 //     it goes to where that is copied. text gives null
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
+//   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
 //   parts: { [part]: ... }, see SheetFields
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
@@ -444,7 +445,7 @@ export default function SheetTool({
     setAsk(message ? { id: newId(), message, isQuiet: isTyping() } : null);
 
   // what: in a sentence, such as "list".
-  async function handleCopy(text, what = one) {
+  async function handleCopy(text, what = one, note = '') {
     const { status } = await copyText(text);
     if (status !== 'ok') {
       // The last copy is not the one that was asked for now.
@@ -454,7 +455,7 @@ export default function SheetTool({
       );
     }
     setAsk(null);
-    setDone({ id: newId(), message: 'Copied.' });
+    setDone({ id: newId(), message: `Copied.${note ? ` ${note}` : ''}` });
   }
 
   function handleDownload(name, content, type) {
@@ -810,7 +811,12 @@ export default function SheetTool({
                   choices={[
                     {
                       words: 'Copy as Markdown',
-                      onPick: () => handleCopy(toMarkdown(sheet, item)),
+                      onPick: () =>
+                        handleCopy(
+                          toMarkdown(sheet, item),
+                          one,
+                          view.copiedNote?.(item),
+                        ),
                     },
                     ...(view.exports ?? [])
                       .filter(({ text }) => text(item) !== null)

@@ -18,6 +18,11 @@
 // - x.inList(1) how many values it has between braces, or 0
 // - x.divides(1) whether there is a division in it
 // - x.isYesNo(1) whether it gives TRUE or FALSE
+// - x.isMany(1) whether it is a whole range, or a calculation with one
+// - x.each(1)   what kind of calculation with a whole range it is, or null
+// - x.cellsOf(1) the cells that such a calculation takes as they are
+// - x.isOne(1)  what makes one value of the ranges in it, such as "AND"
+// - x.wayOf(1)  whether a list between braces is a row, a column, or both
 const and = (all) =>
   all.length < 2
     ? all.join('')
@@ -62,6 +67,27 @@ const many = (count, one, more = `${one}s`) =>
 const SAME_KIND =
   'A number and a text never match, also when they look the same.';
 const SKIPS = 'Texts and empty cells in a range are skipped.';
+// The same, but in a calculation with whole ranges an empty cell counts, and in a list of
+// TRUE and FALSE there is nothing to count.
+function skips(x, upTo = x.count) {
+  const places = Array.from({ length: upTo }, (_, index) => index);
+  const yesNo = places.find((index) => x.each(index) && x.isYesNo(index));
+  const own = places
+    .filter((index) => x.each(index) === 'sign' && !x.isYesNo(index))
+    .flatMap(x.cellsOf);
+  const gives = places.map(x.each).find((kind) => /^IF/.test(kind ?? ''));
+  return [
+    places.some((index) => !x.each(index)) && SKIPS,
+    own.length > 0 &&
+      `An empty cell of ${and([...new Set(own)])} counts as 0 here, and a text gives #VALUE!.`,
+    gives && `An empty cell that ${gives} gives counts as 0.`,
+    yesNo !== undefined &&
+      `But ${x.p(yesNo)} is TRUE or FALSE for each cell, and those don't count here. Put -- in front of it, so TRUE counts as 1.`,
+  ]
+    .filter(Boolean)
+    .map((line) => ` ${line}`)
+    .join('');
+}
 
 const decimals = (x, how) => {
   const to = x.has(1) ? x.is(1) : 0;
@@ -161,8 +187,8 @@ const SUBTOTALS = {
   15: 'one of the smallest numbers',
   16: 'a percentile of the numbers',
   17: 'a quartile of the numbers',
-  18: 'a percentile of the numbers, without the ends',
-  19: 'a quartile of the numbers, without the ends',
+  18: 'a percentile of the numbers (as PERCENTILE.EXC, which has none for 0 and 1)',
+  19: 'a quartile of the numbers (as QUARTILE.EXC, which has none for 0 and 4)',
 };
 const SKIPPED = {
   0: 'other SUBTOTAL and AGGREGATE formulas',
@@ -220,10 +246,11 @@ const SERIAL =
 
 const largest = (x, word) => {
   const place = x.is(1);
-  if (place === 1) return `gives the ${word} number of ${x.p(0)}. ${SKIPS}`;
+  if (place === 1)
+    return `gives the ${word} number of ${x.p(0)}.${skips(x, 1)}`;
   return typeof place === 'number'
-    ? `gives number ${place} of ${x.p(0)}, counted from the ${word} one. ${SKIPS}`
-    : `gives one number of ${x.p(0)}, counted from the ${word} one. ${x.p(1)} says which. ${SKIPS}`;
+    ? `gives number ${place} of ${x.p(0)}, counted from the ${word} one.${skips(x, 1)}`
+    : `gives one number of ${x.p(0)}, counted from the ${word} one. ${x.p(1)} says which.${skips(x, 1)}`;
 };
 
 const rank = (x) => {
@@ -265,6 +292,8 @@ const between = (x, side) => {
           : `number ${which} of ${x.p(1)}`;
   const none = given(x, 5) ? x.p(5) : '#N/A';
   const isFromEnd = which < 0;
+  if (which === 0)
+    return `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because there is no number 0 of ${x.p(1)}. It starts at 1, or at -1 from the end.`;
   const count = Math.abs(which);
   const isMissing = `It gives ${none} when ${count > 1 ? `there are fewer than ${count} of ${x.p(1)}` : `${x.p(1)} isn't there`}.`;
   // With 1, the end of the text counts as one of them too.
@@ -303,19 +332,55 @@ const loose = (x) => {
   if (texts.length === 0) return '';
   return ` ${and(texts)} ${texts.length > 1 ? 'are texts and no conditions, so nothing is compared with them' : 'is a text and no condition, so nothing is compared with it'}.`;
 };
+const inSheetsOnly = (x) =>
+  x.inSheets ? 'With ARRAYFORMULA around the formula it' : 'It';
 const forEach = (x, index) =>
   x.inList(index) > 1
-    ? ` It gives ${x.inList(index)} answers, one for each value between the braces.`
+    ? ` ${inSheetsOnly(x)} gives ${x.inList(index)} answers, one for each value between the braces.`
     : '';
+// The same for several conditions, from the second part of each pair on.
+function forLists(x, from) {
+  const lists = x
+    .pairs(from)
+    .map(([, condition]) => condition)
+    .filter((index) => x.inList(index) > 1);
+  // With a whole range as another condition there are more answers than that.
+  if (x.pairs(from).some(([, condition]) => x.isMany(condition))) return '';
+  if (lists.length < 2) return lists.length === 1 ? forEach(x, lists[0]) : '';
+  const ways = new Set(lists.map(x.wayOf));
+  const counts = lists.map(x.inList);
+  if (ways.has('both') || lists.length > 2) return '';
+  if (ways.size === 2)
+    return ` ${inSheetsOnly(x)} gives ${counts[0] * counts[1]} answers, one for each combination of the values between the braces.`;
+  return counts[0] === counts[1]
+    ? ` ${inSheetsOnly(x)} gives ${counts[0]} answers. The values between the braces go in pairs: the first with the first, and the second with the second. Other combinations aren't counted.`
+    : '';
+}
+// AND and OR give one answer, also for whole ranges.
+const oneForAll = (x) =>
+  Array.from({ length: x.count }, (_, index) => index).some(x.isMany)
+    ? ' It gives one answer for the whole range, and not one for each row.'
+    : '';
+const onlyTexts = (x, name) =>
+  x.texts().length === x.count &&
+  !x.texts().some((text) => /^"(?:true|false)"$/i.test(text))
+    ? `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because there is no condition in it, only ${x.count > 1 ? 'texts' : 'a text'}. ${name} takes comparisons, such as A2=${x.p(0)}.`
+    : null;
+// A kind that isn't there, for WEEKDAY and WEEKNUM.
+const noKind = (x, kinds) =>
+  typeof x.is(1) === 'number' && !kinds.includes(x.is(1))
+    ? `gives #NUM!, because there is no kind ${x.p(1)}. It can be ${kinds.slice(0, -1).join(', ')} or ${kinds.at(-1)}.`
+    : null;
+const WEEKDAY_KINDS = [1, 2, 3, 11, 12, 13, 14, 15, 16, 17];
 
 export const WORDS = {
-  SUM: (x) => `adds up ${all(x)}. ${SKIPS}`,
+  SUM: (x) => `adds up ${all(x)}.${skips(x)}`,
   SUMIF: (x) =>
     x.has(2)
       ? `adds up the numbers of ${x.p(2)}, only for the rows where ${x.p(0)} ${x.fits(1)}. When the two ranges have another size, it takes as many cells as the first one has, from the first cell of the second one.${forEach(x, 1)}`
       : `adds up the numbers of ${x.p(0)} that fit: where it ${x.fits(1)}.${forEach(x, 1)}`,
   SUMIFS: (x) =>
-    `adds up the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. ${NO_ROWS}`,
+    `adds up the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. ${NO_ROWS}${forLists(x, 1)}`,
   SUMPRODUCT: (x) =>
     x.count === 1
       ? `adds up ${x.p(0)}. It works out each row by itself first.${notCounted(x)}`
@@ -340,14 +405,25 @@ export const WORDS = {
     const number = x.is(0);
     const what =
       SUBTOTALS[number] ?? `what ${x.p(0)} says, such as 9 for adding up`;
-    const isShown = x.is(1) % 2 === 0 ? ' Hidden rows count too.' : '';
-    const skips = `It skips ${SKIPPED[x.is(1)] ?? `what ${x.p(1)} says`}.${isShown}`;
+    const isWorkedOut = x.has(2) && x.each(2);
+    if (isWorkedOut && number <= 13)
+      return `gives #VALUE!, because kind ${x.p(0)} of AGGREGATE only takes ranges, and no calculation. Kinds 14 to 19 do take one.`;
+    const isShown =
+      x.is(1) % 2 === 0
+        ? ' Hidden rows count too.'
+        : isWorkedOut
+          ? ' Hidden rows count too, because this is a calculation. Only in a range of cells they can be skipped.'
+          : '';
+    const left = isWorkedOut
+      ? { 1: SKIPPED[0], 3: SKIPPED[2], 5: 'nothing', 7: 'errors' }[x.is(1)]
+      : undefined;
+    const skips = `It skips ${left ?? SKIPPED[x.is(1)] ?? `what ${x.p(1)} says`}.${isShown}`;
     // From 14 on, the last part says which one.
     return number >= 14 && x.has(3)
       ? `gives ${what} of ${x.p(2)}, and ${x.p(3)} says which. ${skips}`
       : `gives ${what}, of ${all(x, 2)}. ${skips}`;
   },
-  PRODUCT: (x) => `multiplies ${all(x)} with each other. ${SKIPS}`,
+  PRODUCT: (x) => `multiplies ${all(x)} with each other.${skips(x)}`,
   ROUND: (x) =>
     `${decimals(x, `rounds ${x.p(0)}`)}. A half goes away from zero.`,
   ROUNDUP: (x) => `${decimals(x, `rounds ${x.p(0)}`)}, always away from zero.`,
@@ -384,29 +460,29 @@ export const WORDS = {
   COUNTIF: (x) =>
     `counts the cells of ${x.p(0)} where the value ${x.fits(1)}.${forEach(x, 1)}`,
   COUNTIFS: (x) =>
-    `counts the rows where ${conditions(x, 0)}.${x.count > 2 ? ` ${NO_ROWS}` : ''}`,
+    `counts the rows where ${conditions(x, 0)}.${x.count > 2 ? ` ${NO_ROWS}` : ''}${forLists(x, 0)}`,
   AVERAGE: (x) =>
-    `gives the average of the numbers in ${all(x)}. ${SKIPS} It gives #DIV/0! when there is no number.`,
+    `gives the average of the numbers in ${all(x)}.${skips(x)} It gives #DIV/0! when there is no number.`,
   AVERAGEIF: (x) =>
     `gives the average of the numbers of ${x.has(2) ? x.p(2) : x.p(0)}, only ${x.has(2) ? `for the rows where ${x.p(0)}` : 'of the cells where the value'} ${x.fits(1)}. It gives #DIV/0! when nothing fits.`,
   AVERAGEIFS: (x) =>
-    `gives the average of the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives #DIV/0! when nothing fits. ${NO_ROWS}`,
+    `gives the average of the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives #DIV/0! when nothing fits. ${NO_ROWS}${forLists(x, 1)}`,
   MIN: (x) =>
-    `gives the smallest number of ${all(x)}, or 0 when there is none. ${SKIPS}`,
+    `gives the smallest number of ${all(x)}, or 0 when there is none.${skips(x)}`,
   MAX: (x) =>
-    `gives the largest number of ${all(x)}, or 0 when there is none. ${SKIPS}`,
+    `gives the largest number of ${all(x)}, or 0 when there is none.${skips(x)}`,
   MINIFS: (x) =>
     `gives the smallest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}`,
   MAXIFS: (x) =>
     `gives the largest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}`,
   MEDIAN: (x) =>
-    `gives the middle number of ${all(x)}: half of the numbers are smaller and half are larger. With an even count, it is the average of the two in the middle. ${SKIPS}`,
+    `gives the middle number of ${all(x)}: half of the numbers are smaller and half are larger. With an even count, it is the average of the two in the middle.${skips(x)}`,
   LARGE: (x) => largest(x, 'largest'),
   SMALL: (x) => largest(x, 'smallest'),
   RANK: rank,
   'RANK.EQ': rank,
   'STDEV.S': (x) =>
-    `gives the standard deviation of ${all(x)}: how far the numbers are from their average, on the whole. It takes them as a sample of a larger group. ${SKIPS}`,
+    `gives the standard deviation of ${all(x)}: how far the numbers are from their average, on the whole. It takes them as a sample of a larger group.${skips(x)}`,
   'PERCENTILE.INC': (x) =>
     `gives the number of ${x.p(0)} that a share of ${x.p(1)} of the numbers are at or below. With 0.5 it is the middle one. It can be a number between two of the list.`,
   COUNTUNIQUE: (x) =>
@@ -449,13 +525,16 @@ export const WORDS = {
     return `compares ${x.p(0)} with each value: ${lines.join('; ')}. ${end}`;
   },
   AND: (x) =>
-    `gives TRUE when all of these are true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
+    onlyTexts(x, 'AND') ??
+    `gives TRUE when all of these are true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}${oneForAll(x)}`,
   OR: (x) =>
-    `gives TRUE when at least one of these is true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
+    onlyTexts(x, 'OR') ??
+    `gives TRUE when at least one of these is true, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}${oneForAll(x)}`,
   NOT: (x) =>
     `turns it around: gives FALSE when ${x.when(0)}, and otherwise TRUE.`,
   XOR: (x) =>
-    `gives TRUE when an odd number of these are true, such as only one of two, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}`,
+    onlyTexts(x, 'XOR') ??
+    `gives TRUE when an odd number of these are true, such as only one of two, and otherwise FALSE: ${x.listed() || 'nothing'}.${loose(x)}${oneForAll(x)}`,
   IFERROR: (x) =>
     `gives ${x.has(1) ? answer(x, 1) : 'nothing'} when ${x.p(0)} is an error, whatever the error is. Otherwise it gives ${x.p(0)}.`,
   IFNA: (x) =>
@@ -478,7 +557,7 @@ export const WORDS = {
   VLOOKUP: (x) => lookup(x, 'column', 'column'),
   HLOOKUP: (x) => lookup(x, 'row', 'row'),
   XLOOKUP: (x) =>
-    `looks for ${x.p(0)} in ${x.p(1)}, and gives what is in the same place in ${x.p(2)}, from the ${x.is(5) === -1 ? 'last' : 'first'} ${x.isRow(1) ? 'column' : 'row'} where it finds it. ${modes(x, 4, 5)} It gives ${x.has(3) && !x.isEmpty(3) ? x.p(3) : '#N/A'} when nothing is found. ${SAME_KIND}`,
+    `looks for ${x.p(0)} in ${x.p(1)}, and gives what is in the same place in ${x.p(2)}, from ${Math.abs(x.is(5)) === 2 ? 'a' : x.is(5) === -1 ? 'the last' : 'the first'} ${x.isRow(1) ? 'column' : 'row'} where it finds it. ${modes(x, 4, 5)}${Math.abs(x.is(5)) === 2 ? ' When the value is there more than once, it can be any of those.' : ''} It gives ${x.has(3) && !x.isEmpty(3) ? x.p(3) : '#N/A'} when nothing is found. ${SAME_KIND}`,
   LOOKUP: (x) =>
     `looks for ${x.p(0)} in ${x.has(2) ? x.p(1) : `the first column or row of ${x.p(1)}`}, and gives what is in the same place in ${x.has(2) ? x.p(2) : 'its last column or row'}. ${x.divides(1) ? `Errors in ${x.p(1)} are skipped, so with a number that is larger than all of them it gives the last one that isn't an error.` : `It ${NEAREST}.`}`,
   INDEX: (x) => {
@@ -548,13 +627,24 @@ export const WORDS = {
   COLUMNS: (x) => `counts how many columns ${x.p(0)} has, filled in or not.`,
   FILTER: (x) => {
     const line = x.hasRow(1) ? 'column' : 'row';
-    if (x.inSheets && x.texts(1).length > 0)
-      return `gives an error, because ${and(x.texts(1))} isn't a condition. In Google Sheets, FILTER has only conditions behind its range. Put IFNA around it to show something when no ${line} fits.`;
-    if (x.inSheets)
-      return `gives the ${line}s of ${x.p(0)} where ${x.listed(1)}${x.count > 2 ? ', all at once' : ''}. It gives #N/A when no ${line} fits. It fills as many cells as it needs.`;
     const none = x.has(2)
       ? `It gives ${answer(x, 2)} when no ${line} fits.`
       : `It gives #CALC! when no ${line} fits, because the last part is left out.`;
+    const byOne = and([
+      ...new Set(
+        Array.from({ length: x.inSheets ? x.count - 1 : 1 }, (_, index) =>
+          x.isOne(index + 1),
+        ).filter((name) => /^(?:AND|OR|XOR)$/.test(name ?? '')),
+      ),
+    ]);
+    if (x.inSheets && x.texts(1).length > 0)
+      return `gives an error, because ${and(x.texts(1))} isn't a condition. In Google Sheets, FILTER has only conditions behind its range. Put IFNA around it to show something when no ${line} fits.`;
+    if (x.inSheets && byOne)
+      return `can't choose ${line}s, because ${byOne} gives one answer for the whole range. Give each condition a part of its own.`;
+    if (x.inSheets)
+      return `gives the ${line}s of ${x.p(0)} where ${x.listed(1)}${x.count > 2 ? ', all at once' : ''}. It gives #N/A when no ${line} fits. It fills as many cells as it needs.`;
+    if (byOne && !x.inSheets)
+      return `gives all of ${x.p(0)} or no ${line} at all, because ${byOne} gives one answer for the whole range. ${none} With more than one column it gives #VALUE!. To choose ${line}s, put * between the conditions, or + for at least one of them.`;
     return `gives the ${line}s of ${x.p(0)} where ${x.when(1)}. ${none} It fills as many cells as it needs.`;
   },
   SORT: (x) => {
@@ -565,7 +655,7 @@ export const WORDS = {
       return `gives the rows of ${x.p(0)} in order of ${and(
         pairs.map(
           ([column, up]) =>
-            `${typeof x.is(column) === 'number' ? `column ${x.is(column)}` : x.p(column)} (${inOrder(x.is(up)) ?? `${x.p(up)} says up or down`})`,
+            `${typeof x.is(column) === 'number' ? `column ${x.is(column)}` : x.p(column)} (${typeof x.is(up) === 'number' && ![0, 1].includes(x.is(up)) ? `${x.p(up)}, where Google Sheets asks for TRUE to go up or FALSE to go down` : (inOrder(x.is(up)) ?? `${x.p(up)} says up or down`)})`,
         ),
       )}.`;
     }
@@ -680,10 +770,15 @@ export const WORDS = {
   WEEKDAY: (x) => {
     if (x.isEmpty(1) && !x.inSheets)
       return `gives #NUM!, because the last part is there but empty, which counts as 0. Write 1 there for a week that starts on Sunday, or 2 for Monday.`;
+    const wrong = !x.inSheets && x.has(1) && noKind(x, WEEKDAY_KINDS);
+    if (wrong) return wrong;
     const type = x.has(1) ? x.is(1) : 1;
     return `gives the day of the week of ${x.p(0)} as a number, ${(x.inSheets && type > 3 ? null : WEEKDAYS[type]) ?? `and ${x.p(1)} says which day is the first`}.${x.has(1) ? '' : ' That is because the last part is left out.'}`;
   },
   WEEKNUM: (x) => {
+    const wrong =
+      given(x, 1) && noKind(x, [1, 2, 11, 12, 13, 14, 15, 16, 17, 21]);
+    if (wrong) return wrong;
     const type = given(x, 1) ? x.is(1) : 1;
     if (type === 21)
       return `gives the week number of ${x.p(0)} as in Europe (ISO): weeks start on Monday, and week 1 has the first Thursday of the year.`;
@@ -721,7 +816,9 @@ export const WORDS = {
   NA: () => 'gives the error #N/A, for "not available".',
 
   ARRAYFORMULA: (x) =>
-    `works out ${x.p(0)} for each row, and fills a cell for each answer.`,
+    x.isOne(0)
+      ? `works out ${x.p(0)} for whole ranges. The answer is one value, and not one for each row, because of ${x.isOne(0)}.`
+      : `works out ${x.p(0)} for each row, and fills a cell for each answer.`,
   QUERY: (x) =>
     `runs a question on ${x.p(0)}, in Google's own query language. The question is: ${x.p(1)}. ${x.has(2) && x.is(2) !== -1 ? (typeof x.is(2) === 'number' ? (x.is(2) === 0 ? 'The 0 says that there is no row with headings.' : `The ${x.is(2)} says that the first ${x.is(2) === 1 ? 'row holds' : `${x.is(2)} rows hold`} headings.`) : `${x.p(2)} says how many rows hold headings.`) : `Google Sheets guesses which rows hold headings, because the last part is ${x.has(2) ? '-1' : 'left out'}.`}`,
   IMPORTRANGE: (x) =>
