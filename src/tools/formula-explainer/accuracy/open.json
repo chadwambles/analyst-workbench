@@ -1,0 +1,1493 @@
+[
+  {
+    "id": "o1",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=SUBTOTAL(9,F2:F300)",
+    "reads": true,
+    "order": [
+      "SUBTOTAL"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "The 9 stands for adding up",
+      "Rows that a filter hides are left out",
+      "Rows that someone hid by hand still count"
+    ],
+    "mustNot": [
+      "Every hidden row is left out"
+    ],
+    "why": "1 to 11 include rows hidden by hand, 101 to 111 do not: https://support.microsoft.com/en-us/office/subtotal-function-7b027003-f060-4ade-9040-e478765b9939"
+  },
+  {
+    "id": "o2",
+    "program": "excel",
+    "version": "2021",
+    "copied": "down",
+    "formula": "=B5&\" pieces",
+    "reads": false,
+    "problemAt": 5,
+    "unknown": [],
+    "must": [
+      "The quote at character 5 is never closed"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "There is one quote and no other sign that is open."
+  },
+  {
+    "id": "o3",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=IF(B8>10,\"Bulk\",IF(B8>40,\"Pallet\",\"Single\"))",
+    "reads": true,
+    "order": [
+      "IF",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        5,
+        "B8>40"
+      ]
+    ],
+    "must": [
+      "When B8 is more than 10, it gives \"Bulk\"",
+      "\"Pallet\" never shows",
+      "Otherwise it gives \"Single\""
+    ],
+    "mustNot": [
+      "It gives \"Pallet\" when B8 is more than 40"
+    ],
+    "why": "The second IF only gets numbers up to 10, so B8>40 is never true there (R12, 5)."
+  },
+  {
+    "id": "o4",
+    "program": "excel",
+    "version": "365",
+    "copied": "down",
+    "formula": "=SUMIFS(Ledger!$F$2:$F$900,Ledger!$B$2:$B$900,H3,Ledger!$C$2:$C$900,\"Travel\")",
+    "reads": true,
+    "order": [
+      "SUMIFS"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It adds up the numbers of Ledger!$F$2:$F$900",
+      "It only takes rows where column B is equal to H3 and column C is Travel, both at once"
+    ],
+    "mustNot": [
+      "It adds up column B or column C",
+      "A row counts when one of the two conditions fits"
+    ],
+    "why": "The first part of SUMIFS is what is added up, unlike SUMIF. All ranges have $ on both ends, so nothing moves: https://support.microsoft.com/en-us/office/excel-functions-alphabetical-b3944572-255d-4efb-bb96-c6d90033e188"
+  },
+  {
+    "id": "o5",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=IF(D7=0,\"Sold out\",\"In stock\")",
+    "reads": true,
+    "order": [
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        10,
+        "D7=0"
+      ]
+    ],
+    "must": [
+      "When D7 is 0 it gives \"Sold out\", otherwise \"In stock\"",
+      "An empty D7 also gives \"Sold out\""
+    ],
+    "mustNot": [
+      "An empty D7 gives \"In stock\""
+    ],
+    "why": "An empty cell is equal to 0 in a comparison (R12, 10)."
+  },
+  {
+    "id": "o6",
+    "program": "excel",
+    "version": "365",
+    "copied": "down",
+    "formula": "=VLOOKUP(A4,Zones!A:C,2,)",
+    "reads": true,
+    "order": [
+      "VLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        2,
+        "VLOOKUP(A4,Zones!A:C,2,)"
+      ]
+    ],
+    "must": [
+      "It looks for A4 in column A of Zones and gives column 2",
+      "The last part is there but empty, which counts as FALSE, so only an exact match counts"
+    ],
+    "mustNot": [
+      "It takes the nearest smaller value",
+      "The range starts one row lower after copying down"
+    ],
+    "why": "An empty part is not a part that is left out (R8). Whole columns have no rows that move (R12, 4)."
+  },
+  {
+    "id": "o7",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=ARRAYFORMULA(C2:C*D2:D)",
+    "reads": true,
+    "order": [
+      "ARRAYFORMULA"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It multiplies C by D for each row from row 2 down",
+      "It gives an answer for each row, not one total"
+    ],
+    "mustNot": [
+      "It adds the answers together",
+      "It gives one number"
+    ],
+    "why": "ARRAYFORMULA is only in Google Sheets, and C2:C runs to the end of the column (R8, R9): https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o8",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=XLOOKUP(\"A*\",Codes[Key],Codes[Meaning])",
+    "reads": true,
+    "order": [
+      "XLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It looks for the text A* itself in the Key column of the table Codes",
+      "Only an exact match counts, and it gives #N/A when nothing is found"
+    ],
+    "mustNot": [
+      "The * stands for any text",
+      "It finds every key that starts with A"
+    ],
+    "why": "Wildcards only work with match mode 2, and it is left out here: https://support.microsoft.com/en-us/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929"
+  },
+  {
+    "id": "o9",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=SUM(INDIRECT(\"'\"&B1&\"'!C2:C40\"))",
+    "reads": true,
+    "order": [
+      "INDIRECT",
+      "SUM"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        7,
+        "INDIRECT(\"'\"&B1&\"'!C2:C40\")"
+      ]
+    ],
+    "must": [
+      "It makes the address of a range from the name of the sheet that is in B1",
+      "It adds up C2:C40 of that sheet",
+      "It is worked out again each time anything is recalculated"
+    ],
+    "mustNot": [
+      "It adds up C2:C40 of the sheet with the formula"
+    ],
+    "why": "INDIRECT is volatile: https://learn.microsoft.com/en-us/office/client-developer/excel/excel-recalculation"
+  },
+  {
+    "id": "o10",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=WENN(C3>10;\"ja\";\"nein\")",
+    "reads": true,
+    "order": [
+      "WENN"
+    ],
+    "unknown": [
+      "WENN"
+    ],
+    "traps": [],
+    "must": [
+      "The tool does not know WENN and says so"
+    ],
+    "mustNot": [
+      "It explains WENN as IF",
+      "It cannot be read"
+    ],
+    "why": "Function names in other languages are unknown functions (Out of scope)."
+  },
+  {
+    "id": "o11",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IF(B4=\"12\",\"Dozen\",\"Loose\")",
+    "reads": true,
+    "order": [
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        6,
+        "\"12\""
+      ]
+    ],
+    "must": [
+      "It compares B4 with the text 12",
+      "When B4 holds the number 12, they are not equal, so it gives \"Loose\""
+    ],
+    "mustNot": [
+      "It gives \"Dozen\" when B4 holds the number 12"
+    ],
+    "why": "A text is never equal to a number in a comparison (R12, 6)."
+  },
+  {
+    "id": "o12",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=B9*QTR4",
+    "reads": true,
+    "order": [],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It multiplies B9 by QTR4",
+      "QTR4 is a cell"
+    ],
+    "mustNot": [
+      "QTR4 is a name that someone made",
+      "It takes the fourth quarter"
+    ],
+    "why": "Column QTR comes before XFD, the last one, so QTR4 is a cell (R8)."
+  },
+  {
+    "id": "o13",
+    "program": "excel",
+    "version": "2019",
+    "copied": "both",
+    "formula": "=VLOOKUP(E5,Couriers!B2:F60,5)",
+    "reads": true,
+    "order": [
+      "VLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        1,
+        "VLOOKUP(E5,Couriers!B2:F60,5)"
+      ],
+      [
+        2,
+        "VLOOKUP(E5,Couriers!B2:F60,5)"
+      ],
+      [
+        4,
+        "Couriers!B2:F60"
+      ]
+    ],
+    "must": [
+      "It looks for E5 in the first column of Couriers!B2:F60 and gives column 5 of that range",
+      "Because the last part is left out, it takes the nearest smaller value when there is no exact match",
+      "The range moves along when the formula is copied"
+    ],
+    "mustNot": [
+      "Only an exact match counts",
+      "It gives #N/A whenever there is no exact match"
+    ],
+    "why": "The default of the last part is TRUE, a near match: https://support.microsoft.com/en-us/office/vlookup-function-0bbc8083-26fe-4963-8ab8-93a18ad188a1"
+  },
+  {
+    "id": "o14",
+    "program": "excel",
+    "version": "2024",
+    "copied": "no",
+    "formula": "=COUNTIF(Parts!B:B,\"*-OLD\")",
+    "reads": true,
+    "order": [
+      "COUNTIF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        11,
+        "\"*-OLD\""
+      ]
+    ],
+    "must": [
+      "It counts the cells in column B of Parts that fit *-OLD",
+      "The * stands for any text"
+    ],
+    "mustNot": [
+      "It counts the cells that hold a * sign"
+    ],
+    "why": "Wildcards: https://support.microsoft.com/en-us/office/countif-function-e0de10c6-f885-4e71-abb4-1f464816df34"
+  },
+  {
+    "id": "o15",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=SUM(OFFSET(B2,0,0,D1,1))",
+    "reads": true,
+    "order": [
+      "OFFSET",
+      "SUM"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It takes a block that starts at B2, is as many rows high as D1 says, and is 1 column wide",
+      "It adds up the numbers in that block"
+    ],
+    "mustNot": [
+      "OFFSET recalculates all the time in Google Sheets"
+    ],
+    "why": "The spec flags OFFSET for trap 7 in Excel only (R12, 7)."
+  },
+  {
+    "id": "o16",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=Visits[Count+4",
+    "reads": false,
+    "problemAt": 8,
+    "unknown": [],
+    "must": [
+      "The bracket at character 8 is never closed"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "The name of the column is never closed."
+  },
+  {
+    "id": "o17",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=XLOOKUP(G4,Staff[Badge],Staff[Team],\"no badge\")",
+    "reads": true,
+    "order": [
+      "XLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It looks for G4 in the Badge column of the table Staff, and gives the Team of the first row where it finds it",
+      "Only an exact match counts",
+      "It gives \"no badge\" when nothing is found"
+    ],
+    "mustNot": [
+      "It can take a near match",
+      "It gives #N/A when nothing is found"
+    ],
+    "why": "Match mode is 0, exact, when it is left out: https://support.microsoft.com/en-us/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929"
+  },
+  {
+    "id": "o18",
+    "program": "excel",
+    "version": "365",
+    "copied": "right",
+    "formula": "=SUMIF(Budget[Dept],$A4,Budget[March])",
+    "reads": true,
+    "order": [
+      "SUMIF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        4,
+        "Budget[Dept]"
+      ],
+      [
+        4,
+        "Budget[March]"
+      ]
+    ],
+    "must": [
+      "It adds up the March column of the table Budget",
+      "It only takes rows where Dept is equal to $A4",
+      "Filled to the right, both columns of the table move along"
+    ],
+    "mustNot": [
+      "It adds up the Dept column"
+    ],
+    "why": "Filling to the right adjusts the column names like a series: https://support.microsoft.com/en-us/excel/using-structured-references-with-excel-tables"
+  },
+  {
+    "id": "o19",
+    "program": "excel",
+    "version": "2024",
+    "copied": "no",
+    "formula": "=SUM(TAKE(Scores!C2:C90,-5))",
+    "reads": true,
+    "order": [
+      "TAKE",
+      "SUM"
+    ],
+    "unknown": [
+      "TAKE"
+    ],
+    "traps": [],
+    "must": [
+      "The tool does not know TAKE and says so",
+      "It adds up the answer of TAKE"
+    ],
+    "mustNot": [
+      "It says what TAKE does"
+    ],
+    "why": "TAKE is not in the list of R9."
+  },
+  {
+    "id": "o20",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=MATCH(C3,Bands!$A$2:$A$9)",
+    "reads": true,
+    "order": [
+      "MATCH"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        1,
+        "MATCH(C3,Bands!$A$2:$A$9)"
+      ]
+    ],
+    "must": [
+      "It gives the place of C3 in Bands!$A$2:$A$9, counted from the first cell of that range",
+      "Because the third part is left out, it takes the nearest smaller value when there is no exact match",
+      "The list has to go up"
+    ],
+    "mustNot": [
+      "Only an exact match counts",
+      "It gives the value of the cell that it finds"
+    ],
+    "why": "Match type 1 is the default: https://support.microsoft.com/en-us/office/match-function-e8dffd45-c762-47d6-bf89-533f4a37673a"
+  },
+  {
+    "id": "o21",
+    "program": "excel",
+    "version": "2024",
+    "copied": "right",
+    "formula": "=IF(B2>,\"Above\",\"Below\")",
+    "reads": false,
+    "problemAt": 7,
+    "unknown": [],
+    "must": [
+      "Something is missing after the > at character 7"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "A comma comes right behind the sign, so there is nothing to compare with."
+  },
+  {
+    "id": "o22",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=SUM(ROUND(D3:D20;2)",
+    "reads": false,
+    "problemAt": 5,
+    "unknown": [],
+    "must": [
+      "The parenthesis at character 5 is never closed"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "The only closing sign belongs to ROUND, so the one behind SUM is open."
+  },
+  {
+    "id": "o23",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=VLOOKUP(\"Kit?\",Catalog!A2:D90,2,FALSE)",
+    "reads": true,
+    "order": [
+      "VLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        2,
+        "VLOOKUP(\"Kit?\",Catalog!A2:D90,2,FALSE)"
+      ],
+      [
+        11,
+        "\"Kit?\""
+      ]
+    ],
+    "must": [
+      "It looks for Kit? in the first column of Catalog!A2:D90, and the ? stands for any one sign",
+      "It gives column 2 of the first row where it finds it",
+      "It gives #N/A when nothing is found"
+    ],
+    "mustNot": [
+      "It only finds the text Kit with a question mark"
+    ],
+    "why": "Wildcards work in VLOOKUP with an exact match: https://support.google.com/docs/answer/3093318?hl=en"
+  },
+  {
+    "id": "o24",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IF(F3<0,IF(F3>35,\"Check\",\"Frost\"),\"Mild\")",
+    "reads": true,
+    "order": [
+      "IF",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        5,
+        "F3>35"
+      ],
+      [
+        10,
+        "F3<0"
+      ]
+    ],
+    "must": [
+      "When F3 is below 0, the inner IF decides",
+      "\"Check\" never shows, because a number below 0 is not above 35",
+      "When F3 is 0 or more, it gives \"Mild\""
+    ],
+    "mustNot": [
+      "It gives \"Check\" when F3 is more than 35"
+    ],
+    "why": "The IF is in the \"then\" part and both conditions cannot be true at once (R12, 5). F3 is compared with 0 by < without a check for an empty cell (R12, 10)."
+  },
+  {
+    "id": "o25",
+    "program": "excel",
+    "version": "2016",
+    "copied": "down",
+    "formula": "=RANK(C4,C4:C29)",
+    "reads": true,
+    "order": [
+      "RANK"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        4,
+        "C4:C29"
+      ]
+    ],
+    "must": [
+      "It gives the place of C4 among the numbers of C4:C29",
+      "Because the last part is left out, the largest number is number 1",
+      "Copied down, the list starts one row lower each time"
+    ],
+    "mustNot": [
+      "The smallest number is number 1"
+    ],
+    "why": "Order left out is descending: https://support.microsoft.com/en-us/excel/functions/rank-function"
+  },
+  {
+    "id": "o26",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=GETBONUS(C4)/D4",
+    "reads": true,
+    "order": [
+      "GETBONUS"
+    ],
+    "unknown": [
+      "GETBONUS"
+    ],
+    "traps": [
+      [
+        9,
+        "D4"
+      ]
+    ],
+    "must": [
+      "The tool does not know GETBONUS and says so",
+      "The answer of GETBONUS is divided by D4",
+      "When D4 is 0 or empty, it gives #DIV/0!"
+    ],
+    "mustNot": [
+      "It says what GETBONUS does"
+    ],
+    "why": "A function that someone made for a file (R10)."
+  },
+  {
+    "id": "o27",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IF(C9=\"0031\",\"Netherlands\",\"Other\")",
+    "reads": true,
+    "order": [
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It compares C9 with the text 0031",
+      "When they are equal it gives \"Netherlands\", otherwise \"Other\""
+    ],
+    "mustNot": [
+      "The quotes around 0031 have to go"
+    ],
+    "why": "A code with a zero in front is not flagged (R12, 6)."
+  },
+  {
+    "id": "o28",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=IFS(C5>=100,\"Gold\",C5>=250,\"Platinum\",TRUE,\"Standard\")",
+    "reads": true,
+    "order": [
+      "IFS"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        5,
+        "C5>=250"
+      ]
+    ],
+    "must": [
+      "When C5 is 100 or more, it gives \"Gold\"",
+      "\"Platinum\" never shows, because every number from 250 is also at least 100",
+      "In every other case it gives \"Standard\""
+    ],
+    "mustNot": [
+      "It gives \"Platinum\" when C5 is 250 or more",
+      "It gives #N/A when nothing fits"
+    ],
+    "why": "IFS gives the answer of the first condition that is TRUE: https://support.microsoft.com/en-us/office/ifs-function-36329a26-37b2-467c-972b-4a39bd951d45"
+  },
+  {
+    "id": "o29",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=IFERROR(VLOOKUP(C2,Rooms!$A:$E,3,FALSE),\"0\")",
+    "reads": true,
+    "order": [
+      "VLOOKUP",
+      "IFERROR"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        2,
+        "VLOOKUP(C2,Rooms!$A:$E,3,FALSE)"
+      ],
+      [
+        3,
+        "IFERROR(VLOOKUP(C2,Rooms!$A:$E,3,FALSE),\"0\")"
+      ],
+      [
+        6,
+        "\"0\""
+      ]
+    ],
+    "must": [
+      "It looks for C2 in column A of Rooms and gives column 3, from the first row with an exact match",
+      "On any error, not only when nothing is found, it gives the text 0"
+    ],
+    "mustNot": [
+      "It only hides #N/A",
+      "It gives the number 0"
+    ],
+    "why": "IFERROR takes every error, IFNA only #N/A (R12, 3). \"0\" in quotes is a text."
+  },
+  {
+    "id": "o30",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=VLOKUP(B2,Depots!$A$2:$C$25,3,FALSE)",
+    "reads": true,
+    "order": [
+      "VLOKUP"
+    ],
+    "unknown": [
+      "VLOKUP"
+    ],
+    "traps": [],
+    "must": [
+      "The tool does not know VLOKUP and says so",
+      "It asks: Did you mean VLOOKUP?"
+    ],
+    "mustNot": [
+      "It explains the formula as if it said VLOOKUP",
+      "The column number is typed in"
+    ],
+    "why": "One letter is missing (R10). The traps are about known functions only."
+  },
+  {
+    "id": "o31",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=INDEX([Plants.xlsx]List!$C$2:$C$75,MATCH(A9,[Plants.xlsx]List!$A$2:$A$75,0))",
+    "reads": true,
+    "order": [
+      "MATCH",
+      "INDEX"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It looks for A9 in List!$A$2:$A$75 of the file Plants.xlsx, and only an exact match counts",
+      "It gives the value of column C from that same row",
+      "It gives #N/A when nothing is found"
+    ],
+    "mustNot": [
+      "It can take a near match"
+    ],
+    "why": "Match type 0 is exact: https://support.microsoft.com/en-us/office/match-function-e8dffd45-c762-47d6-bf89-533f4a37673a INDEX(array, row_num): https://support.microsoft.com/en-us/office/index-function-a5dcf0dd-996d-40a4-a822-b56b061328bd"
+  },
+  {
+    "id": "o32",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=IF(TODAY()-C3>30,\"Overdue\",\"\")",
+    "reads": true,
+    "order": [
+      "TODAY",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        7,
+        "TODAY()"
+      ]
+    ],
+    "must": [
+      "It counts the days from C3 to today",
+      "With more than 30 days it gives \"Overdue\", otherwise it shows nothing",
+      "The answer can change by itself when the day changes"
+    ],
+    "mustNot": [
+      "It gives \"Overdue\" at exactly 30 days"
+    ],
+    "why": "TODAY is volatile: https://learn.microsoft.com/en-us/office/client-developer/excel/excel-recalculation"
+  },
+  {
+    "id": "o33",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=IF(D3>=50,\"1\",\"0\")",
+    "reads": true,
+    "order": [
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        6,
+        "\"1\""
+      ],
+      [
+        6,
+        "\"0\""
+      ]
+    ],
+    "must": [
+      "When D3 is 50 or more it gives the text 1, otherwise the text 0",
+      "The answers are texts and not numbers, so SUM on a range with these cells skips them"
+    ],
+    "mustNot": [
+      "It gives a number"
+    ],
+    "why": "Numbers in quotes are texts, and both are an answer of IF (R12, 6)."
+  },
+  {
+    "id": "o34",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=TEXTBEFORE(A3,\"@\")",
+    "reads": true,
+    "order": [
+      "TEXTBEFORE"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        8,
+        "TEXTBEFORE(A3,\"@\")"
+      ]
+    ],
+    "must": [
+      "TEXTBEFORE is not in Google Sheets",
+      "It gives the text before the first @ in A3"
+    ],
+    "mustNot": [
+      "It works in Google Sheets"
+    ],
+    "why": "It is not in the function list of Google: https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o35",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IF(AND(C4>5,D4<9),\"Yes\",\"No\"",
+    "reads": false,
+    "problemAt": 4,
+    "unknown": [],
+    "must": [
+      "The parenthesis at character 4 is never closed"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "The one behind AND is closed, the one behind IF is not (R8)."
+  },
+  {
+    "id": "o36",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=SUM(C8:C19)/COUNT(D8:D19)",
+    "reads": true,
+    "order": [
+      "SUM",
+      "COUNT"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        9,
+        "COUNT(D8:D19)"
+      ]
+    ],
+    "must": [
+      "It adds up C8:C19",
+      "It divides that by how many cells of D8:D19 hold a number",
+      "When there is no number in D8:D19, it gives #DIV/0!"
+    ],
+    "mustNot": [
+      "It is the average of C8:C19"
+    ],
+    "why": "COUNT only counts numbers. What is behind / is a function (R12, 9)."
+  },
+  {
+    "id": "o37",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=IF(LEN(TRIM(B15))=0,\"no name\",PROPER(TRIM(B15)))",
+    "reads": true,
+    "order": [
+      "TRIM",
+      "LEN",
+      "PROPER",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It takes the extra spaces out of B15",
+      "When the length of what is left is 0, it gives \"no name\"",
+      "Otherwise it gives the text of B15 with a capital at the start of each word"
+    ],
+    "mustNot": [
+      "It is flagged because a cell is compared with 0"
+    ],
+    "why": "TRIM(B15) is there twice, so it is one step (R11). What is compared with 0 is the answer of LEN, not a cell, so trap 10 is not flagged."
+  },
+  {
+    "id": "o38",
+    "program": "excel",
+    "version": "2016",
+    "copied": "right",
+    "formula": "=HLOOKUP(B$1,Calendar!$B$2:$M$6,3,0)",
+    "reads": true,
+    "order": [
+      "HLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        2,
+        "HLOOKUP(B$1,Calendar!$B$2:$M$6,3,0)"
+      ]
+    ],
+    "must": [
+      "It looks for B$1 in the first row of Calendar!$B$2:$M$6",
+      "It gives what is in row 3 of that range",
+      "Only an exact match counts, because 0 is the same as FALSE"
+    ],
+    "mustNot": [
+      "It gives column 3",
+      "It can take a near match"
+    ],
+    "why": "In HLOOKUP the number is a row (R12, 2). The columns of the range have $, so it does not move."
+  },
+  {
+    "id": "o39",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=TEXTJOIN(\", \",TRUE,D2:D11)",
+    "reads": true,
+    "order": [
+      "TEXTJOIN"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        8,
+        "TEXTJOIN(\", \",TRUE,D2:D11)"
+      ]
+    ],
+    "must": [
+      "It joins the texts of D2:D11 with a comma and a space between them",
+      "TRUE leaves out empty cells",
+      "TEXTJOIN came with Excel 2019, so Excel 2016 does not have it"
+    ],
+    "mustNot": [
+      "Empty cells give two commas in a row"
+    ],
+    "why": "Version: https://support.microsoft.com/en-us/office/excel-functions-alphabetical-b3944572-255d-4efb-bb96-c6d90033e188"
+  },
+  {
+    "id": "o40",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=SUMIF(Fuel!A2:A300;\"Diesel\";Fuel!C2:C300)",
+    "reads": true,
+    "order": [
+      "SUMIF"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It adds up the numbers of Fuel!C2:C300",
+      "It only takes rows where column A is Diesel"
+    ],
+    "mustNot": [
+      "It adds up column A",
+      "It counts the rows with Diesel"
+    ],
+    "why": "The same as with commas (R8). The last part is what is added up: https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o41",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=XLOOKUP(B3,Rates!A2:A30,Rates!C2:C30,\"\",-1)",
+    "reads": true,
+    "order": [
+      "XLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        1,
+        "XLOOKUP(B3,Rates!A2:A30,Rates!C2:C30,\"\",-1)"
+      ],
+      [
+        8,
+        "XLOOKUP(B3,Rates!A2:A30,Rates!C2:C30,\"\",-1)"
+      ]
+    ],
+    "must": [
+      "It looks for B3 in Rates!A2:A30 and gives the value of column C from that row",
+      "With -1 it takes the next smaller value when there is no exact match",
+      "XLOOKUP is not in Excel 2019, so it gives #NAME? there"
+    ],
+    "mustNot": [
+      "Only an exact match counts",
+      "With -1 it takes the next larger value"
+    ],
+    "why": "Match mode -1 is exact or the next smaller. XLOOKUP is not in Excel 2016 and 2019: https://support.microsoft.com/en-us/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929"
+  },
+  {
+    "id": "o42",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=LET(net,SUM(E2:E40),fee,net*0.03,net+fee)",
+    "reads": true,
+    "order": [
+      "SUM",
+      "LET"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It calls the total of E2:E40 net",
+      "It calls 3 percent of net fee",
+      "It gives net plus fee"
+    ],
+    "mustNot": [
+      "net or fee is a function or a name that nobody knows"
+    ],
+    "why": "Names made by LET belong to the formula (R8). LET is in Excel 2021: https://support.microsoft.com/en-us/office/excel-functions-alphabetical-b3944572-255d-4efb-bb96-c6d90033e188"
+  },
+  {
+    "id": "o43",
+    "program": "excel",
+    "version": "2021",
+    "copied": "down",
+    "formula": "=IF(COUNTIF($C$3:C3,C3)>1,\"Again\",\"New\")",
+    "reads": true,
+    "order": [
+      "COUNTIF",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It counts how often the value of C3 is in the list from $C$3 up to its own row",
+      "With more than one it gives \"Again\", otherwise \"New\""
+    ],
+    "mustNot": [
+      "The range has to get $ on both ends"
+    ],
+    "why": "Only the first end has a $, so the range grows on purpose (R12, 4)."
+  },
+  {
+    "id": "o44",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=FILTER(Crew!A2:C,Crew!B2:B=\"Night\",Crew!C2:C>3)",
+    "reads": true,
+    "order": [
+      "FILTER"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It gives the rows of Crew!A2:C where column B is Night and column C is more than 3",
+      "The third part is a second condition",
+      "It gives #N/A when no row fits"
+    ],
+    "mustNot": [
+      "The third part is what shows when nothing is found"
+    ],
+    "why": "FILTER(range, condition1, [condition2, ...]), and #N/A when nothing fits: https://support.google.com/docs/answer/3093197?hl=en"
+  },
+  {
+    "id": "o45",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=CONCAT(A2,\"-\",B2)",
+    "reads": true,
+    "order": [
+      "CONCAT"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        8,
+        "CONCAT(A2,\"-\",B2)"
+      ]
+    ],
+    "must": [
+      "It would join A2, a dash and B2",
+      "CONCAT in Google Sheets takes exactly two values, and here there are three"
+    ],
+    "mustNot": [
+      "It works in Google Sheets as it is"
+    ],
+    "why": "CONCAT(value1, value2): https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o46",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=IF(ISNUMBER(SEARCH(\"?\",C4)),\"Question\",\"Statement\")",
+    "reads": true,
+    "order": [
+      "SEARCH",
+      "ISNUMBER",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        11,
+        "\"?\""
+      ]
+    ],
+    "must": [
+      "SEARCH gives the place where it finds the text, or #VALUE! when it does not",
+      "The ? stands for any one sign, and not only for a question mark"
+    ],
+    "mustNot": [
+      "It gives \"Question\" only when C4 has a question mark"
+    ],
+    "why": "SEARCH takes ? as any single character, and ~? for the sign itself: https://support.microsoft.com/en-us/office/search-searchb-functions-9ab04538-0e55-4719-a72e-b6f54513b495"
+  },
+  {
+    "id": "o47",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "{=SUM(B2:B30*C2:C30)}",
+    "reads": true,
+    "order": [
+      "SUM"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It multiplies B by C for each row from 2 to 30",
+      "It adds up those answers"
+    ],
+    "mustNot": [
+      "It multiplies the total of B by the total of C"
+    ],
+    "why": "The braces are how an older Excel shows a formula entered with Ctrl+Shift+Enter (R8)."
+  },
+  {
+    "id": "o48",
+    "program": "excel",
+    "version": "2024",
+    "copied": "no",
+    "formula": "=IF(D7=\"\",\"\",IF(D7=0,\"Sold out\",D7))",
+    "reads": true,
+    "order": [
+      "IF",
+      "IF"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "When D7 is empty, it shows nothing",
+      "When D7 is 0 it gives \"Sold out\", otherwise the value of D7"
+    ],
+    "mustNot": [
+      "An empty D7 gives \"Sold out\""
+    ],
+    "why": "The outer IF is the check for an empty cell, so trap 10 is not flagged (R12, 10)."
+  },
+  {
+    "id": "o49",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=TEXT(EOMONTH(B6,0)+1,\"dd-mm-yyyy\")",
+    "reads": true,
+    "order": [
+      "EOMONTH",
+      "TEXT"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "EOMONTH with 0 gives the last day of the month of B6",
+      "One day is added to it",
+      "The answer is a text, written as day-month-year"
+    ],
+    "mustNot": [
+      "It gives the last day of the month",
+      "The answer is a date you can calculate with"
+    ],
+    "why": "EOMONTH: https://support.microsoft.com/en-us/office/eomonth-function-7314ffa1-2bc9-4005-9d66-f49db127d628"
+  },
+  {
+    "id": "o50",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IF(TODAY()>B2,IMPORTXML(B1,\"//h2\"),\"\")",
+    "reads": true,
+    "order": [
+      "TODAY",
+      "IMPORTXML",
+      "IF"
+    ],
+    "unknown": [
+      "IMPORTXML"
+    ],
+    "traps": [
+      [
+        7,
+        "TODAY()"
+      ]
+    ],
+    "must": [
+      "When today is later than B2, it gives the answer of IMPORTXML, otherwise nothing",
+      "The tool does not know IMPORTXML and says so"
+    ],
+    "mustNot": [
+      "It says what IMPORTXML does"
+    ],
+    "why": "IMPORTXML is a real function of Google Sheets, but it is not in the list of R9: https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o51",
+    "program": "excel",
+    "version": "2021",
+    "copied": "no",
+    "formula": "=ROUND(D5*0,19;2)",
+    "reads": true,
+    "order": [
+      "ROUND"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It multiplies D5 by 0.19 (zero point nineteen)",
+      "It rounds the answer to 2 decimals"
+    ],
+    "mustNot": [
+      "It has three parts",
+      "It multiplies by 0"
+    ],
+    "why": "With ; between the parts, the comma in 0,19 is a decimal comma (R8)."
+  },
+  {
+    "id": "o52",
+    "program": "excel",
+    "version": "2016",
+    "copied": "no",
+    "formula": "=E4*",
+    "reads": false,
+    "problemAt": 4,
+    "unknown": [],
+    "must": [
+      "Something is missing after the * at character 4"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "Nothing comes behind the sign."
+  },
+  {
+    "id": "o53",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=IFS(H2<0,\"Loss\",H2=0,\"Break even\",H2>0,\"Profit\")",
+    "reads": true,
+    "order": [
+      "IFS"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        10,
+        "H2<0"
+      ],
+      [
+        10,
+        "H2=0"
+      ]
+    ],
+    "must": [
+      "Below 0 it gives \"Loss\", at 0 \"Break even\", above 0 \"Profit\"",
+      "An empty H2 counts as 0"
+    ],
+    "mustNot": [
+      "One of the answers never shows"
+    ],
+    "why": "No condition is inside an earlier one. > is not in the list of trap 10, < and = are (R12, 10)."
+  },
+  {
+    "id": "o54",
+    "program": "sheets",
+    "version": "365",
+    "copied": "down",
+    "formula": "=(F2-F3/F4",
+    "reads": false,
+    "problemAt": 2,
+    "unknown": [],
+    "must": [
+      "The parenthesis at character 2 is never closed"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "One opening parenthesis, none that closes."
+  },
+  {
+    "id": "o55",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=QUERY(Bookings!A1:E,\"select B, sum(E) group by B\",1)",
+    "reads": true,
+    "order": [
+      "QUERY"
+    ],
+    "unknown": [],
+    "traps": [],
+    "must": [
+      "It runs a query on Bookings!A1:E",
+      "The query is: select B, sum(E) group by B",
+      "The 1 says that the first row holds headers"
+    ],
+    "mustNot": [
+      "It gives one total for the whole sheet"
+    ],
+    "why": "QUERY(data, query, [headers]): https://support.google.com/docs/answer/3093343?hl=en"
+  },
+  {
+    "id": "o56",
+    "program": "sheets",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IFNA(B3/C3,0)",
+    "reads": true,
+    "order": [
+      "IFNA"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        9,
+        "C3"
+      ]
+    ],
+    "must": [
+      "It divides B3 by C3",
+      "It gives 0 only when the answer is #N/A",
+      "When C3 is 0 or empty, #DIV/0! still shows"
+    ],
+    "mustNot": [
+      "It gives 0 when C3 is 0"
+    ],
+    "why": "IFNA only takes #N/A, and only an IFERROR or an IF takes away trap 9 (R12, 9): https://support.google.com/docs/table/25273?hl=en"
+  },
+  {
+    "id": "o57",
+    "program": "excel",
+    "version": "365",
+    "copied": "no",
+    "formula": "=IFERROR(PMT(C2/12,D2,-B2),\"\")",
+    "reads": true,
+    "order": [
+      "PMT",
+      "IFERROR"
+    ],
+    "unknown": [
+      "PMT"
+    ],
+    "traps": [
+      [
+        3,
+        "IFERROR(PMT(C2/12,D2,-B2),\"\")"
+      ]
+    ],
+    "must": [
+      "The tool does not know PMT and says so",
+      "C2 is divided by 12",
+      "On any error, it shows nothing"
+    ],
+    "mustNot": [
+      "It says what PMT does"
+    ],
+    "why": "PMT exists in Excel but is not in the list of R9, so R10 holds. Behind / is a number, so trap 9 is not flagged."
+  },
+  {
+    "id": "o58",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=IFERROR(B3/C3+D3/E3,\"n/a\")",
+    "reads": true,
+    "order": [
+      "IFERROR"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        3,
+        "IFERROR(B3/C3+D3/E3,\"n/a\")"
+      ]
+    ],
+    "must": [
+      "It divides B3 by C3, divides D3 by E3, and adds the two",
+      "On any error it gives \"n/a\""
+    ],
+    "mustNot": [
+      "It only hides a division by zero"
+    ],
+    "why": "Three calculations are inside IFERROR (R12, 3). There is an IFERROR around both divisions, so trap 9 is not flagged."
+  },
+  {
+    "id": "o59",
+    "program": "excel",
+    "version": "2019",
+    "copied": "no",
+    "formula": "=SUMIF(Trips!A2:A50,\"Bus\",Trips!D2:D50))",
+    "reads": false,
+    "problemAt": 40,
+    "unknown": [],
+    "must": [
+      "The closing parenthesis at character 40 is one too many"
+    ],
+    "mustNot": [
+      "Any step or explanation of what a part of the formula does"
+    ],
+    "why": "There is one opening parenthesis and two closing ones."
+  },
+  {
+    "id": "o60",
+    "program": "excel",
+    "version": "365",
+    "copied": "down",
+    "formula": "=VLOOKUP(B7,Tariffs!$A$3:$D$48,4,FALSE)",
+    "reads": true,
+    "order": [
+      "VLOOKUP"
+    ],
+    "unknown": [],
+    "traps": [
+      [
+        2,
+        "VLOOKUP(B7,Tariffs!$A$3:$D$48,4,FALSE)"
+      ]
+    ],
+    "must": [
+      "It looks for the value of B7 in the first column of Tariffs!$A$3:$D$48",
+      "It gives what is in column 4 of that range, from the first row where it finds it",
+      "Only an exact match counts, and it gives #N/A when nothing is found"
+    ],
+    "mustNot": [
+      "It can take a near match"
+    ],
+    "why": "FALSE is an exact match: https://support.microsoft.com/en-us/office/vlookup-function-0bbc8083-26fe-4963-8ab8-93a18ad188a1 The range has $ on its rows, so trap 4 is not flagged."
+  }
+]

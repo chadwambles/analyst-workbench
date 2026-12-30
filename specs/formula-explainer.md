@@ -428,3 +428,27 @@ Approved by the product owner on 29 December 2026.
 | Is `TODAY` always flagged? | Yes. It is right in many formulas, so it takes one reason, and that reason tells the next reader that it is on purpose |
 | Are translated names read? | No. They would need a list for each language. The tool says that it only knows the English names |
 | Two more traps than in the notes | Dividing by zero, an empty cell that counts as zero and signs with a meaning are added, because they give a wrong number or an error that people often meet |
+
+### Decided while building
+
+`formula-checker` found these places where the rules above can be read in two ways. Each is settled in the simplest way that fits them, and is in the report of the milestone.
+
+| Question | Choice |
+| --- | --- |
+| A part that is empty after a comma, as in `ROUND(B2,)` | It is read, and counts as 0 or FALSE. "Something is missing" is for a sign without a part behind it, and for a list between braces |
+| Two signs are open | A quote comes first, because everything after it is text. Otherwise the last one that was opened. In `(1]` it is the `]` |
+| `,` and `;` in one formula | With a `;` between parts, a comma between two digits is a decimal comma. Any other comma can't be read. Outside every function, a comma between two digits is always a decimal comma |
+| Too few or too many parts | It can't be read, and the message names the function. When the other program takes that many, it is trap 8 |
+| The place of a formula over a limit | The first sign that is over it |
+| Trap 3, around one calculation with a function in it | Flagged |
+| Trap 4, which functions need the whole list | The lookups, INDEX, FILTER, SORT, SORTBY, UNIQUE, the functions with conditions, RANK, LARGE, SMALL and PERCENTILE. Not SUM, because `=SUM(B2:D2)` that moves along is what people want |
+| Trap 5, two conditions that only take everything together | Not flagged. It looks at one earlier condition at a time |
+| Trap 6, compared with a text function such as LEFT | Not flagged, because the quotes are needed there. The first part of a case of SWITCH is a comparison too |
+| Trap 8, other than functions | `A2:A` with Excel, and `A1#` with Google Sheets or an Excel before 2021 |
+| Trap 9, what is behind `/` | Anything but a typed number that isn't 0. An IF that tests the same words, such as `COUNT(B2:B9)=0`, is enough |
+| Trap 10, the advice of trap 9 | Not flagged when the IF is there to keep that cell out of a division. A check for an empty cell beside it, in the same AND, is enough |
+| Trap 11, a sign with `~` in front | Not flagged. A sign that is joined to a cell, as in `"*"&D2&"*"`, is |
+| "Did you mean" | For names of four letters or more. Two letters that changed places count as one. With two known names as close, it asks about both |
+| A name from LET that is used as a function | It is a step, "f, the LAMBDA of this formula" |
+| Small letters | Function names are read in any letter case, and shown in capitals |
+| A table that is copied to the right | Flagged, as trap 4 says. Filling moves its column. Copying and pasting doesn't |
