@@ -480,10 +480,18 @@ export const hasPlaces = ({ firstCell, secondCell, secondRows, lastRow }) =>
 // What is wrong with a cell or a row that was typed, or null.
 export const cellProblem = (text) =>
   isCell(text) ? null : 'Write one cell, such as A2.';
+// Excel has no such names. With them, a formula can look in a file on another computer.
+const NO_NAME = /[\\/?*[\]:]/;
+export const isNoSheet = ({ sheet: name, program }) =>
+  program === 'excel' && NO_NAME.test(name);
+const NOT_A_SHEET =
+  "The name of a sheet in Excel can't have \\ / ? * [ ] or : in it.";
 export const sheetProblem = (item) =>
-  areOnTop(item)
-    ? 'Both tables would be on the same cells. Is this one on another sheet? Type its name.'
-    : null;
+  isNoSheet(item)
+    ? NOT_A_SHEET
+    : areOnTop(item)
+      ? 'Both tables would be on the same cells. Is this one on another sheet? Type its name.'
+      : null;
 export function rowProblem(item) {
   const { lastRow, secondCell, secondRows } = item;
   if (!isFilled(lastRow)) return null;
@@ -537,10 +545,11 @@ export const sheet = {
       'there twice': ({ twice }) => twice,
     },
     steps: (item) =>
-      (hasPlaces(item) ? formulasFor(item) : []).flatMap(({ name, formulas }) =>
-        formulas.map(
-          ({ id, formula }) => `${name}, with ${FORMULAS[id]}: ${formula}`,
-        ),
+      (hasPlaces(item) && !isNoSheet(item) ? formulasFor(item) : []).flatMap(
+        ({ name, formulas }) =>
+          formulas.map(
+            ({ id, formula }) => `${name}, with ${FORMULAS[id]}: ${formula}`,
+          ),
       ),
   },
 };

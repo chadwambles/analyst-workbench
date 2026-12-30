@@ -1,10 +1,14 @@
 // What the reviewer found, each proven before it was repaired.
 import { describe, expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { fromCsv } from '../../lib/sheet/in.js';
+import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { createItem } from '../../lib/sheet/work.js';
 import {
   foundWords,
   rowProblem,
   sheet,
+  sheetProblem,
   STATUS,
   withFound,
   withTable,
@@ -141,5 +145,36 @@ describe('two tables on the same cells', () => {
     ['its last row', { secondCell: 'A3' }, true],
   ])('%s', (_, parts, is) => {
     expect(areOnTop(build(first, LIST, parts))).toBe(is);
+  });
+});
+
+// Found by privacy-checker: '\\host\[a.xlsx]S'!A2 looks in a file on another computer.
+describe('a sheet name that points somewhere else', () => {
+  const first = table(['ID'], ['a']);
+  const BAD = ['\\\\e.example.com\\s\\[a.xlsx]S', 'https://e.example.com/S'];
+  test.each([...BAD, 'a:b', 'a?', 'a*'])(
+    '%s gives no formula, also from a file',
+    (name) => {
+      const item = build(first, LIST, { sheet: name });
+      expect(sheetProblem(item)).toContain("can't have");
+      expect(toMarkdown(sheet, item)).not.toContain('=XLOOKUP');
+      const file = toCsv(
+        csvColumns(sheet),
+        csvRows(sheet, { lookups: [item], selectedId: null }),
+      );
+      const [{ value }] = fromCsv(sheet, file).found;
+      expect(value.sheet).toBe(name);
+      expect(sheetProblem(value)).toContain("can't have");
+    },
+  );
+  test("a name with other signs isn't, and Google Sheets has them", () => {
+    for (const parts of [
+      { sheet: "Year's prices (new) & more!" },
+      { sheet: 'Q1: prices', program: 'sheets' },
+    ]) {
+      const item = build(first, LIST, parts);
+      expect(sheetProblem(item)).toBe(null);
+      expect(toMarkdown(sheet, item)).toContain('=XLOOKUP');
+    }
   });
 });

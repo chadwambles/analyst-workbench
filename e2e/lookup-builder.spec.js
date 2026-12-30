@@ -540,6 +540,19 @@ test('AC-23, AC-24: a sheet with a quote in its name, and ; between the parts', 
   );
 });
 
+test('the headings that are saved show, and a browser keeps nothing of the box', async ({
+  page,
+}) => {
+  await startPrices(page);
+  await expect(table(page, SECOND)).toContainText('Saved as headings: ');
+  await table(page, SECOND)
+    .getByRole('button', { name: /^Paste it again/ })
+    .click();
+  await expect(
+    table(page, SECOND).getByLabel('Paste the rows here'),
+  ).toHaveAttribute('autocomplete', 'off');
+});
+
 test('two tables on the same cells are asked about, until the second one has a sheet', async ({
   page,
 }) => {

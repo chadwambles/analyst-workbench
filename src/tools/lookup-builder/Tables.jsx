@@ -7,6 +7,7 @@ import { unfoldAround } from '../../lib/goToField.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { columnsOf, pastedEnd } from './formulas.js';
 import { cellProblem, rowProblem, sheet, sheetProblem } from './logic.js';
+import { named } from './found.js';
 import styles from './LookupBuilder.module.css';
 import { hasNoHeadings } from './tables.js';
 
@@ -102,6 +103,10 @@ function Table({ which, item, table, read, take, children }) {
           {size}
           {!table &&
             (rows ? ', the last time you pasted them' : ', without its rows')}
+          . Saved as headings:{' '}
+          <span className={styles.names}>
+            {named(columnsOf(item, which).map(({ name }) => name))}
+          </span>
         </p>
       )}
       {hasBox && (
@@ -116,6 +121,9 @@ function Table({ which, item, table, read, take, children }) {
             className={styles.paste}
             rows={4}
             spellCheck={false}
+            // Without it, a browser writes what is typed here in its own files, to bring it
+            // back after a restart.
+            autoComplete="off"
             aria-describedby={problem ? problemId : undefined}
             aria-invalid={Boolean(problem) || undefined}
             onInput={(event) =>

@@ -9,7 +9,7 @@ import {
   LEFT,
   startOf,
 } from './formulas.js';
-import { cellProblem, hasPlaces } from './logic.js';
+import { cellProblem, hasPlaces, isNoSheet } from './logic.js';
 import styles from './LookupBuilder.module.css';
 
 const OLDER =
@@ -42,6 +42,14 @@ const same = (one, other) => one.toLowerCase() === other.toLowerCase();
 export default function Formulas({ item, result, set, copy }) {
   const all = formulasFor(item);
   if (all.length === 0) return null;
+  if (isNoSheet(item))
+    return (
+      <ResultBox heading="The formula">
+        <p className={styles.quiet}>
+          The formula comes once "Name of its sheet" has the name of a sheet.
+        </p>
+      </ResultBox>
+    );
   if (!hasPlaces(item))
     return (
       <ResultBox heading="The formula">

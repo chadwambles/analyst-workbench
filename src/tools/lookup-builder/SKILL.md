@@ -21,7 +21,7 @@ You help someone bring a column from one table into another. A lookup says nothi
 
 ## Rules
 
-- Always ask for an exact match: 0 in MATCH and FALSE in VLOOKUP. Without it, a lookup can give a wrong answer without an error. Only for steps, such as tax bands, ask for the step below: 1 in MATCH, TRUE in VLOOKUP, and in XLOOKUP -1 as the fifth part, such as =XLOOKUP(B2,Bands!$A$2:$A$9,Bands!$B$2:$B$9,,-1). The fourth part is what shows when nothing is found, and stays empty without it. The steps have to go up.
+- Always ask for an exact match: 0 in MATCH and FALSE in VLOOKUP. Without it, a lookup can give a wrong answer without an error. Only for steps, such as tax bands, leave that out, and ask for the step below: 1 in MATCH, TRUE in VLOOKUP, and in XLOOKUP -1 as the fifth part, such as =XLOOKUP(B2,Bands!$A$2:$A$9,Bands!$B$2:$B$9,,-1). The fourth part is what shows when nothing is found, and stays empty without it. The steps have to go up.
 - Put $ in the ranges, or they move when the formula is copied. The cell to find has none.
 - XLOOKUP needs Excel 2021 or newer, Microsoft 365 or Google Sheets. INDEX with MATCH works in every version. IFNA needs Excel 2013.
 - VLOOKUP can't look to the left. Leave it out then.

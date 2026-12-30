@@ -75,6 +75,10 @@
   color: var(--ink-3);
 }
 
+.names {
+  overflow-wrap: anywhere;
+}
+
 .top + .small {
   margin-top: calc(-1 * var(--space-2));
 }
