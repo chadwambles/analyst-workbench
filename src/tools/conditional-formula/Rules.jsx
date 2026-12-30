@@ -126,7 +126,11 @@ function Otherwise(item, change) {
   const question = !isFilled(otherwise)
     ? undefined
     : wrong
-      ? { ask: wrong, isWrong: true, ...to('text') }
+      ? {
+          ask: wrong,
+          isWrong: true,
+          ...(otherwiseKind === 'text' ? {} : to('text')),
+        }
       : otherwiseKind === 'cell'
         ? { ask: 'The answer is: a cell', ...to('text') }
         : otherwiseKind === 'text' && read !== 'text'

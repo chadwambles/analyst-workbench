@@ -1,6 +1,6 @@
 // What a rule set has filled in. R1 in specs/conditional-formula.md.
 import { isFilled } from '../../lib/sheet/work.js';
-import { conditionProblem, isNumber } from './conditions.js';
+import { conditionProblem, digitsOf, isNumber } from './conditions.js';
 
 export const PLACES = [1, 2, 3];
 // The condition of a rule on one column: { op, a, b }.
@@ -61,15 +61,23 @@ export function readRange(text) {
 
 // "=B2*5%" or "B2*0.05", which would come out as these words. Not "Q1/2027" or "Q1-Q2", which can be the name of something.
 const NAME = String.raw`\$?[A-Z]{1,3}\$?[1-9]\d{0,6}`;
-const CALCULATION = new RegExp(
+export const CALCULATION = new RegExp(
   String.raw`(?<![\w$])${NAME}\s*\*|\*\s*${NAME}(?!\w)`,
   'i',
 );
+// As a text, "2 * A4" and "Q1*" can be what somebody means. With an equals sign, a $, a
+// percent or decimals it is a calculation for sure.
+const isCalculation = (answer, answerKind) =>
+  CALCULATION.test(answer) &&
+  (answerKind !== 'text' || /^\s*=|\$|\d\s*%|\d\.\d/.test(answer));
+// 5% as 0.05.
+export const rateOf = (text) =>
+  digitsOf(Number((parseFloat(text) / 100).toPrecision(12)));
 export const answerProblem = (answer, answerKind) => {
-  if (CALCULATION.test(answer))
+  if (isCalculation(answer, answerKind))
     return `"${answer.trim()}" is a calculation, and an answer here is a number, a text or a cell. Give the rate, such as 0.05, and multiply by the cell in front of the finished formula.`;
   if (answerKind === 'number' && /^\s*-?\d+(\.\d+)?\s*%\s*$/.test(answer))
-    return `Write ${answer.trim()} as ${Number((parseFloat(answer) / 100).toPrecision(12))}, or choose "a text".`;
+    return `Write ${answer.trim()} as ${rateOf(answer)}, or choose "a text".`;
   if (answerKind === 'number' && !isNumber(answer))
     return `"${answer.trim()}" isn't a number. Write it as 1200.50, or choose "a text".`;
   if (answerKind === 'cell' && !readCell(answer))

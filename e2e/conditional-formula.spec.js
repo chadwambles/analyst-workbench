@@ -6,6 +6,7 @@ import {
   choice,
   extraWidth,
   field,
+  isPhone,
   press,
   status,
   toolFor,
@@ -612,6 +613,15 @@ test('AC-1: the second half of a double click does nothing under the first butto
   await expect(part(page, 'The columns').locator('[data-row]')).toHaveCount(1);
 });
 
+test('the first column of a new rule set has its fields in view, also on a phone', async ({
+  page,
+}) => {
+  await page.goto('/tools/conditional-formula');
+  await press(page, 'Start your first rule set');
+  await expect(field(page, 'Column, column 1')).toBeVisible();
+  await expect(field(page, 'First cell, column 1')).toBeVisible();
+});
+
 test('AC-27: with everything there, it is ready and nothing is asked', async ({
   page,
 }) => {
@@ -682,6 +692,23 @@ test('a deleted column takes its conditions along, and Undo brings them back', a
   // The focus is in the column that came back, and not on the whole page.
   await expect(page.locator('main')).not.toBeFocused();
   await expect(field(page, 'Column, column 1')).toBeFocused();
+});
+
+test('Undo from another rule set opens the column that came back', async ({
+  page,
+}) => {
+  await mine(page, {
+    columns: [...TOTAL, REGION],
+    rules: [rule('r1', 'x', is('under', '5'), is('is', 'North'))],
+    otherwise: 'y',
+    otherwiseKind: 'text',
+  });
+  await page.getByRole('button', { name: 'The columns' }).click();
+  await press(page, 'Delete column 2');
+  if (isPhone(page)) await press(page, 'Back to your rule sets');
+  await press(page, 'New rule set');
+  await press(page, 'Undo');
+  await expect(field(page, 'Column, column 2')).toBeFocused();
 });
 
 test('nothing moves under the hands while a value or a reason is typed', async ({

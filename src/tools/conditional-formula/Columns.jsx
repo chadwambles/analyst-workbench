@@ -37,8 +37,12 @@ const looks = (isSum) => [
 // R8: the name, the kind and the place of each column.
 export default function Columns({ item, change, changeAll, rows }) {
   const columns = columnsIn(item);
-  // Only when the rule set opens. Nothing folds while somebody works.
-  const [startsOpen] = useState(() => columnGap(item) !== null);
+  // Only when the rule set opens. Nothing folds while somebody works. Undo from another
+  // rule set opens this one, with the column that came back.
+  const [startsOpen] = useState(
+    () =>
+      columnGap(item) !== null || columns.some(({ id }) => id === rows.newId),
+  );
   // An empty first column has its fields in view, also on a phone.
   const [openId] = useState(() =>
     columns.length === 1 && !isFilled(columns[0].cell) ? columns[0].id : null,

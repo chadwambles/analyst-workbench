@@ -452,7 +452,9 @@ export default function SheetTool({
     );
     clearFocusTargets();
     // Focus goes to the row that came back.
-    setNewRowId(held?.row.id ?? (before ? rowThatIsBack(before, item) : null));
+    setNewRowId(
+      held?.row.id ?? (before ? rowThatIsBack(before, changed) : null),
+    );
     setNewPart(undefined);
     setUndoable(null);
     openEditor();

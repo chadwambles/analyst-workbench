@@ -320,6 +320,14 @@ test.runIf(isExcel)('R11: a text that Excel reads as something else', () => {
     '1,000',
     '(5)',
     '007',
+    '45-67',
+    '13/13',
+    'DEC500',
+    'DEC50',
+    '5pm',
+    '5 pm',
+    '1 1/2',
+    '1,23',
   ];
   const cells = {};
   const expected = {};

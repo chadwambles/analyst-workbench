@@ -739,7 +739,7 @@ export default function ChecksTable({
       ? isStacked
       : (opened[id] ??
         ((id === newId && isFocusHidden) ||
-          (id === startsOpenId && room.isStacked)));
+          (id === startsOpenId && isStacked)));
   // It stays open when another row is new.
   const wasNew = useRef(null);
   useEffect(() => {

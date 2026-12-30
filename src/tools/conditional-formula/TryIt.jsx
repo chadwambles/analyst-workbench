@@ -15,7 +15,8 @@ import {
 import styles from './ConditionalFormula.module.css';
 import { sayGives } from './notes.js';
 import { conditionAt, isTotal, numberOf, rulesOf } from './parts.js';
-import { answerFor, counts, readsAs, tryRows } from './result.js';
+import { readsAs } from './readsAs.js';
+import { answerFor, counts, tryRows } from './result.js';
 
 const LONG = 7;
 const PROMPTS = {

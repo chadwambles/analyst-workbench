@@ -5,7 +5,8 @@ import { emptyGets, never } from './cover.js';
 import { counts as bar } from './logic.js';
 import { answerProblem } from './parts.js';
 import { coveredWords, inWords, notesFor } from './notes.js';
-import { counts, readsAs, totalOf } from './result.js';
+import { readsAs } from './readsAs.js';
+import { counts, totalOf } from './result.js';
 
 const column = (name, kind, cell) => ({ id: name, name, kind, cell });
 const FREE = { op: 'any', a: '', b: '' };
@@ -196,6 +197,31 @@ describe('what formula-checker found', () => {
   ])('"%s %s" with %j: %s', (op, a, cell, isCounted) => {
     expect(counts(total('text', [op, a]), [cell])).toBe(isCounted);
   });
+  test('a code that no sheet can read as a date is only a text', () => {
+    const own = total('text', ['not', '45-67']);
+    expect(counts(own, ['45-67'])).toBe(false);
+    expect(words(own).join()).not.toContain('as a text still counts');
+  });
+  test('an error in a row of another region is no trouble', () => {
+    const own = {
+      ...total('date', ['not', '2027-03-04']),
+    };
+    own.columns = [
+      ...own.columns,
+      { id: 'r', name: 'Region', kind: 'text', cell: 'C2:C500' },
+    ];
+    own.rules = [{ ...own.rules[0], op2: 'is', a2: 'North', b2: '' }];
+    const rows = [
+      { cells: [{ date: 46451 }, 'South'], add: { error: '#N/A' } },
+      { cells: [{ date: 46451 }, 'North'], add: 4 },
+    ];
+    expect(totalOf(own, rows)).toBe(4);
+  });
+  test('a range from bottom to top starts in the same row', () => {
+    const own = { ...total('number', ['over', '5']), add: 'C2:C500' };
+    own.columns = [{ ...own.columns[0], cell: 'A500:A2' }];
+    expect(words(own).join()).not.toContain('start in different rows');
+  });
   test('it says so', () => {
     const said = (op, a) => words(total('text', [op, a])).join(' ');
     expect(said('is', 'MAR1')).toContain('"MAR1" can also count a date');
@@ -213,7 +239,9 @@ describe('what formula-checker found', () => {
       { cells: [{ date: 46451 }], add: 4 },
     ];
     expect(totalOf(own, rows)).toEqual({ error: '#N/A' });
-    expect(words(own).join()).toContain('still shows as the answer');
+    expect(words(own).join()).toContain(
+      'shows as the answer, also on a day that is left out',
+    );
   });
   const count = (condition, cell, kind = 'text') =>
     total(kind, condition, {
@@ -297,12 +325,23 @@ describe('an answer that somebody wants to calculate', () => {
       );
     },
   );
-  test.each(['Q1/2027', 'Q1-Q2', 'B2', '=1+1', '5% off', 'A*'])(
-    '%s stays a text',
-    (answer) => {
-      expect(answered(answer)).toBeNull();
-    },
-  );
+  test('a text that may be meant has a note, and not a refusal', () => {
+    const own = set({ rules: [rule('2 * A4', ['is', '1'])] });
+    expect(words(own).join()).toContain('"2 * A4" comes out as these words');
+  });
+  test.each([
+    '2 * A4',
+    'A1*',
+    'Q1*',
+    'Q1/2027',
+    'Q1-Q2',
+    'B2',
+    '=1+1',
+    '5% off',
+    'A*',
+  ])('%s stays a text', (answer) => {
+    expect(answered(answer)).toBeNull();
+  });
   test('5% as a number says how to write it', () => {
     expect(answered('5%', 'number')).toBe(
       'Write 5% as 0.05, or choose "a text".',

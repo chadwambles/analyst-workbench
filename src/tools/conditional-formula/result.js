@@ -1,6 +1,7 @@
 // What a row gets, in the way of a spreadsheet. R7, R8, R11 and R12 in
 // specs/conditional-formula.md. Tried in Excel on 30 December 2026.
 import { daysOf, LAST_DAY } from './conditions.js';
+import { asNumber, ERROR, readsAs } from './readsAs.js';
 import {
   conditionAt,
   hasAnswer,
@@ -65,44 +66,6 @@ export function fits(kind, condition, cell) {
     limitsOf(kind, condition),
   );
   return op === 'not' ? !isIn : isIn;
-}
-
-// A sheet keeps 15 digits, and makes zeros of the others.
-function cut(text) {
-  const [digits, power = ''] = text.split(/(?=e)/i);
-  let count = 0;
-  const own = [...digits].map((sign) => {
-    if (!/\d/.test(sign)) return sign;
-    if (count > 0 || sign !== '0') count += 1;
-    return count > 15 ? '0' : sign;
-  });
-  return own.join('') + power;
-}
-export const asNumber = (text) =>
-  /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(text)
-    ? Number(cut(text))
-    : null;
-// What SUMIFS and the others can read a text as, in words, or null. Which ones depends on
-// the language of the sheet. These are the ones of an English Excel.
-const ERROR = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/i;
-const MONTH =
-  /(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(tember)?|oct(ober)?|nov(ember)?|dec(ember)?)/i;
-export function readsAs(text) {
-  const own = text.trim();
-  if (ERROR.test(own)) return 'an error';
-  if (/^(true|false)$/i.test(own)) return 'TRUE or FALSE';
-  if (/^\d{1,2}(:\d{2}){1,2}(\s*[ap]m?)?$|^\d{1,2}\s*[ap]m$/i.test(own))
-    return 'a time';
-  if (
-    /^\d{1,4}[/-]\d{1,2}([/-]\d{1,4})?$/.test(own) ||
-    (MONTH.test(own) && /^(?=.*\d)[\d\s,/-]*$/.test(own.replace(MONTH, '')))
-  )
-    return 'a date';
-  return asNumber(own) !== null ||
-    /^[-+$(\s]*\d[\d,]*(\.\d*)?[%)\s]*$/.test(own) ||
-    /^-?\d+ \d+\/\d+$/.test(own)
-    ? 'a number'
-    : null;
 }
 
 // Whether a cell counts for a condition of SUMIFS, COUNTIFS and AVERAGEIFS. Only a number
@@ -170,17 +133,25 @@ export function answerFor(set, cells, others = {}) {
 }
 
 // Whether a row is in the total.
-export const counts = (set, cells) =>
+export const counts = (set, cells, isAsked = () => true) =>
   rulesOf(set).every((rule) =>
-    inUse(set, rule).every(({ kind, at, condition }) =>
-      isCounted(kind, condition, cells[at]),
-    ),
+    inUse(set, rule)
+      .filter(isAsked)
+      .every(({ kind, at, condition }) =>
+        isCounted(kind, condition, cells[at]),
+      ),
   );
+const isDayLeftOut = ({ kind, condition }) =>
+  kind === 'date' && condition.op === 'not';
 export function totalOf(set, rows) {
   const own = rows.filter(({ cells }) => counts(set, cells));
   if (set.total === 'count') return own.length;
-  // SUM takes every row, also the ones that are taken off again.
-  const taken = leavesOutDay(set) ? rows : own;
+  // A sum less a day also takes the rows of that day.
+  const taken = leavesOutDay(set)
+    ? rows.filter(({ cells }) =>
+        counts(set, cells, (one) => !isDayLeftOut(one)),
+      )
+    : own;
   const wrong = taken.find(({ add }) => isError(add));
   if (wrong) return wrong.add;
   const numbers = own

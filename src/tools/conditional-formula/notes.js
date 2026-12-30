@@ -4,15 +4,18 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { digitsOf, isDate, OPS } from './conditions.js';
 import { emptyGets, uncoveredCount } from './cover.js';
 import {
+  CALCULATION,
   conditionAt,
   isTotal,
   leavesOutDay,
   otherwiseOf,
+  rateOf,
   readCell,
   readRange,
   rulesOf,
 } from './parts.js';
-import { answerFor, asNumber, fits, readsAs } from './result.js';
+import { asNumber, readsAs } from './readsAs.js';
+import { answerFor, fits } from './result.js';
 
 const SIZES = ['is', 'under', 'most', 'over', 'least', 'between'];
 const MANY = 7;
@@ -38,7 +41,10 @@ export const inWords = ({ column, op, a, b }) =>
 function readAs(text, op) {
   const own = text.trim();
   const kind = readsAs(own);
-  if (!kind) return null;
+  if (!kind)
+    return readsAs(own, { isDayFirst: true })
+      ? `A sheet that writes the day first reads "${own}" as a date, and then it isn't only the text that ${op === 'not' ? 'is left out' : 'counts'}.`
+      : null;
   if (kind === 'an error')
     return op === 'not'
       ? `"is not ${own}" only leaves out cells with that error, and not the text.`
@@ -51,7 +57,7 @@ function readAs(text, op) {
     return `"${own}" can also count ${kind}, because a sheet can read it as one.`;
   return own.replace(/\D/g, '').length > 15
     ? `"${own}" is a long code. In a total, a sheet reads it as a number and only looks at the first 15 digits.`
-    : `"${own}" is read as a number in a total, so it also counts ${Number(own)}, as a number or written in another way.`;
+    : `"${own}" is read as a number in a total, so it also counts ${digitsOf(Number(own))}, as a number or written in another way.`;
 }
 
 function totalNotes(set) {
@@ -83,7 +89,7 @@ function totalNotes(set) {
       .map(({ a }) => `A cell with ${a.trim()} as a text counts too.`),
     set.total === 'sum' &&
       leavesOutDay(set) &&
-      'An error in a row that is left out still shows as the answer.',
+      'An error in the column that is added up shows as the answer, also on a day that is left out.',
     wholeColumn(set, all),
     shifted(set),
   ];
@@ -111,9 +117,9 @@ function shifted(set) {
     ...(set.total === 'count' ? [] : [set.add]),
   ].map((cell) => ({ cell: cell.trim(), range: readRange(cell) }));
   const [first, ...others] = all.filter(({ range }) => range);
-  const other = others.find(
-    ({ range }) => range.first.row !== first.range.first.row,
-  );
+  // A500:A2 is the same as A2:A500.
+  const top = ({ range }) => Math.min(range.first.row, range.last.row);
+  const other = others.find((one) => top(one) !== top(first));
   return other
     ? `${first.cell} and ${other.cell} start in different rows, so a row goes with a value from another row. Is that what you want?`
     : null;
@@ -124,14 +130,17 @@ function labelNotes(set) {
     .map(({ answer }) => answer.trim().toUpperCase());
   const [cell] = cells;
   const calculation = [...set.rules, otherwiseOf(set)].find(
-    (one) => one?.answerKind === 'text' && /^\s*=./.test(one.answer),
+    (one) =>
+      one?.answerKind === 'text' &&
+      (/^\s*=./.test(one.answer) || CALCULATION.test(one.answer)),
   );
   const rate = [...set.rules, otherwiseOf(set)].find(
     (one) =>
       one?.answerKind === 'text' &&
       /^\s*-?\d+(\.\d+)?\s*%\s*$/.test(one.answer),
   );
-  const fixed = set.columns.find(({ cell: own }) => /\$\d+$/.test(own.trim()));
+  const isFixed = ({ cell: own }) => /\$\d+$/.test(own.trim());
+  const fixed = set.columns.find(isFixed);
   const number = conditionsOf(set).find(
     ({ column, op, a }) =>
       column.kind === 'text' &&
@@ -143,11 +152,11 @@ function labelNotes(set) {
     calculation &&
       `"${calculation.answer.trim()}" comes out as these words, because nothing in an answer is calculated.`,
     rate &&
-      `"${rate.answer.trim()}" is a text here, so a sheet can't always calculate with it. For a number, choose "a number" and write it as ${Number((parseFloat(rate.answer) / 100).toPrecision(12))}.`,
+      `"${rate.answer.trim()}" is a text here, so a sheet can't always calculate with it. For a number, choose "a number" and write it as ${rateOf(rate.answer)}.`,
     fixed &&
-      `${fixed.cell.trim()} stays the same when you copy the formula, so every row gets the same answer. Take out the $ in front of the row to copy it down.`,
+      `${fixed.cell.trim()} stays the same when you copy the formula, so every row ${set.columns.every(isFixed) ? 'gets the same answer' : 'looks at that one cell'}. Take out the $ in front of the row ${set.columns.every(isFixed) ? 'to copy it down' : 'if each row has its own'}.`,
     number &&
-      `"${number.a.trim()}" is a text here. A cell with the number ${Number(number.a)} is something else.`,
+      `"${number.a.trim()}" is a text here. A cell with the number ${digitsOf(Number(number.a))} is something else.`,
     set.columns.length === 1 &&
       set.columns[0].kind === 'number' &&
       set.rules.length > MANY &&
