@@ -46,11 +46,11 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
   const lastRow = useRest(item.lastRow, REST);
   const none = useRest(item.none, REST);
   const rested = { ...item, firstCell, secondCell, sheet, lastRow, none };
-  const { columns, find, match, mode, program } = item;
+  const { columns, find, match, mode, program, semicolon } = item;
   const { findKind, findOrder, matchKind, matchOrder, secondRows } = item;
   const result = useMemo(() => {
     if (!first || !second) return null;
-    const about = { columns, find, match, mode, program, none };
+    const about = { columns, find, match, mode, program, none, semicolon };
     const list = { secondCell, secondRows, lastRow };
     return workOut(
       { ...about, ...list, findKind, findOrder, matchKind, matchOrder },
@@ -65,6 +65,7 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
     mode,
     program,
     none,
+    semicolon,
     findKind,
     findOrder,
     matchKind,
@@ -79,10 +80,10 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
       `[data-field-id="${CSS.escape(`${item.id}-${part}`)}"]`,
     );
   function set(part, value) {
-    const isRange = ['secondCell', 'lastRow'].includes(part);
+    const isFound = ['secondCell', 'lastRow', 'semicolon'].includes(part);
     change((own) => {
       const next = { ...own, [part]: value };
-      return isRange ? withFound(next, { first, second }) : next;
+      return isFound ? withFound(next, { first, second }) : next;
     });
   }
   const choose = (parts) =>

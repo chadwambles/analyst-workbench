@@ -36,16 +36,17 @@ export function endOf(item) {
   return own >= row && own <= 1048576 ? own : pastedEnd(item);
 }
 // The cell with the first value to find, such as "C2".
-export function findCell(item) {
+// at: a row further down.
+export function findCell(item, at = 0) {
   const { column, row } = startOf(item.firstCell);
   const place = Math.max(0, placeOf(columnsOf(item, 'first'), item.find));
-  return `${letterOf(column + place)}${row}`;
+  return `${letterOf(column + place)}${row + at}`;
 }
 // The first cell of the column to match, in the second table.
-export function matchCell(item) {
+export function matchCell(item, at = 0) {
   const { column, row } = startOf(item.secondCell);
   const place = Math.max(0, placeOf(columnsOf(item, 'second'), item.match));
-  return `${letterOf(column + place)}${row}`;
+  return `${letterOf(column + place)}${row + at}`;
 }
 
 // Whether both tables would be on the same cells of one sheet, which can't be.

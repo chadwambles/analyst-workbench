@@ -93,10 +93,18 @@ export const kindsDiffer = ({ find, match }, first, second) =>
     'kinds',
     `${find} is ${KIND[first]} in the first table and ${find === match ? '' : `${match} is `}${KIND[second]} in the second, so nothing matches. Make them the same.`,
   );
-export const bothKinds = (name, texts, count) =>
+export const pointOrThousand = (value) =>
+  finding(
+    'point',
+    `${short(value)} is read with a point before the decimals. Is it a thousand in your sheet? Then choose "My sheet uses ;".`,
+    [value],
+    false,
+  );
+// kind: what the others in that column are.
+export const bothKinds = (name, texts, count, kind) =>
   finding(
     'kinds',
-    `${number(texts)} of the ${number(count)} values in ${name} ${texts === 1 ? 'is' : 'are'} text. ${texts === 1 ? "That one doesn't" : "Those don't"} match a number.`,
+    `${number(texts)} of the ${number(count)} values in ${name} ${texts === 1 ? 'is' : 'are'} text. ${texts === 1 ? "That one doesn't" : "Those don't"} match ${KIND[kind]}.`,
   );
 
 // what: 'down', 'twice' or 'other'.

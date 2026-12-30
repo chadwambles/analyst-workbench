@@ -261,7 +261,12 @@ export function askedOf(item) {
         // "number" is no answer to whether it is a date.
         const isAnswer =
           kind === 'order' || ['text', kind].includes(item[part]);
-        return { table, kind, part, answer: isAnswer ? item[part] : '' };
+        // The first cell that it is about.
+        const at = codes[`${table}-${kind}`];
+        const cell =
+          table === 'first' ? findCell(item, at - 1) : matchCell(item, at - 1);
+        const answer = isAnswer ? item[part] : '';
+        return { table, kind, part, answer, at, cell };
       }),
   );
 }
@@ -306,7 +311,7 @@ export function withTable(item, which, table) {
 export function withFound(item, tables) {
   if (!tables.first || !tables.second) return item;
   const codes = questions(item, tables).map(
-    ({ table, kind }) => `${table}-${kind}`,
+    ({ table, kind, at }) => `${table}-${kind}:${at}`,
   );
   const result = workOut(item, tables);
   const found = {};
@@ -341,7 +346,7 @@ export function withChoice(item, parts, tables) {
   const isOther = 'find' in parts || 'match' in parts;
   const asked = isOther
     ? []
-    : askedOf(next).map(({ table, kind }) => `${table}-${kind}`);
+    : askedOf(next).map(({ table, kind, at }) => `${table}-${kind}:${at}`);
   return { ...next, ...NO_FINDINGS, other: asked.join(' ') };
 }
 // Whether the values were looked at since the last choice.
@@ -355,11 +360,8 @@ const many = (count, one, more) =>
   count === 1 ? `1 ${one}` : `${count.toLocaleString('en-US')} ${more}`;
 
 function askKind(item) {
-  const { table, kind } = openQuestion(item);
-  const [name, cell] =
-    table === 'first'
-      ? [item.find, findCell(item)]
-      : [item.match, matchCell(item)];
+  const { table, kind, cell } = openQuestion(item);
+  const name = table === 'first' ? item.find : item.match;
   if (kind === 'number')
     return `Is "${name}" in the ${table} table a number or text? 123 and "123" don't match. Put =ISNUMBER(${cell}) in a cell to see.`;
   return kind === 'date'
@@ -373,7 +375,9 @@ function askFix(item) {
       ? `"${item.find}" is a real date in one table and not in the other, so nothing matches.`
       : `"${item.find}" is a number in one table and text in the other, so nothing matches.`;
   if (codes.kinds)
-    return 'A column to match has both numbers and text. Those never match each other.';
+    return [item.findKind, item.matchKind].includes('date')
+      ? 'A column to match has text between its dates. Those never match each other.'
+      : 'A column to match has both numbers and text. Those never match each other.';
   if (codes.order)
     return 'The steps have to be numbers that go up, and they are not in order.';
   return `${many(codes.space, 'value', 'values')} would match without a space. Take it out in your sheet and paste the table again, or say why it can stay.`;

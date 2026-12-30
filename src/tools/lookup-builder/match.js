@@ -12,7 +12,7 @@ import {
   startOf,
 } from './formulas.js';
 import * as say from './found.js';
-import { columnOf, sameKey } from './values.js';
+import { columnOf, isError, isTime, sameKey, signsIn } from './values.js';
 
 const EXCEL_LIMIT = 255;
 
@@ -28,15 +28,21 @@ const cellsIn = (table, name) => {
   const place = table.columns.indexOf(name);
   return place === -1 ? null : table.rows.map((row) => row[place]);
 };
-// The two columns to match, read, or null for one that isn't there.
+// The two columns to match, read, or null for one that isn't there. unclear: a number such
+// as 1.000 that is read with a point for the decimals, and nothing says so.
 export function columnsToMatch(item, { first, second }) {
-  const read = (table, name, kind, order) => {
-    const cells = table && isFilled(name) ? cellsIn(table, name) : null;
-    return cells && { cells, ...columnOf(cells, kind, order) };
-  };
+  const cellsOf = (table, name) =>
+    table && isFilled(name) ? cellsIn(table, name) : null;
+  const own = [cellsOf(first, item.find), cellsOf(second, item.match)];
+  const signs = signsIn(own.flatMap((cells) => cells ?? []));
+  const isShown = signs.comma !== signs.point;
+  const hasComma = isShown ? signs.comma : item.semicolon === 'yes';
+  const read = (cells, kind, order) =>
+    cells && { cells, ...columnOf(cells, kind, order, hasComma) };
   return {
-    first: read(first, item.find, item.findKind, item.findOrder),
-    second: read(second, item.match, item.matchKind, item.matchOrder),
+    first: read(own[0], item.findKind, item.findOrder),
+    second: read(own[1], item.matchKind, item.matchOrder),
+    unclear: isShown || hasComma ? undefined : signs.unclear,
   };
 }
 
@@ -54,7 +60,11 @@ export function questions(item, tables) {
       table,
       kind,
       words: ASK[kind](),
-      cell: table === 'first' ? findCell(item) : matchCell(item),
+      cell:
+        table === 'first'
+          ? findCell(item, columns.first.askAt)
+          : matchCell(item, columns.second.askAt),
+      at: columns[table].askAt + 1,
     })),
   );
 }
@@ -117,7 +127,7 @@ export function workOut(item, pasted) {
       rows: pasted.second.rows.slice(0, inRange),
     },
   };
-  const { first, second } = columnsToMatch(item, tables);
+  const { first, second, unclear } = columnsToMatch(item, tables);
   if (!first || !second || brought.length === 0) return null;
   if (first.isOpen || second.isOpen) return null;
   const places = brought.map(({ name }) => tables.second.columns.indexOf(name));
@@ -164,6 +174,14 @@ export function workOut(item, pasted) {
       key: sameKey(cell),
       number: cell.key,
     };
+    // An error passes on.
+    if (isError(value))
+      return {
+        ...about,
+        state: 'none',
+        times: 0,
+        back: places.map(() => value.trim()),
+      };
     if (cell.type === null)
       return {
         ...about,
@@ -188,20 +206,27 @@ export function workOut(item, pasted) {
   });
 
   const findings = [];
-  const simple = ({ kind }) =>
-    kind === 'both' || kind === 'empty' ? null : kind;
+  // One with something else in it can still have a match.
+  const simple = ({ kind, others: more }) =>
+    more > 0 || kind === 'empty' ? null : kind;
   const isApart = simple(first) && simple(second) && first.kind !== second.kind;
   if (isApart) findings.push(say.kindsDiffer(item, first.kind, second.kind));
-  for (const [column, name] of [
-    [first, item.find],
-    [second, item.match],
+  for (const [column, name, table] of [
+    [first, item.find, 'first'],
+    [second, item.match, 'second'],
   ]) {
-    if (column.kind !== 'both') continue;
-    const texts = column.cells.filter(
-      (text) => column.read(text).type === 'text',
-    );
-    findings.push(say.bothKinds(name, texts.length, column.count));
+    const isSame = item.find === item.match && first.others && second.others;
+    const called = isSame ? `${name} in the ${table} table` : name;
+    if (column.others > 0)
+      findings.push(
+        say.bothKinds(called, column.others, column.count, column.kind),
+      );
   }
+  if (
+    unclear !== undefined &&
+    (first.kind === 'number' || second.kind === 'number')
+  )
+    findings.push(say.pointOrThousand(unclear));
   const wrong = isSteps ? stepsWrong(inList) : null;
   if (wrong) findings.push(wrong);
 
@@ -260,21 +285,40 @@ export function workOut(item, pasted) {
         others.push({ value, back: gives });
     }
   }
-  if (item.program === 'excel') {
+  // IFNA also hides an #N/A that comes from a cell, and XLOOKUP doesn't.
+  if (isFilled(item.none)) {
+    const seen = new Set();
+    for (const { value, state, key, back } of rows) {
+      if (!back.some((one) => one === '#N/A') || seen.has(key + value))
+        continue;
+      seen.add(key + value);
+      if (state !== 'nothing')
+        others.push({
+          value,
+          back: back.map((one) => (one === '#N/A' ? item.none : one)),
+        });
+    }
+  }
+  {
     const texts = rows.filter(({ type }) => type === 'text');
-    const long = texts.filter(({ value }) => value.length > EXCEL_LIMIT);
+    const isLong = ({ value }) =>
+      item.program === 'excel' && value.length > EXCEL_LIMIT;
+    const long = texts.filter(isLong);
     if (long.length > 0) {
       findings.push(say.tooLong(valuesOf(long)));
       for (const value of valuesOf(long)) others.push({ value, back: null });
     }
-    const signed = isSteps
-      ? []
-      : texts.filter(({ value }) => /[*?~]/.test(value));
+    // A sign only has a meaning for a text, and there is one to find.
+    const signed =
+      isSteps || !inList.some(({ type }) => type === 'text')
+        ? []
+        : texts.filter(({ value }) => /[*?~]/.test(value));
     if (signed.length > 0) {
       findings.push(say.signs(valuesOf(signed)));
       const seen = new Set();
-      for (const { key, value, back } of signed) {
-        if (seen.has(key) || value.length > EXCEL_LIMIT) continue;
+      for (const row of signed) {
+        const { key, value, back } = row;
+        if (seen.has(key) || isLong(row)) continue;
         seen.add(key);
         const pattern = patternOf(value);
         const index = inList.findIndex(
@@ -295,7 +339,7 @@ export function workOut(item, pasted) {
 
   const isGood =
     rows.length > 0 &&
-    findings.every(({ id }) => id === 'left') &&
+    findings.every(({ id }) => id === 'left' || id === 'point') &&
     rows.every(
       ({ state, times }) => state === 'found' && (isSteps || times === 1),
     );
@@ -341,7 +385,7 @@ function forSheet(text) {
     kind === 'number' &&
     !hasZero &&
     text.replace(/\D/g, '').length <= MOST_DIGITS;
-  return isNumber || kind === 'date' || text === '#N/A'
+  return isNumber || isTime(text) || kind === 'date' || text === '#N/A'
     ? { asIs: text.trim() }
     : text;
 }

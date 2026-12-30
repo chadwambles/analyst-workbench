@@ -312,7 +312,7 @@ describe('AC-27: the status and the callout', () => {
       'a column with both kinds',
       ['1', 'x2'],
       list('1'),
-      { matchKind: 'number' },
+      { findKind: 'number', matchKind: 'number' },
     ],
     [
       'kinds that differ',

@@ -126,7 +126,6 @@ describe('AC-15: what the tool asks', () => {
   test.each([
     ['letters', ['P-01', 'P-02']],
     ['a letter in every number', ['1a', '2b']],
-    ['one value with a letter', ['1', '2', 'x3']],
     ['only empty cells', ['', '']],
   ])('it asks nothing about %s', (_, values) => {
     expect(firstKinds(values)).toEqual([]);
@@ -154,8 +153,12 @@ describe('AC-15: what the tool asks', () => {
     expect(firstKinds(['2027-02-29'])).not.toContain('date');
   });
 
-  test('one value that is no date, and it is not a column of dates', () => {
-    expect(firstKinds(['2027-03-04', 'later'])).toEqual([]);
+  // 101 beside A3 can be a number or a text, and only the sheet knows.
+  test.each([
+    ['a number', ['1', '2', 'x3'], ['number']],
+    ['a date', ['2027-03-04', 'later'], ['date']],
+  ])('it also asks when only some look like %s', (_, values, kinds) => {
+    expect(firstKinds(values)).toEqual(kinds);
   });
 
   const orderFor = (values, findKind) =>
@@ -553,7 +556,7 @@ describe('AC-14: number and text', () => {
     const numbers = Array.from({ length: 28 }, (_, index) => `${index + 1}`);
     const texts = Array.from({ length: 12 }, (_, index) => `x${index + 1}`);
     const result = work([...numbers, '', ...texts], list(...numbers), {
-      matchKind: 'number',
+      ...NUMBERS,
     });
     expect(wordsOf(result, 'kinds')).toContain(
       "12 of the 40 values in ID are text. Those don't match a number.",
@@ -566,9 +569,7 @@ describe('AC-14: number and text', () => {
   });
 
   test('both in the second table', () => {
-    const result = work(['1', '2'], list('1', 'x2', '2'), {
-      findKind: 'number',
-    });
+    const result = work(['1', '2'], list('1', 'x2', '2'), NUMBERS);
     expect(idsOf(result)).toContain('kinds');
     expect(statesOf(result)).toEqual(['found', 'found']);
   });
@@ -609,7 +610,7 @@ describe('AC-17: steps out of order', () => {
     ['the last one is wrong', ['0', '10', '9.99'], NUMBERS],
     ['one is there twice', ['0', '5', '5', '10'], NUMBERS],
     ['one is there twice, written in two ways', ['0', '0.05', '5%'], NUMBERS],
-    ['one is not a number', ['0', '5', 'more'], { findKind: 'number' }],
+    ['one is not a number', ['0', '5', 'more'], NUMBERS],
     [
       'they are text',
       ['0', '5', '10'],
@@ -672,7 +673,6 @@ describe('R11: a sign with a meaning', () => {
 
   test.each([
     ['it is only in the second table', ['P-01'], ['P-01', 'A*'], {}],
-    ['the lookup is for Google Sheets', ['A*'], ['A*'], { program: 'sheets' }],
     ['there are other signs', ['A.+#%_-'], ['A.+#%_-'], {}],
     ['there are steps', ['5'], ['0'], { mode: 'steps', ...NUMBERS }],
   ])('not when %s', (_, values, ids, choices) => {

@@ -28,15 +28,15 @@ The tool can't see it either, because pasted cells don't say. So it asks. Put =I
 
 ## Which formula do I take?
 
-You get up to three. They do the same thing.
+You get up to three. For most tables they give the same. When one gives something else in a row, the page says so.
 
 - **XLOOKUP** is the newest, and the easiest to read. It needs Excel 2021 or newer, Microsoft 365, or Google Sheets.
-- **INDEX with MATCH** works everywhere. If other people open your file, take this one.
+- **INDEX with MATCH** works in every version of Excel and in Google Sheets. If other people open your file, take this one.
 - **VLOOKUP** is the one everybody knows. It can't look to the left, so sometimes it isn't there.
 
 ## Steps are something else
 
-Sometimes you don't want an exact match. An amount of 12,500 falls in the band that starts at 10,000. For that, choose "Steps, such as tax bands". The steps have to go up, from small to large. If they don't, the formula gives a wrong answer and says nothing.
+Sometimes you don't want an exact match. An amount of 12,500 falls in the band that starts at 10,000. For that, choose "Steps, such as tax bands". The steps have to go up, from small to large. If they don't, VLOOKUP and MATCH can take a wrong step, and say nothing.
 
 ## Your rows stay with you
 

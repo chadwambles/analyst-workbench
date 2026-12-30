@@ -4,7 +4,7 @@ import Button from '../../components/Button.jsx';
 import { ChoiceField, TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
-import { columnsOf, findCell, isBrought, matchCell } from './formulas.js';
+import { columnsOf, isBrought } from './formulas.js';
 import { askedOf, MOST_BROUGHT, sheet } from './logic.js';
 import styles from './LookupBuilder.module.css';
 import { suggested } from './match.js';
@@ -158,7 +158,6 @@ export default function Matching({
     </div>
   );
   const [about] = asked.filter(({ kind }) => kind !== 'order');
-  const cell = about?.table === 'first' ? findCell(item) : matchCell(item);
   const names = columnsOf(item, 'second').filter(isBrought);
   const example = item.mode === 'steps' && result?.example;
   return (
@@ -175,7 +174,7 @@ export default function Matching({
           </div>
           {about && (
             <p className={styles.small}>
-              =ISNUMBER({cell}) says TRUE for a{' '}
+              =ISNUMBER({about.cell}) says TRUE for a{' '}
               {about.kind === 'date' ? 'real date' : 'number'}.
             </p>
           )}
