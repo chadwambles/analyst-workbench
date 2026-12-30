@@ -13,6 +13,8 @@ export default {
     '!src/tools/random/**',
     '!src/**/*.test.js',
     '!src/**/test*.js',
+    // These run in a real spreadsheet program.
+    '!src/**/*.office.js',
     '!src/tools/*/resources.js',
     // Only names. src/tools/saved.test.js checks them for every tool.
     '!src/tools/*/saved.js',
