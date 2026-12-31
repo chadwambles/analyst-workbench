@@ -91,7 +91,7 @@
 "31/4/31" (date): Doesn't exist | [years]
 "13/13/31" (date): Doesn't exist | [years]
 "0/3/31" (date): Doesn't exist | [years]
-"27-03-14" (date): Unclear | 2014-03-27 | 2014-03-27 | [dmy,years,year-first] | dm.2.:1 +d
+"27-03-14" (date): Unclear | 2014-03-27 | Unclear | [order,years] | dm.2.:1 +d
 "4 March 2027" (date): 2027-03-04 | [] | dn.4.:1
 "4 march 2027" (date): 2027-03-04 | [] | dn.4.:1
 "4-Mar-2027" (date): 2027-03-04 | [] | dn.4.:1 +d
@@ -635,7 +635,7 @@ counts: values 4 values, clean 0 clean, left 4 left
 saved: kind date, total 4, clean 0, left 4, forms "?order ?years", unclear=Unclear 4
 question order: Is 3/4/2027 March 4 or April 3? Nothing in the column proves it. mdy=March 4 / dmy=April 3
 sign: comma
-waits: 2 waits for your answer, 3 2027-03-04 or 2027-04-03, 4 2027-12-11 or 2027-11-12
+waits: 2 2027-03-04, 3 2027-03-04 or 2027-04-03, 4 2027-12-11 or 2027-11-12
 read, waiting: 3 values wait for your answer.
 answer mdy: Say which century; kind date, order mdy, orderFrom answer, total 4, clean 2, left 2, forms "?years dm.4.:2 +s", unclear=Unclear 2; formula for 2, 0 long
 answer dmy: Say which century; kind date, order dmy, orderFrom answer, total 4, clean 2, left 2, forms "?years dm.4.:2 +s", unclear=Unclear 2; formula for 2, 0 long
@@ -932,7 +932,7 @@ counts: values 2 values, clean 0 clean, left 2 left
 saved: kind date, total 2, clean 0, left 2, forms "?order ?years", unclear=Unclear 2
 question order: Is 3/4/31 March 4 or April 3? Nothing in the column proves it. mdy=March 4 / dmy=April 3
 sign: comma
-waits: 1 waits for your answer, 2 waits for your answer
+waits: 1 waits for your answer, 2 2027-05-06 or 2027-06-05
 read, waiting: 2 values wait for your answer.
 answer mdy: Say which century; kind date, order mdy, orderFrom answer, total 2, clean 0, left 2, forms "?years", unclear=Unclear 2; formula for 0, 0 long
 answer dmy: Say which century; kind date, order dmy, orderFrom answer, total 2, clean 0, left 2, forms "?years", unclear=Unclear 2; formula for 0, 0 long
@@ -1004,23 +1004,165 @@ as number: Look at what is left; kind number, total 3, clean 0, left 3, forms ""
 as number, without the values: Paste a column; kind number, total 3, clean 3, left 0, forms "?again"; formula for 0, 0 long
 
 ## the year may be in front
+status: Say which comes first
+next: Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. [Go to the question] {"part":"ask"}
+counts: values 2 values, clean 0 clean, left 2 left
+saved: kind date, years 2000, total 2, clean 0, left 2, forms "?order ?year2", unclear=Unclear 2
+question order: Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. ymd=March 14, 2027 / dmy=March 27, 2014
+sign: comma
+waits: 2 2027-03-14 or 2014-03-27, 3 2026-01-02 or 2002-01-26
+read, waiting: 2 values wait for your answer.
+answer ymd: Ready; kind date, order ymd, orderFrom answer, years 2000, total 2, clean 2, left 0, forms "?year2 yf.2.:2 +d"; formula for 2, 3149 long
+answer dmy: Ready; kind date, order dmy, orderFrom answer, years 2000, total 2, clean 2, left 0, forms "?year2 dm.2.:2 +d"; formula for 2, 2716 long
+read: There is one question first.
+the formula does 0 of 2
+1 "x": heading
+2 "27-03-14": Unclear
+3 "26-01-02": Unclear
+table: 2,3 then 
+copied: "x\n27-03-14\n26-01-02"
+-- without the values
+answer ymd: Paste a column; kind date, order ymd, orderFrom answer, years 2000, total 2, clean 0, left 2, forms "?again ?year2", unclear=Unclear 2; formula for 0, 0 long
+answer dmy: Paste a column; kind date, order dmy, orderFrom answer, years 2000, total 2, clean 0, left 2, forms "?again ?year2", unclear=Unclear 2; formula for 0, 0 long
+as number: Look at what is left; kind number, total 2, clean 0, left 2, forms "", unclear=Unclear 2; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 2, clean 0, left 2, forms "?again"; formula for 0, 0 long
+
+## the year is in front, by an answer
 status: Ready
 next: nothing
 counts: values 2 values, clean 2 clean, left 0 left
-saved: kind date, order dmy, orderFrom proof, years 2000, total 2, clean 2, left 0, forms "dm.2.:2 +d"
-read: 27-03-14 on line 2 shows that the day comes first, if the year is last.
+saved: kind date, order ymd, orderFrom answer, years 2000, total 2, clean 2, left 0, forms "?year2 yf.2.:1 yf.2.h24:1 +d"
+read: The year comes first. You said so.
 the formula does 2 of 2
-excel, for 2: =IFERROR(IF(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," "))="","",IF(ISNUMBER(A2),A2,DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)))/AND(RIGHT(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)))<3,RIGHT(YEAR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)))),2)=TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),TEXT(DAY(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),2),TEXT(MONTH(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),2),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99))=""))),"check")
-finding year-first false: In 27-03-14, the year could also be in front, as in 2027-03-14. This page reads it as last. Compare a few with the source.
-1 "x": heading
-2 "27-03-14": 2014-03-27, and the formula
-3 "26-01-02": 2002-01-26, and the formula
-table: 2 then 3
-copied: "x\n3/27/2014\n1/26/2002"
--- without the values
-read: The day comes first. A value in the column proved it.
+excel, for 2: =IFERROR(IF(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," "))="","",IF(ISNUMBER(A2),A2,IFERROR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))/AND(RIGHT(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)))<3,RIGHT(YEAR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),2)=TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TEXT(DAY(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),2),TEXT(MONTH(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),2),LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))=2,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)))=2,MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),3,1)&MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),6,1)="--",TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99))=""),(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))+LEFT(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),2)/24+MID(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),4,2)/1440)/AND(RIGHT(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)))<3,RIGHT(YEAR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),2)=TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TEXT(DAY(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)),2),TEXT(MONTH(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)),2),LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),199,99)))=2,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),100,99)))=2,MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),3,1)&MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),6,1)="--",TEXT(LEFT(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),2)*1,"00")&":"&TEXT(MID(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),4,2)*1,"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)))<6,MID(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),4,2)*1<60,LEFT(RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),298,99)),5),2)*1<24,TRIM(MID(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"-"," ")," ",REPT(" ",99)),397,99))="")))),"check")
+1 "27-03-14": 2027-03-14, and the formula
+2 "26-01-02 14:30": 2026-01-02 14:30, and the formula
+table: 1,2 then 
+copied: "3/14/2027\n1/2/2026 14:30"
 as number: Look at what is left; kind number, total 2, clean 0, left 2, forms "", unclear=Unclear 2; formula for 0, 0 long
 as number, without the values: Paste a column; kind number, total 2, clean 2, left 0, forms "?again"; formula for 0, 0 long
+
+## three answers
+status: Say which comes first
+next: Which date is 05-03-04? Nothing in the column proves it. [Go to the question] {"part":"ask"}
+counts: values 3 values, clean 0 clean, left 3 left
+saved: kind date, total 3, clean 0, left 3, forms "?order ?years ?year3", unclear=Unclear 3
+question order: Which date is 05-03-04? Nothing in the column proves it. ymd=March 4, 2005 / dmy=March 5, 2004 / mdy=May 3, 2004
+sign: comma
+waits: 1 2005-03-04, 2004-03-05 or 2004-05-03, 2 2003-04-03 or 2003-03-04, 3 2001-01-01
+read, waiting: 3 values wait for your answer.
+answer ymd: Say which century; kind date, order ymd, orderFrom answer, total 3, clean 0, left 3, forms "?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+answer dmy: Say which century; kind date, order dmy, orderFrom answer, total 3, clean 0, left 3, forms "?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+answer mdy: Say which century; kind date, order mdy, orderFrom answer, total 3, clean 0, left 3, forms "?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+read: There is one question first.
+the formula does 0 of 3
+1 "05-03-04": Unclear
+2 "03-04-03": Unclear
+3 "01-01-01": Unclear
+table: 1,2,3 then 
+copied: "05-03-04\n03-04-03\n01-01-01"
+-- without the values
+answer ymd: Paste a column; kind date, order ymd, orderFrom answer, total 3, clean 0, left 3, forms "?again ?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+answer dmy: Paste a column; kind date, order dmy, orderFrom answer, total 3, clean 0, left 3, forms "?again ?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+answer mdy: Paste a column; kind date, order mdy, orderFrom answer, total 3, clean 0, left 3, forms "?again ?years ?year3", unclear=Unclear 3; formula for 0, 0 long
+as number: Look at what is left; kind number, total 3, clean 0, left 3, forms "", unclear=Unclear 3; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 3, clean 0, left 3, forms "?again"; formula for 0, 0 long
+
+## only years after 29
+status: Say which comes first
+next: Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. [Go to the question] {"part":"ask"}
+counts: values 2 values, clean 0 clean, left 2 left
+saved: kind date, total 2, clean 0, left 2, forms "?order ?years ?year2", unclear=Unclear 2
+question order: Is 31-03-04 March 4, '31 or March 31, 2004? Nothing in the column proves it. ymd=March 4, '31 / dmy=March 31, 2004
+sign: comma
+waits: 1 waits for your answer, 2 waits for your answer
+read, waiting: 2 values wait for your answer.
+answer ymd: Say which century; kind date, order ymd, orderFrom answer, total 2, clean 0, left 2, forms "?years ?year2", unclear=Unclear 2; formula for 0, 0 long
+answer dmy: Say which century; kind date, order dmy, orderFrom answer, total 2, clean 0, left 2, forms "?years ?year2", unclear=Unclear 2; formula for 0, 0 long
+read: There is one question first.
+the formula does 0 of 2
+1 "31-03-04": Unclear
+2 "31-03-05": Unclear
+table: 1,2 then 
+copied: "31-03-04\n31-03-05"
+-- without the values
+question order: Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. ymd=March 14, 2027 / dmy=March 27, 2014
+answer ymd: Paste a column; kind date, order ymd, orderFrom answer, total 2, clean 0, left 2, forms "?again ?years ?year2", unclear=Unclear 2; formula for 0, 0 long
+answer dmy: Paste a column; kind date, order dmy, orderFrom answer, total 2, clean 0, left 2, forms "?again ?years ?year2", unclear=Unclear 2; formula for 0, 0 long
+as number: Look at what is left; kind number, total 2, clean 0, left 2, forms "", unclear=Unclear 2; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 2, clean 0, left 2, forms "?again"; formula for 0, 0 long
+
+## 85-03-14 proves that the year is in front
+status: Say which century
+next: Is 3/4/31 in 1931 or in 2031? [Go to the question] {"part":"ask"}
+counts: values 2 values, clean 0 clean, left 2 left
+saved: kind date, order ymd, orderFrom proof, total 2, clean 0, left 2, forms "?years", unclear=Unclear 2
+question years: Is 85-03-14 in 1985 or in 2085? With 1985, up to 29 is in the 2000s and the rest in the 1900s, as Excel usually does. With 2085, all are in the 2000s. 1900=In 1985 / 2000=In 2085
+sign: comma
+waits: 1 1985-03-14 or 2085-03-14, 2 2027-03-14
+read, waiting: proves that the year comes first.
+answer 1900: Ready; kind date, order ymd, orderFrom proof, years 1900, total 2, clean 2, left 0, forms "yf.2.:2 +d"; formula for 2, 3725 long
+answer 2000: Ready; kind date, order ymd, orderFrom proof, years 2000, total 2, clean 2, left 0, forms "yf.2.:2 +d"; formula for 2, 3149 long
+read: 85-03-14 on line 1 proves that the year comes first.
+the formula does 0 of 2
+1 "85-03-14": Unclear
+2 "27-03-14": Unclear
+table: 1,2 then 
+copied: "85-03-14\n27-03-14"
+-- without the values
+question years: Is 3/4/31 in 1931 or in 2031? With 1931, up to 29 is in the 2000s and the rest in the 1900s, as Excel usually does. With 2031, all are in the 2000s. 1900=In 1931 / 2000=In 2031
+answer 1900: Paste a column; kind date, order ymd, orderFrom proof, years 1900, total 2, clean 0, left 2, forms "?again", unclear=Unclear 2; formula for 0, 0 long
+answer 2000: Paste a column; kind date, order ymd, orderFrom proof, years 2000, total 2, clean 0, left 2, forms "?again", unclear=Unclear 2; formula for 0, 0 long
+read: There is one question first.
+as number: Look at what is left; kind number, total 2, clean 0, left 2, forms "", unclear=Unclear 2; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 2, clean 0, left 2, forms "?again"; formula for 0, 0 long
+
+## short dates beside long ones
+status: Look at what is left
+next: 1 value is left as it is. Is that fine? If so, say why. [Go to "Left as they are"] {"part":"keep"}
+counts: values 3 values, clean 2 clean, left 1 left
+saved: kind date, order dmy, orderFrom proof, total 3, clean 2, left 1, forms "dm.4.:2 +s", unclear=Unclear 1
+read: 14/3/2027 on line 2 proves that the day comes first.
+the formula does 2 of 3
+excel: as in "the day is proved"
+sheets: as in "the day is proved"
+finding year-open false: 27-03-14 could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which.
+1 "27-03-14": Unclear
+2 "14/3/2027": 2027-03-14, and the formula
+3 "3/4/2027": 2027-04-03, and the formula
+table: 1,2 then 3
+copied: "27-03-14\n3/14/2027\n4/3/2027"
+-- without the values
+read: The day comes first. A value in the column proved it.
+as number: Look at what is left; kind number, total 3, clean 0, left 3, forms "", unclear=Unclear 3; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 3, clean 2, left 1, forms "?again"; formula for 0, 0 long
+
+## short dates that differ
+status: Say which century
+next: Is 3/4/31 in 1931 or in 2031? [Go to the question] {"part":"ask"}
+counts: values 3 values, clean 0 clean, left 3 left
+saved: kind date, order dmy, orderFrom proof, total 3, clean 0, left 3, forms "?years", unclear=Unclear 3
+question years: The years have two digits. In which century are they? Up to 29, both answers are the same. 1900=Up to 29 in the 2000s, the rest in the 1900s / 2000=All in the 2000s
+sign: comma
+waits: 1 2027-03-14
+read, waiting: proves that the day comes first.
+answer 1900: Look at what is left; kind date, order dmy, orderFrom proof, years 1900, total 3, clean 1, left 2, forms "old:1 +d", unclear=Unclear 2; formula for 0, 0 long
+answer 2000: Look at what is left; kind date, order dmy, orderFrom proof, years 2000, total 3, clean 1, left 2, forms "old:1 +d", unclear=Unclear 2; formula for 0, 0 long
+read: 14-3-27 on line 1 proves that the day comes first.
+the formula does 0 of 3
+finding year-open false: 85-03-14 could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which.
+1 "14-3-27": Unclear
+2 "85-03-14": Unclear
+3 "27-03-14": Unclear
+table: 1,2,3 then 
+copied: "14-3-27\n85-03-14\n27-03-14"
+-- without the values
+question years: Is 3/4/31 in 1931 or in 2031? With 1931, up to 29 is in the 2000s and the rest in the 1900s, as Excel usually does. With 2031, all are in the 2000s. 1900=In 1931 / 2000=In 2031
+answer 1900: Paste a column; kind date, order dmy, orderFrom proof, years 1900, total 3, clean 0, left 3, forms "?again", unclear=Unclear 3; formula for 0, 0 long
+answer 2000: Paste a column; kind date, order dmy, orderFrom proof, years 2000, total 3, clean 0, left 3, forms "?again", unclear=Unclear 3; formula for 0, 0 long
+read: There is one question first.
+as number: Look at what is left; kind number, total 3, clean 0, left 3, forms "", unclear=Unclear 3; formula for 0, 0 long
+as number, without the values: Paste a column; kind number, total 3, clean 0, left 3, forms "?again"; formula for 0, 0 long
 
 ## numbers of days are asked
 status: Say what they are
@@ -2492,7 +2634,7 @@ Dates: Ready; kind date, order mdy, forms ""; excel B7 yes; =IFERROR(IF(TRIM(SUB
 
 ## file: dates, year first
 {"leftOut":false}
-Dates: Ready; kind date, order ymd, years 2000, forms ""; sheets A2 ; =IFERROR(IF(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," "))="","",IF(ISNUMBER(A2),A2,IFERROR(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))/AND(RIGHT(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)))<3,YEAR(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99))))&""=TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TEXT(DAY(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),2),TEXT(MONTH(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),2),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99))*1>1900,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),298,99))=""),DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),(FIND(UPPER(LEFT(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),3)),"JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC")+2)/3,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)))/AND(RIGHT(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)))<3,YEAR(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),(FIND(UPPER(LEFT(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),3)),"JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC")+2)/3,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99))))&""=TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),TEXT(DAY(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),(FIND(UPPER(LEFT(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),3)),"JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC")+2)/3,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),2),FIND(" "&UPPER(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)))&" "," JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER JAN FEB MAR APR JUN JUL AUG SEP OCT NOV DEC SEPT ")>0,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99))*1>1900,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),", "," "),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),298,99))="")))),"check")
+Dates: Ready; kind date, order ymd, years 2000, forms ""; sheets A2 ; =IFERROR(IF(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," "))="","",IF(ISNUMBER(A2),A2,IFERROR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))/AND(RIGHT(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)))<3,RIGHT(YEAR(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),2)=TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TEXT(DAY(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),2),TEXT(MONTH(DATE(2000+TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),2),LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))=2,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)))=2,MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),3,1)&MID(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),6,1)="--",TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),298,99))=""),DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))/AND(RIGHT(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," "),1)<>" ",LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))<3,LEN(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)))<3,YEAR(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99))))&""=TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TEXT(DAY(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)),2),TEXT(MONTH(DATE(TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),199,99)))),"00")=RIGHT("0"&TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),100,99)),2),TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),1,99))*1>1900,TRIM(MID(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM(SUBSTITUTE(SUBSTITUTE(A2,CHAR(160)," "),UNICHAR(8239)," ")),"/"," "),"-"," "),"."," ")," ",REPT(" ",99)),298,99))="")))),"check")
 
 ## file: numbers with an answer
 {"leftOut":false}

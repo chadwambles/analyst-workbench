@@ -13,6 +13,7 @@ import {
   nextStep,
   openQuestion,
   wasPasted,
+  yearAsked,
   withAnswer,
   withKind,
   withPaste,
@@ -48,9 +49,10 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
     [values, kind, order, orderFrom, mark, markFrom, years, serial],
   );
   const open = openQuestion({ forms });
+  const yearCount = yearAsked({ forms });
   const question = useMemo(() => {
     if (!open) return null;
-    const one = questionFor(open, found?.rows);
+    const one = questionFor(open, found?.rows, yearCount);
     if (!found) return { ...one, waits: null };
     const own = { kind, order, orderFrom, mark, markFrom, years, serial };
     const withAnswers = (answers) =>
@@ -66,6 +68,7 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
     return { ...one, waits: eitherWay(found.rows, one, withAnswers, kind) };
   }, [
     open,
+    yearCount,
     found,
     values,
     kind,

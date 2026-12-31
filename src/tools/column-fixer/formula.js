@@ -31,7 +31,7 @@ const SPACES = { '\u2009': 8201, '\u2212': 8722, '\u2019': 8217 };
 
 // The way that one value is written, as a token without anything of the value in it.
 const CLEAN_DATE = /^\d{4}-\d{2}-\d{2}/;
-export function formOf({ value, becomes }) {
+export function formOf({ value, becomes, isYearFirst }) {
   const text = tidy(value);
   // 12500 and 20270304 are plain numbers in a column of numbers.
   const isNumber = Boolean(becomes) && !CLEAN_DATE.test(becomes);
@@ -39,7 +39,7 @@ export function formOf({ value, becomes }) {
   const date = isNumber ? null : readDate(text);
   if (date) {
     const { way, a, b, year, clock } = date;
-    const own = way === 'dm' && a === b ? 'same' : way;
+    const own = isYearFirst ? 'yf' : way === 'dm' && a === b ? 'same' : way;
     return `${own}.${year.length}.${clock}`;
   }
   const number = readNumber(text);
@@ -74,14 +74,17 @@ const extrasOf = (value) => [
     .map((sign) => `+${SPACES[sign]}`),
 ];
 
+const isLeftToPage = ({ becomes, isYearOpen }) =>
+  /^1900-/.test(becomes) || Boolean(isYearOpen);
 // Each way of writing with how many there are, the most common first. No value is in it.
 export function formsIn(rows) {
   const isDone = rows.filter((row) => row.becomes !== '');
   const many = new Map();
   for (const row of isDone) {
     const form = formOf(row);
-    // The year 1900 is left to the page.
-    const own = /^1900-/.test(row.becomes) ? 'old' : form;
+    // The year 1900 is left to the page. So is 03-03-03 when nobody knows where the year
+    // is, because the formula would read 27-03-14 too.
+    const own = isLeftToPage(row) ? 'old' : form;
     many.set(own, (many.get(own) ?? 0) + 1);
   }
   return [
@@ -94,7 +97,7 @@ export function formsIn(rows) {
 // What formOf can give. Saved work and files can have been changed by hand, and a formula
 // that is made of something else would break the page, so nothing else is ever used.
 const DATE_FORM =
-  /^(?:(?:w?(?:dn|nd)|iso|dm|same)\.[24]\.(?:h(?:12|24)s?T?c?x?)?|dig\.4\.)$/;
+  /^(?:(?:(?:w?(?:dn|nd)|iso|dm|same)\.[24]|yf\.2)\.(?:h(?:12|24)s?T?c?x?)?|dig\.4\.)$/;
 const NUMBER_FORM = new RegExp(
   `^n[pmab]\\.%?\\.(?:${Object.keys(CURRENCIES)
     .map((sign) => sign.replace('$', '\\$'))
@@ -168,6 +171,7 @@ function dateParts({ cell, forms, order, years }, form) {
   const places =
     {
       iso: [3, 2, 1],
+      yf: [3, 2, 1],
       dn: [1, 2, 3],
       nd: [2, 1, 3],
     }[way.replace(/^w/, '')] ?? (order === 'mdy' ? [2, 1, 3] : [1, 2, 3]);
@@ -194,6 +198,14 @@ function dateParts({ cell, forms, order, years }, form) {
       : `TEXT(MONTH(${day}),"00")=RIGHT("0"&${m},2)`,
   ];
   if (digits === '4') checks.push(`${y}*1>${FIRST_YEAR - 1}`);
+  // 27-3-14 can't have its year in front.
+  // Neither can 27/03/14 or 27 03 14.
+  if (way === 'yf')
+    checks.push(
+      `LEN(${d})=2`,
+      `LEN(${m})=2`,
+      `MID(${text},3,1)&MID(${text},6,1)="--"`,
+    );
   // Only 3/3/2027 is clear without an order.
   if (way === 'same' && order === '') checks.push(`${d}*1=${m}*1`);
   if (isWeek)
@@ -431,7 +443,7 @@ export function formulaFor(choices) {
 }
 export const coversRow = (row, choices) =>
   row.becomes !== '' &&
-  !/^1900-/.test(row.becomes) &&
+  !isLeftToPage(row) &&
   isRead(made(choices).chosen, formOf(row));
 // For how many of the values it works, which can also be said when the values are gone.
 export function coveredCount(choices) {

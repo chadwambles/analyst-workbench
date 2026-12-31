@@ -11,6 +11,7 @@ import { many, signIn } from './words.js';
 
 const SAVED =
   'Your values are never saved. They are gone when you close or refresh the page. Only your choices, the counts and the ways of writing are kept, such as with € in front.';
+const ORDERS = { ymd: 'The year', dmy: 'The day', mdy: 'The month' };
 const LAST = 'the last time you pasted them';
 
 function sizeOf({ total }, values) {
@@ -188,6 +189,19 @@ export default function Column(props) {
       onChange={(value) => chooseAgain(id, value)}
     />
   );
+  // What the short dates leave possible. Without the values, nobody knows that.
+  const isPossible = (order) =>
+    found?.yearAnswers.length > 0
+      ? found.yearAnswers.includes(order)
+      : order !== 'ymd';
+  const orders = Object.fromEntries(
+    Object.entries(ORDERS).filter(
+      ([order]) =>
+        order === item.order ||
+        isPossible(order) ||
+        (!found && item.order === 'ymd'),
+    ),
+  );
   const summary =
     Number(item.total) > 0
       ? `${many(Number(item.total), what)}${values ? '' : `, ${LAST}`}`
@@ -213,10 +227,7 @@ export default function Column(props) {
               })}
             {isDate &&
               item.orderFrom === 'answer' &&
-              choice('order', 'What comes first', {
-                dmy: 'The day',
-                mdy: 'The month',
-              })}
+              choice('order', 'What comes first', orders)}
             {item.kind === 'number' &&
               item.markFrom === 'answer' &&
               choice('mark', `The ${sign} is for`, {

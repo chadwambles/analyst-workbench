@@ -23,6 +23,7 @@ import {
   withAnswer,
   withKind,
   withPaste,
+  yearAsked,
 } from './logic.js';
 import { keepValues } from './pasted.js';
 import { suggestKind } from './read.js';
@@ -172,7 +173,7 @@ const inShort = (item) =>
 function questionLines(item, found, values) {
   const open = openQuestion(item);
   if (!open) return [];
-  const question = questionFor(open, found?.rows);
+  const question = questionFor(open, found?.rows, yearAsked(item));
   const { id, words, about, answers } = question;
   const lines = [
     `question ${id}: ${words} ${about} ${answers.map((one) => one.join('=')).join(' / ')}`,
@@ -355,6 +356,15 @@ const CASES = {
     ['x', '27-03-14', '26-01-02'],
     { years: '2000' },
   ],
+  'the year is in front, by an answer': [
+    ['27-03-14', '26-01-02 14:30'],
+    { order: 'ymd', years: '2000' },
+  ],
+  'three answers': [['05-03-04', '03-04-03', '01-01-01']],
+  'only years after 29': [['31-03-04', '31-03-05']],
+  '85-03-14 proves that the year is in front': [['85-03-14', '27-03-14']],
+  'short dates beside long ones': [['27-03-14', '14/3/2027', '3/4/2027']],
+  'short dates that differ': [['14-3-27', '85-03-14', '27-03-14']],
   'numbers of days are asked': [['2027-03-04', '46461', '46462'], {}, 'date'],
   'only numbers of days': [['45000', '45001'], {}, 'date'],
   'numbers of days are dates': [

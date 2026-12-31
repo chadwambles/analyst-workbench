@@ -94,7 +94,7 @@ const sumOf = (reasons) =>
   );
 // What can be in "ways of writing". A file can say anything there.
 const EXTRA =
-  /^(\?(serial|order|mark|years|mixed|again)|\+([sdp]|8201|8722|8217))$/;
+  /^(\?(serial|order|mark|years|mixed|again|year[23])|\+([sdp]|8201|8722|8217))$/;
 const knownForms = (forms) =>
   forms.split(/\s+/).filter((one) => EXTRA.test(one) || readForm(one));
 // A file has no values and no counts of them. What was left is in its rows.
@@ -121,6 +121,10 @@ const isOpen = (item, id) => tokens(item).includes(OPEN + id);
 // The first question that isn't answered: 'serial', 'order', 'mark', 'years', or null.
 export const openQuestion = (item) =>
   ['serial', 'order', 'mark', 'years'].find((id) => isOpen(item, id)) ?? null;
+// Whether the question is where the year is in a date such as 27-03-14: how many answers it
+// has, or 0.
+export const yearAsked = (item) =>
+  [2, 3].find((count) => isOpen(item, `year${count}`)) ?? 0;
 export const isMixed = (item) => isOpen(item, 'mixed');
 // Answered after a refresh, when there are no values to count with.
 export const needsValues = (item) => isOpen(item, 'again');
@@ -174,6 +178,10 @@ export function withValues(item, values) {
     forms: [
       ...(found.isMixed ? [`${OPEN}mixed`] : []),
       ...found.asks.map((id) => OPEN + id),
+      // It stays after the answer, and says what the answer was about.
+      ...(found.yearAnswers.length > 0
+        ? [`${OPEN}year${found.yearAnswers.length}`]
+        : []),
       ...formsIn(found.rows),
     ].join(' '),
     reasons: [...many]
@@ -197,10 +205,13 @@ const withKeep = (item, next) => ({
 });
 // The item after new values were pasted. The kind that they show wins from one of before.
 export function withPaste(item, values) {
-  const next = withValues(
-    { ...item, kind: suggestKind(values) || item.kind },
-    values,
-  );
+  const own = { ...item, kind: suggestKind(values) || item.kind };
+  // "The day", said about 3/4/2027, says nothing about 27-03-14.
+  const knewShort =
+    yearAsked(item) > 0 || (own.order === 'ymd' && own.orderFrom === 'answer');
+  const isOther =
+    !knewShort && isDate(own) && cleaned(own, values).yearAnswers.length > 0;
+  const next = withValues(isOther ? { ...own, order: '' } : own, values);
   return withKeep(item, next);
 }
 
@@ -282,7 +293,12 @@ const rules = fromGaps(
     {
       status: STATUS.order,
       when: (item) => isOpen(item, 'order'),
-      ask: 'Is 3/4/2027 March 4 or April 3? Nothing in the column proves it.',
+      ask: (item) =>
+        ({
+          2: 'Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it.',
+          3: 'Which date is 05-03-04? Nothing in the column proves it.',
+        })[yearAsked(item)] ??
+        'Is 3/4/2027 March 4 or April 3? Nothing in the column proves it.',
       ...question,
     },
     {
@@ -334,7 +350,8 @@ export const cellIn = ({ cell }) =>
     .replace(/\$(?=\d)/, '');
 // What an agent wrote has no ways of writing. These are the most common ones.
 const USUAL = {
-  date: ({ order }) => [
+  date: ({ order, years }) => [
+    ...(order === 'ymd' && years ? ['yf.2.:0'] : []),
     ...(order === 'dmy' || order === 'mdy' ? ['dm.4.:0'] : []),
     'iso.4.:0',
     'dn.4.:0',

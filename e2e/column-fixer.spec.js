@@ -834,3 +834,76 @@ test('AC-8: after a refresh, another kind can be undone whole', async ({
   await expect(choice(page, 'These are')).toHaveValue('date');
   await expect(code(page)).toHaveText(words);
 });
+
+const FIRST = 'What comes first';
+test('AC-61: a short date is asked about, and nothing is clean until then', async ({
+  page,
+}) => {
+  await start(page, '27-03-14', '26-01-02');
+  await expect(ask(page)).toContainText(
+    'Is 27-03-14 March 14, 2027 or March 27, 2014?',
+  );
+  await expectCounts(page, ['2 values', '0 clean', '2 left']);
+  await expect(formula(page).locator('pre')).toHaveCount(0);
+  await expectStatus(page, 'Say which comes first');
+  await ask(page).getByRole('button', { name: 'March 14, 2027' }).click();
+  // The century is the next question.
+  await ask(page)
+    .getByRole('button', { name: /2000s|2027/ })
+    .last()
+    .click();
+  await expect
+    .poll(() => cells(page))
+    .toEqual(['1|27-03-14|2027-03-14', '2|26-01-02|2026-01-02']);
+  await expect(found(page)).toContainText('The year comes first. You said so.');
+  await choice(page, FIRST).selectOption({ label: 'The day' });
+  await expect
+    .poll(() => cells(page))
+    .toEqual(['1|27-03-14|2014-03-27', '2|26-01-02|2002-01-26']);
+});
+test('AC-61: a date that can be three has three answers', async ({ page }) => {
+  await start(page, '05-03-04');
+  await expect(ask(page)).toContainText('Which date is 05-03-04?');
+  await expect(ask(page).getByRole('button')).toHaveText([
+    'March 4, 2005',
+    'March 5, 2004',
+    'May 3, 2004',
+  ]);
+  expect(await extraWidth(page)).toBe(0);
+});
+test('AC-62: a date that can only have its year in front proves it', async ({
+  page,
+}) => {
+  await start(page, '85-03-14', '27-03-14');
+  await expect(found(page)).toContainText(
+    '85-03-14 on line 1 proves that the year comes first.',
+  );
+  await start2(page, '14-3-27', '27-03-14');
+  await expect(found(page)).toContainText('the day comes first');
+});
+// Another column, next to the first one.
+async function start2(page, ...values) {
+  await tool.showList(page);
+  await press(page, 'New column');
+  await paste(page, values.join('\n'));
+}
+test('AC-63: beside long dates, a short one is left', async ({ page }) => {
+  await start(page, '14/3/2027', '27-03-14');
+  await expectCounts(page, ['2 values', '1 clean', '1 left']);
+  await expect(found(page)).toContainText(
+    'Paste the short dates by themselves to say which.',
+  );
+  await expect(left(page)).toContainText('Unclear');
+});
+test('AC-64: the formula has the year in front, also after a refresh', async ({
+  page,
+}) => {
+  await start(page, '85-03-14', '27-03-14');
+  await ask(page).getByRole('button').first().click();
+  await expect(code(page)).toBeVisible();
+  const words = await code(page).textContent();
+  await expect(formula(page)).toContainText('the year still comes first');
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  await page.reload();
+  await expect(code(page)).toHaveText(words);
+});

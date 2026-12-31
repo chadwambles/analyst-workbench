@@ -33,7 +33,7 @@ function lineFor(item) {
 // What a new list has to have in common with this one.
 const still = ({ kind, order }) =>
   kind === 'date' && order
-    ? `the ${order === 'mdy' ? 'month' : 'day'} still comes first`
+    ? `the ${{ mdy: 'month', dmy: 'day', ymd: 'year' }[order]} still comes first`
     : 'it is written the same way';
 
 export default function Formula({ item, rested, found, question, set, copy }) {

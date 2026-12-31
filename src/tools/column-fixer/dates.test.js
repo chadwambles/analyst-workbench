@@ -325,7 +325,6 @@ describe('AC-14: a year of two digits', () => {
   test.each([
     ['14.3.27', '2027-03-14'],
     ['27.3.14', '2014-03-27'],
-    ['27-03-04', '2004-03-27'],
     ['04-27-03', '2003-04-27'],
   ])('in %s the year is last, and never first', (value, expected) => {
     expect(one(value, { years: '2000' }).becomes).toBe(expected);

@@ -190,6 +190,35 @@ const dateColumns = [
       answers: { order: orderOf(name), years },
     })),
   ),
+  // The year is in front, or last, by an answer.
+  ...['1900', '2000'].flatMap((years) =>
+    ['ymd', 'dmy', 'mdy'].map((order) => ({
+      name: `short ${order} ${years}`,
+      kind: 'date',
+      values: ['05-03-04', '05-03-04 14:30', '12-11-10 2:30 PM', '03-03-03'],
+      answers: { order, years },
+    })),
+  ),
+  // 85-03-14 proves it. 29 and 30 are where a sheet changes the century by itself.
+  ...['1900', '2000'].map((years) => ({
+    name: `short year in front ${years}`,
+    kind: 'date',
+    values: ['85-03-14', '29-02-10', '30-01-02', '00-02-29', '28-02-29'],
+    answers: { years },
+    others: [
+      ['27-3-14', [CHECK]],
+      ['27-13-10', [CHECK]],
+      ['27/03/14', [CHECK]],
+      ['85 03 14', [CHECK]],
+    ],
+  })),
+  // Next to a date with a slash or a period, the year is still only in front with hyphens.
+  {
+    name: 'short year in front, next to other signs',
+    kind: 'date',
+    values: ['2027/03/04', '2027.03.05', '85-03-14', '85/03/14', '85.03.14'],
+    answers: { years: '2000' },
+  },
   // Only an answer says the order, and nothing proves it.
   ...['dmy', 'mdy'].map((order) => ({
     name: `answer ${order}`,

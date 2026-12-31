@@ -8,7 +8,7 @@ import {
   withKind,
   withPaste,
 } from './logic.js';
-import { bothMarks, findsFor, howRead, questionFor } from './words.js';
+import { bothMarks, findsFor, questionFor } from './words.js';
 
 // What formula-checker and ui-designer found in the finished tool, and the words that no
 // other test has.
@@ -23,20 +23,16 @@ const said = (values, answers) =>
 
 describe('a year of two digits that may be in front', () => {
   const years = { years: '2000' };
-  test('is named, because 27-03-14 is read as 2014', () => {
+  test('is asked, and never read as 2014 without an answer', () => {
     const { item, found } = pasted(['27-03-14', '26-01-02'], years);
-    expect(said(['27-03-14', '26-01-02'], years)).toEqual([
-      'In 27-03-14, the year could also be in front, as in 2027-03-14. This page reads it as last. Compare a few with the source.',
-    ]);
-    expect(howRead(item, found, 0, false)).toEqual({
-      line: 1,
-      value: '27-03-14',
-      words: 'shows that the day comes first, if the year is last.',
-    });
+    expect(found.rows.map(({ becomes }) => becomes)).toEqual(['', '']);
+    expect(questionFor('order', found.rows).words).toBe(
+      'Is 27-03-14 March 14, 2027 or March 27, 2014?',
+    );
+    expect(coveredIn(item)).toBe(0);
   });
   test.each([
     ['one of them can only have it last', ['14-3-27', '27-03-14']],
-    ['27-13-10 would have a month 13', ['27-13-10', '27-03-14']],
     ['a slash is there', ['27/03/14']],
     ['the year has four digits', ['27-03-2014']],
   ])('is not named when %s', (_, values) => {

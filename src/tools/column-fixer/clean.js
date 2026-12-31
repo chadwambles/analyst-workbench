@@ -1,11 +1,12 @@
 // What a column becomes. R8, R9 and R10 in specs/column-fixer.md. Nothing is guessed: a
 // value in the column proves it, or the visitor says so, or it is left.
 import {
-  couldStartWithYear,
   exists,
   fromDays,
   isDays,
+  isSameDay,
   readDate,
+  readingsOf,
   written,
 } from './dates.js';
 import { asDecimal, CURRENCIES, readNumber } from './numbers.js';
@@ -54,15 +55,16 @@ function orderIn(date) {
   if (a > 12 && exists(year, b, a)) return 'dmy';
   return b > 12 && exists(year, a, b) ? 'mdy' : '';
 }
-const isEither = ({ way, a, b }) =>
-  way === 'dm' && a !== b && a <= 12 && b <= 12 && a > 0 && b > 0;
+// isSettled: one date in every order that is still possible, such as 12-03-12 next to 27-03-14.
+const isEither = ({ way, a, b, isSettled }) =>
+  way === 'dm' && !isSettled && a !== b && a <= 12 && b <= 12 && a > 0 && b > 0;
 
 function cleanDate(date, order, years) {
   if (date.isWrongTime) return left('not-real');
   if (isEither(date) && !isShort(date) && Number(date.year) < 1900)
     return left('old');
   const { a, b } = date;
-  const isDayFirst = a > 12 || (b <= 12 && order === 'dmy');
+  const isDayFirst = a > 12 || (b <= 12 && (order === 'dmy' || date.isSettled));
   const [day, month] =
     date.way === 'dm' ? (isDayFirst ? [a, b] : [b, a]) : [date.day, date.month];
   if (isShort(date) && years === '') {
@@ -85,44 +87,137 @@ function cleanDate(date, order, years) {
   return clean(text + date.time);
 }
 
+const isYearLast = ({ date }) => date?.way === 'dm' && !date.isWrongTime;
+// A date that doesn't exist in any order says nothing about the others.
+const isReal = ({ date }) =>
+  (isShort(date)
+    ? [1900, 2000].map((century) => century + Number(date.year))
+    : [Number(date.year)]
+  ).some(
+    (year) => exists(year, date.b, date.a) || exists(year, date.a, date.b),
+  );
+const differ = ({ ymd, dmy, mdy }, isMonthFine) =>
+  ymd &&
+  [dmy, isMonthFine && mdy].some((other) => other && !isSameDay(ymd, other));
+// Where the year is in dates such as 27-03-14, which can be read in more than one way:
+// { place, proof, unclear, answers }. place: 'front', 'end', or 'open' when nobody can say
+// so. unclear: the ones that differ. answers: what somebody can say, when it is asked.
+// isKnown: false when no value and no answer says it, also when it makes no difference.
+// either: the ones that could start with their year, so they prove no order either.
+function yearIn(all, order) {
+  const short = all
+    .filter((one) => isYearLast(one) && isShort(one.date))
+    .map((one) => ({ ...one, reads: readingsOf(one.text, one.date) }));
+  const isLast = ({ reads }) => reads.dmy || reads.mdy;
+  const last = short.some((one) => isLast(one) && !one.reads.ymd);
+  const front = short.filter((one) => one.reads.ymd && !isLast(one));
+  const either = short.filter(({ reads }) => reads.ymd && isLast({ reads }));
+  const isMonthFine = either.every(({ reads }) => reads.mdy);
+  const unclear = either.filter(({ reads }) => differ(reads, isMonthFine));
+  const lines = (some) => new Set(some.map(({ line }) => line));
+  const none = {
+    place: 'end',
+    proof: null,
+    unclear: new Set(),
+    answers: [],
+    isKnown: true,
+  };
+  const unknown = { ...none, isKnown: false, either: lines(either) };
+  if (last && front.length > 0)
+    return {
+      ...unknown,
+      place: 'open',
+      unclear: lines([...front, ...unclear]),
+    };
+  if (last) return none;
+  const inFront = lines([...front, ...either]);
+  if (front.length > 0) {
+    const [{ line, value }] = front;
+    return { ...none, place: 'front', proof: { line, value }, inFront };
+  }
+  if (unclear.length === 0) return either.length > 0 ? unknown : none;
+  // Dates such as 14/3/2027 say nothing about the short ones.
+  if (all.some((one) => isYearLast(one) && !isShort(one.date) && isReal(one)))
+    return { ...unknown, place: 'open', unclear: lines(unclear) };
+  const answers = ['ymd', 'dmy', ...(isMonthFine ? ['mdy'] : [])];
+  const own = { ...none, answers, inFront };
+  if (order === 'ymd') return { ...own, place: 'front' };
+  return answers.includes(order)
+    ? { ...own, isSaid: true }
+    : {
+        ...own,
+        place: 'asked',
+        unclear: lines(unclear),
+        either: lines(either),
+      };
+}
+
 function cleanDates(counted, { order, years, serial }) {
-  const all = counted.map((one) => {
-    const date = readDate(one.text);
-    return { ...one, date, proves: orderIn(date) };
+  const read = counted.map((one) => ({ ...one, date: readDate(one.text) }));
+  const year = yearIn(read, order);
+  const isWaiting = ({ line }) => year.unclear.has(line);
+  const all = read.map((one) => {
+    if (year.place === 'front' && year.inFront.has(one.line)) {
+      const date = {
+        ...one.date,
+        ...readingsOf(one.text, one.date).ymd,
+        way: 'yf',
+      };
+      return { ...one, date, proves: '' };
+    }
+    if (!isWaiting(one) && year.either?.has(one.line))
+      return { ...one, date: { ...one.date, isSettled: true }, proves: '' };
+    // An answer is no proof.
+    const isProof =
+      !isWaiting(one) && !(year.isSaid && year.inFront.has(one.line));
+    return { ...one, proves: isProof ? orderIn(one.date) : '' };
   });
-  const { used, proof, isMixed } = decided(all, ['dmy', 'mdy'], order);
-  const dates = all.flatMap(({ date }) =>
-    date && !date.isWrongTime ? [date] : [],
+  const hasOthers = all.some((one) => isYearLast(one) && isReal(one));
+  const answer = order === 'ymd' && hasOthers ? '' : order;
+  const others = decided(all, ['dmy', 'mdy'], answer);
+  const isFront = year.place === 'front' && !hasOthers;
+  const used = isFront ? 'ymd' : year.place === 'asked' ? '' : others.used;
+  const proof = isFront ? year.proof : others.proof;
+  const { isMixed } = others;
+  const dates = all.flatMap((one) =>
+    one.date && !one.date.isWrongTime && !isWaiting(one) ? [one.date] : [],
   );
   const either = dates.filter(
     (date) => isEither(date) && (isShort(date) || Number(date.year) >= 1900),
   );
   const days = all.filter(({ text }) => isDays(text));
-  const short = all.filter(({ date }) => date?.way === 'dm' && isShort(date));
   const isOpen = (date) => !(isMixed && isEither(date));
   const isOtherWay = dates.some(({ way }) => way !== 'dm') || days.length > 0;
   return {
-    found: all.map(({ date, text }) => {
+    found: all.map((one) => {
+      const { date, text } = one;
       if (isDays(text))
         return serial === 'yes'
           ? clean(fromDays(Number(text)))
           : left('unclear');
-      return date ? cleanDate(date, used, years) : unread(text);
+      if (isWaiting(one)) return left('unclear');
+      const own = date ? cleanDate(date, used, years) : unread(text);
+      if (date?.way === 'yf') return { ...own, isYearFirst: true };
+      return !year.isKnown && isYearLast(one) && isShort(date)
+        ? { ...own, isYearOpen: true }
+        : own;
     }),
     order: used,
     orderProof: proof,
     isMixed,
+    yearAnswers: year.answers,
     asks: [
       days.length > 0 && serial === '' && 'serial',
-      either.length > 0 && used === '' && !isMixed && 'order',
+      (year.place === 'asked' ||
+        (either.length > 0 && used === '' && !isMixed)) &&
+        'order',
       years === '' &&
-        dates.some((date) => isShort(date) && isOpen(date)) &&
+        (year.place === 'asked' ||
+          dates.some((date) => isShort(date) && isOpen(date))) &&
         'years',
     ],
     finds: [
-      short.length > 0 &&
-        short.every(({ text }) => couldStartWithYear(text)) &&
-        'year-first',
+      year.place === 'open' && 'year-open',
       either.length > 0 && isOtherWay && 'changed',
       days.length > 0 && serial === 'yes' && 'serial-1904',
     ],
@@ -230,6 +325,7 @@ export function cleanColumn(values, choices) {
     mark: '',
     markProof: null,
     isMixedMark: false,
+    yearAnswers: [],
     ...rest,
     asks: asks.filter(Boolean),
     finds: finds.filter(Boolean),

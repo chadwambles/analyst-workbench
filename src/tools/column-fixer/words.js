@@ -1,5 +1,6 @@
 // What the page says about a column. No React.
-import { couldStartWithYear, fromDays, readDate } from './dates.js';
+import { cutText } from '../../lib/cutText.js';
+import { fromDays, readDate, readingsOf } from './dates.js';
 import { CURRENCIES, readNumber } from './numbers.js';
 import { tidy } from './read.js';
 
@@ -11,7 +12,7 @@ export const count = (number) => number.toLocaleString('en-US');
 export const many = (number, one) =>
   `${count(number)} ${one}${number === 1 ? '' : 's'}`;
 export const cut = (text) =>
-  text.length > 40 ? `${text.slice(0, 40)}...` : text;
+  text.length > 40 ? `${cutText(text, 40)}...` : text;
 const dayWords = (month, day) => `${MONTHS[month - 1]} ${day}`;
 
 const EXAMPLES = {
@@ -25,6 +26,10 @@ function exampleFor(id, rows) {
   const all = (rows ?? [])
     .filter(({ reason }) => reason === 'unclear')
     .map(({ value }) => tidy(value));
+  const yearOf = (text) => {
+    const row = rows.find(({ value }) => tidy(value) === text);
+    return row.isYearFirst ? text.slice(0, 2) : readDate(text)?.year;
+  };
   const find = {
     serial: (text) => /^\d{5}$/.test(text),
     order(text) {
@@ -34,18 +39,68 @@ function exampleFor(id, rows) {
     mark: (text) => Boolean(readNumber(text)?.digits?.either),
     // Up to 29, both answers are the same.
     years(text) {
-      const year = readDate(text)?.year;
+      const year = yearOf(text);
       return year?.length === 2 && Number(year) > 29;
     },
   }[id];
   return all.find(find) ?? (rows && id === 'years' ? null : EXAMPLES[id]);
 }
 
+const ORDERS = ['ymd', 'dmy', 'mdy'];
+const fullWords = ({ year, month, day }) =>
+  `${dayWords(month, day)}, ${Number(year) > 29 ? `'${year}` : `20${year}`}`;
+// The question where the year is in dates such as 27-03-14, or null when it is another one.
+function askYear(rows, answers) {
+  const all = (rows ?? []).flatMap(({ value, reason }) => {
+    const text = tidy(value);
+    const date = readDate(text);
+    return reason === 'unclear' && date?.way === 'dm' && !date.isWrongTime
+      ? [
+          {
+            text,
+            date,
+            reads: date.year.length === 2 && readingsOf(text, date),
+          },
+        ]
+      : [];
+  });
+  if (rows && !(all.length > 0 && all.every(({ reads }) => reads?.ymd)))
+    return null;
+  if (!rows && answers === 0) return null;
+  const isMonthFine = rows
+    ? all.every(({ reads }) => reads.mdy)
+    : answers === 3;
+  const orders = ORDERS.filter((order) => order !== 'mdy' || isMonthFine);
+  const datesOf = ({ reads }) =>
+    orders.flatMap((order) => (reads[order] ? [reads[order]] : []));
+  const isClear = (one) =>
+    new Set(datesOf(one).map(fullWords)).size === orders.length;
+  const isNew = (one) => datesOf(one).every(({ year }) => Number(year) <= 29);
+  const text = isMonthFine ? '05-03-04' : '27-03-14';
+  const { text: value, reads } = all.find(
+    (one) => isClear(one) && isNew(one),
+  ) ??
+    all.find(isClear) ?? { text, reads: readingsOf(text, readDate(text)) };
+  const words = orders.map((order) => fullWords(reads[order]));
+  return {
+    words: isMonthFine
+      ? `Which date is ${value}?`
+      : `Is ${value} ${words.join(' or ')}?`,
+    about: NO_PROOF,
+    answers: orders.map((order, at) => [order, words[at]]),
+  };
+}
+
 const NO_PROOF = 'Nothing in the column proves it.';
 const MAC =
   'A file made on an old Mac can count from 1904, and is then 4 years and a day apart.';
 // The one question: { words, about, answers: [[value, words]] }.
-export const questionFor = (id, rows) => ({ id, ...ask(id, rows) });
+// yearAnswers: how many answers it has when it is about a date such as 27-03-14, once the
+// values are gone.
+export const questionFor = (id, rows, yearAnswers = 0) => ({
+  id,
+  ...((id === 'order' && askYear(rows, yearAnswers)) || ask(id, rows)),
+});
 function ask(id, rows) {
   const value = exampleFor(id, rows);
   if (id === 'serial') {
@@ -107,7 +162,10 @@ function ask(id, rows) {
         ['2000', 'All in the 2000s'],
       ],
     };
-  const { year } = readDate(value);
+  const isFirst = rows?.some(
+    (row) => row.isYearFirst && tidy(row.value) === value,
+  );
+  const year = isFirst ? value.slice(0, 2) : readDate(value).year;
   return {
     words: `Is ${value} in 19${year} or in 20${year}?`,
     about: `With 19${year}, up to 29 is in the 2000s and the rest in the 1900s, as Excel usually does. With 20${year}, all are in the 2000s.`,
@@ -117,32 +175,40 @@ function ask(id, rows) {
     ],
   };
 }
+const orWords = (words) =>
+  [words.slice(0, -1).join(', '), words.at(-1)].filter(Boolean).join(' or ');
 // While a question is open: which rows wait for it, and what each of them becomes with
 // each answer. withAnswers(answers) gives the rows of the column for these answers.
 export function eitherWay(rows, question, withAnswers, kind) {
   const every =
     kind === 'date'
-      ? ['dmy', 'mdy'].flatMap((order) =>
+      ? ORDERS.flatMap((order) =>
           ['1900', '2000'].map((years) => ({ order, years, serial: 'yes' })),
         )
       : [{ mark: 'period' }, { mark: 'comma' }];
   const ends = every.map(withAnswers);
-  const could = question.answers.map(([answer]) =>
-    withAnswers({ [question.id]: answer }),
-  );
+  // Up to 29, a short year is clear before its century is asked.
+  const could = question.answers.map(([answer]) => {
+    const own = withAnswers({ [question.id]: answer });
+    if (question.id !== 'order') return own;
+    const [old, late] = ['1900', '2000'].map((years) =>
+      withAnswers({ order: answer, years }),
+    );
+    return own.map((row, at) =>
+      old[at].becomes === late[at].becomes ? old[at] : row,
+    );
+  });
   const waits = new Map();
   rows.forEach(({ reason, line }, at) => {
     if (reason !== 'unclear') return;
     if (ends.every((end) => end[at].reason === 'unclear')) return;
-    const [one, two] = could.map((all) => all[at].becomes);
-    const words =
-      one && two
-        ? one === two
-          ? one
-          : `${one} or ${two}`
-        : question.id === 'serial' && one
-          ? `${one}, or left`
-          : 'waits for your answer';
+    const each = could.map((all) => all[at].becomes);
+    const [one] = each;
+    const words = each.every(Boolean)
+      ? orWords([...new Set(each)])
+      : question.id === 'serial' && one
+        ? `${one}, or left`
+        : 'waits for your answer';
     waits.set(line, words);
   });
   return waits;
@@ -158,9 +224,10 @@ export function signIn(rows) {
 
 // How the column was read: { value, line, words } with the value that proves it, or
 // { words }. found is null when the values are gone.
+export const PASTE_AGAIN = 'Paste the column again to see each value.';
 export function howRead(item, found, waits, isOpen) {
   const isDate = item.kind === 'date';
-  const comes = `the ${item.order === 'mdy' ? 'month' : 'day'} comes first`;
+  const comes = `the ${{ mdy: 'month', ymd: 'year' }[item.order] ?? 'day'} comes first`;
   const is = `the ${item.mark} is for decimals`;
   const used = isDate ? item.order : item.mark;
   const says = isDate ? comes : is;
@@ -176,13 +243,7 @@ export function howRead(item, found, waits, isOpen) {
         'This column has two ways of writing. In some, the comma is for decimals, and in others the period.',
     };
   const proof = found?.orderProof ?? found?.markProof;
-  if (proof)
-    return {
-      ...proof,
-      words: found.finds.includes('year-first')
-        ? `shows that ${says}, if the year is last.`
-        : `proves that ${says}.`,
-    };
+  if (proof) return { ...proof, words: `proves that ${says}.` };
   if (waits)
     return {
       words:
@@ -191,14 +252,15 @@ export function howRead(item, found, waits, isOpen) {
           : `${count(waits)} values wait for your answer.`,
     };
   if (isOpen) return { words: 'There is one question first.' };
-  if (used && used !== 'ymd') {
+  // A file can say "Year" of dates such as 2027-03-04, which nobody was asked about.
+  if (used && (used !== 'ymd' || item.forms.includes('yf.'))) {
     const from = isDate ? item.orderFrom : item.markFrom;
     return {
       words:
         `${upper}. ${{ answer: 'You said so.', proof: 'A value in the column proved it.' }[from] ?? ''}`.trim(),
     };
   }
-  if (!found) return { words: 'Paste the column again to see each value.' };
+  if (!found) return { words: PASTE_AGAIN };
   return found.counts.clean === 0
     ? { words: `No ${isDate ? 'date' : 'number'} could be read.` }
     : {
@@ -248,13 +310,20 @@ export const CHANGED =
   'Your sheet may already have turned some of these into dates, with day and month the wrong way around. Compare a few with the source.';
 // What is worth a line: [{ id, words, isQuiet }].
 export function findsFor({ finds, rows, asks }) {
-  const first = finds.includes('year-first')
-    ? rows
-        .map(({ value }) => tidy(value))
-        .find((text) => couldStartWithYear(text))
+  const canStartWithYear = ({ value, reason }) => {
+    const date = readDate(tidy(value));
+    return (
+      reason === 'unclear' &&
+      date?.way === 'dm' &&
+      date.year.length === 2 &&
+      Boolean(readingsOf(tidy(value), date).ymd)
+    );
+  };
+  const open = finds.includes('year-open')
+    ? tidy(rows.find(canStartWithYear).value)
     : '';
   const words = {
-    'year-first': `In ${first}, the year could also be in front, as in 20${first.slice(0, 8)}. This page reads it as last. Compare a few with the source.`,
+    'year-open': `${open} could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which.`,
     // While the order is open, the question comes first.
     changed: !asks.includes('order') && CHANGED,
     currencies: `There are different currencies in this column: ${listed(moneyIn(rows))}. The clean values don't say which is which.`,

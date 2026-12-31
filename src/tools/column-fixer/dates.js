@@ -126,14 +126,23 @@ function readDay(text) {
   };
 }
 
-// 27-03-14 has the year in front in some systems. Read as such, it would be a real date.
-export function couldStartWithYear(text) {
-  const found = /^(\d{2})-(\d{2})-(\d{2})(?!\d)/.exec(text);
-  return (
-    found !== null &&
-    exists(2000 + Number(found[1]), Number(found[2]), Number(found[3]))
-  );
+// The three dates that 27-03-14 can be, by what comes first: { ymd, dmy, mdy }, each with
+// year, month and day, or null when that isn't a date. Only one written as 00-00-00 can have
+// its year in front.
+export function readingsOf(text, { a, b, year }) {
+  const front = /^(\d{2})-(\d{2})-(\d{2})(?!\d)/.exec(text);
+  const real = (own, month, day) =>
+    [1900, 2000].some((century) => exists(century + Number(own), month, day))
+      ? { year: own, month, day }
+      : null;
+  return {
+    ymd: front && real(front[1], Number(front[2]), Number(front[3])),
+    dmy: real(year, b, a),
+    mdy: real(year, a, b),
+  };
 }
+export const isSameDay = (one, other) =>
+  ['year', 'month', 'day'].every((part) => one[part] === other[part]);
 
 // A date as it is written, or null. text has no hidden spaces.
 export function readDate(text) {
