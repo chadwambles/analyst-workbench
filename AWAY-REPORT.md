@@ -13,7 +13,7 @@ All eight tools are built, each on its own branch, one on top of the other. They
 | 74 | Date and number fixer | passed | 26,815 | 45,108 | 0 |
 | 75 | Pivot planner | waiting for mutation tests | passed at GitHub | passed at GitHub | 0 |
 | 76 | Workbook checker | waiting for mutation tests | passed at GitHub | passed at GitHub | 0 |
-| 77 | Formula converter | running again after two repairs | 30,022 here | waiting for GitHub | |
+| 77 | Formula converter | running again after two repairs | 30,023 here | waiting for GitHub | |
 
 The browser tests run in the engines of Chrome, Firefox and Safari. In each full run about 2,200 are skipped, because they don't apply at that width or in that browser. No acceptance criterion is without a test. The full run of 71 says "not passed" only because one of GitHub's machines failed to install its packages. That part passed when it ran again, and is counted here.
 
@@ -75,7 +75,7 @@ My advice is first in each.
 - **Memory.** On December 30 this computer ran low on memory while the mutation tests ran, and everything in the background was stopped. Since then they use 6 workers in place of 21.
 - **One logic test of an older tool, the query checker, ran out of time once on GitHub** (milestone 73, run 52818560765: 6.3 seconds, limit 5). It sends random queries out as Markdown and reads them back. It had no wrong answer. I timed about 33,000 random queries on this computer while it was busy: 4 ms on average, but the slowest took about 1.4 seconds. An unlucky draw on a slow machine can pass the limit. I did not raise the limit. The query checker is outside these milestones, so I left it as it is: making it faster on odd queries is something for a later milestone. That job passed when it ran again.
 - **One browser test failed on GitHub in 77** (run 52818588654, part 9 of 36: the column fixer with only a keyboard, on a phone). The test typed within 45 ms of opening a new column, sooner than anyone can, and the page took the focus away as it opened. The tool was not at fault. Four keyboard tests and the shared one now wait until the page has the focus. The fix is in 77 only: the same tests passed as they were in 72 to 76.
-- **A real fault in the formula converter, found by a random test on GitHub and repaired in 77.** A very long calculation, thousands of parts joined by signs, broke the page between Excel and Google Sheets with "Maximum call stack size exceeded". SQL and DAX were fine. One function called itself for each part. It no longer does. Seven new tests cover it, of which six fail on the old code. 29,310 other conversions gave exactly the same answers before and after, and the explainer and the error helper take the same long formulas without a problem.
+- **A real fault in the formula converter, found by a random test on GitHub and repaired in 77.** A very long calculation, thousands of parts joined by signs, broke the page between Excel and Google Sheets with "Maximum call stack size exceeded". SQL and DAX were fine. One function called itself for each part. It no longer does. Eight new tests cover it. A reviewer read the repair and found no mistake in it. 29,310 other conversions gave exactly the same answers before and after, and the explainer and the error helper take the same long formulas without a problem.
 
 ## Not in the specs: to approve
 
