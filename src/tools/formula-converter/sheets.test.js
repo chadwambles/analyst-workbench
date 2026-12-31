@@ -426,3 +426,24 @@ describe('R10: SORT by more than one column, to Excel', () => {
     ],
   ])('%s', (formula, text) => expectText('excel', formula, text));
 });
+
+// 8,192 characters is the most a formula can have.
+describe('R10: a very long calculation never makes it stop with an error', () => {
+  const long = (part, sign) => Array(4000).fill(part).join(sign);
+  test.each([
+    ['a sum', `=${long('1', '+')}`],
+    ['texts', `=${Array(2700).fill('A2').join('&')}`],
+    ['minus', `=${'-'.repeat(8000)}A2`],
+    ['percent', `=A2${'%'.repeat(8000)}`],
+    ['a comparison', `=${long('1', '=')}`],
+    ['a name', `=LET(x,${long('1', '+')},x)`],
+  ])('%s', (name, formula) => {
+    expectText('sheets', formula, formula);
+    expectText('excel', formula, formula);
+  });
+
+  test('a range at its far end is still found', () => {
+    const own = `B2:B9*${long('2', '*')}`;
+    expectText('sheets', `=SUM(${own})`, `=ARRAYFORMULA(SUM(${own}))`);
+  });
+});

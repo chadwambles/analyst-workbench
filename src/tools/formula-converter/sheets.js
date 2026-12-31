@@ -75,25 +75,42 @@ function onesOf(node) {
     return parts.filter((_, index) => isCondition(name, index));
   return (ONE_PART[name] ?? []).map((index) => parts[index]).filter(Boolean);
 }
-// Says of a part of the formula whether it is more than one value.
+// Says of a part of the formula whether it is more than one value. It doesn't call
+// itself: a sum of thousands of parts is thousands deep.
 function listFinder(tree) {
   const ranges = new Set();
+  // What was looked at before and is one value, so a long sum isn't read again for
+  // each of its parts.
+  const single = new Set();
   const isMany = (node) => {
-    const one = bare(node);
-    return (
-      isManyCells(one) ||
-      givesList(one) ||
-      (one.type === 'name' && ranges.has(one.name.toLowerCase())) ||
-      (one.type === 'call' && one.name === 'LET' && isMany(one.parts.at(-1))) ||
-      onesOf(one).some(isMany)
-    );
+    const seen = [];
+    const left = [node];
+    while (left.length > 0) {
+      const one = bare(left.pop());
+      if (single.has(one)) continue;
+      if (
+        isManyCells(one) ||
+        givesList(one) ||
+        (one.type === 'name' && ranges.has(one.name.toLowerCase()))
+      )
+        return true;
+      seen.push(one);
+      if (one.type === 'call' && one.name === 'LET')
+        left.push(one.parts.at(-1));
+      left.push(...onesOf(one));
+    }
+    seen.forEach((one) => single.add(one));
+    return false;
   };
   // LET(a,A2:A4,SUM(a*2)): the name is a range too.
   for (const { type, name, parts } of allNodes(tree))
     if (type === 'call' && name === 'LET')
       for (let at = 0; at + 1 < parts.length; at += 2)
-        if (isMany(parts[at + 1]))
+        if (isMany(parts[at + 1])) {
           ranges.add(bare(parts[at]).name?.toLowerCase());
+          // What has this name in it can be more than one value now.
+          single.clear();
+        }
   return isMany;
 }
 
