@@ -447,3 +447,8 @@ describe('R10: a very long calculation never makes it stop with an error', () =>
     expectText('sheets', `=SUM(${own})`, `=ARRAYFORMULA(SUM(${own}))`);
   });
 });
+
+test('R10: a name for a range inside the value of another name is found', () => {
+  const own = 'LET(y,LET(x,A2:A4,x*2),SUM(y))';
+  expectText('sheets', `=${own}`, `=ARRAYFORMULA(${own})`);
+});
