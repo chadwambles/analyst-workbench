@@ -405,3 +405,9 @@ test('the century is said for 03-03-03, and never for numbers', () => {
   const numbers = copied(['(500 )', '(750 )'], { kind: 'number', answers });
   expect(numbers).not.toContain('two digits');
 });
+
+test('one value is not "1 values"', () => {
+  expect(linesOf(copied(['14/3/2027']))).toContain(
+    '• 1 value, 1 clean, 0 left.',
+  );
+});

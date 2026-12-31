@@ -509,3 +509,10 @@ test('dates before 1900 are only counted, and the line says so', () => {
     'The copy has values from your sheet.',
   );
 });
+
+test('only after a refresh it says that most can only be seen with the rows', () => {
+  const NOT_SEEN =
+    '• Most of what this tool looks for can only be seen with the rows.';
+  expect(linesOf(refreshed(AMOUNTS, EACH))).toContain(NOT_SEEN);
+  expect(linesOf(copied(AMOUNTS, EACH))).not.toContain(NOT_SEEN);
+});

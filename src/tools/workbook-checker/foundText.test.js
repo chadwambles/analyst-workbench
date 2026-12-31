@@ -2,7 +2,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
-import { foundText } from './foundText.js';
+import { foundCopy, foundText } from './foundText.js';
 import { sheet } from './logic.js';
 import sample from './sample.json';
 
@@ -324,4 +324,25 @@ test('one that was not found again says so', () => {
   expect(foundText(one.item)).toContain(lost);
   const findings = one.item.findings.map((own) => ({ ...own, gone: '' }));
   expect(foundText({ ...one.item, findings })).not.toContain(lost);
+});
+
+test('a finding without an answer says so', () => {
+  expect(copied([findingOf('fixed')])).toContain('No answer yet.');
+  expect(copied([findingOf('fixed', FIX)])).not.toContain('No answer yet.');
+});
+describe('the line at the button says whether the copy has values', () => {
+  const lineFor = (findings, parts) => foundCopy(itemOf(findings, parts)).line;
+  const HAS =
+    'The copy of what was found has formulas, the names of sheets and linked files, and values of cells.';
+  const HAS_NOT =
+    'The copy of what was found has formulas and the names of sheets and linked files, but no values of cells.';
+  const kept = { values: 'yes' };
+  test('one value is enough', () => {
+    const findings = [findingOf('typed', { value: '120' }), findingOf('total')];
+    expect(lineFor(findings, kept)).toBe(HAS);
+    expect(lineFor(findings)).toBe(HAS_NOT);
+  });
+  test('none, when no finding has one', () => {
+    expect(lineFor([findingOf('typed')], kept)).toBe(HAS_NOT);
+  });
 });

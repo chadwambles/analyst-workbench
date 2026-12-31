@@ -2,7 +2,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
-import { foundText } from './foundText.js';
+import { foundCopy, foundText } from './foundText.js';
 import { sheet, withChoice, withFound, withTable } from './logic.js';
 import { workOut } from './match.js';
 
@@ -392,4 +392,31 @@ describe('AC-62: nothing in it runs in a sheet', () => {
       { numRuns: 300 },
     );
   });
+});
+
+describe('the line at the button says whether the copy has values', () => {
+  const lineFor = (...given) => {
+    const { item, result } = build(...given);
+    return foundCopy(item, result).line;
+  };
+  test('one finding with values is enough', () => {
+    expect(lineFor(['P-09'], list('P-01'))).toBe(
+      'The copy has values from your sheet.',
+    );
+    // P-04 is there twice. That finding has a value, and "2 match" has none.
+    expect(lineFor(['P-04', 'P-01'], list('P-04', 'P-01', 'P-04'))).toBe(
+      'The copy has values from your sheet.',
+    );
+  });
+  test('none, when everything matches', () => {
+    expect(lineFor(['P-01'], list('P-01'))).toBe(
+      'The copy has no values from your sheet.',
+    );
+  });
+});
+test('after a refresh a lookup without findings says that nothing was found', () => {
+  expect(linesOf(refreshed(['P-01'], list('P-01')))).toContain(
+    '• Nothing was found, the last time you pasted the rows.',
+  );
+  expect(refreshed(['P-09'], list('P-01'))).not.toContain('Nothing was found');
 });
