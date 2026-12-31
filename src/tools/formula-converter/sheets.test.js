@@ -452,3 +452,106 @@ test('R10: a name for a range inside the value of another name is found', () => 
   const own = 'LET(y,LET(x,A2:A4,x*2),SUM(y))';
   expectText('sheets', `=${own}`, `=ARRAYFORMULA(${own})`);
 });
+
+describe('R10: IFERROR without a second part, to Excel', () => {
+  test.each([
+    ['=IFERROR(A1/B1)', '=IFERROR(A1/B1,"")'],
+    ['=(IFERROR(A1/B1))', '=(IFERROR(A1/B1,""))'],
+    ['=IF(C1>0,IFERROR(A1/B1),0)', '=IF(C1>0,IFERROR(A1/B1,""),0)'],
+    ['=IF(C1>0,0,IFERROR(A1/B1))', '=IF(C1>0,0,IFERROR(A1/B1,""))'],
+    ['=LET(x,A1,IFERROR(x/B1))', '=LET(x,A1,IFERROR(x/B1,""))'],
+    ['=ARRAYFORMULA(IFERROR(A1:A3/B1:B3))', '=IFERROR(A1:A3/B1:B3,"")'],
+    ['=IFERROR(A1/B1)%', '=IFERROR(A1/B1,0)%'],
+    ['=1+IFERROR(A1/B1)', '=1+IFERROR(A1/B1,0)'],
+    ['=1-IFERROR(A1/B1)', '=1-IFERROR(A1/B1,0)'],
+    ['=2*IFERROR(A1/B1)', '=2*IFERROR(A1/B1,0)'],
+    ['=IFERROR(A1/B1)/2', '=IFERROR(A1/B1,0)/2'],
+    ['=IFERROR(A1/B1)^2', '=IFERROR(A1/B1,0)^2'],
+    ['=2*(IFERROR(A1/B1))', '=2*(IFERROR(A1/B1,0))'],
+    ['="x"&IFERROR(A1/B1)', '="x"&IFERROR(A1/B1,"")'],
+    ['=CONCATENATE("x",IFERROR(A1/B1))', '=CONCATENATE("x",IFERROR(A1/B1,""))'],
+    [
+      '=TEXTJOIN("-",TRUE,IFERROR(A1/B1))',
+      '=TEXTJOIN("-",TRUE,IFERROR(A1/B1,""))',
+    ],
+  ])('%s', (formula, text) => {
+    expectText('excel', formula, text);
+  });
+  test.each([
+    '=IF(IFERROR(A1/B1),1,2)',
+    '=LET(x,IFERROR(A1/B1),x)',
+    '=SUM(IFERROR(A1/B1),1)',
+    '=IFERROR(A1/B1)=0',
+  ])('%s: Excel has no empty cell for it', (formula) => {
+    const { refused, result } = convertTo('excel', formula);
+    expect(result).toBe('');
+    expect(refused).toMatchObject({ part: 'IFERROR(A1/B1)' });
+    expect(refused.why).toContain('empty cell in Google Sheets');
+  });
+});
+
+describe('R10, R12: only what is there counts', () => {
+  test('of two parts that are refused, the first one is named', () => {
+    const part = (formula) => convertTo('excel', formula).refused.part;
+    expect(part('=QUERY(IMPORTRANGE("a","b"),"x")')).toBe('QUERY');
+    expect(part('=IMPORTRANGE("a","b")+QUERY(A1:B2,"x")')).toBe('IMPORTRANGE');
+  });
+  test.each([
+    ['=2*ARRAYFORMULA(-A1:A3)', '=2*(-A1:A3)'],
+    ['=2*ARRAYFORMULA(A1:A3%)', '=2*(A1:A3%)'],
+    ['=2*ARRAYFORMULA(A1:A3+1)', '=2*(A1:A3+1)'],
+    ['=2*ARRAYFORMULA(ABS(A1:A3))', '=2*ABS(A1:A3)'],
+    ['=2*ABS(A1)', '=2*ABS(A1)'],
+    ['=2*SUM(A1+1)', '=2*SUM(A1+1)'],
+  ])('%s keeps together what belongs together', (formula, text) => {
+    expectText('excel', formula, text);
+  });
+  test.each([
+    ['=DATE(1900,1,5)', true],
+    ['=DATE(1900,2,28)', true],
+    ['=DATE(1900,3,5)', false],
+    ['=DATE(1901,1,5)', false],
+    ['=SUM(1900,1)', false],
+  ])('the days that both programs count differently: %s', (formula, isOld) => {
+    expect(idsOf('sheets', formula).includes('olddates')).toBe(isOld);
+  });
+  test.each([
+    ['=FILTER(A1:A9,B1:B9>1)', true],
+    ['="a""b"&IFNA(FILTER(A1:A9,B1:B9>1),"")', true],
+    ['="FILTER("&A1', false],
+    ['="say ""FILTER("""&A1', false],
+    ["='My FILTER(x'!A1", false],
+    ["='It''s FILTER('!A1", false],
+  ])('%s needs a newer Excel: %s', (formula, isNewer) => {
+    expect(idsOf('excel', formula).includes('version')).toBe(isNewer);
+  });
+  test('a sheet whose name only looks like a file is no other file', () => {
+    const formula = "='My.xlsx plan'!Total";
+    expectText('sheets', formula, formula);
+  });
+  test.each([
+    ['=SUM(Sales[Amount])', 'sheets', '=SUM(Sales[Amount])'],
+    ['=SUM(Sales[Amount])', 'excel', '=SUM(Sales[Amount])'],
+  ])('%s to %s', (formula, to, text) => {
+    expectText(to, formula, text);
+  });
+});
+
+describe('R10: when a formula becomes ARRAYFORMULA', () => {
+  test.each([
+    ['=INDEX(A1:C9,0,2)*2', true],
+    ['=INDEX(A1:C9,,2)*2', true],
+    ['=INDEX(A1:C9,2,2)*2', false],
+    ['=LET(x,A1:A3,x*2)', true],
+    ['=LET(x,A1,y,A1:A3,x*2)', false],
+    ['=LET(x,A1,SUM(A1:A3)*x)', false],
+    ['=LET(x,A1:A3,y,x*2,y+1)', true],
+    ['=SUM(1,2)*2', false],
+    ['=LEN(A1:A3)', true],
+    ['=A1:A3*2', true],
+    ['=A1*2', false],
+  ])('%s: %s', (formula, isList) => {
+    const { text } = convertTo('sheets', formula);
+    expect(text).toBe(isList ? `=ARRAYFORMULA(${formula.slice(1)})` : formula);
+  });
+});
