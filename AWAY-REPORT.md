@@ -2,7 +2,7 @@
 
 All eight tools are built, each on its own branch, one on top of the other. They are "Coming soon", none of the branches is merged, and the live site shows nothing of the group. Milestones 68 and 69 (the white page) are merged and live.
 
-**This is not the final version.** The full runs of 75, 76 and 77 are still to come.
+This is the final version, of December 31, 2026.
 
 | | Tool | Full run | Logic tests passed | Browser tests passed | Failed |
 |---|---|---|---|---|---|
@@ -11,11 +11,11 @@ All eight tools are built, each on its own branch, one on top of the other. They
 | 72 | Lookup builder | passed | 24,845 | 43,840 | 0 |
 | 73 | Conditional formula builder | passed | 26,111 | 44,507 | 0 |
 | 74 | Date and number fixer | passed | 26,815 | 45,108 | 0 |
-| 75 | Pivot planner | waiting for mutation tests | passed at GitHub | passed at GitHub | 0 |
-| 76 | Workbook checker | waiting for mutation tests | passed at GitHub | passed at GitHub | 0 |
-| 77 | Formula converter | running again after two repairs | 30,023 here | waiting for GitHub | |
+| 75 | Pivot planner | passed | 27,314 | 45,757 | 0 |
+| 76 | Workbook checker | passed | 27,987 | 46,397 | 0 |
+| 77 | Formula converter | passed | 30,450 | 46,917 | 0 |
 
-The browser tests run in the engines of Chrome, Firefox and Safari. In each full run about 2,200 are skipped, because they don't apply at that width or in that browser. No acceptance criterion is without a test. The full run of 71 says "not passed" only because one of GitHub's machines failed to install its packages. That part passed when it ran again, and is counted here.
+The browser tests run in the engines of Chrome, Firefox and Safari. In each full run about 2,200 are skipped, because they don't apply at that width or in that browser. No acceptance criterion is without a test. The full run of 71 says "not passed" only because one of GitHub's machines failed to install its packages. That part passed when it ran again, and is counted here. The full run of 77 was on commit 4f54b3fe. After it, only this report changed.
 
 **About the numbers.** Your notes had milestones 69 to 76. The white page fix took 69, so the tools are 70 to 77.
 
@@ -38,8 +38,9 @@ Everything is in the last one. Sign in with your own Vercel account. Each link o
 2. **Google Sheets, 5 minutes.** Do the same with that file: File, Import, Upload.
 3. **Google Sheets, open points, 5 minutes.** Upload `docs/check-in-google-sheets.csv` the same way, then choose File, Download, Comma Separated Values, and send me that file. It has 91 formulas where Google's own pages don't say what happens.
 4. **Power BI, 15 minutes.** Follow `docs/check-in-power-bi.md`: ten DAX formulas with their answers, and three questions. No DAX of the converter ever ran.
-5. **Look at the new pictures** in `e2e/pictures/`, and approve them: four for each tool, 32 in all.
-6. **Use each tool once with something real of your own.** The converter, the workbook checker and the pivot planner most, because a mistake costs most there.
+5. **Use each tool once with something real of your own.** The converter, the workbook checker and the pivot planner most, because a mistake costs most there.
+
+You approved the 32 new pictures, four for each tool, on December 30.
 
 ## How often they were right
 
@@ -54,7 +55,7 @@ Everything is in the last one. Sign in with your own Vercel account. Each link o
 | Date and number fixer | 331 of 359, one wrong value | Excel, LibreOffice |
 | Pivot planner | Totals 68 of 72, steps 40 of 54, what a column is 31 of 44 | Pivot tables in Excel |
 | Workbook checker | 70 of 81 | Files that Excel saved |
-| Formula converter | 74 of 75, no wrong answer. The last check then found nine kinds of formulas with a wrong answer and no warning, the review four more, and reading every answer eight more points, of which one is left as a known gap | Excel, PostgreSQL, SQL Server. MySQL on GitHub |
+| Formula converter | 74 of 75, no wrong answer. The last check then found nine kinds of formulas with a wrong answer and no warning, the review four more, and reading every answer eight more points, of which one is left as a known gap. The review of its last tests found three more, repaired too | Excel, PostgreSQL, SQL Server. MySQL on GitHub |
 
 ## Your decisions
 
@@ -68,14 +69,17 @@ My advice is first in each.
 6. **CHAR(160) in the date and number fixer.** In Excel for Mac and in LibreOffice it can be another sign, and such a cell says "check". UNICHAR(160) always works, but makes some formulas too long. I'd leave it.
 7. **A year in front with two digits** (27-03-14) is read with the year last, as your spec says, with a warning. I'd ask instead.
 8. **A column with only 1.234** is read with decimals, with a warning. I'd ask there too.
+9. **1.5 as the value of a cell in the converter, when the formula has a decimal comma.** It is still read as one and a half, as in an answer you approved. The same `">1.5"` inside the formula is now refused, because a sheet with a decimal comma can read a day in it. I'd keep it, because there you type it on the page yourself.
 
 ## What went wrong, or isn't done
 
 - **Mutation scores of 70 and 71.** A test that runs out of time counts as noticed. This computer was so busy during their full runs that many did. With time to spare, the formula reader had 87.5 in place of 90.9 percent, the explainer 79.8 in place of 81.4, and the shared engine 92.6 in place of 93: just under their floors. I kept the floors and added about 250 tests in milestone 72. Now they have 92.8, 82.1 and 94.1. Those tests found no mistake in a tool. 70 and 71 themselves don't have them.
-- **Memory.** On December 30 this computer ran low on memory while the mutation tests ran, and everything in the background was stopped. Since then they use 6 workers in place of 21.
+- **Memory.** On December 30 this computer ran low on memory while the mutation tests ran, and everything in the background was stopped, twice. No finished result was lost. Since then the number of workers follows the memory that is free: 4 to 10 in place of 21.
 - **One logic test of an older tool, the query checker, ran out of time once on GitHub** (milestone 73, run 52818560765: 6.3 seconds, limit 5). It sends random queries out as Markdown and reads them back. It had no wrong answer. I timed about 33,000 random queries on this computer while it was busy: 4 ms on average, but the slowest took about 1.4 seconds. An unlucky draw on a slow machine can pass the limit. I did not raise the limit. The query checker is outside these milestones, so I left it as it is: making it faster on odd queries is something for a later milestone. That job passed when it ran again.
 - **One browser test failed on GitHub in 77** (run 52818588654, part 9 of 36: the column fixer with only a keyboard, on a phone). The test typed within 45 ms of opening a new column, sooner than anyone can, and the page took the focus away as it opened. The tool was not at fault. Four keyboard tests and the shared one now wait until the page has the focus. The fix is in 77 only: the same tests passed as they were in 72 to 76.
 - **A real fault in the formula converter, found by a random test on GitHub and repaired in 77.** A very long calculation, thousands of parts joined by signs, broke the page between Excel and Google Sheets with "Maximum call stack size exceeded". SQL and DAX were fine. One function called itself for each part. It no longer does. Eight new tests cover it. A reviewer read the repair and found no mistake in it. 29,310 other conversions gave exactly the same answers before and after, and the explainer and the error helper take the same long formulas without a problem.
+- **The converter had too few tests in its first full run** (December 31, commit da4daf70): a mutation score of 89.3 percent, with a minimum of 91. All tests passed. I kept the minimum and added more than 400 tests.
+- **Three more wrong answers in the formula converter, found by the review of those tests and repaired.** They only happen in a formula with a decimal comma (";" between the parts) that goes to SQL or DAX, and none gave a warning. `=COUNTIF(A:A;"1.5"&"b")` looked for `1,5b`. `=COUNTIF(B:B;">1.5")` became `> 1.5`, though such a sheet can read a day there. `1.000` as the value of a cell was read as 1, though it is a thousand there. The first one is right now, and the other two are refused with a question. On a computer with ";" and a decimal point, such as one with Swiss settings, `">1.5"` was right before and is refused now.
 
 ## Not in the specs: to approve
 
@@ -117,6 +121,7 @@ Each was tried in the Excel on your computer, or is on a page of Microsoft or Go
 - ranges put together in `{ }`, to Excel
 - `SUM(B2:B9*C2:C9)` to SQL and DAX, with a hint to use SUMPRODUCT
 - a condition such as "100" on a column of codes
+- `">1.5"`, or 1.000 as the value of a cell, in a formula with a decimal comma
 - SUMIFS, AVERAGEIFS, MINIFS and MAXIFS with a list of conditions, to Google Sheets
 - a lookup and a total in one formula, and more than 40 cells
 - an empty date, also as the answer
