@@ -293,7 +293,7 @@ export default function WorkbookChecker(props) {
             answeredAt.current = performance.now();
             openOne(isSame ? null : id, topOf(id));
           }}
-          copyList={(text) => copy(text, 'list')}
+          copy={copy}
           showAll={() => {
             flushSync(() => {
               setFilter(NO_FILTER);

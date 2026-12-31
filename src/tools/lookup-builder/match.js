@@ -113,7 +113,7 @@ function patternOf(text) {
     if (part === '*') return '[^]*';
     if (part === '?') return '[^]';
     const sign = part.startsWith('~') ? part.slice(1) : part;
-    return sign.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+    return sign.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
   });
   return new RegExp(`^${body.join('')}$`, 'iu');
 }

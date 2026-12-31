@@ -8,6 +8,7 @@ import {
   secondCellProblem,
   sheet,
   STATUS,
+  tooFar,
   withChoice,
   withFound,
   withTable,
@@ -213,4 +214,21 @@ test('after a refresh, it asks for the table that is still missing', () => {
   const second = withFound(withTable(ready, 'second', GOOD), { second: GOOD });
   expect(ask(second).message).toContain('Paste the first table too');
   expect(ask(second).goTo).toEqual({ part: 'first-again' });
+});
+
+test('there is no formula for a table that does not fit on the sheet', () => {
+  const fits = build(FIRST, GOOD);
+  expect(hasPlaces(fits)).toBe(true);
+  expect(tooFar(fits)).toBe(null);
+  for (const [cell, which] of [
+    ['secondCell', 'second'],
+    ['firstCell', 'first'],
+  ])
+    for (const place of ['XFD2', 'A1048576']) {
+      const item = { ...fits, [cell]: place };
+      expect(hasPlaces(item)).toBe(false);
+      expect(tooFar(item)).toBe(
+        `From ${place} on, the ${which} table doesn't fit on a sheet.`,
+      );
+    }
 });

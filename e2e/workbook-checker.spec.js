@@ -109,6 +109,7 @@ const tool = toolFor(sheet, {
       ? ['Keep the values of cells too']
       : []),
     'What was found',
+    'Copy what was found',
     'Prices, D14 Fine',
     'Copy, Going by the cells around it, it should be, Prices, D14',
     'Copy Prices!D14',
@@ -984,4 +985,43 @@ test('the first answer moves nothing, and Enter in a word that is still made sta
     isComposing: true,
   });
   await expect(open(page)).toHaveAttribute('aria-label', /B4/);
+});
+
+const COPY = 'Copy what was found';
+test('AC-61: all findings are copied, also the ones that a filter hides', async ({
+  page,
+}) => {
+  await budget(page);
+  await answer(page, "It's fine").click();
+  await why(page).fill('Typed on purpose');
+  const before = await copied(page, COPY);
+  expect(before).toContain('What was found in "Mine"');
+  expect(before).toContain("It's fine because: Typed on purpose");
+  expect(before).toContain('No answer yet.');
+  const count = await page.locator('[data-line]').count();
+  expect(before.match(/^• /gm)).toHaveLength(count);
+  await choice(page, 'Kind').selectOption({ index: 1 });
+  expect(await page.locator('[data-line]').count()).toBeLessThan(count);
+  expect(await copied(page, COPY)).toBe(before);
+});
+test('AC-62: values of cells are only in the copy when they are kept', async ({
+  page,
+}) => {
+  await budget(page);
+  const button = page.getByRole('button', { name: COPY });
+  await expect(button).toHaveAccessibleDescription(/but no values of cells\.$/);
+  expect(await copied(page, COPY)).not.toContain('The cell has:');
+  const keep = page.getByLabel('Keep the values of cells too');
+  // In one column it is in a part that starts folded.
+  if (!(await keep.isVisible())) await press(page, 'What is kept');
+  await keep.check();
+  await expect(button).toHaveAccessibleDescription(/and values of cells\.$/);
+  expect(await copied(page, COPY)).toContain('The cell has:');
+});
+test('AC-63: nothing in the copy can run in a sheet', async ({ page }) => {
+  await mine(page, [finding('text', '=1+1', 'B4')]);
+  const text = await copied(page, COPY);
+  expect(text).toContain('• =1+1, B4');
+  for (const own of text.split('\n').filter(Boolean))
+    expect(own).toMatch(/^(•|[A-Z])/);
 });

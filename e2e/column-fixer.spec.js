@@ -907,3 +907,50 @@ test('AC-64: the formula has the year in front, also after a refresh', async ({
   await page.reload();
   await expect(code(page)).toHaveText(words);
 });
+
+const COPY = 'Copy what was found';
+test('AC-65: what was found is copied, with lines and values', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, '3/4/2027');
+  await expect(page.getByRole('button', { name: COPY })).toHaveCount(0);
+  await start2(page, '14/3/2027', '31/4/2027');
+  await expect(
+    page.getByRole('button', { name: COPY }),
+  ).toHaveAccessibleDescription('The copy has values from your column.');
+  await field(page, 'Leave them because').fill('Cancelled orders');
+  const text = await copied(page, COPY);
+  expect(text).toContain(
+    '14/3/2027 on line 1 proves that the day comes first.',
+  );
+  expect(text).toContain('2 values, 1 clean, 1 left.');
+  expect(text).toContain("Doesn't exist, 1: line 2, 31/4/2027");
+  expect(text).toContain('Leave them because: Cancelled orders');
+});
+test('AC-66: after a refresh the copy has no values, and the line says so first', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, '14/3/2027', '31/4/2027');
+  await expect(page.getByRole('button', { name: COPY })).toBeVisible();
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  await page.reload();
+  await expect(found(page)).toContainText(
+    'Your values are gone, so the copy has none of them.',
+  );
+  const text = await copied(page, COPY);
+  expect(text).not.toMatch(/14\/3|31\/4/);
+  expect(text).toContain(
+    "The values weren't there any more, so this has none of them.",
+  );
+});
+test('AC-67: nothing in the copy can run in a sheet', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, ...Array(9).fill('14/3/2027'), '=1+1');
+  await field(page, 'Name of the column').fill('=1+1');
+  const text = await copied(page, COPY);
+  expect(text).toContain('line 10, =1+1');
+  for (const own of text.split('\n').filter(Boolean))
+    expect(own).toMatch(/^(•|[A-Z])/);
+});

@@ -528,7 +528,9 @@ export const hasPlaces = (item) =>
   isCell(item.firstCell) &&
   isCell(item.secondCell) &&
   (item.secondRows !== '' || isFilled(item.lastRow)) &&
-  lastRowWrong(item) === null;
+  lastRowWrong(item) === null &&
+  outside(item) === null &&
+  outside(item, 'first') === null;
 const WHERE = {
   first:
     'In which cell is the first row of the first table, under the headings? Write one cell, such as A2.',
@@ -546,6 +548,7 @@ function outside(item, which = 'second') {
     ? `From ${cell.trim().toUpperCase()} on, the ${which} table doesn't fit on a sheet.`
     : null;
 }
+export const tooFar = (item) => outside(item) ?? outside(item, 'first');
 // What is wrong with a cell or a row that was typed, or null.
 export const cellProblem = (text) =>
   isCell(text) ? null : 'Write one cell, such as A2.';

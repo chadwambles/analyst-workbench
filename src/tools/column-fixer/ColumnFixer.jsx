@@ -177,7 +177,7 @@ export default function ColumnFixer({ item, change, changeAll, copy }) {
               )
             }
           />
-          {isPasted && kind && <Found {...parts} />}
+          {isPasted && kind && <Found {...parts} copy={copy} />}
         </div>
         <div className={styles.side}>
           {isPasted && kind && <Left {...parts} />}

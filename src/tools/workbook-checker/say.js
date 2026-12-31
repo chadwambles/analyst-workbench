@@ -167,6 +167,7 @@ const MORE = {
   fixed: ({ detail }) => detail && `It is ${detail}.`,
   volatile: ({ detail }) => detail && `It is ${detail}.`,
 };
+export const moreOf = (finding) => MORE[finding.kind]?.(finding) || '';
 export function listForOwner({ file, title, findings }) {
   const own = findings.filter(isToFix);
   if (own.length === 0) return '';
@@ -176,7 +177,7 @@ export function listForOwner({ file, title, findings }) {
       .filter((one) => one.sheet === sheet)
       .map((one) => {
         const words = `${sayFinding(one)}.`;
-        const more = MORE[one.kind]?.(one);
+        const more = moreOf(one);
         return `- ${one.place ? `${one.place}: ${words}` : capital(words)}${more ? ` ${more}` : ''}`;
       });
     // In a sheet that would be read as a formula.

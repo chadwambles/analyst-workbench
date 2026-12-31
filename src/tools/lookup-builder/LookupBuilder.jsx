@@ -157,7 +157,7 @@ export default function LookupBuilder({ item, change, changeAll, copy }) {
           )}
         </div>
         <div className={styles.side}>
-          <Found item={item} result={result} set={set} />
+          <Found item={item} result={result} set={set} copy={copy} />
           <Result
             item={rested}
             result={result}

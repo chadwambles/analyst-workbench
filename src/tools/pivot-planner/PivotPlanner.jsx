@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { goToPlace } from '../../lib/goToField.js';
 import { findingsFor } from './found.js';
+import { foundCopy } from './foundText.js';
 import Found from './Found.jsx';
 import { focusField } from './focus.js';
 import {
@@ -241,6 +242,8 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
             <Found
               item={item}
               findings={findings}
+              copied={foundCopy(item, table, findings)}
+              copy={copy}
               setWhy={setWhy}
               countDifferent={countDifferent}
             />

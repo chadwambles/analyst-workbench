@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
+import { copyFound } from '../../components/copyFound.jsx';
 import { TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import Sign from '../../components/Sign.jsx';
 import { focusField } from './focus.js';
-import { NOTHING_FOUND as NOTHING, wordsWithoutRows } from './found.js';
+import { NOTHING_FOUND, wordsWithoutRows } from './found.js';
 import { foundIn, sheet } from './logic.js';
 import styles from './PivotPlanner.module.css';
 
@@ -63,7 +64,9 @@ function Finding({ keep, words, setWhy, countDifferent }) {
 }
 
 // R11. findings: [{ finding, column, words }] with the rows, or null without them.
-export default function Found({ item, findings, setWhy, countDifferent }) {
+// copied: { text, line } for "Copy what was found".
+export default function Found(props) {
+  const { item, findings, copied, copy, setWhy, countDifferent } = props;
   const all = foundIn(item);
   const wordsOf = (keep) =>
     findings?.find(
@@ -71,7 +74,11 @@ export default function Found({ item, findings, setWhy, countDifferent }) {
         finding === keep.finding && column === keep.column,
     )?.words ?? wordsWithoutRows(keep, item);
   return (
-    <ResultBox heading="What was found" place="found">
+    <ResultBox
+      heading="What was found"
+      place="found"
+      {...copyFound({ id: item.id, found: copied, copy })}
+    >
       {all.length > 0 && (
         <ul className={styles.found} data-fields>
           {all.map((keep) => (
@@ -88,7 +95,7 @@ export default function Found({ item, findings, setWhy, countDifferent }) {
       {!findings ? (
         <p className={styles.small}>{NO_ROWS}</p>
       ) : (
-        all.length === 0 && <p className={styles.small}>{NOTHING}</p>
+        all.length === 0 && <p className={styles.small}>{NOTHING_FOUND}</p>
       )}
     </ResultBox>
   );

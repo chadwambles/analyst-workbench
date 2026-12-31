@@ -1,7 +1,9 @@
+import { copyFound } from '../../components/copyFound.jsx';
 import { TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import Sign from '../../components/Sign.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
+import { foundCopy } from './foundText.js';
 import { isBrought } from './formulas.js';
 import { askedOf, foundWords, isChecked, sheet } from './logic.js';
 import styles from './LookupBuilder.module.css';
@@ -9,7 +11,7 @@ import styles from './LookupBuilder.module.css';
 const { keep } = sheet.fields;
 
 // R11. Without the rows there are only numbers, because no value is saved.
-export default function Found({ item, result, set }) {
+export default function Found({ item, result, set, copy }) {
   const findings = result
     ? result.findings.filter(({ id }) => id !== 'left')
     : isChecked(item)
@@ -32,7 +34,11 @@ export default function Found({ item, result, set }) {
         : null);
   if (findings.length === 0 && !line && !isKept) return null;
   return (
-    <ResultBox heading="What was found" place="found">
+    <ResultBox
+      heading="What was found"
+      place="found"
+      {...copyFound({ id: item.id, found: foundCopy(item, result), copy })}
+    >
       {line && <p>{line}</p>}
       {findings.length > 0 && (
         <ul className={`${styles.found} ${isKept ? styles.kept : ''}`}>

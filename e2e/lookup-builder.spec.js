@@ -892,3 +892,52 @@ test.describe('the live site', () => {
 test('AC-58: the samples show every status', ({ page }) => check.samples(page));
 test('AC-59: samples and own lookups stay apart', ({ page }) =>
   check.ownApart(page));
+
+const COPY = 'Copy what was found';
+test('AC-60: what was found is copied, with more values than the page has', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const odd = Array.from({ length: 62 }, (_, at) => `Q-${101 + at}|1`);
+  await startTables(page, ['Product|Amount', ...odd]);
+  await match(page, 'Product', 'Product', 'Price');
+  await expect(found(page)).toContainText('62 values have no match');
+  await expect(
+    page.getByRole('button', { name: COPY }),
+  ).toHaveAccessibleDescription('The copy has values from your sheet.');
+  await field(page, 'Keep it because').fill('Gift cards');
+  const text = await copied(page, COPY);
+  expect(text).toContain('Q-149; Q-150 and 12 more.');
+  expect(text).not.toContain('Q-151');
+  expect(text).toContain('Keep it because: Gift cards');
+});
+test('AC-61: after a refresh the copy has no values, and an unchecked lookup has no button', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await startTables(page);
+  await expect(page.getByRole('button', { name: COPY })).toHaveCount(0);
+  await match(page, 'Product', 'Product', 'Price');
+  await expect(page.getByRole('button', { name: COPY })).toBeVisible();
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  await page.reload();
+  await expect(found(page)).toContainText(
+    'Your rows are gone, so the copy has no values.',
+  );
+  const text = await copied(page, COPY);
+  expect(text).toContain('1 value has no match.');
+  expect(text).not.toContain('P-17');
+  expect(text).toContain(
+    "The rows weren't open any more, so this has no values.",
+  );
+});
+test('AC-62: nothing in the copy can run in a sheet', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await startTables(page, ['Product|Amount', '=1+1|2', 'P-01|1']);
+  await match(page, 'Product', 'Product', 'Price');
+  await field(page, 'Name of the lookup').fill('=1+1');
+  const text = await copied(page, COPY);
+  expect(text).toContain('no match: =1+1');
+  for (const own of text.split('\n').filter(Boolean))
+    expect(own).toMatch(/^(•|[A-Z])/);
+});

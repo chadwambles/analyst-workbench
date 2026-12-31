@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import CodeBox from '../../components/CodeBox.jsx';
 import Folded from '../../components/Folded.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
@@ -9,7 +10,7 @@ import {
   LEFT,
   startOf,
 } from './formulas.js';
-import { cellProblem, hasPlaces, isNoSheet } from './logic.js';
+import { cellProblem, hasPlaces, isNoSheet, tooFar } from './logic.js';
 import styles from './LookupBuilder.module.css';
 
 const OLDER =
@@ -38,7 +39,7 @@ function doesWords(id, item, name) {
 
 const same = (one, other) => one.toLowerCase() === other.toLowerCase();
 
-const short = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
+const short = (text) => (text.length > 40 ? `${cutText(text, 40)}...` : text);
 // R12.
 export default function Formulas({ item, result, set, copy }) {
   const all = formulasFor(item);
@@ -57,7 +58,9 @@ export default function Formulas({ item, result, set, copy }) {
         <p className={styles.quiet}>
           {cellProblem(item.firstCell) || cellProblem(item.secondCell)
             ? 'The formula comes once both tables have a first cell, such as A2.'
-            : 'The formula comes once the list has a last row. Paste the second table, or fill in "Last row of the list".'}
+            : tooFar(item)
+              ? `${tooFar(item)} The formula comes once it does.`
+              : 'The formula comes once the list has a last row. Paste the second table, or fill in "Last row of the list".'}
         </p>
       </ResultBox>
     );

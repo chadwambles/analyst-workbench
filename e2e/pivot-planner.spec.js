@@ -143,6 +143,7 @@ const tool = toolFor(sheet, {
     'only where',
     'is which value',
     'What was found',
+    'Copy what was found',
     "That's fine because, Some rows have no Region.",
     'The result',
     'How to make it',
@@ -1206,4 +1207,67 @@ test('AC-66: a count of rows asks nothing', async ({ page }) => {
     'for each': 'Country',
   });
   await expect.poll(async () => (await cells(page)).at(-1)).toBe('Total|3');
+});
+
+const COPY = 'Copy what was found';
+const ODD = 'Region,Amount\nNorth,1\nNorth,2\nSouth,n/a\n,4';
+async function startOdd(page) {
+  await start(page, ODD);
+  await askFor(page, 'How much for each', {
+    'of which column': 'Amount',
+    'for each': 'Region',
+  });
+}
+test('AC-67: what was found is copied, with its values and reasons', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, ODD);
+  await expect(page.getByRole('button', { name: COPY })).toHaveCount(0);
+  await askFor(page, 'How much for each', {
+    'of which column': 'Amount',
+    'for each': 'Region',
+  });
+  await expect(
+    page.getByRole('button', { name: COPY }),
+  ).toHaveAccessibleDescription('The copy has values from your sheet.');
+  await found(page)
+    .getByRole('button', { name: /That's fine because, 1 row has no Region/ })
+    .click();
+  await page.keyboard.type('Sold online');
+  const text = await copied(page, COPY);
+  expect(text).toContain('What was found in "Mine"\n\n• The total of Amount');
+  expect(text).toContain("1 amount isn't a number: n/a.");
+  expect(text).toContain("That's fine because: Sold online");
+});
+test('AC-68: after a refresh the copy has no values, and the line says so first', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await startOdd(page);
+  await expect(page.getByRole('button', { name: COPY })).toBeVisible();
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  await page.reload();
+  await expect(found(page)).toContainText(
+    'Your rows are gone, so the copy has no values.',
+  );
+  const text = await copied(page, COPY);
+  expect(text).not.toContain('n/a');
+  expect(text).toContain(
+    "The rows weren't open any more, so this has no values.",
+  );
+});
+test('AC-69: nothing in the copy can run in a sheet', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, 'Region,Amount\nNorth,1\nNorth,2\nNorth,=1+1\n,4');
+  await field(page, 'Name of the pivot').fill('=1+1');
+  await askFor(page, 'How much for each', {
+    'of which column': 'Amount',
+    'for each': 'Region',
+  });
+  const text = await copied(page, COPY);
+  expect(text).toContain('=1+1');
+  expect(text).not.toContain('\t');
+  for (const own of text.split('\n').filter(Boolean))
+    expect(own).toMatch(/^(•|[A-Z])/);
 });

@@ -1,12 +1,14 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
+import { copyFound } from '../../components/copyFound.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import Sign from '../../components/Sign.jsx';
 import { REASONS } from './clean.js';
 import styles from './ColumnFixer.module.css';
 import { formOf } from './formula.js';
+import { foundCopy } from './foundText.js';
 import {
   bothMarks,
   bothOrders,
@@ -78,7 +80,7 @@ const Rows = memo(function Rows({ found, question }) {
 });
 
 // R10. How the column was read, and what each value becomes.
-export default function Found({ item, found, question }) {
+export default function Found({ item, found, question, copy }) {
   const unclear = item.reasons.find(({ reason }) => reason === REASONS.unclear);
   const waits = !question
     ? 0
@@ -91,7 +93,11 @@ export default function Found({ item, found, question }) {
       : '';
   const finds = found ? findsFor(found) : [];
   return (
-    <ResultBox heading="What was found" place="found">
+    <ResultBox
+      heading="What was found"
+      place="found"
+      {...copyFound({ id: item.id, found: foundCopy(item, found), copy })}
+    >
       <p className={styles.read}>
         {value && (
           <>

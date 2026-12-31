@@ -1,9 +1,11 @@
 import Button from '../../components/Button.jsx';
+import { copyFound } from '../../components/copyFound.jsx';
 import Folded from '../../components/Folded.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import Sign from '../../components/Sign.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
+import { foundCopy, nothingFound } from './foundText.js';
 import { KINDS, MOST_OF_A_KIND } from './find.js';
 import { countsOf, groupsOf, isAnswered, leftOutOf } from './groups.js';
 import {
@@ -105,7 +107,7 @@ function Filters({ all, filter, setFilter }) {
 // R10 to R12, and the design in DESIGN.md. children: the open finding.
 export default function Findings(props) {
   const { item, all, filter, setFilter, openId, isWide, openLine } = props;
-  const { copyList, showAll, children } = props;
+  const { copy, showAll, children } = props;
   const gone = item.findings.filter((one) => one.gone === 'gone');
   const isChecked = isFilled(item.file) || item.findings.length > 0;
   const list = listForOwner(item);
@@ -124,32 +126,47 @@ export default function Findings(props) {
     (kind) => !all.some((one) => one.kind === kind),
   );
 
+  const own = copyFound({ id: item.id, found: foundCopy(item), copy });
+
   return (
     <ResultBox
       heading="What was found"
       place="found"
       note={isChecked ? NOTE : undefined}
+      summary={own.summary}
+      // Always the same lines, or the list moves up under the pointer at the first answer.
+      hint={
+        own.hint && (
+          <span className={styles.lines}>
+            {own.hint}
+            {all.length > 0 && (
+              <span>
+                {list === ''
+                  ? "You haven't marked anything to fix yet."
+                  : `${plural(item.findings.filter(isToFix).length, 'thing')} to fix. The list has their sheets, cells and formulas.`}
+              </span>
+            )}
+          </span>
+        )
+      }
       actions={
-        all.length > 0 && (
-          <Button
-            variant="quiet"
-            disabled={list === ''}
-            onClick={() => copyList(list)}
-          >
-            Copy the list for the owner
-          </Button>
+        own.actions && (
+          <>
+            {own.actions}
+            {all.length > 0 && (
+              <Button
+                variant="quiet"
+                disabled={list === ''}
+                onClick={() => copy(list, 'list')}
+              >
+                Copy the list for the owner
+              </Button>
+            )}
+          </>
         )
       }
     >
       {versions && <p>{versions}</p>}
-      {/* Always one line, or the list moves up under the pointer at the first answer. */}
-      {all.length > 0 && (
-        <p className={styles.small}>
-          {list === ''
-            ? "You haven't marked anything to fix yet."
-            : `${plural(item.findings.filter(isToFix).length, 'thing')} to fix. The list has their sheets, cells and formulas.`}
-        </p>
-      )}
       {!isChecked && (
         <p className={styles.quiet}>
           Open a workbook, and read here what could be wrong in it.
@@ -157,11 +174,7 @@ export default function Findings(props) {
       )}
       {isChecked && all.length === 0 && (
         <>
-          <p className={styles.words}>
-            The tool found none of its 12 things
-            {item.partly === 'yes' && ' in the part that was read'}. That
-            doesn&apos;t mean that the numbers are right.
-          </p>
+          <p className={styles.words}>{nothingFound(item)}</p>
           <Folded heading="The 12 things it looks for">
             <ul className={styles.gone}>
               {Object.entries(KINDS).map(([kind, { name }]) => (
