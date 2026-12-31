@@ -8,8 +8,10 @@ import {
   asSaid,
   foundIn,
   isOrderOpen,
+  isPeriodOpen,
   hasKept,
   lostIn,
+  withDecimals,
   withoutRows,
   withRows,
 } from './logic.js';
@@ -27,6 +29,7 @@ import { sizeOf } from './words.js';
 // From here on, there is room for two sides. The same width as in the CSS.
 const TWO_SIDES = 900;
 const DOUBLE_CLICK = 500;
+const isAskedIn = (item) => isOrderOpen(item) || isPeriodOpen(item);
 
 // The rows and the question at the left, and what they give at the right.
 export default function PivotPlanner({ item, change, changeAll, copy }) {
@@ -37,7 +40,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   const [lost, setLost] = useState({ opened: '', places: [], value: '' });
   // In one column, one with nothing missing opens with its result in view.
   const [startsFolded, setStartsFolded] = useState(false);
-  const wasDone = useRef(missingIn(item) === null && !isOrderOpen(item));
+  const wasDone = useRef(missingIn(item) === null && !isAskedIn(item));
   useLayoutEffect(() => {
     if (wasDone.current && frameRef.current.clientWidth < TWO_SIDES)
       setStartsFolded(true);
@@ -85,7 +88,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   function goToNext(goToButton) {
     const own = itemRef.current;
     const missing = missingIn(own);
-    if (missing === 'kind' || (!missing && isOrderOpen(own)))
+    if (missing === 'kind' || (!missing && isAskedIn(own)))
       focusField(own.id, 'ask');
     else if (missing) focusField(own.id, missing);
     else goToButton();
@@ -153,7 +156,21 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
       set({ order: own });
       setSaid(`The ${own === 'mdy' ? 'month' : 'day'} comes first.`);
     });
-    focusField(item.id, 'order');
+    focusField(
+      item.id,
+      isPeriodOpen({ ...item, order: own }) ? 'ask' : 'order',
+    );
+  }
+  const setDecimals = (own) => change((now) => withDecimals(now, own, table));
+  function answerPeriod(own) {
+    answeredAt.current = performance.now();
+    flushSync(() => {
+      setDecimals(own);
+      setSaid(
+        `The period is for ${own === 'comma' ? 'thousands' : 'decimals'}.`,
+      );
+    });
+    focusField(item.id, 'decimals');
   }
   const setUse = (id, use) =>
     change((own) =>
@@ -185,7 +202,7 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
   }
 
   const isDone = columns.length > 0 && missingIn(item) === null;
-  const isAsked = isOrderOpen(item);
+  const isAsked = isAskedIn(item);
   const canSort = !foundIn(item).some(
     ({ finding, why }) =>
       ['ids', 'average'].includes(finding) && why.trim() === '',
@@ -214,6 +231,8 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
             {...about}
             choose={choose}
             answer={answer}
+            answerPeriod={answerPeriod}
+            setDecimals={setDecimals}
             startsOpen={!startsFolded}
           />
         </div>

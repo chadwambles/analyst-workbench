@@ -1,4 +1,5 @@
 // What gives a wrong or empty number. R11 in specs/pivot-planner.md.
+import { cutText } from '../../lib/cutText.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { isModel, isTextDate, keptIn, pivotOf } from './pivot.js';
 import {
@@ -6,6 +7,7 @@ import {
   hasFilter,
   isCount,
   isOverTime,
+  isPeriodOpen,
   measureOf,
   missingIn,
   rowsBy,
@@ -17,7 +19,8 @@ import { dateOrder, numberIn, placeOf, twoWays, wordsOf } from './rows.js';
 export const MOST_ROWS = 50;
 export const MOST_COLUMNS = 12;
 // How many things this looks for: those of R11, with the Data Model.
-export const LOOKS_FOR = 9;
+export const LOOKS_FOR = 10;
+export const NOTHING_FOUND = `None of the ${LOOKS_FOR} things that this tool looks for was found. That doesn't mean that the numbers in the file are right.`;
 
 const say = (number) => number.toLocaleString('en-US');
 const many = (number, one, others = `${one}s`) =>
@@ -122,6 +125,7 @@ function spaceIn(texts, countsEnd) {
 // is there already.
 export function findingsFor(table, item, result = pivotOf(table, item)) {
   if (missingIn(item)) return [];
+  if (isPeriodOpen({ ...item, columns: table.columns })) return [];
   const all = [];
   const add = (finding, column, words) => all.push({ finding, column, words });
   const { value } = item;
@@ -241,13 +245,11 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
           ? `1 amount isn't a number: ${cut(first)}. ${isDate(first) ? 'A sheet has a date as a large number, so the result is wrong.' : 'A pivot table leaves it out of the total, or counts in place of adding up.'}`
           : `${say(wrong)} amounts aren't numbers, such as ${cut(first)}. A pivot table leaves them out of the total, or counts in place of adding up.`,
       );
-    if (wrong === 0 && twice)
+    if (wrong === 0 && twice?.isBoth)
       add(
         'numbers',
         value,
-        twice.isBoth
-          ? `${value} has a comma for decimals in some rows, and a period in others. So ${twice.text.trim()} can be two numbers. The date and number fixer can help.`
-          : `${twice.text.trim()} can be a little more than ${Number.parseInt(twice.text.replace(/^\D+/, ''), 10)}, or thousands. Nothing in ${value} shows which. This page reads it with decimals.`,
+        `${value} has a comma for decimals in some rows, and a period in others. So ${twice.text.trim()} can be two numbers. The date and number fixer can help.`,
       );
   }
   for (const name of groups) {
@@ -332,7 +334,45 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
     );
   return all;
 }
-const cut = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
+// The values that a finding is about, once each, for "Copy what was found": amounts and
+// dates that can't be read, IDs that are there more than once, and codes.
+export function valuesOf(table, item, { finding, column }) {
+  const at = placeOf(table, column);
+  if (at === -1) return [];
+  const { cells } = table.info[at];
+  const isEmpty = (text) => text.trim() === '';
+  const isIt = {
+    numbers: (text) => numberIn(table, at, text) === null,
+    dates: (text) => cells.get(text)?.kind !== 'date',
+    code: (text) => cells.get(text)?.kind === 'code',
+  }[finding];
+  const isAllRows = finding !== 'twice' && finding !== 'code';
+  const texts = textsIn(
+    table,
+    isAllRows ? { ...item, filter: '' } : item,
+    column,
+  );
+  if (isIt)
+    return [
+      ...new Set(
+        [...texts.keys()]
+          .filter((text) => !isEmpty(text) && isIt(text))
+          .map((text) => text.trim()),
+      ),
+    ];
+  if (finding !== 'twice') return [];
+  const ids = new Map();
+  for (const [text, times] of texts) {
+    if (isEmpty(text)) continue;
+    const word = text.trim();
+    const own = ids.get(word.toLowerCase()) ?? { word, times: 0 };
+    ids.set(word.toLowerCase(), { ...own, times: own.times + times });
+  }
+  return [...ids.values()]
+    .filter(({ times }) => times > 1)
+    .map(({ word }) => word);
+}
+const cut = (text) => (text.length > 40 ? `${cutText(text, 40)}...` : text);
 // 0012 is 12 in a sheet, and only the first 15 digits stay.
 function asInSheet(code) {
   const digits = code.replace(/^0+(?=\d)/, '');

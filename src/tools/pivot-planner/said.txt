@@ -2048,45 +2048,31 @@ found: Amount has values that aren't numbers.
 columns: Region text full, Amount number amount full
 words: The total of Amount for each Region.
 plan: Rows: Region; Columns: ; Values: Sum of Amount; Filters: 
-found numbers (Amount): 1.234 can be a little more than 1, or thousands. Nothing in Amount shows which. This page reads it with decimals.
-result of 2 []
- | Total
-North | 1.23
-South | 2.00
-Total | 3.23
-status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
-counts: 2 rows, 2 groups, 1 to look at
+no result
+status: Say what the period means
+next: Is 1.234 more than 1 thousand, or a little more than 1? [Go to the question] {"part":"ask"}
+counts: 2 rows, No result yet, 0 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
 3. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
-4. The grand total should be about 3.23. Does yours say the same?
+4. Check the grand total. Say what the period means, and the number to compare it with is here.
 -- without the rows
-counts: 2 rows, No result yet, 1 to look at
-4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+(nothing)
 
 ## one or a thousand, with money
 columns: Region text full, Amount number amount full
 words: The total of Amount for each Region.
 plan: Rows: Region; Columns: ; Values: Sum of Amount; Filters: 
-found numbers (Amount): $ 12.500 can be a little more than 12, or thousands. Nothing in Amount shows which. This page reads it with decimals.
-result of 2 []
- | Total
-North | 12.5
-South | 2.0
-Total | 14.5
-status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
-counts: 2 rows, 2 groups, 1 to look at
+no result
+status: Say what the period means
+next: Is 1.234 more than 1 thousand, or a little more than 1? [Go to the question] {"part":"ask"}
+counts: 2 rows, No result yet, 0 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
 3. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
-4. The grand total should be 14.5. Does yours say the same?
+4. Check the grand total. Say what the period means, and the number to compare it with is here.
 -- without the rows
-counts: 2 rows, No result yet, 1 to look at
-4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+(nothing)
 
 ## a comma in one and a period in another
 columns: Region text full, Amount number amount full
@@ -3884,16 +3870,16 @@ counts: 340 rows, 5 by 2, 0 to look at
 5. Drag Status to Filters. Open it at the top of the table, and choose Paid.
 6. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -3953,16 +3939,16 @@ counts: 340 rows, 24 groups, 0 to look at
 4. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 name: Sales by month; for: Excel; question: How it changes over time; measure: Total; of: Amount; date: Order date; by: Month; in words: The total of Amount by month of Order date.; rows read: 340; pivot number: 1; column: Order ID; kind: Text; column is: An ID
 column: Order date; kind: Date
 column: Year; kind: Number; column is: A year
@@ -4007,16 +3993,16 @@ counts: 340 rows, 3 groups, 0 to look at
 5. Right-click a number, but not the grand total. Choose Sort, and then Sort Largest to Smallest.
 6. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 name: Share of each channel; for: Excel; question: Which share; measure: Total; of: Amount; for each: Channel; largest first: Yes; in words: The share that each Channel has in the total of Amount.; rows read: 340; pivot number: 1; column: Order ID; kind: Text; column is: An ID
 column: Order date; kind: Date
 column: Year; kind: Number; column is: A year
@@ -4057,16 +4043,16 @@ counts: 340 rows, 3 groups, 1 to look at
 3. Drag Order ID to Values. Right-click a number there, choose Summarize Values By, and then Count.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -4113,16 +4099,16 @@ counts: 340 rows, 5 groups, 0 to look at
 3. Drag Customer ID to Values. Right-click a number there, choose Summarize Values By, and then More Options and Distinct Count.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -4173,16 +4159,16 @@ counts: 340 rows, 5 groups, 2 to look at
 4. Drag Year to Filters. Open it at the top of the table, and choose 2027.
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -4224,63 +4210,50 @@ counts: 60 rows, No result yet, 0 to look at
 4. Next to Values, choose Add, and then Ticket. Under "Summarize by", choose COUNTA.
 5. Check the grand total. Say which comes first, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Ticket | Text |  |
-| Opened | Date, day or month first? |  |
-| Team | Text |  |
-| Hours | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Ticket | Text |  |  |
+| Opened | Date, day or month first? |  |  |
+| Team | Text |  |  |
+| Hours | Number | An amount |  |
 name: Tickets by month; for: Google Sheets; question: How it changes over time; measure: Count; date: Opened; by: Month; in words: The number of rows by month of Opened.; rows read: 60; missing: Say which comes first; pivot number: 1; column: Ticket; kind: Text
 column: Opened; kind: Date, day or month first?
 column: Team
 column: Hours; kind: Number; column is: An amount
 
-## sample: Hours by weekday
-columns: Colleague text full, Project text full, Weekday text full, Hours number amount full
-words: The total of Hours for each Weekday, side by side for Project.
-plan: Rows: Weekday; Columns: Project; Values: Sum of Hours; Filters: 
-result of 75 [names-order] side by side
- | Help pages | Move to the new desk | Price list | Total
-Friday |  |  | 69 | 69
-Monday |  | 63 |  | 63
-Thursday |  | 72 |  | 72
-Tuesday |  |  | 66 | 66
-Wednesday | 69 |  |  | 69
-Total | 69 | 135 | 135 | 339
-line: Excel puts days and months in the order of the week and the year.
-status: Ready
-next: nothing
-counts: 75 rows, 5 by 3, 0 to look at
+## sample: Freight for each country
+columns: Shipment text full, Country text full, Freight number amount full
+words: The total of Freight for each Country.
+plan: Rows: Country; Columns: ; Values: Sum of Freight; Filters: 
+no result
+status: Say what the period means
+next: Is 1.234 more than 1 thousand, or a little more than 1? [Go to the question] {"part":"ask"}
+counts: 36 rows, No result yet, 0 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
-2. Drag Weekday to Rows.
-3. Drag Project to Columns.
-4. Drag Hours to Values. Right-click a number there, choose Summarize Values By, and then Sum.
-5. The grand total should be 339. Does yours say the same?
-## Hours by weekday
+2. Drag Country to Rows.
+3. Drag Freight to Values. Right-click a number there, choose Summarize Values By, and then Sum.
+4. Check the grand total. Say what the period means, and the number to compare it with is here.
+## Freight for each country
 
 - **For:** Excel
 - **Question:** How much for each
 - **Measure:** Total
-- **Of:** Hours
-- **For each:** Weekday
-- **Side by side:** Project
+- **Of:** Freight
+- **For each:** Country
 
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
-2. Drag Weekday to Rows.
-3. Drag Project to Columns.
-4. Drag Hours to Values. Right-click a number there, choose Summarize Values By, and then Sum.
-5. Check the grand total. Open the rows again, and the number to compare it with is here.
+2. Drag Country to Rows.
+3. Drag Freight to Values. Right-click a number there, choose Summarize Values By, and then Sum.
+4. Check the grand total. Say what the period means, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Colleague | Text |  |
-| Project | Text |  |
-| Weekday | Text |  |
-| Hours | Number | An amount |
-name: Hours by weekday; for: Excel; question: How much for each; measure: Total; of: Hours; for each: Weekday; side by side: Project; in words: The total of Hours for each Weekday, side by side for Project.; rows read: 75; pivot number: 1; column: Colleague; kind: Text
-column: Project
-column: Weekday
-column: Hours; kind: Number; column is: An amount
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Shipment | Text |  |  |
+| Country | Text |  |  |
+| Freight | Number | An amount | Not said yet |
+name: Freight for each country; for: Excel; question: How much for each; measure: Total; of: Freight; for each: Country; in words: The total of Freight for each Country.; rows read: 36; missing: Say what the period means; pivot number: 1; column: Shipment; kind: Text
+column: Country
+column: Freight; kind: Number; column is: An amount; decimals: Not said yet
 
 ## sample: Pieces for each product
 columns: Product code code id full, Warehouse text full, Pieces number amount full
@@ -4326,11 +4299,11 @@ counts: 24 rows, 12 by 2, 2 to look at
 4. Drag Pieces to Values. Right-click a number there, choose Summarize Values By, and then Sum.
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Product code | Code | An ID |
-| Warehouse | Text |  |
-| Pieces | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Product code | Code | An ID |  |
+| Warehouse | Text |  |  |
+| Pieces | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -4353,16 +4326,16 @@ counts: 340 rows, No result yet, 0 to look at
 - **Measure:** Highest
 - **For each:** Region
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Order ID | Text | An ID |
-| Order date | Date |  |
-| Year | Number | A year |
-| Region | Text |  |
-| Channel | Text |  |
-| Status | Text |  |
-| Customer ID | Number | An ID |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Order ID | Text | An ID |  |
+| Order date | Date |  |  |
+| Year | Number | A year |  |
+| Region | Text |  |  |
+| Channel | Text |  |  |
+| Status | Text |  |  |
+| Customer ID | Number | An ID |  |
+| Amount | Number | An amount |  |
 name: Highest order for each region; for: Excel; question: How much for each; measure: Highest; for each: Region; rows read: 340; missing: Finish the question; pivot number: 1; column: Order ID; kind: Text; column is: An ID
 column: Order date; kind: Date
 column: Year; kind: Number; column is: A year
@@ -4383,12 +4356,12 @@ counts: 60 rows, No result yet, 0 to look at
 - **For:** Excel
 - **Measure:** Total
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Ticket | Text |  |
-| Opened | Date, day or month first? |  |
-| Team | Text |  |
-| Hours | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Ticket | Text |  |  |
+| Opened | Date, day or month first? |  |  |
+| Team | Text |  |  |
+| Hours | Number | An amount |  |
 name: Time that tickets take; for: Excel; measure: Total; rows read: 60; missing: Say what you want to know; pivot number: 1; column: Ticket; kind: Text
 column: Opened; kind: Date, day or month first?
 column: Team
@@ -4559,6 +4532,28 @@ Is 3/4/2027 March 4 or April 3? mdy March 4, dmy April 3
 Is 12-1-27 December 1 or January 12? mdy December 1, dmy January 12
 Is 11.10.2027 9:30 November 10 or October 11? mdy November 10, dmy October 11
 Is 3/4/2027 March 4 or April 3? mdy March 4, dmy April 3
+
+## the question about a period
+Is 1.234 more than 1 thousand, or a little more than 1? More than 1 thousand / A little more than 1
+comma: 1236, Ready
+Is 1.234 also more than 1 thousand in your sheet? If not, the date and number fixer can clean the column first.
+period: 3.234, Ready
+Is 1.234 also a little more than 1 in your sheet? If not, the date and number fixer can clean the column first.
+Is 12.500 more than 12 thousand, or a little more than 12? More than 12 thousand / A little more than 12
+comma: 12502, Ready
+Is 12.500 also more than 12 thousand in your sheet? If not, the date and number fixer can clean the column first.
+period: 14.5, Ready
+Is 12.500 also a little more than 12 in your sheet? If not, the date and number fixer can clean the column first.
+Is 12.000 12 thousand, or only 12? 12 thousand / 12
+comma: -11998, Ready
+Is 12.000 also 12 thousand in your sheet? If not, the date and number fixer can clean the column first.
+period: -10, Ready
+Is 12.000 also 12 in your sheet? If not, the date and number fixer can clean the column first.
+Is 1.234 more than 1 thousand, or a little more than 1? More than 1 thousand / A little more than 1
+comma: 12.36, Look at what was found
+Is 1.234 also more than 1 thousand in your sheet? If not, the date and number fixer can clean the column first.
+period: 0.03234, Look at what was found
+Is 1.234 also a little more than 1 in your sheet? If not, the date and number fixer can clean the column first.
 
 ## what is copied
 "Region\t2026\t2027\t'(blank)\tTotal"
@@ -4873,10 +4868,10 @@ an open date by day:
 4. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
 5. Check the grand total. Say which comes first, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Day | Date, day or month first? |  |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Day | Date, day or month first? |  |  |
+| Amount | Number | An amount |  |
 name: Untitled pivot; for: Excel; question: How it changes over time; measure: Total; of: Amount; date: Day; by: Day; in words: The total of Amount by day of Day.; rows read: 2; missing: Say which comes first; pivot number: 1; column: Day; kind: Date, day or month first?
 column: Amount; kind: Number; column is: An amount
 an open date with an answer:
@@ -4898,10 +4893,10 @@ an open date with an answer:
 5. Compare one month too, and not only the total. Your sheet has to read 3/4/2027 as April 3. With the settings of another country it reads March 4.
 6. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Day | Date, day or month first? |  |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Day | Date, day or month first? |  |  |
+| Amount | Number | An amount |  |
 name: Untitled pivot; for: Excel; question: How it changes over time; measure: Total; of: Amount; date: Day; by: Month; comes first: Day; largest first: Yes; in words: The total of Amount by month of Day.; rows read: 2; pivot number: 1; column: Day; kind: Date, day or month first?
 column: Amount; kind: Number; column is: An amount
 by day, and not over time:
@@ -4919,14 +4914,14 @@ by day, and not over time:
 3. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; question: How much for each; measure: Total; of: Amount; for each: Region; by: Day; in words: The total of Amount for each Region.; rows read: 5; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -4947,14 +4942,14 @@ different ones, and a measure:
 3. Drag Customer ID to Values. Right-click a number there, choose Summarize Values By, and then More Options and Distinct Count.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; question: How many different ones; measure: Lowest; of: Customer ID; for each: Region; in words: How many different values of Customer ID there are for each Region.; rows read: 5; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -4974,14 +4969,14 @@ different ones:
 3. Drag Customer ID to Values. Right-click a number there, choose Summarize Values By, and then More Options and Distinct Count.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; question: How many different ones; of: Customer ID; for each: Region; in words: How many different values of Customer ID there are for each Region.; rows read: 5; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -5003,14 +4998,14 @@ the lowest share:
 4. Right-click a number again, choose Show Values As, and then % of Grand Total.
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; question: Which share; measure: Total; of: Amount; for each: Region; in words: The share that each Region has in the total of Amount.; rows read: 5; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -5031,14 +5026,14 @@ a share of a count:
 4. Right-click a number again, choose Show Values As, and then % of Grand Total.
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
@@ -5057,14 +5052,14 @@ no question:
 - **Of:** Amount
 - **For each:** Region
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; measure: Average; of: Amount; for each: Region; rows read: 5; missing: Say what you want to know; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -5081,14 +5076,14 @@ a filter without a value:
 - **For each:** Region
 - **Only where:** Status
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text |  |
-| Day | Date |  |
-| Customer ID | Text | An ID |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Year | Number | A year |  |
+| Amount | Number | An amount |  |
+| Status | Text |  |  |
+| Day | Date |  |  |
+| Customer ID | Text | An ID |  |
 name: Untitled pivot; for: Excel; question: How much for each; measure: Total; of: Amount; for each: Region; only where: Status; rows read: 5; missing: Finish the question; pivot number: 1; column: Region; kind: Text
 column: Year; kind: Number; column is: A year
 column: Amount; kind: Number; column is: An amount
@@ -5109,10 +5104,10 @@ two findings about one column, and one about none:
 3. Drag Amount to Values. Right-click a number there, choose Summarize Values By, and then Sum.
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text |  |
-| Amount | Number | An amount |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text |  |  |
+| Amount | Number | An amount |  |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |

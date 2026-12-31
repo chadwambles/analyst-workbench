@@ -2,7 +2,7 @@
 // are those of R8 and R10 in specs/pivot-planner.md.
 import { toCells } from '../../lib/export.js';
 import { isCount, isOverTime, measureOf, sideBySide } from './question.js';
-import { dateOrder, placeOf } from './rows.js';
+import { dateOrder, openPeriod, placeOf } from './rows.js';
 import { showShare } from './numbers.js';
 import { countedColumn } from './steps.js';
 
@@ -100,17 +100,51 @@ export function orderQuestion({ date }, table) {
   };
 }
 
+// ---- The one question about a period ----
+
+// What 1.234 or 12.000 is with each sign for decimals.
+function readBothWays(example) {
+  const [front, behind] = example.split('.');
+  const isRound = behind === '000';
+  return {
+    isRound,
+    comma: isRound ? `${front} thousand` : `more than ${front} thousand`,
+    period: isRound ? front : `a little more than ${front}`,
+  };
+}
+const capital = (words) => words.charAt(0).toUpperCase() + words.slice(1);
+// { words, answers: [[decimals, words]] }
+export function periodQuestion({ value }, table) {
+  const example =
+    (table && openPeriod(table, placeOf(table, value))) || '1.234';
+  const { isRound, comma, period } = readBothWays(example);
+  return {
+    words: `Is ${example} ${comma}, or ${isRound ? 'only ' : ''}${period}?`,
+    answers: [
+      ['comma', capital(comma)],
+      ['period', capital(period)],
+    ],
+  };
+}
+// By the result, because a sheet can read the same amount in the other way.
+const compareWords = (example, decimals) =>
+  `Is ${example} also ${readBothWays(example)[decimals]} in your sheet? If not, the date and number fixer can clean the column first.`;
+
 // ---- The result ----
 
 // At most three, or nobody reads them.
-export function linesUnder(item, { rows, notes }) {
+export function linesUnder(item, { rows, notes, period }) {
   const isExcel = item.program === 'excel';
   const has = (note) => notes.includes(note);
   const added = rows.reduce(
     (sum, { total }) => sum + Math.round((total ?? 0) * 1000),
     0,
   );
+  const decimals = item.columns.find(
+    ({ name }) => name === item.value,
+  )?.decimals;
   const lines = [
+    period && decimals && compareWords(period, decimals),
     isOverTime(item) &&
       item.step !== 'year' &&
       isExcel &&

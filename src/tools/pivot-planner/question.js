@@ -62,6 +62,12 @@ export function missingIn(item) {
   return hasFilter(item) && !isFilled(item.keepOnly) ? 'keepOnly' : null;
 }
 
+// Whether somebody has to say what the period in 1.234 is for.
+export const isPeriodOpen = (item) =>
+  missingIn(item) === null &&
+  usesAmounts(item) &&
+  item.columns.find(({ name }) => name === item.value)?.decimals === 'open';
+
 // Whether somebody has to say what comes first. By year it makes no difference.
 export const isOrderOpen = (item) =>
   isOverTime(item) &&

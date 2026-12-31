@@ -5,12 +5,11 @@ import { TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import Sign from '../../components/Sign.jsx';
 import { focusField } from './focus.js';
-import { LOOKS_FOR, wordsWithoutRows } from './found.js';
+import { NOTHING_FOUND as NOTHING, wordsWithoutRows } from './found.js';
 import { foundIn, sheet } from './logic.js';
 import styles from './PivotPlanner.module.css';
 
 const LABEL = "That's fine because";
-const NOTHING = `None of the ${LOOKS_FOR} things that this tool looks for was found. That doesn't mean that the numbers in the file are right.`;
 const NO_ROWS =
   'Most of what this tool looks for can only be seen with the rows. Open them again.';
 

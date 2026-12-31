@@ -92,6 +92,7 @@ describe('the pivot', () => {
       question: 'Say what you want to know',
       finish: 'Finish the question',
       order: 'Say which comes first',
+      period: 'Say what the period means',
       found: 'Look at what was found',
       ready: 'Ready',
     });

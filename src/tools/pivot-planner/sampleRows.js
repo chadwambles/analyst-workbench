@@ -11,8 +11,6 @@ const day = (at) =>
 const REGIONS = ['North', 'South', 'East', 'West', 'North', 'East', 'South'];
 const CHANNELS = ['Shop', 'Website', 'Phone', 'Website', 'Shop', 'Website'];
 const STATUS = ['Paid', 'Paid', 'Open', 'Paid', 'Refunded'];
-const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const PROJECTS = ['Move to the new desk', 'Price list', 'Help pages'];
 
 const orders = times(340, (at) => {
   const channel = of(CHANNELS, at);
@@ -56,14 +54,14 @@ export default {
       String(1 + ((at * 3) % 8)),
     ]),
   },
-  hours: {
-    name: 'hours.csv',
-    headings: ['Colleague', 'Project', 'Weekday', 'Hours'],
-    rows: times(75, (at) => [
-      of(['Ana Ortiz', 'Ben Carter', 'Chloe Kim', 'Dev Patel'], at),
-      of(PROJECTS, at + Math.floor(at / 5)),
-      of(WEEK, at),
-      String(2 + ((at * 5) % 6)),
+  freight: {
+    name: 'freight.csv',
+    headings: ['Shipment', 'Country', 'Freight'],
+    // All of them have three digits behind the period, so nothing proves what it is for.
+    rows: times(36, (at) => [
+      `S-${two(at + 1)}`,
+      of(['Spain', 'Germany', 'Italy', 'Portugal'], at + Math.floor(at / 4)),
+      `${1 + ((at * 5) % 9)}.${125 + ((at * 125) % 800)}`,
     ]),
   },
   stock: {

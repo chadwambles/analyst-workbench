@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
-import { isOrderOpen } from './logic.js';
+import { isOrderOpen, isPeriodOpen } from './logic.js';
 import { BLANK } from './pivot.js';
 import { decimalsIn, showCell } from './numbers.js';
 import styles from './PivotPlanner.module.css';
@@ -23,6 +23,10 @@ function waitFor(item, table, result) {
     return table
       ? 'The numbers come once you say which comes first.'
       : 'Say which comes first and open the rows again, to see the numbers.';
+  if (isPeriodOpen(item))
+    return table
+      ? 'The numbers come once you say what the period means.'
+      : 'Say what the period means and open the rows again, to see the numbers.';
   if (!table)
     return Number(item.size) > 0
       ? 'The numbers are gone, because your rows are never saved. Open them again to see the numbers.'

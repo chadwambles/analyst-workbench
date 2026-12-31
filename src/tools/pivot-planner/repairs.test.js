@@ -139,11 +139,9 @@ describe('amounts', () => {
     );
     expect(words(table)[0]).toContain('So 1,250 can be two numbers.');
   });
-  test('a column that only has 1.234 says that it can be thousands', () => {
+  test('a column that only has 1.234 is asked about, and has no finding', () => {
     const table = tableOf(['Rep', 'Amount'], ['a', '€1.234'], ['b', '2.500']);
-    expect(words(table)).toEqual([
-      '€1.234 can be a little more than 1, or thousands. Nothing in Amount shows which. This page reads it with decimals.',
-    ]);
+    expect(words(table)).toEqual([]);
     const proven = tableOf(['Rep', 'Amount'], ['a', '1.234'], ['b', '2.5']);
     expect(words(proven)).toEqual([]);
   });

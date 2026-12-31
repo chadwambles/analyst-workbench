@@ -2,12 +2,14 @@
 import {
   hasFilter,
   isOverTime,
+  isPeriodOpen,
   measureOf,
   missingIn,
   rowsBy,
   sideBySide,
+  usesAmounts,
 } from './question.js';
-import { dateOrder, numberIn, placeOf } from './rows.js';
+import { dateOrder, numberIn, openPeriod, placeOf } from './rows.js';
 
 export const BLANK = '(blank)';
 export const NO_DATE = 'Not a date';
@@ -182,8 +184,10 @@ function orderFor(table, item, name) {
   return name === item.date && item.order ? item.order : null;
 }
 
-// { rows: [{ label, values, total }], across, totals, total, size, notes }, or null while the
-// question isn't finished or the order of its dates isn't known. size: the rows that count.
+// { rows: [{ label, values, total }], across, totals, total, size, notes, period }, or null
+// while the question isn't finished, or the order of its dates or what its periods mean isn't
+// known. size: the rows that count. period: an amount such as 1.234 that the visitor said the
+// meaning of, when there is one.
 // notes: what to say about it, see lines in words.js.
 export function pivotOf(
   table,
@@ -191,6 +195,7 @@ export function pivotOf(
   { isLargestFirst = item.largest === 'yes' } = {},
 ) {
   if (missingIn(item)) return null;
+  if (isPeriodOpen({ ...item, columns: table.columns })) return null;
   const measure = measureOf(item);
   const rowName = rowsBy(item);
   const side = sideBySide(item);
@@ -317,6 +322,7 @@ export function pivotOf(
     'names-order': areNames(sides) || (areNames(own) && !isLargestFirst),
     code: isCode(rowName) || (sideAt !== -1 && isCode(side)),
   }).flatMap(([id, isThere]) => (isThere ? [id] : []));
+  const period = usesAmounts(item) ? openPeriod(table, valueAt) : '';
   return {
     rows: found,
     across: sides.map(({ label }) => label),
@@ -324,6 +330,7 @@ export function pivotOf(
     total: isShare ? shareOf(total) : total,
     size: whole.rows,
     notes,
+    ...(period && { period }),
   };
 }
 

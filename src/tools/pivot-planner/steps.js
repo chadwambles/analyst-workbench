@@ -6,6 +6,7 @@ import {
   hasFilter,
   isCount,
   isOrderOpen,
+  isPeriodOpen,
   isOverTime,
   measureOf,
   missingIn,
@@ -216,6 +217,8 @@ function inSheets(item, counted, result) {
 function lastStep(item, result) {
   if (!result && isOrderOpen(item))
     return 'Check the grand total. Say which comes first, and the number to compare it with is here.';
+  if (!result && isPeriodOpen(item))
+    return 'Check the grand total. Say what the period means, and the number to compare it with is here.';
   if (!result)
     return 'Check the grand total. Open the rows again, and the number to compare it with is here.';
   if (item.kind === 'share') {

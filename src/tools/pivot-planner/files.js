@@ -1,5 +1,6 @@
 // How a pivot looks in a CSV and in Markdown. Exports and Import in specs/pivot-planner.md. A
 // finding is named in words, and in the CSV it is on the row of its column.
+import { cutText } from '../../lib/cutText.js';
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
 import { hasFilter, isOverTime, rowsBy, sideBySide } from './question.js';
 import { NAME } from './rows.js';
@@ -21,7 +22,7 @@ const idOf = (words) =>
 
 // Dates such as 3/4/2027 that nothing proves. A file can't say it another way.
 const UNPROVEN = 'open';
-const short = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
+const short = (text) => (text.length > 40 ? `${cutText(text, 40)}...` : text);
 
 const columnsOut = ({ columns }) =>
   columns.map((column) => ({
@@ -47,7 +48,7 @@ const fieldsOut = (item) => ({
 
 // again: works out what is found, without the rows.
 export function formatsFor({ fields, tables }, { again }) {
-  const { name, kind, use } = tables.columns.parts;
+  const { name, kind, use, decimals } = tables.columns.parts;
   const { finding, why } = tables.keeps.parts;
   const kindPart = {
     ...kind,
@@ -89,6 +90,7 @@ export function formatsFor({ fields, tables }, { again }) {
           name: item[place].trim(),
           kind: own,
           use: '',
+          decimals: '',
           cells: '',
           order: '',
         });
@@ -138,6 +140,7 @@ export function formatsFor({ fields, tables }, { again }) {
           name: { ...name, isNeeded: false },
           kind: kindPart,
           use,
+          decimals,
           finding: { ...finding, isNeeded: false },
           why,
         },
@@ -159,6 +162,7 @@ export function formatsFor({ fields, tables }, { again }) {
         name: keep.column,
         kind: '',
         use: '',
+        decimals: '',
         finding: keep.finding,
         why: keep.why,
       }));
@@ -211,7 +215,10 @@ export function formatsFor({ fields, tables }, { again }) {
   const text = {
     fields: inOrder,
     tables: {
-      columns: { ...tables.columns, parts: { name, kind: kindPart, use } },
+      columns: {
+        ...tables.columns,
+        parts: { name, kind: kindPart, use, decimals },
+      },
       keeps: tables.keeps,
     },
     // No headings above the two tables: their first columns tell them apart.

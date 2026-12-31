@@ -3,12 +3,19 @@ import Button from '../../components/Button.jsx';
 import { ChoiceField, TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
-import { isOrderOpen, sheet } from './logic.js';
+import { isOrderOpen, isPeriodOpen, sheet } from './logic.js';
 import styles from './PivotPlanner.module.css';
 import { valuesIn } from './pivot.js';
-import { isCount, isOverTime, KINDS, missingIn, STEPS } from './question.js';
+import {
+  isCount,
+  isOverTime,
+  KINDS,
+  missingIn,
+  STEPS,
+  usesAmounts,
+} from './question.js';
 import { inWords, markedWords, partsOf } from './steps.js';
-import { examplesFor, orderQuestion } from './words.js';
+import { examplesFor, orderQuestion, periodQuestion } from './words.js';
 
 const MOST_VALUES = 200;
 const SAVED =
@@ -61,9 +68,10 @@ function Kinds({ item, table, choose }) {
   );
 }
 
-function OrderQuestion({ item, table, answer }) {
+// question: { words, answers: [[value, words]] }.
+function OneQuestion({ item, question, answer }) {
   const id = useId();
-  const { words, answers } = orderQuestion(item, table);
+  const { words, answers } = question;
   return (
     <section
       className={styles.ask}
@@ -74,12 +82,12 @@ function OrderQuestion({ item, table, answer }) {
       <h3 id={id}>{words}</h3>
       <p className={styles.small}>Nothing in the column proves it.</p>
       <div>
-        {answers.map(([order, own]) => (
+        {answers.map(([value, own]) => (
           <Button
-            key={order}
+            key={value}
             variant="quiet"
             once
-            onClick={() => answer(order)}
+            onClick={() => answer(value)}
           >
             {own}
           </Button>
@@ -97,9 +105,13 @@ const placeIn = (names, name) =>
 
 // R8. set(parts) changes the question.
 export default function Question(props) {
-  const { item, table, set, choose, answer, startsOpen } = props;
+  const { item, table, set, choose, startsOpen } = props;
+  const { answer, answerPeriod, setDecimals } = props;
   const isMissing = missingIn(item) !== null;
-  const isAsked = isOrderOpen(item);
+  const isAsked = isOrderOpen(item) || isPeriodOpen(item);
+  const said = usesAmounts(item)
+    ? item.columns.find(({ name }) => name === item.value)?.decimals
+    : '';
   const columnNames = item.columns.map(({ name }) => name);
   const column = (part, label, more) => {
     const names = more?.names ?? columnNames;
@@ -209,6 +221,21 @@ export default function Question(props) {
     );
   }
   const others = [
+    // On a line of its own, because the name of the column can be long.
+    ...(['period', 'comma'].includes(said)
+      ? [
+          <ChoiceField
+            key="decimals"
+            label={`The period in ${item.value} is for`}
+            fieldId={`${item.id}-decimals`}
+            empty={null}
+            choices={{ comma: 'Thousands', period: 'Decimals' }}
+            value={said}
+            onChange={setDecimals}
+          />,
+          gap('decimals-gap'),
+        ]
+      : []),
     ...(isOverTime(item)
       ? [
           across,
@@ -254,7 +281,21 @@ export default function Question(props) {
           </div>
           {isAsked && (
             <>
-              <OrderQuestion item={item} table={table} answer={answer} />
+              {isOrderOpen(item) ? (
+                <OneQuestion
+                  key="order"
+                  item={item}
+                  question={orderQuestion(item, table)}
+                  answer={answer}
+                />
+              ) : (
+                <OneQuestion
+                  key="period"
+                  item={item}
+                  question={periodQuestion(item, table)}
+                  answer={answerPeriod}
+                />
+              )}
               <div className={styles.two}>{others}</div>
             </>
           )}

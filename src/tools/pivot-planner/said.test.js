@@ -18,6 +18,7 @@ import {
   lostIn,
   nextStep,
   sheet,
+  withDecimals,
   withoutRows,
   withRows,
 } from './logic.js';
@@ -44,6 +45,7 @@ import {
   linesUnder,
   orderQuestion,
   otherColumns,
+  periodQuestion,
   resultCells,
   sizeOf,
   usesIn,
@@ -1412,12 +1414,36 @@ const exportedSaid = () =>
     return [`${name}:`, toMarkdown(sheet, item).trim(), ...csvLines(item)];
   });
 
+const periodSaid = () =>
+  [
+    ['1.234', '2'],
+    ['$ 12.500', '2'],
+    ['-12.000', '2'],
+    ['1.234%', '2%'],
+  ].flatMap((all) => {
+    const table = read(amounts(...all));
+    const item = withRows({ ...build(amounts(...all), {}).item }, table);
+    const { words, answers } = periodQuestion(item, table);
+    return [
+      `${words} ${answers.map(([, own]) => own).join(' / ')}`,
+      ...answers.flatMap(([answer]) => {
+        const own = withDecimals(item, answer, table);
+        const result = pivotOf(asSaid(table, own), own);
+        return [
+          `${answer}: ${result.total}, ${sheet.status(own)}`,
+          ...linesUnder(own, result),
+        ];
+      }),
+    ];
+  });
+
 const SECTIONS = {
   'what a column is': columnsSaid,
   headings: headingsSaid,
   cells: cellsSaid,
   'the words around the question': wordsSaid,
   'the question about a date': questionsSaid,
+  'the question about a period': periodSaid,
   'what is copied': copiedSaid,
   'what a filter offers and keeps': offeredSaid,
   'how much is shown': sizesSaid,

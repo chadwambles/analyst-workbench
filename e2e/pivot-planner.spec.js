@@ -22,9 +22,11 @@ const GOOD = readFileSync('src/tools/pivot-planner/SKILL.md', 'utf8').match(
   /```\w*\n(## [\s\S]*?\n)```/,
 )[1];
 // The tool puts its steps between the choices and the tables, and two spaces in an empty cell.
-const WHOLE = GOOD.replaceAll('| |', '|  |').replace(
-  'Status is Paid\n',
-  `Status is Paid
+const WHOLE = GOOD.replaceAll('| | |', '|  |  |')
+  .replaceAll('| |', '|  |')
+  .replace(
+    'Status is Paid\n',
+    `Status is Paid
 
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -33,12 +35,13 @@ const WHOLE = GOOD.replaceAll('| |', '|  |').replace(
 5. Drag Status to Filters. Open it at the top of the table, and choose Paid.
 6. Check the grand total. Open the rows again, and the number to compare it with is here.
 `,
-);
+  );
 const column = (id, name, kind, use = '') => ({
   id,
   name,
   kind,
   use,
+  decimals: '',
   cells: '',
   order: '',
 });
@@ -77,7 +80,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'pivots.csv',
     header:
-      "name,for,question,measure,of,for each,side by side,date,by,only where,is,column,kind,column is,finding,that's fine because,comes first,largest first,in words,rows read,missing,pivot number",
+      "name,for,question,measure,of,for each,side by side,date,by,only where,is,column,kind,column is,decimals,finding,that's fine because,comes first,largest first,in words,rows read,missing,pivot number",
     items: [
       {
         title: 'Sales, all',
@@ -104,18 +107,18 @@ const tool = toolFor(sheet, {
       },
     ],
     lines: [
-      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Region,Text,,,,,,,,Finish the question,1',
-      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Amount,Number,An amount,,,,,,,Finish the question,1',
-      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Status,Text,,,,,,,,Finish the question,1',
+      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Region,Text,,,,,,,,,Finish the question,1',
+      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Amount,Number,An amount,,,,,,,,Finish the question,1',
+      'Nothing in it,Excel,How much for each,Total,Amount,Region,,,,Status,,Status,Text,,,,,,,,,Finish the question,1',
       ...[
-        'Region,Text,,Empty cells,Fine',
-        'Amount,Number,An amount,,',
-        'Status,Text,,,',
+        'Region,Text,,,Empty cells,Fine',
+        'Amount,Number,An amount,,,',
+        'Status,Text,,,,',
       ].map(
         (own) =>
           `"Sales, all",Excel,How much for each,Total,Amount,Region,,,,Status,"'=Paid, ""all""",${own},,,"The total of Amount for each Region, only where Status is =Paid, ""all"".",340,,2`,
       ),
-      'Plan,Excel,,Total,,,,,,,,,,,,,,,,,Open your rows,3',
+      'Plan,Excel,,Total,,,,,,,,,,,,,,,,,,Open your rows,3',
     ],
   },
   skill: 'plan-pivot-table',
@@ -818,7 +821,7 @@ test('AC-24: 51 rows or 13 columns are too large to read, and come in parts', as
     'of which column': 'Hours',
     'for each': 'Team',
   });
-  await expect(found(page)).toContainText('None of the 9 things');
+  await expect(found(page)).toContainText('None of the 10 things');
   await press(page, 'Open other rows');
   await press(page, 'Paste rows');
   await paste(page, groups(51));
@@ -843,12 +846,12 @@ test('AC-25: what I say that a column is stays that way', async ({ page }) => {
   });
   await press(page, 'What is this column?');
   await choice(page, 'Customer ID').selectOption('amount');
-  await expect(found(page)).toContainText('None of the 9 things');
+  await expect(found(page)).toContainText('None of the 10 things');
   await expectStatus(page, STATUS.ready);
   await press(page, 'Open other rows');
   await press(page, 'Paste rows');
   await paste(page, VISITS);
-  await expect(found(page)).toContainText('None of the 9 things');
+  await expect(found(page)).toContainText('None of the 10 things');
 });
 
 test('AC-26: a reason closes a finding', async ({ page }) => {
@@ -867,7 +870,7 @@ test('AC-26: a reason closes a finding', async ({ page }) => {
   await expectStatus(page, STATUS.ready);
   // It is there again after another question.
   await set(page, { 'for each': 'Status' });
-  await expect(found(page)).toContainText('None of the 9 things');
+  await expect(found(page)).toContainText('None of the 10 things');
   await set(page, { 'for each': 'Region' });
   await expect(found(page).getByLabel(/^That's fine because/)).toHaveValue(
     'Online orders have none',
@@ -1118,3 +1121,89 @@ test.describe('the live site', () => {
 test('AC-61: the samples show every status', ({ page }) => check.samples(page));
 test('AC-62: samples and own pivots stay apart', ({ page }) =>
   check.ownApart(page));
+
+const FREIGHT = 'Country,Freight\nSpain,1.234\nItaly,5.678\nSpain,2.111';
+const PER_COUNTRY = { 'of which column': 'Freight', 'for each': 'Country' };
+const DECIMALS = 'The period in Freight is for';
+const line = (page, words) =>
+  result(page).getByText(words, { exact: false }).first();
+test('AC-63: 1.234 without proof is asked about, and nothing shows until then', async ({
+  page,
+}) => {
+  await start(page, FREIGHT);
+  await askFor(page, 'How much for each', PER_COUNTRY);
+  const WORDS = 'Is 1.234 more than 1 thousand, or a little more than 1?';
+  await expect(ask(page)).toContainText(WORDS);
+  await expect(callout(page)).toContainText(WORDS);
+  await expect(result(page).getByRole('table')).toHaveCount(0);
+  await expect(found(page)).toHaveCount(0);
+  await expect(steps(page)).toContainText('Say what the period means');
+  await go(page).click();
+  await expect(ask(page)).toBeFocused();
+  await expectStatus(page, 'Say what the period means');
+});
+test('AC-64: the answer counts in the total, and can be changed', async ({
+  page,
+}) => {
+  await start(page, FREIGHT);
+  await askFor(page, 'How much for each', PER_COUNTRY);
+  await ask(page).getByRole('button', { name: 'More than 1 thousand' }).click();
+  await expect(choice(page, DECIMALS)).toBeFocused();
+  await expectCells(page, [
+    'Country|Sum of Freight',
+    'Italy|5,678',
+    'Spain|3,345',
+    'Total|9,023',
+  ]);
+  await expect(
+    line(page, 'Is 1.234 also more than 1 thousand in your sheet?'),
+  ).toBeVisible();
+  await choice(page, DECIMALS).selectOption({ label: 'Decimals' });
+  await expect.poll(async () => (await cells(page)).at(-1)).toBe('Total|9.02');
+  await expect(
+    line(page, 'Is 1.234 also a little more than 1 in your sheet?'),
+  ).toBeVisible();
+});
+test('AC-65: the answer stays after a refresh and other rows, until they prove the other one', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, FREIGHT);
+  await askFor(page, 'How much for each', PER_COUNTRY);
+  await ask(page).getByRole('button', { name: 'More than 1 thousand' }).click();
+  await expect(choice(page, DECIMALS)).toHaveValue('comma');
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  const text = await copied(page, 'Copy as Markdown');
+  expect(text).toContain('| Freight | Number | An amount | Comma |');
+  await page.reload();
+  await openQuestion(page);
+  await expect(choice(page, DECIMALS)).toHaveValue('comma');
+  const again = async (rows) => {
+    await press(page, 'Open other rows');
+    await press(page, 'Paste rows');
+    await paste(page, rows);
+  };
+  await again('Country,Freight\nSpain,1.234\nItaly,7.000');
+  await expect.poll(async () => (await cells(page)).at(-1)).toBe('Total|8,234');
+  await again('Country,Freight\nSpain,1.234\nItaly,2.5');
+  await expect.poll(async () => (await cells(page)).at(-1)).toBe('Total|3.73');
+  await expect(choice(page, DECIMALS)).toHaveCount(0);
+});
+for (const [name, rows, wanted] of [
+  ['1.234 beside 2.5', '1.234\nItaly,2.5', 'Total|3.73'],
+  ['1,234 alone', '"1,234"\nItaly,"5,678"', 'Total|6,912'],
+])
+  test(`AC-66: ${name} asks nothing`, async ({ page }) => {
+    await start(page, `Country,Freight\nSpain,${rows}`);
+    await askFor(page, 'How much for each', PER_COUNTRY);
+    await expect.poll(async () => (await cells(page)).at(-1)).toBe(wanted);
+    await expect(choice(page, DECIMALS)).toHaveCount(0);
+  });
+test('AC-66: a count of rows asks nothing', async ({ page }) => {
+  await start(page, FREIGHT);
+  await askFor(page, 'How much for each', {
+    'Show the': 'Count of rows',
+    'for each': 'Country',
+  });
+  await expect.poll(async () => (await cells(page)).at(-1)).toBe('Total|3');
+});

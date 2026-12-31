@@ -8,8 +8,15 @@ import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { FINDINGS, formatsFor } from './files.js';
 import { findingsFor, findingsWithoutRows, wordsWithoutRows } from './found.js';
 import { keptIn, pivotOf } from './pivot.js';
-import { isOrderOpen, KINDS, MEASURES, missingIn, STEPS } from './question.js';
-import { dateOrder, NAME, placeOf } from './rows.js';
+import {
+  isOrderOpen,
+  isPeriodOpen,
+  KINDS,
+  MEASURES,
+  missingIn,
+  STEPS,
+} from './question.js';
+import { dateOrder, NAME, openPeriod, placeOf } from './rows.js';
 import { inWords, isStep, stepsFor } from './steps.js';
 
 export const STATUS = {
@@ -17,6 +24,7 @@ export const STATUS = {
   question: 'Say what you want to know',
   finish: 'Finish the question',
   order: 'Say which comes first',
+  period: 'Say what the period means',
   found: 'Look at what was found',
   ready: 'Ready',
 };
@@ -81,6 +89,12 @@ const shape = {
         name: { name: 'column', limit: NAME, isNeeded: true },
         kind: { name: 'kind', choices: COLUMN_KINDS },
         use: { name: 'what it is', column: 'column is', choices: USES },
+        // Which sign is for decimals, when only the visitor can say so.
+        decimals: {
+          name: 'decimals',
+          isNew: true,
+          choices: { period: 'Period', comma: 'Comma', open: 'Not said yet' },
+        },
         // 'full' without an empty cell, 'gaps' with one, or '' when nobody knows.
         cells: onlySaved(4),
         // What the dates prove: 'dmy', 'mdy', 'both', 'open' or ''.
@@ -122,6 +136,8 @@ function columnsFrom(item, table) {
       use: was && was.kind === kind && was.use ? was.use : use,
       cells: empty > 0 ? 'gaps' : 'full',
       order: isBoth ? 'both' : isOpen ? 'open' : order,
+      // An answer stays until a value proves it.
+      decimals: openPeriod(table, index) ? was?.decimals || 'open' : '',
     };
   });
 }
@@ -131,6 +147,7 @@ export const asSaid = (table, item) => ({
   columns: table.columns.map((column) => ({
     ...column,
     use: columnOf(item, column.name)?.use ?? column.use,
+    decimals: columnOf(item, column.name)?.decimals ?? '',
   })),
 });
 
@@ -212,12 +229,23 @@ export function withoutRows(item) {
   };
 }
 
+// The item after an answer about the period in its amounts. table: null without the rows.
+export function withDecimals(item, decimals, table) {
+  const next = {
+    ...item,
+    columns: item.columns.map((column) =>
+      column.name === item.value ? { ...column, decimals } : column,
+    ),
+  };
+  return table ? withRows(next, table) : withoutRows(next);
+}
+
 // The findings that are there now.
 export const foundIn = ({ keeps }) =>
   keeps.filter(({ gone }) => gone !== 'yes');
 const openIn = (item) =>
   missingIn(item) ? [] : foundIn(item).filter(({ why }) => !isFilled(why));
-export { isOrderOpen };
+export { isOrderOpen, isPeriodOpen };
 
 // ---- R1 and R3 ----
 
@@ -257,6 +285,13 @@ const rules = fromGaps(
       status: STATUS.order,
       when: isOrderOpen,
       ask: 'Is 3/4/2027 March 4 or April 3?',
+      action: 'Go to the question',
+      goTo: { part: 'ask' },
+    },
+    {
+      status: STATUS.period,
+      when: isPeriodOpen,
+      ask: 'Is 1.234 more than 1 thousand, or a little more than 1?',
       action: 'Go to the question',
       goTo: { part: 'ask' },
     },

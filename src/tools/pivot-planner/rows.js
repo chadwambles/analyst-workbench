@@ -65,6 +65,8 @@ const inFull = (text) =>
     .replace(/^(-?\d+)\.$/, '$1');
 // 1,250, which is 1.25 in a column with a comma for decimals.
 const ONE_COMMA = /^\D*[1-9]\d{0,2},\d{3}\D*$/;
+// 1,234,567 shows that the comma isn't for decimals.
+const COMMAS = /,\d{3},\d{3}/;
 
 function readCell(cell) {
   const typed = cell.trim();
@@ -85,7 +87,7 @@ function readCell(cell) {
     number: own(read.number),
     other: own(other),
     hasComma: Boolean(read.comma),
-    hasPeriod: Boolean(read.period),
+    hasPeriod: Boolean(read.period) || COMMAS.test(text),
     isShare,
   };
 }
@@ -241,7 +243,8 @@ export const placeOf = (table, name) =>
 export function numberIn(table, at, text) {
   const { cells, hasComma } = table.info[at];
   const { number, other } = cells.get(text) ?? {};
-  return (hasComma ? (other ?? number) : number) ?? null;
+  const isComma = hasComma || table.columns[at].decimals === 'comma';
+  return (isComma ? (other ?? number) : number) ?? null;
 }
 
 // A number that can be read in two ways, in a column that doesn't show which one is right:
@@ -255,6 +258,21 @@ export function twoWays(table, at) {
     if (hasComma || !text.includes(',')) return { text, isBoth: hasComma };
   }
   return null;
+}
+
+// An amount such as 1.234 to ask with, when nothing in the column shows what its period is
+// for, or ''. One below 0, or 12.000, only when there is no other.
+export function openPeriod(table, at) {
+  const twice = twoWays(table, at);
+  if (!twice || twice.isBoth) return '';
+  const digits = (text) => /\d[\d.]*/.exec(text)[0];
+  const isGood = ([text, { number, other }]) =>
+    other !== undefined &&
+    number > 0 &&
+    !text.includes(',') &&
+    !digits(text).endsWith('.000');
+  const good = [...table.info[at].cells].find(isGood);
+  return digits(good?.[0] ?? twice.text);
 }
 
 // { order, isOpen, example }. order: what the values prove. isOpen: nothing does. example:
