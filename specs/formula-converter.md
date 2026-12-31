@@ -1,7 +1,7 @@
 # Spec: Formula converter
 
 Tool id: `formula-converter`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -69,7 +69,7 @@ Worked out in this order. The first rule that matches wins.
 | 2 | It isn't chosen where it has to go | "Choose where it goes" |
 | 3 | The formula can't be read | "Find what isn't closed" |
 | 4 | It has something that can't be converted (R11) | "Can't be converted" |
-| 5 | A cell or range has no column or no kind, for SQL or DAX | "Say what each cell is" |
+| 5 | A cell or range has no table, no column, no kind or no value, for SQL or DAX | "Say what each cell is" |
 | 6 | There are differences, and "I have looked at these" is empty | "Look at what differs" |
 | 7 | "I tried it" isn't checked | "Try it" |
 | 8 | Otherwise | "Converted" |
@@ -91,8 +91,11 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Find what isn't closed | The parenthesis at character 12 is never closed. | Show it |
 | Can't be converted | OFFSET is about the place of a cell. A table in a database has no places, so there is no equal. | Show it |
 | Say what each cell is | Which column is B2:B500? | Go to B2:B500 |
-| Look at what differs | Dividing two whole numbers drops the decimals here. Read what differs before you use it. | Go to "What differs" |
+| Look at what differs | Dividing by zero gives an empty value here, and no error. Read what differs before you use it. | Go to "What differs" |
 | Try it | Run it on a few rows where you know the answer, and check "I tried it". | Go to "I tried it" |
+
+- When something else is missing for a cell, the callout asks for that: "Which table are the cells in?", "What kind of column is B2:B500?", "Which value is F1?" or "$F$2 stays the same for every row. Which value is it?"
+- For what can't be converted, it says the part and the reason of R11. For a difference, it says the first one.
 
 ### R4. Counts
 
@@ -115,12 +118,13 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Formula" is read by the shared reader in `src/lib/formula/`, in both ways of writing, with its limits and messages. "From" has Excel and Google Sheets. "To" has the other one, PostgreSQL, SQL Server, MySQL and DAX for Power BI. From SQL or DAX to a formula isn't possible, and the page says so.
 
-Changing "To" keeps the columns that were named.
+Changing "To" keeps the columns that were named. What doesn't show for that program, such as the cells between Excel and Google Sheets, is still saved, but isn't in a file.
 
 ### R8. Which column is it?
 
 For SQL and DAX. "What each cell is" has a line for each different cell or range: "Table", "Column", "Kind" (whole number, number with decimals, text, date, date with a time, yes or no, or one value) and "Can it be empty?". For one value, "Value" takes the place of the table and column.
 
+- One value is a number when it reads as one, a date when it is written as 2027-03-04, a yes or no when it is TRUE or FALSE, and a text otherwise. In a formula with a decimal comma, 1.5 is read as one and a half too, because it is typed on the page and not in the sheet. 1.000 isn't read as a number there (R11).
 - `B2`, `$B2` and `B$2` are one line. A range of several columns, as in `VLOOKUP(E2,A2:D500,3,FALSE)`, asks for the columns that the formula uses: "The first column of A2:D500" and "The third column of A2:D500".
 - A date with a time is a kind of its own. A calculation between two of those is refused, because a sheet gives 1.5 days and a database whole ones.
 - "Can it be empty?" without an answer counts as yes. A table name such as `Sales[Amount]` fills in its table and column.
@@ -133,10 +137,10 @@ For SQL and DAX. "What each cell is" has a line for each different cell or range
 
 - **A formula about one row** has only single cells, all on one row, such as `=B2*C2`. It becomes a calculation for each row: a column in a `SELECT`, or a calculated column in DAX.
 - **A formula about a range**, such as `=SUMIFS(C:C,A:A,"North")`, becomes one total: a `SELECT` with a total, or a measure in DAX.
-- **Both at once**, such as `=B2/SUM(B:B)`, becomes a calculation for each row with `SUM(...) OVER ()` in SQL, and `SUM` in a calculated column in DAX. Only for SUM, AVERAGE, COUNT, COUNTA, MIN and MAX without conditions. A SUMIFS that takes its condition from the row, such as `=SUMIFS(C:C,A:A,A2)`, becomes a `PARTITION BY` when the cell and the range are the same column and it is never empty, and `CALCULATE(SUM(...), ALLEXCEPT(...))` in DAX. It is refused otherwise.
+- **Both at once**, such as `=B2/SUM(B:B)`, becomes a calculation for each row with `SUM(...) OVER ()` in SQL, and `SUM` in a calculated column in DAX. Only for SUM, AVERAGE, COUNT, COUNTA, MIN and MAX without conditions. A SUMIFS, COUNTIFS or one like them that takes its condition from the row, such as `=SUMIFS(C:C,A:A,A2)`, becomes a `PARTITION BY` when the cell and the range are the same column and it is never empty, and `CALCULATE(SUM(...), ALLEXCEPT(...))` in DAX. It is refused otherwise.
 - **A cell with `$` in front of its row number**, such as `$F$2` in `=B2*$F$2`, is one value for all rows and no column. "What each cell is" asks for that value.
 - **A range** has to be one column, with both ends fixed in the same way. `=SUM(B$2:B2)` is a running total: "The window function builder does that." `=SUM(B2:D2)` and `=SUM(B2:C500)` are refused: "This adds up more than one column. Add them one by one: B2+C2+D2."
-- A lookup with a cell to find is about one row. With a typed value to find it is refused, and so are totals from two tables in one formula.
+- A lookup with a cell to find is about one row. With a typed value to find, or a cell with `$` in front of its row number, it is refused. So are totals from two tables, and a lookup and a total, in one formula.
 - Cells of two different rows, such as `=B3-B2`, are refused: "This looks at the row above. A table has no row above, unless you say in which order. The window function builder does that."
 - For DAX the page says which of the two it is, and where to paste it: "This is a measure. In Power BI: Modeling, New measure."
 
@@ -158,7 +162,7 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 | SORT with one column number and an order | SORT(range,2,FALSE), with TRUE and FALSE in place of 1 and -1 | SORT(range,2,-1) |
 | SORT with a range to sort by, or with more columns | Refused with sorting by column | SORTBY(range,by,1 or -1,...) |
 | SORTBY(range, by, order) | SORT(range,by,TRUE or FALSE) | Not in question |
-| COUNTUNIQUE of one column | Not in question | SUMPRODUCT((r<>"")/COUNTIF(r,r&"")). It works in every version, also when the column is empty. A line says that it is slow for more than some thousands of rows. When a cell can have `*`, `?` or `~`, the visitor can choose ROWS(UNIQUE(FILTER(r,r<>""))), for Excel 2021 or newer |
+| COUNTUNIQUE of one column | Not in question | SUMPRODUCT((r<>"")/COUNTIF(r,r&"")). It works in every version, also when the column is empty. A line says that it is slow for more than some thousands of rows, and names ROWS(UNIQUE(FILTER(r,r<>""))), for Excel 2021 or newer. That one is better too when a cell can have `*`, `?` or `~`. For a whole column, or A2:A, the tool writes that one |
 | NUMBERVALUE | Refused: "What VALUE gives depends on the country of the sheet. The date and number fixer makes a formula for this." | Not in question |
 | TEXTBEFORE, TEXTAFTER with two parts | LEFT with FIND, and MID with FIND. An IFNA around it becomes IFERROR, because FIND gives #VALUE! | Not in question |
 | TEXTSPLIT with two parts | SPLIT(text,sign,FALSE,FALSE). A line says that SPLIT may make a number of "007" | Not in question |
@@ -168,10 +172,16 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 | A2:A | Not in question | A2:A1048576 |
 | AGGREGATE, `A2#`, `@`, `[@Amount]` | Refused | Not in question |
 | QUERY, IMPORTRANGE | Not in question | Refused |
+| CONCATENATE with a range | Refused: "In Excel this gives a text for each cell, and in Google Sheets one text with all of them. Use & for each cell, or TEXTJOIN for one text." | CONCAT |
+| SUMIFS, AVERAGEIFS, MINIFS, MAXIFS with a list of conditions | Refused: "Google Sheets only uses the first value of a list here. Write one SUMIFS for each value." | Same |
+| IFERROR without a second part | Same | 0 as the second part in a calculation, and "" as the answer or in a text. Refused anywhere else: "With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0)." |
+| IFNA around something with a FILTER in it | Same | Refused: "Excel gives #CALC! when nothing is found, and IFNA doesn't catch that." |
+| Ranges put together in `{ }` | Not in question | Refused: "Excel can't put ranges together in { }. Use HSTACK or VSTACK, in Excel 2024 or newer." |
+| INDEX of more columns with one number, such as INDEX(A:C,2) | Same | INDEX(A:C,2,0) |
 
 To SQL and DAX, for one row.
 
-**Empty cells become what they are in a sheet.** When a column can be empty, or that isn't answered, the tool writes `COALESCE(x, 0)` for a number in a calculation, a comparison or as an answer, and `COALESCE(x, '')` for a text. DAX has COALESCE too. The table leaves it out. The conditions of a total never get it, because an empty cell doesn't count there. An empty date in a calculation or a comparison is refused: "An empty date counts as 0 in a sheet. What should it be?"
+**Empty cells become what they are in a sheet.** When a column can be empty, or that isn't answered, the tool writes `COALESCE(x, 0)` for a number in a calculation, a comparison or as an answer, and `COALESCE(x, '')` for a text. DAX has COALESCE too. The table leaves it out. The conditions of a total never get it, because an empty cell doesn't count there. An empty date in a calculation or a comparison is refused, and so is one as the answer: "An empty date counts as 0 in a sheet. What should it be?"
 
 | Formula | PostgreSQL | SQL Server | MySQL | DAX |
 | --- | --- | --- | --- | --- |
@@ -189,7 +199,7 @@ To SQL and DAX, for one row.
 | `x=TRUE`, or a yes or no as a condition | `COALESCE(x, FALSE)` | `COALESCE(x, 0) = 1` | `COALESCE(x, FALSE)` | `COALESCE(x, FALSE())`. Inside AND the fallback is TRUE or 1, because a sheet leaves an empty cell out there |
 | IF, IFS, SWITCH | `CASE WHEN ... THEN ... ELSE ... END` | The same | The same | `IF`, `SWITCH(TRUE(), ...)`, `SWITCH` |
 | AND, OR, NOT | `AND`, `OR`, `NOT` | The same | The same | `&&`, `\|\|`, `NOT` |
-| A comparison as the answer | Same | `CASE WHEN ... THEN 1 ELSE 0 END` | Same | Same |
+| A comparison as the answer | Same | `CASE WHEN ... THEN 1 ELSE 0 END` | Same. It shows as 1 or 0 | Same |
 | IFERROR(a/b, y) | `CASE WHEN b = 0 THEN y ELSE a::numeric / b END` | The same, with the division of SQL Server | The same, with the division of MySQL | `IF(b = 0, y, a / b)` |
 | ROUND(x, n) | `ROUND(x::numeric, n)` | `ROUND(CAST(x AS decimal(38, 10)), n)` | `ROUND(CAST(x AS DECIMAL(38, 10)), n)` | `ROUND(x, n)` |
 | INT(x) | `FLOOR(x)` | `FLOOR(x)` | `FLOOR(x)` | `INT(x)` |
@@ -231,7 +241,7 @@ To SQL and DAX, for a range:
 | MINIFS, MAXIFS | `COALESCE(MIN(x), 0) ... WHERE` | `COALESCE(CALCULATE(MIN(x), KEEPFILTERS(...)), 0)` |
 | SUMPRODUCT of two ranges | `COALESCE(SUM(x * y), 0)` | `COALESCE(SUMX(t, x * y), 0)` |
 | XLOOKUP without a mode, VLOOKUP with FALSE, INDEX with MATCH 0 | `LEFT JOIN` | `LOOKUPVALUE(result, search, value)` |
-| The same with a text for "not found", or IFNA or IFERROR around it | `CASE WHEN p.key IS NULL THEN y ELSE p.result END` | `LOOKUPVALUE(result, search, value, y)` |
+| The same with a text for "not found", or IFNA or IFERROR around it | `CASE WHEN p.key IS NULL THEN y ELSE p.result END`. The key is looked at, so an empty result isn't "not found" | `LOOKUPVALUE(result, search, value, y)` |
 
 **Conditions in DAX.** An empty cell counts as 0 there, and not in a sheet. So `"<100"`, `"<=100"`, `">=0"`, `0` and the like become `x < 100 && NOT ISBLANK(x)`, and `"<>0"` becomes `x <> 0 || ISBLANK(x)`. The tool adds it when 0 fits the condition.
 
@@ -251,8 +261,8 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 
 | Part | Why |
 | --- | --- |
-| OFFSET, INDIRECT, ROW, COLUMN, ADDRESS, CELL, and a cell from another row | "It is about the place of a cell. A table in a database has no places." |
-| VLOOKUP, HLOOKUP, MATCH, XLOOKUP or LOOKUP with a near match | "It takes the nearest value below or above. In a database that is a join on a range, and you have to choose what to do with ties." |
+| OFFSET, INDIRECT, ROW, COLUMN, ADDRESS, CELL, and MATCH without INDEX | "It is about the place of a cell. A table in a database has no places." |
+| VLOOKUP, HLOOKUP, INDEX with MATCH, XLOOKUP or LOOKUP with a near match | "It takes the nearest value below or above. In a database that is a join on a range, and you have to choose what to do with ties." |
 | FILTER, SORT, UNIQUE, SEQUENCE and others that give a list | "It gives more than one value. In a database that is a query of its own." |
 | XLOOKUP that searches from the last row, or with `*` and `?`, and a value to find with those signs | "A database has no first or last row, and reads no signs with a meaning." |
 | The fourth part of SUBSTITUTE, a type of WEEKDAY from 3 on, MID from below 1, a half month, a DATE that isn't a real date or is made from cells | "There is no equal that gives the same answer." |
@@ -260,6 +270,19 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 | IFERROR around something other than a division or a lookup | "It hides every error, and a database stops at an error. Which one do you expect?" |
 | LAMBDA, a name from the file, a cell of another file | "The tool can't see what it stands for." |
 | A function that isn't in R10 | "There is no rule for MEDIAN yet." |
+| A cell from another row | "This looks at the row above. A table has no row above, unless you say in which order. The window function builder does that." |
+
+These are refused too, though an answer may exist:
+
+| Part | Why |
+| --- | --- |
+| SWITCH with "" or FALSE, on a cell that can be empty | "SWITCH doesn't see an empty cell as "" or FALSE in a sheet. Use IF for that one." |
+| `SUM(B2:B9*C2:C9)` | "This calculates with whole columns first. For the total of two columns, use SUMPRODUCT(B2:B9,C2:C9)." |
+| A condition such as "100" or "1E5" on a column with texts | "COUNTIF and SUMIFS see 100 and "100" as the same, and 007 and 7 too. In a database a text only equals itself. Is this column a number?" |
+| A condition such as `">1.5"` on a column with numbers, in a formula with a decimal comma, because a sheet can read a day there. And 1.000 as the value of a cell where a number has to be, because it is a thousand there | "One of these is a number and the other is a text. Which one should it be?" |
+| A lookup and a total in one formula | "This has a lookup and a total in one formula. When the lookup finds two rows, the total counts them twice. Take them one at a time." |
+| More than 40 cells and ranges | "This has more than 40 different cells and ranges. Convert it in parts." |
+| A date that can be empty, in a calculation, a comparison or as the answer | "An empty date counts as 0 in a sheet. What should it be?" |
 
 ### R12. What will differ
 
@@ -267,28 +290,40 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 
 | Difference | Shown when | Words |
 | --- | --- | --- |
+| A hidden sign | The formula, a name or a value has a sign without a width, or one that turns the direction of the letters | The formula or a name has a sign that you can't see, and the result has it too. It can also show letters in another order than they are in. Type that part again |
 | Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does |
-| Empty cells | A cell can be empty | In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0 |
-| Dividing by zero | There is a division or MOD | A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF takes its last answer |
+| Empty cells | A cell can be empty | In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0. The two sentences about COALESCE only show when it is in the result |
+| Many rows | COUNTUNIQUE of a range, to Excel | This works in every version of Excel, also with empty cells, but it is slow for more than some thousands of rows |
+| More is hidden | FILTER with a value for "nothing found", to Google Sheets | IFNA shows your text when nothing is found, and also when there is a #N/A inside the range |
+| Dividing by zero | There is a division by something other than a typed number, or MOD | A sheet shows #DIV/0!, and so does everything that uses it. This gives NULL, or BLANK in DAX. In a longer formula BLANK counts as 0, and an IF goes on, often to its last answer |
 | Decimals | MOD or INT with a number with decimals | A sheet keeps 0.3 as a hair less, so =MOD(0.3,0.1) is 0.1 there. A database can say 0 |
-| One bad row | SQRT, `^`, a very large number, for SQL | A sheet shows an error in that cell. A database stops the whole query |
+| One bad row | `^` for SQL, and SQRT for PostgreSQL and SQL Server | A sheet shows an error in that cell. A database stops the whole query |
+| The root of less than 0 | SQRT for MySQL and DAX, and `^` for DAX unless the power is a typed whole number | A sheet shows #NUM!. MySQL gives NULL, and an IF then goes on, often to its last answer. In DAX it is an error |
+| AND and OR of empty cells | AND or OR with only cells that can be empty | When all of the cells are empty, a sheet shows #VALUE!. Here AND is true then, and OR is false |
 | Whole numbers | A division, for PostgreSQL and SQL Server | 5/2 is 2 there with whole numbers, so the tool made the first one a number with decimals |
 | The number of a weekday | WEEKDAY | Each program starts at another day. The result was made to start as in the sheet |
-| Rounding | ROUND | 2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL |
-| A total without rows | An average, for SQL and DAX | A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. The other totals give 0, as in a sheet |
-| No rule fits | IFS or SWITCH without a last answer | A sheet gives #N/A. This gives NULL, or BLANK in DAX |
+| Rounding | ROUND | 2.5 becomes 3 in all of them, because the tool makes an exact number of it first. That keeps 10 decimals in SQL Server and MySQL. For DAX: 2.5 becomes 3 here, as in a sheet |
+| A total without rows | An average, for SQL and DAX | A sheet gives #DIV/0!. This gives NULL, or BLANK in DAX. A sum or a count gives 0, as in a sheet. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error |
+| A date without rows | MIN or MAX of a date, also with conditions | The first or last date of no rows is 0 in a sheet, and that is before every other date. This gives NULL, or BLANK in DAX. In a longer formula an IF can then take its last answer |
+| No rule fits | IFS or SWITCH without a last answer | A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error |
+| TRUE and FALSE | A yes or no as the answer, for SQL Server and MySQL | This gives 1 for TRUE and 0 for FALSE |
 | Which rows | A range | A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in |
-| Signs with a meaning | A lookup with VLOOKUP or MATCH | In Excel, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells |
+| The heading | A count of a range that starts in row 1, or of a whole column | This range starts in the first row, so a sheet can count the heading too, and with a whole column also every empty cell under the list. Here only the rows of the table count. Was there a "-1" for the heading? Take it off |
+| A range that moves | A range without $ in front of its rows, in a formula about one row | This range moves along when the formula is copied down. The result here takes all rows of the table |
+| Signs with a meaning | A lookup of a text with VLOOKUP or MATCH | In a sheet, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells |
+| Codes that look like numbers | A condition that comes from the row, on a column with texts | COUNTIF and SUMIFS see 007 and 7 as the same, and two numbers that differ after 15 digits too. A cell with `*`, `?` or `~`, or one that starts with `<`, `>` or `=`, counts others than itself. Here each text only counts itself |
 | Patterns | A REGEX function, between Excel and Google Sheets | They use two kinds of patterns. Simple ones are the same |
+| Numbers in the parts | TEXTSPLIT and SPLIT, between Excel and Google Sheets | The parts of TEXTSPLIT are texts. SPLIT may make a number of them, so "007" becomes 7 |
 | A lookup that finds two | A lookup | A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them |
-| A lookup that finds nothing | A lookup | A sheet gives #N/A. This gives NULL, or BLANK in DAX |
+| A lookup that finds nothing | A lookup without an answer for "not found" | A sheet gives #N/A. This gives NULL, or BLANK in DAX. In a longer formula an IF then goes on, often to its last answer, and a text or a sum can go on without it, where a sheet shows the error |
+| A lookup that finds an empty cell | A lookup of a column that can be empty, for DAX | In a sheet it counts as 0, or as an empty text behind &. This gives BLANK, the same as when nothing is found, and a calculation with only BLANKs stays BLANK |
 | Spaces at the end | Texts are compared, for SQL Server, MySQL and DAX | "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data |
-| Dates before March 1900 | Between Excel and Google Sheets | Excel thinks that 1900 was a leap year, so older dates are one day apart |
+| Dates before March 1900 | A typed DATE in January or February 1900, between Excel and Google Sheets, or from Excel to SQL or DAX | Excel thinks that 1900 was a leap year, so older dates are one day apart |
 | Today | TODAY | A server can be in another time zone. In a calculated column of Power BI it is the day of the last refresh |
 | Filters in the report | A measure, for DAX | A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not BLANK, a table in the report can show every name, also those without rows |
 
 - Between Excel and Google Sheets, differences are also the version of Excel, and a country that uses ";" between the parts.
-- "I have looked at these" is a field for what was decided, up to 300 characters.
+- "I have looked at these" is a field for what was decided, up to 300 characters. It is cleared when "To" changes to a program with a difference that wasn't there, or while its cells aren't all named.
 - When no line applies: "The tool knows no difference for this formula. Still try it on a few rows."
 
 ### R13. The result
@@ -298,7 +333,7 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 - Always under it: "This was made by written rules, not AI, and it wasn't run on your data."
 - For DAX: "The tool's tests can't run DAX, so nobody ran this one. Try it in Power BI first."
 - For SQL: "The rules were tested on PostgreSQL, SQL Server and MySQL." It names only the ones that the tests really run.
-- "I tried it" is a check box with a field "How", up to 200 characters. It is cleared when the formula, "To" or a column changes.
+- "I tried it" is a check box with a field "How", up to 200 characters. Both are cleared when the formula, "From", "To", the table or a cell changes.
 
 ### R14. The accuracy test
 
@@ -381,7 +416,7 @@ A refusal names the part, marks it in the formula and gives one line why. This t
 | C2:C500 | sales | amount | Number | Yes |
 ```
 
-An unfinished conversion exports too. The result and what differs are added under the table, and import leaves them out, because it makes them again.
+An unfinished conversion exports too. The result and what differs are added under the table, and import leaves them out, because it makes them again. The first line is "Result for PostgreSQL", with the result as code on one line. The table has a column "Value" before "Can be empty" when a cell is one value. "Looked at" is left out when nothing differs.
 
 ## Screens
 
@@ -407,7 +442,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions"
 
 - **AC-6 (allows)** Given a formula in Excel or Google Sheets, in both ways of writing, then I can choose where it goes, and not the other way around.
 - **AC-7 (refuses)** Given a formula that isn't closed, then its place is named and there is no result.
-- **AC-8 (allows)** Given SQL or DAX, then each different cell or range is asked for once, and `$` makes no difference.
+- **AC-8 (allows)** Given SQL or DAX, then each different cell or range is asked for once, and `$` makes no second line of it.
 - **AC-9 (allows)** Given `Sales[Amount]`, then its table and column are filled in.
 - **AC-10 (edge)** Given a column called `Order date`, then it is quoted in the way of each program, and a quote in a name can't break out of it.
 
@@ -486,6 +521,15 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions"
 - **AC-54 (allows)** Given no conversions, when I choose "See it with sample conversions", then the tool opens with 16 sample conversions, and every status is there.
 - **AC-55 (refuses)** Given I have conversions of my own, when I change or delete a sample, then my own conversions are unchanged, and "Go to your own conversions" shows them.
 
+## Known limits
+
+- A whole number times a very large one, such as 1,000,000,000, can stop a database, and no line says so.
+- `0^0` is an error in Excel and 1 in a database.
+- XLOOKUP of an empty cell finds the first empty cell in Excel, and nothing in a database.
+- COUNTUNIQUE of a whole column that is empty gives #CALC! in Excel.
+- On a computer with ";" between the parts and a decimal point, such as one with Swiss settings, `">1.5"` is refused too.
+- No DAX of this tool was ever run.
+
 ## Out of scope
 
 - Sending conversions to another tool, or importing another tool's files
@@ -508,3 +552,4 @@ Approved by the product owner on 29 December 2026.
 | Are lookups converted? | Yes, for an exact match, to a LEFT JOIN, with the warning about two matches |
 | Is TEXT converted? | No. The codes differ in every program, and a wrong month and minute look alike |
 | Where is the SQL tested? | Decided by the product owner: PostgreSQL as now, MySQL on GitHub, and SQL Server in a test database on the product owner's computer that is deleted afterward |
+| What was approved on 31 December 2026? | The new lines and words under "What differs" (R12). What is refused though an answer may exist (R10 and R11). 1.5 as the value of a cell stays one and a half in a formula with a decimal comma, and `">1.5"` in such a formula is refused |

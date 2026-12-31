@@ -188,7 +188,7 @@ const CASES = [
   {
     error: 'na',
     name: 'The value has a sign with a meaning',
-    shown: [LOOKUP, '=HLOOKUP(A2,B1:H3,3,FALSE)', '=MATCH(A2,F2:F9,0)'],
+    shown: [LOOKUP, '=MATCH(A2,F2:F9,0)'],
     // The signs only have a meaning in an exact match, says Microsoft's page of MATCH.
     never: [
       '=XLOOKUP(A2,F2:F9,G2:G9)',
@@ -222,7 +222,7 @@ const CASES = [
   {
     error: 'na',
     name: 'No number is there twice',
-    shown: ['=MODE(A2:A9)'],
+    shown: ['=MODE(A2:A9)', '=MODE.MULT(A2:A9)'],
     never: ['=MEDIAN(A2:A9)', LOOKUP],
   },
   {
@@ -262,6 +262,12 @@ const CASES = [
   },
   {
     error: 'ref',
+    name: 'OFFSET goes past the edge of the sheet',
+    shown: ['=OFFSET(A1,-1,0)', '=SUM(OFFSET(A2,B2,0))'],
+    never: ['=SUM(A1:A9)', '=INDEX(A1:B9,2,3)'],
+  },
+  {
+    error: 'ref',
     name: 'The formula uses its own cell',
     programs: ['sheets'],
     only: true,
@@ -288,6 +294,20 @@ const CASES = [
     name: 'A text is used as a number',
     shown: ['=A2+B2', '=A2-1', '=A2*B2', '=A2/B2', '=A2^2', '=IF(A2+1>5,1,0)'],
     never: ['=UPPER(A2)', '=A2&B2', '=1+2', '=FIND("a+b",A2)'],
+  },
+  {
+    error: 'value',
+    name: 'The function takes one cell, and gets a range',
+    programs: ['excel'],
+    only: true,
+    shown: ['=EDATE(A2:A9,1)', '=WEEKNUM(A2:A9)'],
+    never: ['=EDATE(A2,1)', '=SUM(A2:A9)'],
+  },
+  {
+    error: 'value',
+    name: 'It is a real date already',
+    shown: ['=DATEVALUE(A2)', '=DATEVALUE(A2)+1'],
+    never: ['=DATEVALUE("2027-03-04")', '=A2+1'],
   },
   {
     error: 'value',
@@ -326,6 +346,14 @@ const CASES = [
     name: 'The number of the column is below 1, or the value is too long',
     shown: ['=VLOOKUP(A2,F2:H9,0,FALSE)', LOOKUP, '=MATCH(A2,F2:F9,0)'],
     never: ['=XLOOKUP(A2,F2:F9,G2:G9)', '=A2+B2'],
+  },
+  {
+    error: 'value',
+    name: 'The text to look for is too long',
+    programs: ['excel'],
+    only: true,
+    shown: ['=COUNTIF(A2:A9,B2)', '=SUMIFS(C2:C9,A2:A9,D2)'],
+    never: ['=COUNTIF(A2:A9,"x")', '=A2+1'],
   },
   {
     error: 'value',
@@ -631,7 +659,7 @@ describe('AC-16: every row of R9', () => {
   test('there is a case for every row of the table, and for no other', () => {
     const keyOf = (error, name) => `${error}: ${name}`;
     const rows = table.map(([error, name]) => keyOf(error, name));
-    expect(rows).toHaveLength(61);
+    expect(rows).toHaveLength(65);
     expect([
       ...new Set(CASES.map(({ error, name }) => keyOf(error, name))),
     ]).toEqual(rows);
@@ -672,6 +700,13 @@ describe('AC-16: every row of R9', () => {
     const [error, name, , other, formula] = row;
     expect(namesOf(error, formula, other)).not.toContain(name);
   });
+});
+
+test('R9: HLOOKUP knows no signs in Google Sheets', () => {
+  const NAME = 'The value has a sign with a meaning';
+  const FORMULA = '=HLOOKUP(A2,B1:H3,3,FALSE)';
+  expect(namesOf('na', FORMULA, 'excel')).toContain(NAME);
+  expect(namesOf('na', FORMULA, 'sheets')).not.toContain(NAME);
 });
 
 describe('R9: it comes from a cell it uses', () => {

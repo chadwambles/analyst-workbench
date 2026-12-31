@@ -1,7 +1,7 @@
 # Spec: Workbook checker
 
 Tool id: `workbook-checker`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -36,8 +36,13 @@ Saved under the key `aw:workbook-checker:v1`.
       "sheetCount": "string, up to 10 characters",
       "formulaCount": "string, up to 10 characters",
       "macros": "empty, no or yes",
-      "partly": "no or yes",
-      "values": "no or yes",
+      "partly": "empty or yes",
+      "values": "empty or yes",
+      "sheets": "string, up to 7,000 characters: the names of the sheets, each on a line",
+      "ends": "string, up to 4,000 characters: the last row and column of each sheet",
+      "more": "string, up to 200 characters: how many of a kind were left out",
+      "unread": "string, up to 200 characters: what wasn't read, in words",
+      "unsaved": "string, up to 10 characters: how many formulas have no answer in the file",
       "findings": [
         {
           "id": "string, unique within the workbook",
@@ -46,10 +51,11 @@ Saved under the key `aw:workbook-checker:v1`.
           "place": "string, up to 60 characters",
           "count": "string, up to 10 characters",
           "detail": "string, up to 200 characters",
+          "print": "string, up to 20 characters: a mark that tells a formula that was cut from another one",
           "value": "string, up to 80 characters",
           "answer": "empty, fine or fix",
           "why": "string, up to 200 characters",
-          "gone": "no or yes"
+          "gone": "empty, new, lost or gone"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -59,9 +65,9 @@ Saved under the key `aw:workbook-checker:v1`.
 }
 ```
 
-A workbook holds up to 300 findings. "detail" has a formula, cut at 200 characters, or the name of a sheet or file. "value" is empty, unless the visitor chooses "Keep the values of cells too" (R13).
+A workbook holds up to 300 findings. "detail" has a formula, cut at 200 characters, or the name of a sheet or file. "value" is empty, unless the visitor chooses "Keep the values of cells too" (R13). "print" shows if a long formula changed behind the 200 characters. The formula can't be read from it, and it is never in a file. By "sheets" and "ends" a newer version is compared with the one before (R12).
 
-**The file is never saved.** Saved are its name, the counts, the findings and the reasons.
+**The file is never saved.** Saved are its name and size, the names and ends of its sheets, the counts, the findings and the reasons.
 
 ## Rules
 
@@ -72,8 +78,8 @@ Worked out in this order. The first rule that matches wins.
 | Order | Condition | Status shown |
 | --- | --- | --- |
 | 1 | No file was opened and there are no findings | "Open a workbook" |
-| 2 | A finding has no answer | "Look at what was found" |
-| 3 | A finding is "Fine" and has no reason | "Say why it's fine" |
+| 2 | A finding has no answer, and isn't gone | "Look at what was found" |
+| 3 | A finding is "Fine" and has no reason, and isn't gone | "Say why it's fine" |
 | 4 | A finding has "Has to be fixed" and isn't gone | "Ask for a fix" |
 | 5 | Otherwise | "Checked" |
 
@@ -96,7 +102,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 
 ### R4. Counts
 
-The bottom bar shows, for the open workbook: the number of findings ("12 found"), how many have no answer ("4 to look at"), and how many have to be fixed ("3 to fix"). A count of zero is still shown.
+The bottom bar shows, for the open workbook: the number of findings that aren't gone ("12 found"), how many have no answer ("4 to look at"), and how many have to be fixed ("3 to fix"). A count of zero is still shown.
 
 ### R5. Deleting
 
@@ -113,7 +119,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. Opening a file
 
-"The file" has "Open an Excel file", and a file can be dropped on it. It takes `.xlsx` and `.xlsm`. What the file really is counts, not its name.
+"The file" has "Open an Excel file", and a file can be dropped on it. It takes `.xlsx` and `.xlsm`. What the file really is counts, not its name. A workbook without a title gets the name of the file.
 
 | Problem | Message |
 | --- | --- |
@@ -127,20 +133,20 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Over 500,000 filled cells, or 200 sheets | The first part is read, and "Only partly read" stays on the page: "The first 500,000 cells were read. The sheets after Costs weren't." |
 
 - An `.xls` and a file with a password both start with the same bytes. The tool looks in the file to tell them apart, and otherwise names both.
-- "Reading your workbook..." shows while it reads, with "Stop". The page can still be used.
+- "Reading your workbook..." shows while it reads, with "Stop". The page can still be used. Opening another workbook stops the reading, and the first one then says: "The reading stopped when you left this workbook. Open the file again."
 
 ### R8. How it is read
 
-An `.xlsx` is a zip with XML in it. The browser unpacks it with its own `DecompressionStream` and reads it with `DOMParser`. No package is needed. It works in Chrome, Firefox and Safari, and a browser that is too old for it gets: "Your browser can't unpack this file. A newer version can."
+An `.xlsx` is a zip with XML in it. The browser unpacks it with its own `DecompressionStream` and the tool reads the XML with a small reader of its own. No package is needed. It works in Chrome, Firefox and Safari, and a browser that is too old for it gets: "Your browser can't unpack this file. A newer version can."
 
 - The list at the end of the zip says how large each part is. That is checked first. While unpacking, the parts are counted too, and it stops at 50 MB, because the list can say anything. The packed data goes in small pieces, so that no browser unpacks more than that at once.
 - Only the parts that are needed are unpacked: the workbook, its links, the sheets, the shared texts, the styles, the tables and the names. Pictures, macros and other parts are never unpacked. Only whether they are there is read.
-- XML with a `DOCTYPE` is refused.
+- A file with a `DOCTYPE` in its XML is refused as a whole: "This file can't be read. Open it in Excel and save it again."
 - Both forms of the format are read, also "Strict Open XML", which uses other names inside.
 - Prefixes such as `_xlfn.`, `_xlws.` and `_xlpm.` are taken off before a formula is shown. A link in a formula is a number there, such as `[1]Sheet1!A1`, and the name of the file is put back.
 - A cell without an address comes after the one before it. A formula without a saved answer is read, and a line says that there is no answer in the file.
 - **Shared formulas.** Excel saves the formula of a copied column once, in its first cell, and puts a mark on the others. The tool works out the formula of each of them by moving the cells that have no `$`, or most formulas would be missed. A formula that isn't shared is read as it is. **An array formula, one that spills and a what-if table** are only in their first cell, with the range that they fill. The other cells in that range are answers of it, and are never seen as typed numbers.
-- #SPILL! and #CALC! are saved as #VALUE! with a mark that leads to the real error. The tool follows the mark. A picture in a cell is saved as #VALUE! too, and isn't an error.
+- #SPILL! and #CALC! are saved as #VALUE! with a mark that leads to the real error. The tool follows the mark. An error that the tool doesn't know shows as #UNKNOWN!. A picture in a cell is saved as #VALUE! too, and isn't an error.
 - The answers in the cells are the ones that Excel saved. Nothing is calculated.
 - The tests have files that Excel itself saved, next to files that the tests make.
 
@@ -156,12 +162,12 @@ In this order in the list. "Next to it" is in the same column, or in the same ro
 
 | # | Finding | When | Why it matters |
 | --- | --- | --- | --- |
-| 1 | A number typed over a formula | A number, between cells with a formula: at least 3 formulas that are the same when they move along, and one on both sides, or it is the last one | It no longer changes with the rest. |
-| 2 | A formula that differs from its neighbors | At least 2 formulas on both sides are the same when they move along, and this one isn't | Often a copy that went wrong. Or an exception that nobody wrote down. |
-| 3 | A total that leaves out rows | SUM, AVERAGE, COUNT, MIN, MAX or SUBTOTAL over a range in the same column, and a filled number directly above or below the range that isn't in it, up to the total itself. Not when that number is a year or a heading, or is a total itself, as under a subtotal. For a row the same, to the left and right | The last row that was added isn't counted. |
+| 1 | A number typed over a formula | A number, between cells with a formula: at least 3 formulas that are the same when they move along, and one on both sides, or it is the last one. There have to be more formulas than typed numbers. Not when the formula would only have empty cells in its own row, such as shipping under the lines of an invoice, and not in a column of typed numbers next to formulas that run sideways | It no longer changes with the rest. |
+| 2 | A formula that differs from its neighbors | At least 2 formulas on both sides are the same when they move along, and this one isn't. There have to be more of the same on each side than there are of these. Not a total, a subtotal with plus signs such as =D2+D3+D4, or a column with a formula of its own next to formulas that run sideways | Often a copy that went wrong. Or an exception that nobody wrote down. |
+| 3 | A total that leaves out rows | SUM, AVERAGE, COUNT, MIN, MAX or SUBTOTAL over a range in the same column, and a filled number directly above or below the range that isn't in it, up to the total itself. Not when that number is a year, a date, a week or a heading, is a total itself, or is in a subtotal that the total counts. Not when another formula uses the number and the total apart, as in profit = sales - costs. For a row the same, to the left and right, and not for a first column that names the rows, such as ID, Customer, Invoice, Employee or # | The last row that was added isn't counted. |
 | 4 | An error | The saved answer is #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #NUM!, #NULL!, #SPILL! or #CALC!, or the formula has #REF! in it | What uses this cell shows an error too, unless something like IFERROR hides it. |
-| 5 | Numbers stored as text | A text that is only a number, in a column with numbers, or at least 3 of them. Not with zeros in front, not over 15 digits, not in a heading | SUM skips them, and a lookup doesn't find them. |
-| 6 | A fixed number in a formula | A number with \*, /, + or - in a formula with a cell. Not 0, 1, 2, 7, 10, 12, 24, 30, 52, 60, 100, 360, 365, 1000 or 1440. A percentage is always one: 10% and 7% too | Nobody sees where 1.07 comes from, and it has to be changed in every formula. |
+| 5 | Numbers stored as text | A text that is only a number, in a column with numbers, or at least 3 of them. "1,250", "$40", "12%" and "(500)" are numbers too, as in Excel. Not with zeros in front, not over 15 digits, not in a heading, not a text that a formula makes, and not in a column with codes such as 02139, 10235B or AB-1023 | A SUM of these cells skips them, and a lookup doesn't find them. |
+| 6 | A fixed number in a formula | A number with \*, /, + or - in a formula with a cell. Not 0, 1, 2, 7, 10, 12, 24, 30, 52, 60, 100, 360, 365, 1000 or 1440. A percentage is always one: 10% and 7% too. So is the 1.05 in A2*1.05^3 | Nobody sees where it comes from, and it has to be changed in every formula. |
 | 7 | A link to another file | A formula, a name or a list of links points to another workbook | The number is old when that file changes or moves. The name of the file is shown, without its folder. |
 | 8 | A hidden sheet | The sheet is hidden, or very hidden, which the menu of Excel doesn't show | A number can come from a place that you don't see. Very hidden ones show only in the editor for macros. |
 | 9 | Hidden rows or columns | They are hidden, and have something in them. When the sheet has a filter that is on, the rows in its range are named apart, as "probably hidden by the filter", because the file doesn't say why a row is hidden | SUM counts them too, and SUBTOTAL with 9 counts the ones that were hidden by hand. |
@@ -170,15 +176,17 @@ In this order in the list. "Next to it" is in the same column, or in the same ro
 | 12 | It doesn't calculate by itself | The file is set to calculate by hand | The numbers can be old. Press F9 in Excel to calculate them. |
 
 - Cells next to each other with the same finding are one finding: "D14 to D20, 7 cells". The same formula in a whole column with 1.07 in it is one finding.
-- Up to 300 are kept, at most 60 of one kind. When there are more, a line says how many: "And 214 more numbers stored as text."
+- Up to 300 are kept, at most 60 of one kind. When there are more, a line under that kind says how many: "And 214 more. At most 60 of a kind are kept."
 - Each has "What to do" in one line, and a way to get there: "In Excel, press Ctrl+G and type Prices!D14." The name of a sheet with a space, a digit or a sign is in single quotes there. For a hidden sheet it first says how to show it.
 - Each kind has at least three files or sheets in the tests that it must flag, and three that it must leave alone.
 
 ### R11. Answers
 
-Each finding has "It's fine" and "Has to be fixed". "It's fine" asks for a reason, up to 200 characters. "It's fine for all 6 like this" answers the others of that kind on that sheet with the same reason.
+Each finding has "It's fine" and "Has to be fixed". "It's fine" asks for a reason, up to 200 characters. "All 6 like this" has "It's fine for all 6 like this" and "All 6 have to be fixed". It answers the others of that kind on that sheet too, with the same reason. For two it is "Answer both".
 
-- When nothing is found: "The tool found none of its 12 things. That doesn't mean that the numbers are right."
+- When nothing is found: "The tool found none of its 12 things. That doesn't mean that the numbers are right." When the file was read in part, it adds "in the part that was read".
+- Under the findings, a folded list names the things that weren't found: "12 things checked, 5 not found".
+- From 11 findings on, there is a filter for the kind and one for the sheet.
 - Under the list: "These are written rules, not AI. They can't know what the numbers should be."
 
 ### R12. A newer version
@@ -186,17 +194,21 @@ Each finding has "It's fine" and "Has to be fixed". "It's fine" asks for a reaso
 "Open a newer version" reads another file for the same workbook.
 
 - Findings that are there in both keep their answer and reason. They are the same when the kind and the sheet are the same, and so is the formula when it is written from the place of its own cell. So `=A14*1.07` in B14 is still the same one after it moved to B15 as `=A15*1.07`. For the others, what they are about has to be the same, or the cell.
-- When it isn't clear, a finding is "New", and the old one is "Not found again", which doesn't count as fixed until the visitor says so.
-- Ones that aren't there any more get "Gone", and count as fixed. New ones are at the top, with "New".
+- One in another place is only the same when it moved as the sheet did. For a typed number, a formula that differs and a finding without a formula, the last row or column of the sheet has to have moved just as far.
+- When more cells are typed over than before, or differ, the finding is "New" and has to be answered again.
+- A formula that changed behind the 200 characters that are kept is another one.
+- When it isn't clear, a finding is "New", and the old one is "Not found again", which doesn't count as fixed until the visitor chooses "It was fixed".
+- Ones that aren't there any more get "Gone", and count as fixed. They are in a folded list, "Gone in this version". One that is back in its own place in a later version gets its old answer. New ones are at the top, with "New".
+- There are never more than 300. Those that are gone make room first, and then those that can't be found again and have no answer.
 - When no sheet has the same name, it asks first: "This looks like another workbook. Open it as a new one?"
 
 ### R13. What is kept
 
-Next to the file it says: "The file isn't saved. Kept are the names of the file and sheets, the cells, and the formulas in the findings. A formula can have a name or a price in it."
+Next to the file it says: "The file isn't saved. Kept are the names of the file, its sheets and the files it links to, the cells, and the formulas and names in the findings. A formula can have a name or a price in it. A folder is left out."
 
-- "Keep the values of cells too" is off. When it is on, the value of a cell in a finding is kept and is in the exports. Turning it off takes the values away again.
-- Before the first export of a workbook, the window says what is in it, with the names of the sheets.
-- A folder in the address of a link, such as C:\Users\Dana, is never kept, because it has a name in it.
+- "Keep the values of cells too" is off. When it is on, the value of a cell in a finding is kept and is in the exports. Turning it off takes the values away again. After a refresh, the values come when the file is opened again. An import with values in it turns it on.
+- Before the first export of a workbook, the window says what is in it, with the names of the sheets. It asks again after a refresh, and when there is something else in it.
+- A folder in the address of a link, such as C:\Users\Dana, is never kept, because it has a name in it. Nor is a web address with a key in it. In a formula "…" is in its place, so a formula in a finding can differ from the one in the cell.
 - `privacy-checker` runs on this tool.
 
 ### R14. The list for the owner
@@ -211,7 +223,17 @@ Prices
 - D31: the total leaves out row 30.
 ```
 
-When nothing has to be fixed, the button is off, with a line that says why.
+When nothing has to be fixed, the button is off, with the line "You haven't marked anything to fix yet."
+
+**Copy what was found** is a plain button in front of it, at the heading "What was found". It copies all findings, those of one sheet together and each with the name of its sheet, also the ones that are fine or have no answer yet, each with its answer and its reason, and how many were left out. What is "Gone in this version" isn't in it.
+
+- It has formulas and the names of sheets and linked files, as the list for the owner has. It has the value of a cell only when "Keep the values of cells too" is on. A value of more than 40 characters is cut.
+- A line under the heading says before anybody presses it: "The copy of what was found has formulas and the names of sheets and linked files, but no values of cells." or "The copy of what was found has formulas, the names of sheets and linked files, and values of cells."
+- A filter on the page changes nothing in the copy.
+- When nothing was found, the copy says so in the words of the page, and the line is "The copy has no formulas and no values."
+- Every line starts with a word of the tool or with "•", and a tab or line break in a title, a value or a reason becomes a space. So in Excel and Google Sheets each line is text in one cell. An Excel that still splits at a comma or a semicolon, after "Text to Columns", can spread a line over more cells.
+- It isn't a format to import. "Copy as Markdown", the CSV and the backup have values only when "Keep the values of cells too" is on.
+- There is no button while there is nothing to say: no file was opened.
 
 ### R15. Sample workbooks
 
@@ -232,8 +254,8 @@ When nothing has to be fixed, the button is off, with a line that says why.
 - CSV: column names may be in any order and any letter case. Required column: finding. Ignored, because the tool works them out: missing.
 - Rows with the same "workbook number" belong together. Without that column, neighboring rows with the same title become one workbook.
 - Each row is a finding. "file", "checked", "sheets", "formulas" and "macros" can't differ from row to row.
-- "finding" is one of the 12 in R10, in the same words. "answer" is fine, fix or empty.
-- A workbook comes in without its file. "Open a newer version" works on it.
+- "finding" is one of the 12 in R10, in the same words. "answer" is fine, has to be fixed or empty. "gone" is new, not found again, gone or empty.
+- A workbook comes in without its file. "Open a newer version" works on it. The page says: "An imported workbook doesn't say if all of the file was read. Open the file again to be sure."
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new workbook. Code block marks around the text are ignored. Text that is not part of a workbook is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That workbook is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -264,7 +286,8 @@ When nothing has to be fixed, the button is off, with a line that says why.
 | Export | Scope | Format |
 | --- | --- | --- |
 | Copy as Markdown | Open workbook | The layout below |
-| Copy the list for the owner | Open workbook | Text, as in the rules |
+| Copy what was found | Open workbook | Text, as in R14 |
+| Copy the list for the owner | Open workbook | Text, as in R14 |
 | Download CSV | All workbooks | `workbooks.csv`. One row for each finding, and one for a workbook without any. Columns: name, file, checked, sheets, formulas, macros, finding, sheet, cell, cells, detail, value, answer, why it's fine, gone, missing, workbook number. "name" is the title. "value" is empty unless "Keep the values of cells too" is on |
 | Download backup | All workbooks | The saved JSON, as a file |
 | Restore backup | All workbooks | Reads a backup file. Asks before replacing existing work |
@@ -284,7 +307,7 @@ When nothing has to be fixed, the button is off, with a line that says why.
 | A hidden sheet | Old | | | Very hidden | Fine | Last year's prices, kept on purpose |
 ```
 
-An unfinished workbook exports too. One without findings says "Nothing found by these rules."
+An unfinished workbook exports too. The table has a column "Value" before "Answer" when values are kept, and a column "Gone" at the end after a newer version. A `*` or `#` that would change the look of the text has a `\` in front, and import takes it off again. One without findings says "Nothing found by these rules."
 
 ## Screens
 
@@ -330,11 +353,11 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your workbooks" w
 
 - **AC-20 (refuses)** Given a file with a link to a website, a picture from an address and a macro, when I open it, then no request goes out.
 - **AC-21 (refuses)** Given a sheet or a text called `<img src=x onerror=...>`, then it shows as that text.
-- **AC-22 (refuses)** Given a part with a DOCTYPE, or a name with `..` in it, then nothing is read from it.
+- **AC-22 (refuses)** Given a part with a DOCTYPE, then the file is refused. Given a name with `..` in it, then nothing is read from it.
 
 ### Answers and what is kept (step 76.3)
 
-- **AC-23 (allows)** Given a finding, when I choose "It's fine", then it asks for a reason, and I can give the same one to all like it.
+- **AC-23 (allows)** Given a finding, when I choose "It's fine", then it asks for a reason, and I can give the same one to all like it on that sheet.
 - **AC-24 (allows)** Given findings that have to be fixed, then I can copy a list for the owner, by sheet.
 - **AC-25 (allows)** Given a newer version in which a row was added above a finding, then its answer stays. What isn't there any more is "Gone", and new ones are marked.
 - **AC-26 (refuses)** Given an opened file, then no value of a cell is saved or exported, until I choose to keep them. When I turn that off, they are gone again.
@@ -394,6 +417,21 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your workbooks" w
 - **AC-59 (allows)** Given no workbooks, when I choose "See it with sample workbooks", then the tool opens with 10 sample workbooks, and every status is there.
 - **AC-60 (refuses)** Given I have workbooks of my own, when I change or delete a sample, then my own workbooks are unchanged, and "Go to your own workbooks" shows them.
 
+### Copy what was found (step 78.4)
+
+- **AC-61 (allows)** Given findings to fix, fine ones and ones without an answer, when I choose "Copy what was found", then the text has all of them by sheet, with the answer and the reason of each, also when a filter hides some.
+- **AC-62 (refuses)** Given "Keep the values of cells too" is off, then the copy has no value of a cell. Given it is on, then it has them, and the line beside the button says so before I press.
+- **AC-63 (refuses)** Given a title, a sheet name or a reason that starts with "=" or has a tab or line break in it, then the copy has no tab, no line break inside a line, and no line that starts with "=", "+", "-" or "@".
+
+## Known limits
+
+- A number typed over the first formula of a column is missed.
+- It doesn't say whether a formula uses a hidden sheet.
+- A name that is #REF!, OFFSET in a name, and a number that a formula makes as text aren't found.
+- "1E5" as text isn't flagged, because it can be a code.
+- Two odd formulas with two good ones on each side aren't found, because it isn't clear which of them are the exception.
+- The CSV and the Markdown don't say whether all of the file was read.
+
 ## Out of scope
 
 - Sending workbooks to another tool, or importing another tool's files
@@ -416,3 +454,5 @@ Approved by the product owner on 29 December 2026.
 | Which fixed numbers are left alone? | The ones for hours, days, months, percentages and thousands. A 1.07 is flagged |
 | Can a newer version be opened? | Yes. It isn't in the notes, but without it the answers would have to be given again |
 | A newer version, and formulas in the findings | Decided by the product owner: a newer version can be opened, and the formulas in the findings are saved. The page says so |
+| What was approved on 31 December 2026? | The extra parts that are saved: the names and ends of the sheets, what was left out or not read, and the mark of a long formula. Narrower rules for findings 1, 2, 3 and 5, because following the advice would have made numbers wrong. A reader of XML of its own. The new sentences |
+| What was added on 31 December 2026? | "Copy what was found" |

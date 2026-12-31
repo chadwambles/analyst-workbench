@@ -188,11 +188,14 @@ export const ROWS = [
     id: 'sign',
     error: 'na',
     name: 'The value has a sign with a meaning',
-    find(facts) {
+    find(facts, program) {
       const { calls, say, value: looked } = facts;
-      // The signs only have a meaning in an exact match.
+      // The signs only have a meaning in an exact match. In Google Sheets, HLOOKUP doesn't
+      // know them.
+      const names = ['VLOOKUP', 'MATCH'];
+      if (program === 'excel') names.push('HLOOKUP');
       const { leftOut, asked } = nearIn(facts);
-      const all = calls('VLOOKUP', 'HLOOKUP', 'MATCH').filter((call) => {
+      const all = calls(...names).filter((call) => {
         if ([...leftOut, ...asked].includes(call) || looked.isDate)
           return false;
         const [value] = call.parts;
@@ -270,7 +273,7 @@ export const ROWS = [
     error: 'na',
     name: 'No number is there twice',
     find({ calls, say }) {
-      const all = calls('MODE', 'MODE.SNGL');
+      const all = calls('MODE', 'MODE.SNGL', 'MODE.MULT');
       if (all.length === 0) return null;
       const [range] = all[0].parts;
       return {

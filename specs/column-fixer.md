@@ -1,7 +1,7 @@
 # Spec: Date and number fixer
 
 Tool id: `column-fixer`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -36,11 +36,15 @@ Saved under the key `aw:column-fixer:v1`.
       "mark": "empty, period or comma",
       "markFrom": "empty, proof or answer",
       "years": "empty, 1900 or 2000",
+      "serial": "empty, yes or no: whether numbers such as 45000 are dates",
       "cell": "string, up to 10 characters",
       "total": "string, up to 10 characters",
       "clean": "string, up to 10 characters",
       "left": "string, up to 10 characters",
       "keep": "string, up to 200 characters",
+      "forms": "string, up to 2,000 characters: the ways of writing with how many of each, and what is still asked",
+      "semicolon": "empty or yes: whether the sheet uses ; between the parts of a formula",
+      "paste": "string, up to 60 characters: which paste the values on the page came from",
       "reasons": [
         {
           "id": "string, unique within the column",
@@ -55,7 +59,7 @@ Saved under the key `aw:column-fixer:v1`.
 }
 ```
 
-**The values are never saved.** Saved are the choices, how many values there were, how many became clean, and how many were left out for each reason. A column holds up to 20 reasons. After a refresh, the formula is still there. To see the values again, paste them again.
+**The values are never saved.** Saved are the choices, how many values there were, how many became clean, how many were left out for each reason, and the ways of writing. A way of writing says how something is written, such as `dm.4.:16` for 16 dates with two numbers and a year of four digits, or that there is a € in front. No value is in it. A column holds up to 20 reasons. After a refresh, the formula is still there. To see the values again, paste them again.
 
 ## Rules
 
@@ -65,8 +69,8 @@ Worked out in this order. The first rule that matches wins.
 
 | Order | Condition | Status shown |
 | --- | --- | --- |
-| 1 | Nothing was pasted yet | "Paste a column" |
-| 2 | It isn't clear if these are dates or numbers | "Say what they are" |
+| 1 | Nothing was pasted yet, or a question was answered after a refresh, when there are no values to count with | "Paste a column" |
+| 2 | It isn't clear if these are dates or numbers, or if numbers such as 45000 in a column of dates are dates | "Say what they are" |
 | 3 | The column has both orders (R8), and there is no reason | "Two orders in one column" |
 | 4 | Nothing proves the order of day and month, and it isn't answered | "Say which comes first" |
 | 5 | Nothing proves whether the comma or the period is for decimals, and it isn't answered | "Say what the comma means" |
@@ -74,7 +78,7 @@ Worked out in this order. The first rule that matches wins.
 | 7 | Values are left out (R10), and there is no reason | "Look at what is left" |
 | 8 | Otherwise | "Ready" |
 
-Text that is only spaces counts as empty.
+Text that is only spaces counts as empty. What only gets a line in "What was found", such as two currencies, can't be closed and doesn't stop "Ready".
 
 ### R2. Title
 
@@ -87,16 +91,22 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Status | Message | Button |
 | --- | --- | --- |
 | Paste a column | Copy the column from your sheet and paste it here. Your values are never saved. | Go to "Values" |
-| Say what they are | Are these dates or numbers? | Go to that question |
+| Paste a column, after an answer without the values | Paste the column again to count with this answer. | Go to "Values" |
+| Say what they are | Are these dates or numbers? | Go to the question |
+| Say what they are, with numbers such as 45000 | Are numbers such as 45000 dates in this column? | Go to the question |
 | Two orders in one column | 14/3/2027 has the day first and 3/14/2027 has the month first. No formula can fix this. Ask where the column comes from. | Go to "What was found" |
-| Say which comes first | Is 3/4/2027 March 4 or April 3? Nothing in the column proves it. | Go to that question |
-| Say what the comma means | Is 1,234 one thousand two hundred thirty-four, or a little more than one? | Go to that question |
-| Say which century | Is 3/4/31 in 1931 or in 2031? | Go to that question |
+| Say which comes first | Is 3/4/2027 March 4 or April 3? Nothing in the column proves it. | Go to the question |
+| Say which comes first, for 27-03-14 | Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. | Go to the question |
+| Say which comes first, for a date with three answers | Which date is 05-03-04? Nothing in the column proves it. | Go to the question |
+| Say what the comma means | Is 1,234 one thousand two hundred thirty-four, or a little more than one? | Go to the question |
+| Say which century | Is 3/4/31 in 1931 or in 2031? | Go to the question |
 | Look at what is left | 12 values are left as they are. Is that fine? If so, say why. | Go to "Left as they are" |
+
+The callout always has the examples in this table. The question itself has a value of the column.
 
 ### R4. Counts
 
-The bottom bar shows, for the open column: the number of values ("340 values"), how many became clean ("328 clean") and how many are left ("12 left"). Empty cells aren't counted as values. A count of zero is still shown.
+The bottom bar shows, for the open column: the number of values ("340 values"), how many became clean ("328 clean") and how many are left ("12 left"). Empty cells aren't counted as values. A count of zero is still shown. After an import, only how many are left is known, and only that shows.
 
 ### R5. Deleting
 
@@ -117,7 +127,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 - Up to 10,000 lines of up to 100 characters. When more is pasted, nothing is read, and a line says the limit.
 - An empty line stays an empty line in the result, so the rows keep their place.
-- Under it: "Your values are never saved. They are gone when you close or refresh the page. Only your choices and the counts are kept."
+- Under it: "Your values are never saved. They are gone when you close or refresh the page. Only your choices, the counts and the ways of writing are kept, such as with € in front."
 - "These are" has "Dates" and "Numbers". It is suggested when at least 9 of 10 values can only be one of the two, and the visitor can change it.
 - A heading on the first line, a text without a digit, is left as it is and not counted.
 
@@ -128,21 +138,31 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | Written as | Read as |
 | --- | --- |
 | 2027-03-04, 2027/3/4, 20270304 | Year, month, day. Nothing to ask |
-| 14.3.27 | The year is last, and never first. Then as the ones below, and the century is asked |
+| 14.3.27 | The year is last. Then as the ones below, and the century is asked |
+| 27-03-14 | The year can be in front or last. Only with proof or an answer, as under "A short year in front" |
 | 4 March 2027, 4-Mar-27, March 4, 2027, Mar 4 2027, Thursday, March 4, 2027 | The month has a name in English. Nothing to ask, apart from the century of 27 |
 | 14/3/2027, 14.3.2027 | Day, month, year, because 14 can't be a month |
 | 3/14/2027 | Month, day, year, because 14 can't be a month |
 | 3/4/2027 | Only with proof or an answer |
-| 45000 | A number of days, only when the visitor says so: "45000 is March 15, 2023 in most files. Are these numbers dates?" A line says that a file made on an old Mac can count from 1904, and is then 4 years and a day apart |
+| 45000 | A number of days, only when the visitor says so. This goes for 10000 to 99999: "45000 is March 15, 2023 in most files. Are these numbers dates?" A line says that a file made on an old Mac can count from 1904, and is then 4 years and a day apart. When every value is such a number, choosing "Dates" is the answer |
 
-- **Proof.** When at least one value can only be day first, and none only month first, all are day first. The tool names the first one: "14/3/2027 on line 17 proves that the day comes first." The other way around is the same.
-- **No proof.** It asks once: "Is 3/4/2027 March 4 or April 3?", with those two as buttons. The answer can be changed.
+- **Proof.** When at least one value can only be day first, and none only month first, all are day first. The tool names the first one: "14/3/2027 on line 17 proves that the day comes first." The other way around is the same. A date that doesn't exist proves nothing.
+- **No proof.** It asks once: "Is 3/4/2027 March 4 or April 3?", with a value of the column and those two as buttons. The answer can be changed.
 - **Both.** When the column has values that prove each order, it says: "This column has both orders. No formula can fix this, because 3/4/2027 could be either." Values that prove their own order become clean. The others are listed as unclear.
 - When a day and its month are the same, such as 3/3/2027, nothing is unclear.
 - **A warning about values that a sheet already changed.** When the pasted column has unclear dates and also dates that are written in another way, a line says: "Your sheet may already have turned some of these into dates, with day and month the wrong way around. Compare a few with the source."
-- **A year of two digits** is asked once when there is one: "Up to 29 in the 2000s, and the rest in the 1900s, as Excel usually does" or "All in the 2000s".
-- A date that doesn't exist, such as 31/4/2027 or 29/2/2027, is left. So is one before 1900, because Excel can't keep it as a date.
-- A time behind the date, such as 14:30 or 2:30 PM, is kept: the clean value is 2027-03-04 14:30.
+- **A year of two digits** is asked once when there is one: "Is 3/4/31 in 1931 or in 2031?" The first answer means "Up to 29 in the 2000s, and the rest in the 1900s", as Excel usually does. The second means "All in the 2000s". When every year is up to 29, it asks: "The years have two digits. In which century are they?"
+- **A short year in front.** Only a date with two digits in all three places and hyphens between them, such as 27-03-14, can start with its year, when that makes a real date: March 14, 2027 or March 27, 2014. In 27/03/14, 27.03.14 and 14-3-27 the year is last.
+  - When a short date that exists can't start with its year, such as 14-3-27 or 14/3/27, the year is last in all of them. When another one can only have it in front, the column has both, and those that can be read in two ways are "Unclear".
+  - When a short date only exists with the year in front, such as 85-03-14 or 31-02-10, and all of them can start with their year, it proves that the year comes first: "85-03-14 on line 3 proves that the year comes first." A date that exists in no order proves nothing.
+  - When nothing proves it, it asks once: "Is 27-03-14 March 14, 2027 or March 27, 2014?" With a third answer, for the month, it asks "Which date is 05-03-04?" The month is only offered when every short date can start with its month. It asks with the first value in which all answers differ and no year is above 29. If there is none, it uses 27-03-14 or 05-03-04. When there are only years above 29, the dates in the question have '31 for the year, because the century is asked next.
+  - Nothing that differs is clean before the answer. 03-03-03 is the same date in every order, so it never has to wait for the order, only for the century.
+  - When the column also has dates such as 14/3/2027, those are worked out as before, and they say nothing about the short ones. Short ones without proof are left as "Unclear", with a line: "27-03-14 could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which."
+  - The answer "the year" says nothing about 3/4/2027, and an answer about 3/4/2027 says nothing about 27-03-14. After another paste, the one that wasn't answered is asked, unless the column also has dates with a year of four digits.
+  - The century is asked as for every year of two digits, about the year that was chosen.
+  - "What comes first" has "The year", "The day" and "The month", without what the dates rule out.
+- A date that doesn't exist, such as 31/4/2027 or 29/2/2027, is left. So is one before 1900, because Excel can't keep it as a date. One with a weekday that doesn't fit the date is unclear.
+- A time behind the date, such as 14:30 or 2:30 PM, is kept: the clean value is 2027-03-04 14:30. Seconds are kept too. A time with a time zone, such as a Z behind it, is left.
 - The clean value is 2027-03-04. "Show as" can also give 3/4/2027 or 4/3/2027 for copying, with a warning: "A sheet that writes dates in the other order will swap day and month again."
 
 ### R9. Numbers
@@ -153,44 +173,57 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | 1,234.56 | 1234.56 | The same |
 | 1,234,567 | 1234567 | The sign is there twice, so it is for thousands |
 | 1,5 or 0,75 or 12,3456 or 1234,567 | 1.5, 0.75, 12.3456, 1234.567 | Not three digits behind it, a zero alone in front, or more than three digits in front, so it is for decimals |
-| 1,234 or 1.234 | Only with proof or an answer | Another value in the column can prove it. Otherwise it asks once |
+| 1,234 or 1.234 | Only with proof or an answer | Another value in the column can prove it. Otherwise it asks once, with a value of the column: "Is 5,678 more than 5 thousand, or a little more than 5?" After a refresh there is no value to ask with, and it asks: "Which sign is for decimals in this column?" |
 | 1 200 or 1'200 | 1200 | Also with a hidden space |
 | (500) or 500- or -500 | -500 | As in accounting |
 | 12% | 0.12 | A line says that the sheet shows it as 12% when the cell is set to percent. With 12 in the same column, it is a finding: one is 0.12 and the other is 12 |
-| $1,200.00 or 1.200,00 € or USD 1,200.00 | 1200 | The signs are left out. What is left follows the rows above, so $1,200 alone needs proof or an answer. Different currencies in one column are a finding |
+| $1,200.00 or 1.200,00 € or USD 1,200.00 | 1200 | The signs are left out. What is left follows the rows above, so $1,200 alone needs proof or an answer. Different currencies in one column are a finding. $ and USD are the same one |
 
 - The values together have to agree. `1.234,56` and `1,234.56` in one column are two ways: each of them is clear by itself, and those that aren't clear are listed as left.
-- **Never a number:** a value that looks like an ID. That is one with zeros in front, such as 00123, or with more than 15 digits, because Excel changes the digits after the 15th to zeros. It is left as text, and a line says why.
+- **Never a number:** a value that looks like an ID. That is one with zeros in front, such as 00123, or a whole number with more than 15 digits, because Excel changes the digits after the 15th to zeros. It is left as text, and a line says why.
+- A number with decimals and more than 15 digits, such as 0.30000000000000004, stays clean, because computers often write such numbers. A line says: "Some numbers have more than 15 digits. A sheet keeps 15, so the last ones become 0."
 - A value with a letter, a unit such as 5 kg, a formula, or an error such as #N/A is left.
-- 1.2E+05 is 120000. When it came from an ID that the sheet had already changed, the digits are lost, and a line says so.
+- 1.2E+05 is 120000. Without a sign behind the E it can be a code, and is left. When it came from an ID that the sheet had already changed, the digits are lost, and a line says so.
 
 ### R10. What was found
 
-"What was found" says how the column was read, in one line, with the value that proves it or "You said so". Under it is a table with "Line", "Value" and "Becomes". The ones that are left come first, then one example of each way of writing. It shows 50 rows, with "Show all 340 values".
+"What was found" says how the column was read, in one line, with the value that proves it or "You said so". Under it is a table with "Line", "Value" and "Becomes". The ones that are left come first, then one example of each way of writing. It shows 50 rows, with "Show all 340 values". With more than 5,000, the button shows 5,000 more at a time: "Show 5,000 of the 9,999 values".
 
-"Left as they are" groups them by reason, with how many and up to 5 values: "Unclear", "Doesn't exist", "Looks like an ID", "Has letters in it", "Too long". "Leave them because" takes a reason in the visitor's own words, and closes all of them.
+"Left as they are" groups them by reason, with how many and up to 5 values: "Unclear", "Doesn't exist", "Before 1900", "Looks like an ID", "Has letters in it". "Leave them because" takes a reason in the visitor's own words, and closes all of them. It is there too when nothing is left and the column has both orders. When a new paste or another answer leaves something else, the reason goes. "Undo" after a paste brings it back.
+
+**Copy what was found** is a plain button at the heading. It copies text for an email or a note: the title, how the column was read, the counts, the findings, and what is left, by reason, with the line and the value of each, such as "line 12, 31/4/2027". Then "Leave them because".
+
+- It has up to 50 values for each reason, then "and 12 more". A value of more than 40 characters is cut, as on the page.
+- A line under the heading says before anybody presses it: "The copy has values from your column."
+- After a refresh it has what the page shows, without values. The line then says "Your values are gone, so the copy has none of them.", and the copy ends with "The values weren't there any more, so this has none of them."
+- When the tool looked and nothing was found, the copy says so in the words of the page, and never that the work is right. A line says "The copy has no values from your column."
+- Every line starts with a word of the tool or with "•", and a tab or line break in a title, a value or a reason becomes a space. So in Excel and Google Sheets each line is text in one cell. An Excel that still splits at a comma or a semicolon, after "Text to Columns", can spread a line over more cells.
+- It isn't a format to import. "Copy as Markdown", the CSV and the backup stay without values.
+- There is no button while there is nothing to say: nothing was pasted, or a question is still open.
 
 ### R11. The clean values
 
-- "Copy the clean values" copies one value on each line, for all lines, so they can be pasted back next to the column.
-- **A value that is left would be changed again by the sheet**: an unclear 3/4/2027 becomes a date, and a long ID loses its last digits. So the values are copied as a table too, in which each of these cells says that it is text. Excel follows that. For a program that doesn't, a line says: "Set the empty column to Text first. Then paste, and change only the clean ones back."
+- "Copy the clean values" copies one value on each line, for all lines, with the heading when there is one, so they can be pasted back next to the column.
+- **A value that is left would be changed again by the sheet**: an unclear 3/4/2027 becomes a date, and a long ID loses its last digits. So the values are copied as a table too, in which each of these cells says that it is text. Excel follows that. For a program that doesn't, a line says: "In another program than Excel: Set the empty column to Text first. Then paste, and change only the clean ones back."
 - "My sheet writes 1,5" copies numbers with a decimal comma. A line next to it says that a sheet with a decimal comma doesn't read 1234.56 as a number.
-- A line says: "Paste in a column that isn't set to Text, or the dates stay text."
+- A line says: "Paste in a column that isn't set to Text, or the dates stay text." For numbers it says "or the numbers stay text".
 - Dates go as 2027-03-04, which Excel and Google Sheets read as a date in every country.
 - An ID with zeros in front goes as text, as above. No apostrophe is added, because a sheet can show a pasted apostrophe as part of the value.
-- A value that starts with `=`, `+`, `-` with letters, or `@` goes as text in the table. In the plain text it has a space in front, so nothing runs.
+- A value that starts with `=` or `@`, or with `+` or `-` and more than a number behind it, goes as text in the table. In the plain text it has a space in front, so nothing runs.
 
 ### R12. The formula
 
 "The formula" gives a formula for the first cell, to copy down, with "First cell" (A2 for a new column).
 
-- It does the same as the page for a cell that is still text, for the ways of writing that are in the column.
-- **It can't repair a cell that the sheet already changed.** 3/4/2027 that became March 4, and 1.234 that became a little more than one, are real dates and numbers there, so the formula leaves them. The page says how to see it: "=ISTEXT(A2) says TRUE for a cell that the formula can fix." A date such as 20270304 is a number in a sheet, and the formula has a part of its own for it. When one formula can't do them all, it covers the most common ones, and a line says: "The formula does 328 of the 340 values. The other 12 say "check", so you can find them." It never gives a wrong value for the others. An empty cell stays empty.
-- For dates it takes the text apart and builds the date with DATE. DATE never refuses: it makes May 1 of 31 April. So the formula compares the day and month with what was written, and says "check" when they differ. A line says to set the cells to Date, or 46450 shows.
+- It does the same as the page for a cell that is still text, for the ways of writing that are in the column. While a question is open, there is no formula.
+- What the page reads and the formula doesn't says "check": a date in 1900, a time such as 2:30PM or 2:30 p.m., a number such as .5, one with a sign for thousands and more than 9 digits in front of the decimals, and one with more than 15 digits.
+- With both orders in the column, it only does dates such as 2027-03-04, 4 March 2027 and 3/3/2027. With two ways of writing decimals, it only does numbers without a comma or a period.
+- **It can't repair a cell that the sheet already changed.** 3/4/2027 that became March 4, and 1.234 that became a little more than one, are real dates and numbers there, so the formula leaves them. The page says how to see it: "It only fixes a cell that is still text. =ISTEXT(A2) says TRUE for those." A date such as 20270304 is a number in a sheet, and the formula has a part of its own for it. When one formula can't do them all, it covers the most common ones, and a line says: "The formula does 328 of the 340 values. The other 12 say "check", so you can find them." When numbers such as 45000 aren't dates, it adds: "A number such as 45000 stays a number in it." It never gives a wrong value for the others. An empty cell stays empty.
+- For dates it takes the text apart and builds the date with DATE. DATE never refuses: it makes May 1 of 31 April. So the formula compares the day and month with what was written, and says "check" when they differ. A line says to set the cells to Date, or 46450 shows. With times, it says to set them to a date with a time.
 - It takes out hidden spaces by name, with SUBSTITUTE and CHAR(160) and UNICHAR(8239), because TRIM doesn't. It never uses DATEVALUE for a date with a slash, because that depends on the settings of the computer.
-- A cell that is already a real date or number stays as it is, because its value is a number. The line about dates that a sheet already changed is repeated here.
+- A cell that is already a real date or number stays as it is, because its value is a number. When there may be dates that a sheet already changed, it says so here too: "Your sheet may already have turned some into dates, and the formula leaves these."
 - For numbers it uses NUMBERVALUE in Excel, with a check for an empty text, of which it makes 0. It reads (500), $ and %, and not 500-, which gets a part of its own. A text in which the signs are in the wrong place, such as 1,5 with a period for decimals, says "check", because NUMBERVALUE makes 15 of it.
-- For Google Sheets it takes the whole part and the decimals apart, and adds them up as whole numbers. It doesn't use VALUE on 1234.56, because what that gives depends on the country of the sheet.
+- For Google Sheets it takes the whole part and the decimals apart, puts them together as one whole number, and divides that by 10 for each decimal. It doesn't use VALUE on 1234.56, because what that gives depends on the country of the sheet.
 - It never needs a function from after Excel 2013, and the page says so.
 - "My sheet uses ;" shows it with ";" between the parts.
 - LibreOffice calculates the formulas of the tests on GitHub, for every way of writing in R8 and R9, and each cell has to be what the page says or "check". `docs/check-in-excel.xlsx` has them too, for Excel and Google Sheets, because LibreOffice proves neither.
@@ -218,6 +251,7 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 - "kind" is dates or numbers. "first" is day, month or year. "decimals" is period or comma. "how we know" is proof or answer.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new column. Code block marks around the text are ignored. Text that is not part of a column is named, and never put in a field.
+- "numbers such as 45000" is dates or not dates. "uses ;" is yes or empty. In "ways of writing", only what the tool itself makes is read.
 - Text over the length limits in "Data" is never cut without saying so. That column is listed as not imported, with the part that is too long. So is one with more rows than fit.
 - Imported columns get new ids, go to the end of the list in file order, and the first one opens.
 - "Undo" removes the whole import for 8 seconds. It goes away when an imported column is changed.
@@ -247,7 +281,8 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | --- | --- | --- |
 | Copy as Markdown | Open column | The layout below |
 | Copy the clean values | Open column | One value on each line, while the values are on the page |
-| Download CSV | All columns | `columns.csv`. One row for each reason that values were left, and one for a column without any. Columns: name, for, kind, first, decimals, how we know, two-digit years, first cell, left because, how many, leave them because, values, clean, left, missing, column number. "name" is the title. No values from the column |
+| Copy what was found | Open column | Text, as in R10 |
+| Download CSV | All columns | `columns.csv`. One row for each reason that values were left, and one for a column without any. Columns: name, for, kind, first, decimals, how we know, two-digit years, first cell, left because, how many, leave them because, numbers such as 45000, ways of writing, uses ;, values, clean, left, missing, column number. "name" is the title. No values from the column |
 | Download backup | All columns | The saved JSON, as a file |
 | Restore backup | All columns | Reads a backup file. Asks before replacing existing work |
 
@@ -261,6 +296,7 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 - **Two-digit years:** Up to 29 in the 2000s
 - **First cell:** A2
 - **Leave them because:** The 12 are cancelled orders
+- **Ways of writing:** dm.4.:264 iso.4.:64 +s +d
 
 | Left because | How many |
 | --- | --- |
@@ -268,7 +304,7 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 | Has letters in it | 8 |
 ```
 
-An unfinished column exports too. The formula is added under the table, and import leaves it out, because it makes it again. No export has a value of the column in it, except "Copy the clean values".
+An unfinished column exports too. For numbers, "Decimals" is there in place of "First". "Numbers such as 45000" is above "Ways of writing" and "Uses ;" is under it, when they have an answer. Text from an agent has no "Ways of writing". The formula is then for the most common ones. The formula is added above the table, as "1. The formula:", and import leaves it out, because it makes it again. Only "Copy the clean values" and "Copy what was found" have values of the column in them.
 
 ## Screens
 
@@ -311,7 +347,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 
 - **AC-17 (allows)** Given each way of writing in the table of R9, then it becomes the number in the table.
 - **AC-18 (refuses)** Given only 1,234 and 5,678, then it asks what the comma means. Given 1,5 in the same column, then it doesn't.
-- **AC-19 (refuses)** Given 00123, or a number of 16 digits, then it stays text, and the page says why.
+- **AC-19 (refuses)** Given 00123, or a whole number of 16 digits, then it stays text, and the page says why.
 - **AC-20 (refuses)** Given $ and € in one column, or 12% and 12, then it is named.
 - **AC-21 (refuses)** Given 5 kg, abc or #N/A, then it is left and counted.
 - **AC-22 (edge)** Given a hidden space from a website, then 1 200 is 1200.
@@ -378,6 +414,24 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-59 (allows)** Given no columns, when I choose "See it with sample columns", then the tool opens with 12 sample columns, and every status is there.
 - **AC-60 (refuses)** Given I have columns of my own, when I change or delete a sample, then my own columns are unchanged, and "Go to your own columns" shows them.
 
+### A short year in front (step 78.2)
+
+- **AC-61 (refuses)** Given only 27-03-14 and 26-01-02, then nothing is clean until I say what comes first, and it asks once. Given the year, then they are 2027-03-14 and 2026-01-02. Given the day, then they are 2014-03-27 and 2002-01-26. The century is asked as for every short year.
+- **AC-62 (allows)** Given 85-03-14 and 27-03-14, then the page names 85-03-14 as the proof that the year comes first. Given 14-3-27 and 27-03-14, then the year is last and nothing is asked about it.
+- **AC-63 (edge)** Given 14/3/2027 and 27-03-14, then the first is clean, the second is left as "Unclear", and a line says to paste the short dates by themselves.
+- **AC-64 (allows)** Given the answer "the year", then the formula gives the same dates as the page or "check", also after a refresh, an export and an import.
+
+### Copy what was found (step 78.4)
+
+- **AC-65 (allows)** Given a column with values that are left, when I choose "Copy what was found", then the text has how the column was read, the counts, each reason with up to 50 values and their lines, and my own reason.
+- **AC-66 (refuses)** Given the page was refreshed, then the copy has no values and says so, and the line beside the button says it before I press.
+- **AC-67 (refuses)** Given a title, a value or a reason that starts with "=" or has a tab or line break in it, then the copy has no tab, no line break inside a line, and no line that starts with "=", "+", "-" or "@".
+
+## Known limits
+
+- The formula takes out a hidden space with CHAR(160). In LibreOffice on Linux, and perhaps in Excel for Mac, that is another sign, and such a cell says "check". UNICHAR(160) works everywhere, but makes some formulas too long.
+- A formula can have 8,192 characters. In a column with many ways of writing, it does the most common two or three.
+
 ## Out of scope
 
 - Sending columns to another tool, or importing another tool's files
@@ -398,3 +452,5 @@ Approved by the product owner on 29 December 2026.
 | What about a column with both orders? | Values that prove their own order become clean. The others are never guessed |
 | How does the formula show what it can't do? | "check". A wrong date would look right, and an empty cell looks like one that was empty before |
 | How are copied dates written? | 2027-03-04, because every country reads that the same |
+| What was approved on 31 December 2026? | The four extra parts that are saved, of which three are in the files. Asking whether numbers such as 45000 are dates. "Before 1900" as a reason of its own. Numbers with decimals and more than 15 digits stay clean. The new sentences, and CHAR(160) as it is |
+| What was added on 31 December 2026? | Asking whether the year is in front in 27-03-14, and "Copy what was found" |

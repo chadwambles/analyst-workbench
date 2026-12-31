@@ -1,7 +1,7 @@
 # Spec: Pivot planner
 
 Tool id: `pivot-planner`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -41,13 +41,19 @@ Saved under the key `aw:pivot-planner:v1`.
       "filter": "string, up to 80 characters",
       "keepOnly": "string, up to 80 characters",
       "order": "empty, dmy or mdy",
+      "largest": "empty or yes: whether the largest is first",
       "size": "string, up to 10 characters",
+      "shape": "string, up to 20 characters: the size of the result, such as 12 by 4 or 12 groups",
+      "opened": "string, up to 60 characters: which opening the rows on the page came from",
       "columns": [
         {
           "id": "string, unique within the pivot",
           "name": "string, up to 80 characters",
           "kind": "number, date, text, code or empty",
-          "use": "empty, amount, id, rate or category"
+          "use": "empty, amount, id, rate or category",
+          "cells": "empty, full or gaps: whether it has empty cells",
+          "order": "empty, dmy, mdy, both or open: what its dates prove",
+          "decimals": "empty, period, comma or open: which sign is for decimals, when only the visitor can say it"
         }
       ],
       "keeps": [
@@ -55,7 +61,8 @@ Saved under the key `aw:pivot-planner:v1`.
           "id": "string, unique within the pivot",
           "finding": "string, up to 40 characters",
           "column": "string, up to 80 characters",
-          "why": "string, up to 200 characters"
+          "why": "string, up to 200 characters",
+          "gone": "empty or yes: whether it is not found with the question as it is now"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -80,9 +87,10 @@ Worked out in this order. The first rule that matches wins.
 | 1 | There are no columns | "Open your rows" |
 | 2 | No kind of question is chosen | "Say what you want to know" |
 | 3 | A field that the question needs is empty | "Finish the question" |
-| 4 | The order of day and month isn't clear in the date that is used | "Say which comes first" |
-| 5 | Something of R11 is found, and there is no reason | "Look at what was found" |
-| 6 | Otherwise | "Ready" |
+| 4 | The order of day and month isn't clear in the date that is used, and it isn't by year | "Say which comes first" |
+| 5 | Nothing proves what the period is for in the amounts that are used, and it isn't answered (R9) | "Say what the period means" |
+| 6 | Something of R11 is found, and there is no reason | "Look at what was found" |
+| 7 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
 
@@ -99,12 +107,19 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Open your rows | Open a CSV, or paste the rows with their headings. They're never saved. | Open a CSV file |
 | Say what you want to know | What do you want to know from these rows? | Go to "Your question" |
 | Finish the question | Which column has the amounts? | Go to that field |
-| Say which comes first | Is 3/4/2027 March 4 or April 3? | Go to that question |
+| Finish the question, for different ones | What do you want to count, such as customers? | Go to that field |
+| Finish the question, without a "for each" | For each what? Choose a column. | Go to that field |
+| Finish the question, without a date | Which column has the dates? | Go to that field |
+| Finish the question, with a filter without a value | Which value of Status do you want to keep? | Go to that field |
+| Say which comes first | Is 3/4/2027 March 4 or April 3? | Go to the question |
+| Say what the period means | Is 1.234 more than 1 thousand, or a little more than 1? | Go to the question |
 | Look at what was found | "Customer ID" is an ID. Adding up IDs gives a number that means nothing. | Go to "What was found" |
+
+The callout always says 3/4/2027 and 1.234. The question itself has a value of the column.
 
 ### R4. Counts
 
-The bottom bar shows, for the open pivot: the number of rows that were read ("340 rows"), the size of the result ("12 by 4"), and how many findings have no reason ("1 to look at"). Without a result it shows "No result yet". A count of zero is still shown.
+The bottom bar shows, for the open pivot: the number of rows that were read ("340 rows"), the size of the result ("12 by 4", or "12 groups" without "side by side"), and how many findings have no reason ("1 to look at"). Without a result it shows "No result yet". A count of zero is still shown.
 
 ### R5. Deleting
 
@@ -123,10 +138,11 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Your rows" has "Open a CSV file" and "Paste rows". The shared reader of CSV files is used, with its limits: 10 MB, 100,000 rows and 100 columns, and its messages. Rows copied from a sheet come in with their columns.
 
-- The first row that isn't empty has the headings. An empty heading becomes "Column C". Two headings that are the same get a number: "Amount (2)". The steps then start with: "First give column C a heading in your sheet. A pivot table needs one for each column."
-- For each column the tool works out the kind: number, date, text, code (a number with zeros in front or more than 15 digits) or empty. A number may have a sign for money, a comma for thousands, a percent sign or parentheses.
-- Opening another file replaces the rows. Choices stay for columns with the same names, and the others are emptied, with a line that names them.
-- Under it: "Your rows are never saved. They are gone when you close or refresh the page."
+- The first row that isn't empty has the headings. When it looks like data, nothing is read yet, because headings are saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The buttons are "Use it as headings" and "Take something else". A first row with only names and words can't always be recognized.
+- An empty heading becomes "Column C". Two headings that are the same get a number: "Amount (2)". Capital letters don't make a difference. The steps then start with: "First give column C a heading in your sheet. A pivot table needs one for each column." For the second of two that are the same, they say to give that column the heading "Amount (2)".
+- For each column the tool works out the kind: number, date, text, code (a number with zeros in front or more than 15 digits) or empty. A number may have a sign for money, a comma for thousands, a percent sign or parentheses. 1E+05, .5, +5 and 12. are numbers too, as in Excel. When a column shows that the comma is for decimals, 1,250 in it is 1.25.
+- Opening another file replaces the rows. Choices stay for columns with the same names, and the others are emptied, with a line that names them. When the value of the filter isn't in the new rows, it is emptied too, and the page asks for one. "Undo" brings back what was there.
+- Under it: "Your rows are never saved. They are gone when you close or refresh the page. The names of your columns are saved."
 
 ### R8. Your question
 
@@ -139,65 +155,99 @@ Four kinds. Nothing is typed in free text, so nothing can be misunderstood.
 | Which share | A total or a count, "of" a column, "for each" a column | Rows: "for each". Values: shown as % of the total |
 | How many different ones | "How many different" a column, such as customers, and "for each" another one | Rows: "for each". Values: a count of different ones |
 
-- "Only the rows where" a column is one value is the filter, and is optional. It offers the values of that column, up to 200.
+- A column has one place, as in a pivot table: "for each" or the date, "side by side for", or "only where". Choosing it in one of them empties the other.
+- "only where" a column is one value is the filter, and is optional. It offers the values of that column, up to 200.
 - "In words" shows the question as a sentence: "The total of Amount for each Region, side by side for Year, only where Status is Paid."
 - By year and by month: months of two years are never put together. The month is shown as 2027-03. A line says that Excel puts March of all years together, unless Years is chosen too. Excel shows the year and the month under each other, and Google Sheets writes 2027-Mar.
 
 ### R9. What a column is
 
-The tool suggests what a column of numbers is, from its name and its values. The visitor can change it under "What is this column?".
+The tool suggests what a column of numbers or codes is, from its name and its values. A column of texts can be an ID by its name. The visitor can change it under "What is this column?".
 
 | Use | Suggested when |
 | --- | --- |
-| An ID | The name ends in ID, No, Number, Code, Key, Zip or Postal code, or is one of these. Or the values are whole numbers that are all different in at least 20 rows, and the name doesn't say that it is an amount |
+| An ID | The name ends in ID, No, Number, Code, Key, Zip, Postcode, Phone, Telephone, Mobile, SKU or #, or is one of these. "Total number" and "Paid (yes/no)" aren't. Or the column has codes. Or the values are whole numbers that are all different in at least 20 rows, and the name doesn't say that it is an amount |
 | A year | Every value is a whole number from 1900 to 2100, and the name has Year in it |
-| An average or a percentage | The name has Average, Avg, Rate, %, Percent, Share, Ratio, Per or Price each in it, or the values have a percent sign |
+| An average or a percentage | The name has Average, Avg, Rate, Pct, %, Percent, Percentage, Share, Ratio, Per, Price each or Unit price in it, or the values have a percent sign |
 | An amount | Otherwise |
 
 A year counts as a category: it can be in rows and columns, and not be added up.
+
+**What a period means.** 1.234 can be a little more than 1, or more than 1 thousand. When the question adds up, averages or compares a column with such an amount, and no value in the column proves which, the tool asks once: "Is 1.234 more than 1 thousand, or a little more than 1?", with the two as buttons.
+
+- Proof is a value that can only be read in one way, such as 2.5, 0.234, 1250.500, 1.234,56 or 1,234,567.
+- It asks with the first amount above 0 that doesn't end in .000. When there is none that doesn't, it asks "Is 12.000 12 thousand, or only 12?"
+- There is no result and no finding before the answer. The last step says "Check the grand total. Say what the period means, and the number to compare it with is here."
+- The answer can be changed: "The period in Amount is for", with "Thousands" and "Decimals".
+- The answer is saved with the column. When other rows prove the other meaning, the proof wins. When they prove nothing, the answer stays.
+- After an answer, a line by the result says: "Is 1.234 also more than 1 thousand in your sheet? If not, the date and number fixer can clean the column first." For the other answer it says "also a little more than 1".
+- 1,234 with a comma, alone, is more than 1 thousand without a question, as in files in English.
+- A count of rows and a count of different ones never ask it.
 
 ### R10. The result
 
 "The result" is worked out in the page, in the way of a pivot table.
 
 - Empty cells are a group of their own, "(blank)", in rows and columns. In an amount they are skipped: not in a total, not in an average. "Count" counts the rows. A line says that a count of a column in a pivot table skips its empty cells, so the steps use a column without any.
-- A text in a column of amounts is skipped, and is a finding.
+- A text in a column of amounts is skipped, and is a finding. A group with only texts has a total of 0 and no average.
+- A cell with only spaces counts as empty here, in "(blank)". A pivot table makes a group of its own of it, and the finding says so.
+- A total, an average, a lowest and a highest have no number when there is a date among the amounts, because a sheet has a date as a large number.
+- Dates with a time are a group for each time, until the question is how it changes over time. A value that isn't a date is then under "Not a date".
 - Capital letters don't matter for a group: "north" and "North" are one, shown as the first of them, as in Excel. In Google Sheets they are two, and a line says so when it happens.
 - A space at the end makes another group. That is a finding. With the Data Model, which "How many different ones" needs in Excel, it doesn't: "North " and "North" are one there, and the page shows it that way for Excel.
 - "How many different ones" counts an empty cell as one more in Excel with the Data Model. The page does the same for Excel, and says so: "One of these is the empty cell." Capital letters don't make a difference: C1 and c1 are one. For Google Sheets, a line says that the result can differ by these two things.
 - In Excel, dates with an empty cell between them can be grouped, and the empty one shows under "<" and the first date. One text between the dates, and Excel doesn't group at all.
 - A code with zeros in front is a text here. A line says that a sheet turns 0012 into 12 when the file is opened there, and then two codes can become one.
 - "Total" is a last row and a last column. The total of an average is the average of all rows, not of the averages. The total of different ones counts each once, so it can be less than the sum of the rows, and a line says so.
-- A share is of all the rows that the filter keeps, and adds up to 100%. When the total is 0, there are no shares, and a line says so. Shares are shown with one decimal, and a line says when they don't add up to exactly 100.0% through rounding.
+- A share is of all the rows that the filter keeps, and adds up to 100%. When the total is 0, there are no shares, and a line says so: "The total is 0, so there are no shares." Shares are shown with one decimal, and a line says when they don't add up to exactly 100.0% through rounding.
 - Rows are in order from A to Z, of numbers or of dates. Excel puts names of days and months in the order of the week and the year, and a line says so when that applies. "Largest first" puts them in the order of their total.
-- It shows 50 rows and 12 columns, with "Show everything".
+- The numbers of one result all have as many decimals as the longest, up to 2, or up to 3 when the total is less than 1.
+- At most three lines are under the result.
+- It shows 50 rows and 12 columns, with "Show everything". A large result comes in portions of about 10,000 cells, and the button says how much is next. "Copy the result" always has all of it.
 
 ### R11. What was found
 
 | Finding | When | Words |
 | --- | --- | --- |
-| A total of IDs or years | A total or an average of a column that is an ID or a year | "Customer ID is an ID. Adding up IDs gives a number that means nothing. Did you want to count them?" |
-| An average of averages | A total or an average of a column that is an average or a percentage | "Rate is worked out for each row, such as an average, a price for one or a percentage. Its average counts a small row as much as a large one. Use the two columns that it was made from." |
-| People counted twice | A count of rows, and there is a column with an ID in which a value is there more than once | "This counts rows, not customers. There are 340 rows and 212 different values in Customer ID." |
+| A total of IDs or years | A total or an average of a column that is an ID or a year | "Customer ID is an ID. Adding up IDs gives a number that means nothing. Did you want to count them?" For a year it says "Year is a year. Adding up years gives a number that means nothing. Did you want to count them?" |
+| An average of averages | A total or an average of a column that is an average or a percentage | "Rate is worked out for each row, such as an average, a price for one or a percentage. Its average counts a small row as much as a large one. Use the two columns that it was made from." For a total, the second sentence is "Adding those up gives a number that means nothing." |
+| People counted twice | A count of rows, and there is a column with an ID in which a value is there more than once. Only for the first such column with a name that ends in ID, No, Number or Key | "This counts rows, not customers. There are 340 rows and 212 different values in Customer ID." |
 | Different ones in Excel | The kind is "How many different ones", for Excel | A line, not a finding: "Excel can only do this when you check \"Add this data to the Data Model\" at the start. Excel on a Mac or in the browser may not have it." |
-| Dates that are text | The date that is used has values that aren't a date, or that a sheet reads as text | "12 dates can't be read. With only one of those, Excel refuses to group by month. The date and number fixer can help." |
-| Numbers that are text | The amounts have values that aren't a number | "3 amounts aren't numbers, such as n/a. A pivot table leaves them out of the total, or counts in place of adding up." |
-| Empty cells | A column in rows, columns or the date has empty cells | "8 rows have no Region. They are together in (blank)." |
-| A code in the sheet | A column in rows or columns has codes with zeros in front or over 15 digits | "Set the column to Text before you paste, or 0012 becomes 12." |
-| A space too many | Two groups differ only by a space in front or behind | "North is there twice, once with a space at the end." |
-| Too large to read | More than 50 rows or 12 columns in the result | "This gives 340 rows. Nobody reads that. Choose a larger step, or a column with fewer values." |
+| Day first and month first | Some dates of the column prove that the day comes first, and others the month. Not by year | "Order date has the day first in some dates, and the month in others. So no month is sure. The date and number fixer can help." There is no result then |
+| Dates that are text | The date that is used has values that aren't a date, or that a sheet reads as text | "12 dates can't be read. With only one of those, Excel refuses to group by month. The date and number fixer can help." For Excel, a date with a T in it, such as 2027-03-04T10:30:00, and one before 1900 have words of their own: Excel reads them as text |
+| Numbers that are text | The amounts have values that aren't a number, or are dates | "3 amounts aren't numbers, such as n/a. A pivot table leaves them out of the total, or counts in place of adding up." |
+| Empty cells | A column in rows, columns or the date has empty cells | "8 rows have no Region. They are together in (blank)." For the date in Excel it adds "and in Excel above the first date" |
+| A code in the sheet | A column in rows, columns or the filter, or one of which the different ones are counted, has codes with zeros in front or over 15 digits | "Set the column to Text before you paste, or 0012 becomes 12." |
+| A space too many | Two groups, or two ways of writing the value of the filter, differ only by a space in front or behind | "North is there twice, once with a space at the end. Take it out in your file, and open that again." |
+| Too large to read | More than 50 rows or 12 columns in the result | "This gives 340 rows. Nobody reads that. Choose a larger step, or a column with fewer values." With a day in each row it says: "For each month and not each day of Order date, choose "How it changes over time"." |
 
-- Each finding has "That's fine because", up to 200 characters. It belongs to the finding and its column.
-- When nothing is found: "None of these 9 things was found. That doesn't mean that the numbers in the file are right."
+- Each finding has "That's fine because", up to 200 characters. It belongs to the finding and its column. When the question changes and the finding is gone, the reason is kept for when it comes back. It isn't in a file then.
+- A total of IDs and people counted twice also have "Count the different ones", which changes the question.
+- When nothing is found: "None of the 10 things that this tool looks for was found. That doesn't mean that the numbers in the file are right."
+- Without the rows: "Most of what this tool looks for can only be seen with the rows. Open them again."
+
+**Copy what was found** is a plain button at the heading. It copies text for an email or a note: the title, the question in words, and each finding with its reason. For amounts and dates that can't be read, IDs that are there more than once and codes, it has their values. The result isn't in it, because that has a button of its own.
+
+- It has up to 50 values for each finding, then "and 12 more". A value of more than 40 characters is cut, as on the page.
+- A line under the heading says before anybody presses it: "The copy has values from your sheet."
+- After a refresh it has what the page shows, without values. The line then says "Your rows are gone, so the copy has no values.", and the copy ends with "The rows weren't open any more, so this has no values." With a value under "only where", which is saved, the line says "Your rows are gone. The copy has only the value in your question.", and the copy ends with "The rows weren't open any more, so this has only the value in the question."
+- When the tool looked and nothing was found, the copy says so in the words of the page, and never that the work is right. A line says "The copy has no values from your sheet."
+- Every line starts with a word of the tool or with "•", and a tab or line break in a title, a value or a reason becomes a space. So in Excel and Google Sheets each line is text in one cell. An Excel that still splits at a comma or a semicolon, after "Text to Columns", can spread a line over more cells.
+- It isn't a format to import. "Copy as Markdown", the CSV and the backup have no value of a row, apart from the one under "only where".
+- There is no button while there is nothing to say: there are no columns, the question isn't finished, or something is still asked.
 
 ### R12. The steps
 
 "How to make it" has numbered steps for the program under "For", with the names of the columns filled in. They use the words of the English menus.
 
+- When there is a title above the headings, the first step says to take it out. For Excel, one says to take out empty rows between the rows.
+
 - **Excel:** click in the rows, Insert, PivotTable, OK (with the check mark for the Data Model when it is needed). Drag each column to Rows, Columns, Values or Filters. For the value: right-click, Summarize Values By, and the kind. For a share: Show Values As, % of Grand Total. For dates: right-click a date, Group, and what fits the step: Days, Months and Years; Months and Years; Quarters and Years; or Years. Excel may already have grouped them when you dragged them. For the filter: open it at the top and choose the value, such as Paid. For "Largest first": right-click a total, Sort, Sort Largest to Smallest. These are the menus of Excel on Windows. A line says that they have other names on a Mac and in the browser. When the rows change later: right-click, Refresh.
 - **Google Sheets:** select all cells with the headings, Insert, Pivot table, Create. Add under Rows, Columns, Values and Filters. Under Values, "Summarize by" has SUM, COUNTA, COUNTUNIQUE and the others. A share is "Show as", "% of grand total". For dates: right-click a date in the table, Create pivot date group, and the one that fits the step: Year-Month-Day, Year-Month, Year-Quarter or Year. Under Filters, "Filter by values" and only the value, such as Paid.
-- A last step tells how to check it: "The grand total should be 48,210. Does yours say the same?" For a share it is the share of the largest group, because the total is always 100%.
-- For a count, the steps drag a column without empty cells to Values. When every column has some, they first add a column with 1 in each row.
+- When a column of dates isn't over time, a step for Excel says to choose Ungroup if Excel grouped them. Over time, a step says to compare one month too, because a sheet with the settings of another country reads 3/4/2027 the other way.
+- For "Largest first" in Google Sheets: "Order" is Descending, and "Sort by" is the value.
+- A last step tells how to check it: "The grand total should be 48,210. Does yours say the same?" For a share it is the share of the largest group, because the total is always 100%. A number that was rounded has "about" in front. When Google Sheets can give another number of different ones, the step says so in place of the question.
+- For a count, the steps drag a column without empty cells to Values. When every column has some, they first add a column with the heading Rows and a 1 in each row.
 - "Copy the steps" copies them as text. "Copy the result" copies the table as cells.
 
 ### R13. Sample pivots
@@ -220,7 +270,10 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 - Rows with the same "pivot number" belong together. Without that column, neighboring rows with the same title become one pivot.
 - Each row is a column of the data. The choices can't differ from row to row.
 - An import brings the plan and never any rows.
-- "question" is how much for each, how it changes over time, which share or how many different ones. "measure" is total, count, average, lowest or highest. "column is" is an ID, a year, an average or a percentage, an amount, or empty.
+- "decimals" is period, comma, "Not said yet" or empty: the sign that is for decimals, when only the visitor can say it.
+- "question" is how much for each, how it changes over time, which share or how many different ones. "measure" is total, count, average, lowest or highest. "column is" is an ID, a year, an average or a percentage, an amount, or empty. "comes first" is month or day, and "largest first" is yes or empty. "kind" is number, date, text, code or empty, or "Date, day or month first?" for a date that nothing proves.
+- A second finding about a column has a row of its own, and so has one about no column. A finding that the tool doesn't know is refused, and the pivot is listed as not imported.
+- So is a pivot with one column in two places, and one with two columns of the same name.
 - A column that the question uses and that isn't in the list is added to it.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new pivot. Code block marks around the text are ignored. Text that is not part of a pivot is named, and never put in a field.
@@ -254,7 +307,8 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 | Copy as Markdown | Open pivot | The layout below |
 | Copy the steps | Open pivot | Numbered steps as text |
 | Copy the result | Open pivot | Cells, while the rows are on the page |
-| Download CSV | All pivots | `pivots.csv`. One row for each column, and one for a pivot without any. Columns: name, for, question, measure, of, for each, side by side, date, by, only where, is, column, kind, column is, finding, that's fine because, in words, rows read, missing, pivot number. "name" is the title. No rows of the data |
+| Copy what was found | Open pivot | Text, as in R11 |
+| Download CSV | All pivots | `pivots.csv`. One row for each column, and one for a pivot without any. Columns: name, for, question, measure, of, for each, side by side, date, by, only where, is, column, kind, column is, decimals, finding, that's fine because, comes first, largest first, in words, rows read, missing, pivot number. "name" is the title. No rows of the data |
 | Download backup | All pivots | The saved JSON, as a file |
 | Restore backup | All pivots | Reads a backup file. Asks before replacing existing work |
 
@@ -269,19 +323,19 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 - **Side by side:** Year
 - **Only where:** Status is Paid
 
-| Column | Kind | What it is |
-| --- | --- | --- |
-| Region | Text | |
-| Year | Number | A year |
-| Amount | Number | An amount |
-| Status | Text | |
+| Column | Kind | What it is | Decimals |
+| --- | --- | --- | --- |
+| Region | Text | | |
+| Year | Number | A year | |
+| Amount | Number | An amount | |
+| Status | Text | | |
 
 | Finding | Column | That's fine because |
 | --- | --- | --- |
 | Empty cells | Region | Online orders have no region |
 ```
 
-An unfinished pivot exports too. The steps are added under the tables, and import leaves them out, because it makes them again. The name of the filter's one value is in the export, and the screen says so next to it.
+An unfinished pivot exports too. "Date" and "By" are above "Only where", and "Comes first" and "Largest first" under it, when the question has them. A date that nothing proves has the kind "Date, day or month first?". The steps are added above the tables, and import leaves them out, because it makes them again. The name of the filter's one value is in the export, and the screen says so next to it.
 
 ## Screens
 
@@ -328,7 +382,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-20 (refuses)** Given an average of a column that is a rate, then it is flagged.
 - **AC-21 (refuses)** Given a count of rows and an ID that is there more than once, then the tool gives both numbers.
 - **AC-22 (allows)** Given "How many different ones" and Excel, then the page says that the Data Model is needed, and the steps have it.
-- **AC-23 (refuses)** Given dates or amounts that are text, empty cells, codes or a space too many, then each is flagged with its number.
+- **AC-23 (refuses)** Given dates or amounts that are text, empty cells, codes or a space too many, then each is flagged. For dates that can't be read, amounts and empty cells it says how many there are.
 - **AC-24 (refuses)** Given a result of 51 rows or 13 columns, then it is flagged. Given 50 and 12, then it isn't.
 - **AC-25 (allows)** Given a column that the tool calls an ID, when I say that it is an amount, then nothing is flagged and it stays that way.
 - **AC-26 (allows)** Given a finding, when I write a reason, then it stays with less weight and the status can be "Ready".
@@ -393,6 +447,25 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-61 (allows)** Given no pivots, when I choose "See it with sample pivots", then the tool opens with 12 sample pivots, and every status is there.
 - **AC-62 (refuses)** Given I have pivots of my own, when I change or delete a sample, then my own pivots are unchanged, and "Go to your own pivots" shows them.
 
+### What the period means (step 78.3)
+
+- **AC-63 (refuses)** Given amounts such as 1.234 and 5.678 and nothing that proves what the period is for, then the status is "Say what the period means", there is no result, and it asks once.
+- **AC-64 (allows)** Given the answer, then 1.234 counts as 1234 or as a little more than 1 in the total, a line by the result says to compare it with the sheet, and I can change the answer.
+- **AC-65 (allows)** Given an answer, when I refresh, duplicate, export or import, then it is still there. Given other rows that prove the other meaning, then the proof wins.
+- **AC-66 (edge)** Given 1.234 with 2.5, or 1,234 alone, or a count of rows, then nothing is asked.
+
+### Copy what was found (step 78.4)
+
+- **AC-67 (allows)** Given a pivot with findings, when I choose "Copy what was found", then the text has the question in words, and each finding with its values and its reason.
+- **AC-68 (refuses)** Given the page was refreshed, then the copy has no values, apart from the one under "only where", and says so. The line at the button says it before I press.
+- **AC-69 (refuses)** Given a title, a value or a reason that starts with "=" or has a tab or line break in it, then the copy has no tab, no line break inside a line, and no line that starts with "=", "+", "-" or "@".
+
+## Known limits
+
+- It doesn't look at currencies. $5 and €5 add up to 10.
+- A row "Total" in the data counts as any other row, so its amounts count twice.
+- What Google Sheets makes of a date with a T in it, and whether its filter sees "Paid" and "paid" as two, isn't confirmed.
+
 ## Out of scope
 
 - Sending pivots to another tool, or importing another tool's files
@@ -413,3 +486,5 @@ Approved by the product owner on 29 December 2026.
 | Is the filter's value saved? | Yes, because the plan needs it. The page says so next to the field |
 | How are shares worked out? | Of the whole result. A share within each row or column would need another question, and can come later |
 | Does an average need a warning? | Only when the column is already an average or a percentage |
+| What was approved on 31 December 2026? | The extra parts that are saved: "largest first", the size of the result, which opening the rows came from, whether a column has empty cells, what its dates prove, and which findings are gone. "Comes first" and "largest first" in the files. Asking before a first row that looks like data is used. Two orders in one column as a finding. One place for a column. The new sentences |
+| What was added on 31 December 2026? | Asking what the period means in 1.234, with one new part that is saved, "decimals", and "Copy what was found" |

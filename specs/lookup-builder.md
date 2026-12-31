@@ -1,7 +1,7 @@
 # Spec: Lookup builder
 
 Tool id: `lookup-builder`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -38,19 +38,28 @@ Saved under the key `aw:lookup-builder:v1`.
       "secondCell": "string, up to 10 characters",
       "find": "string, up to 80 characters",
       "match": "string, up to 80 characters",
-      "findKind": "empty, number or text",
-      "matchKind": "empty, number or text",
+      "findKind": "empty, number, text or date",
+      "matchKind": "empty, number, text or date",
+      "findOrder": "empty, day or month",
+      "matchOrder": "empty, day or month",
+      "findAt": "string, up to 3 characters",
+      "matchAt": "string, up to 3 characters",
+      "lastRow": "string, up to 10 characters",
+      "semicolon": "empty or yes",
       "rows": "string, up to 10 characters",
       "secondRows": "string, up to 10 characters",
       "noMatch": "string, up to 10 characters",
       "twice": "string, up to 10 characters",
       "other": "string, up to 120 characters",
       "keep": "string, up to 200 characters",
+      "firstPaste": "string, up to 60 characters",
+      "secondPaste": "string, up to 60 characters",
       "columns": [
         {
           "id": "string, unique within the lookup",
           "table": "first or second",
           "name": "string, up to 80 characters",
+          "at": "string, up to 3 characters",
           "bring": "no or yes"
         }
       ],
@@ -61,7 +70,13 @@ Saved under the key `aw:lookup-builder:v1`.
 }
 ```
 
-A lookup holds up to 40 columns, 20 for each table. "rows", "noMatch", "twice" and "other" are what was found the last time that the tables were pasted: numbers, and the short codes of the findings.
+A lookup holds up to 40 columns, 20 for each table. "rows", "noMatch", "twice" and "other" are what was found the last time that the tables were pasted: numbers, and the short codes of the findings and of the questions in R9.
+
+- "findOrder" and "matchOrder": which comes first in a date, the day or the month.
+- "findAt", "matchAt" and "at": the letter of a column in the sheet. Only files have them filled in.
+- "lastRow": the last row of the list, when the visitor changed it.
+- "semicolon": "My sheet uses ;".
+- "firstPaste" and "secondPaste": which paste the rows came from. They hold no value from the rows, and are in no file.
 
 **The rows of the tables are never saved.** Saved are the names of the columns, the choices and those numbers. After a refresh, the formula is still there. To see the results again, paste the tables again.
 
@@ -77,12 +92,14 @@ Worked out in this order. The first rule that matches wins.
 | 2 | The second table has no columns | "Paste the second table" |
 | 3 | The column to match isn't chosen for both tables | "Choose what to match" |
 | 4 | Nothing is chosen to bring back | "Choose what to bring back" |
-| 5 | A column to match has only values that look like numbers, and its kind isn't said (R9) | "Say if it is a number" |
-| 6 | The kinds differ, there are steps out of order, or a value has something it can't match (R11), and there is no reason | "Fix the values first" |
-| 7 | Values have no match, or are there twice (R11), and there is no reason | "Look at what was found" |
+| 5 | A column to match has a value that looks like a number or a date, and its kind isn't said, or it isn't said if the day or the month comes first (R9) | "Say if it is a number" |
+| 6 | The kinds differ, a column to match has two kinds, there are steps out of order, or a value would match without a space (R11), and there is no reason. Or the name of the sheet, a first cell or the last row can't be right, which no reason closes | "Fix the values first" |
+| 7 | The rows weren't checked since the last change. Or values have no match, are there twice with rows that differ, are below the first step, have a sign with a meaning or are too long (R11), and there is no reason | "Look at what was found" |
 | 8 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
+
+An imported lookup can be "Ready", because a file has no rows. "What was found" then says "Not checked yet."
 
 ### R2. Title
 
@@ -99,12 +116,27 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Choose what to match | Which column is in both tables, such as an ID? | Go to "Match" |
 | Choose what to bring back | What do you want from the second table? | Go to "Bring back" |
 | Say if it is a number | Is "ID" in the first table a number or text? 123 and "123" don't match. Put =ISNUMBER(A2) in a cell to see. | Go to that question |
+|  | Are the values of "Day" in the first table real dates? Put =ISNUMBER(A2) in a cell to see. TRUE is a real date. | Go to that question |
+|  | In "Day" in the first table, which comes first in a date such as 3/4/2027: the day or the month? | Go to that question |
 | Fix the values first | "ID" is a number in one table and text in the other, so nothing matches. | Go to "What was found" |
+|  | "Day" is a real date in one table and not in the other, so nothing matches. | Go to "What was found" |
+|  | A column to match has both numbers and text. Those never match each other. | Go to "What was found" |
+|  | A column to match has text between its dates. Those never match each other. | Go to "What was found" |
+|  | The steps have to be numbers that go up, and they are not in order. | Go to "What was found" |
+|  | 2 values would match without a space. Take it out in your sheet and paste the table again, or say why it can stay. | Go to "What was found" |
+|  | In which cell is the first row of the first table, under the headings? Write one cell, such as A2. | Go to that field |
+|  | In which row does the list in the second table end? The formula needs it. | Go to that field |
+|  | Another message about a place, as in R7. | Go to that field |
 | Look at what was found | 3 values have no match, and 2 are in the second table twice. Is that fine? If so, say why. | Go to "What was found" |
+|  | 2 values are below the first step. Is that fine? If so, say why. | Go to "What was found" |
+|  | A value has a sign with a meaning in VLOOKUP and MATCH. Do you use XLOOKUP? If so, say why it is fine. | Go to "What was found" |
+|  | A value is too long for VLOOKUP and MATCH. Do you use XLOOKUP? If so, say why it is fine. | Go to "What was found" |
+|  | The rows weren't checked since the last change. Paste both tables again, and see what has no match. | Go to the first table |
+|  | The rows weren't checked since the last change. Paste the second table too, and see what has no match. | Go to the second table |
 
 ### R4. Counts
 
-The bottom bar shows, for the open lookup: the number of rows ("40 rows"), how many have no match ("3 without a match") and how many match more than one row ("2 there twice"). Before the tables are pasted, it shows "0 rows". A count of zero is still shown.
+The bottom bar shows, for the open lookup: the number of rows ("40 rows"), how many have no match ("3 without a match") and how many match more than one row ("2 there twice"). Before the tables are pasted, it shows "0 rows". A count of zero is still shown. The last two show once the match is worked out. All three count rows of the first table. The sentences in R3 and R11 count values.
 
 ### R5. Deleting
 
@@ -123,29 +155,35 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "The table that gets the formula" and "The table to look in" each have a box to paste in.
 
-- Paste rows copied from Excel or Google Sheets, with tabs between the cells, or a CSV. The shared reader of pasted tables is used. The first row has the headings. An empty heading becomes "Column C".
+- Paste rows copied from Excel or Google Sheets, with tabs between the cells, or a CSV with `,`, `;` or `|`. The shared reader of pasted tables is used. The first row has the headings. An empty heading becomes "Column C".
+- When the first row looks like data, the tool asks before anything is saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The choices are "Use it as headings" and "Paste something else". Under each table stands "Saved as headings:" with the names.
 - Two columns with the same heading get a number behind the second one: "Name (2)".
 - Up to 1,000 rows in the first and 5,000 in the second, 20 columns each, and 1 MB together. When more is pasted, nothing is read, and a line says the limit.
-- Under each: "Your rows are never saved. They are gone when you close or refresh the page."
-- Pasting a table again replaces it. Choices stay for columns with the same names.
-- "Where is it?": "First cell under the headings", A2 for a new lookup, for each table. For the second also "Name of its sheet", which can be empty when it is the same sheet. An address that isn't a cell is refused with a message.
+- Once, above both: "Your rows are never saved. They are gone when you close or refresh the page."
+- Pasting a table again replaces it. Choices stay for columns with the same names. The rows have to be checked again, and a last row that was typed goes when it is above the new end.
+- "First cell under the headings", A2 for a new lookup, for each table. For the second also "Name of its sheet", which can be empty when it is the same sheet.
+- A table that doesn't fit gets a message: "From XFD2 on, the second table doesn't fit on a sheet."
+- Another place that can't be right gets one too, and there is no formula until it is changed: "Write one cell, such as A2.", "The name of a sheet in Excel can't have \ / ? * [ ] or : in it.", "Write the number of a row, such as 91.", "A sheet has 1,048,576 rows." or "The list starts at row 2, so this has to be 2 or more."
+- When both tables would be on the same cells: "Both tables would be on the same cells. Is the second one on another sheet? Type its name."
 
 ### R8. What to match and bring back
 
-- "Match" has a column of each table. When a heading is in both, it is suggested, and never chosen by itself.
+- "Match" has a column of each table. When a heading is in both, it is suggested with a button such as "Match on ID", up to 3, and never chosen by itself.
 - "Bring back" has a box for each column of the second table, up to 5.
-- "How" has "Only an exact match" and "Steps, such as tax bands". A new lookup has the first. With steps, a value gets the row with the largest number that isn't above it, and the page says so with an example from the table.
+- "How" has "Only an exact match" and "Steps, such as tax bands". A new lookup has the first. With steps, a value gets the row with the largest number that isn't above it, and the page says so with an example from the table: "12,500 gets the step 10,000."
 - "When nothing is found, show" is a text of up to 80 characters. When it is empty, the formula gives #N/A, and a line says: "#N/A shows that something is missing. An empty cell hides it."
 
 ### R9. Numbers and text
 
 Pasted cells don't say if 123 is a number or a text, so the tool asks when it matters.
 
-- When every value of a column to match looks like a number without zeros in front, "Is it a number or text in your sheet?" shows for that column, with "Number" and "Text", and how to see it: "=ISNUMBER(A2) says TRUE for a number."
-- When every value looks like a number and one has a zero in front, such as 00123, it asks too, because a sheet can show zeros in front of a real number. 0.5 has no zero in front in this sense.
-- When a value has a letter in it, the column is text, and nothing is asked. A column with both kinds is a finding.
+- When one or more values of a column to match look like a number, "Is it a number or text in your sheet?" shows for that column, with "Number" and "Text", and how to see it: "=ISNUMBER(A2) says TRUE for a number." 101 beside A3 is asked about too, because a sheet can have both kinds in one column.
+- It asks about 00123 too, because a sheet can show zeros in front of a real number.
+- When no value looks like a number or a date, the column is text, and nothing is asked. Empty cells and errors don't count. A column with both kinds is a finding.
+- 9:00 and 1 000, with a space, look like numbers, so the tool asks. In an English Excel, 1 000 is text. A number of more than 15 digits is a text.
+- 1.000 can be one or a thousand. Another number that has both signs, such as 7.500,00, shows how all of them are written. Otherwise "My sheet uses ;" decides. Without that it is read as 1, and a line that needs no reason says: "1.000 is read with a point before the decimals. Is it a thousand in your sheet? Then choose "My sheet uses ;"."
 - Numbers are compared by their value: 1,000 and 1000 match, and so do 5% and 0.05. A line says: "A sheet can show 12.35 for 12.3456. Then it matches here, and not in your sheet."
-- **Dates.** When every value is a date, it asks: "Are these real dates in your sheet?" Real dates are compared as days, also when they are written in two ways. When day and month aren't clear, it asks which comes first. Dates that are text are compared as they are written.
+- **Dates.** When values look like dates, it asks: "Are these real dates in your sheet?" Real dates are compared as days, also when they are written in two ways. When day and month aren't clear, also because one column has dates in both orders, it asks: "Which comes first in 3/4/2027?" Dates that are text are compared as they are written.
 
 ### R10. How the result is worked out
 
@@ -153,12 +191,14 @@ The page works out what the formula would give, in the way Excel does.
 
 - Capital letters don't matter: "ab1" matches "AB1". Spaces do: "AB1" and "AB1 " are different.
 - A number never matches a text.
+- An error to find, such as #N/A, passes on and never matches.
 - When a value is there twice, the first one from the top counts.
-- XLOOKUP looks for a text as it is. In VLOOKUP and MATCH, `*`, `?` and `~` in the value to find have a meaning (R11). The result on the page is that of XLOOKUP. When another formula would give something else for a row, a line under that formula says so and names the rows.
+- XLOOKUP looks for a text as it is. In VLOOKUP and MATCH, `*`, `?` and `~` in the value to find have a meaning (R11). There a `~` also goes in front of any other sign, so b~c finds bc. The result on the page is that of XLOOKUP. When another formula would give something else, it says "It gives something else in 2 rows", and under it, for up to three values: "For X it gives something else: A in place of B."
+- With a text for "nothing found", IFNA also hides an #N/A that is in the cell brought back. XLOOKUP doesn't. That is one of those lines too.
 - An empty cell that is brought back shows as 0 in Excel, and as an empty cell in Google Sheets. The page shows "empty", with a line that says so.
 - An empty value to find is listed as "Nothing to look for", and is not looked up. A line says that a sheet can still give something there: in Excel, XLOOKUP finds an empty cell, and MATCH and VLOOKUP find a 0.
-- "The result" is a table with the value, what comes back, and "No match", "There 2 times, the first one counts" or nothing. The rows with something to look at come first. It shows 50 rows, with "Show all 340 rows".
-- "Copy the results" copies them as cells, in the order of the first table.
+- "The result" is a table with the value, "Row" with its row in the sheet, "Match" with "No match", "Below the first step", "Nothing to look for", "There 2 times, the first one counts" or nothing, and what comes back. The rows with something to look at come first. It shows 50 rows, with "Show all 340 rows".
+- "Copy the results" copies them as cells. A line says: ""Copy the results" gives them in the order of your first table, to paste beside it."
 
 ### R11. What was found
 
@@ -167,17 +207,37 @@ The page works out what the formula would give, in the way Excel does.
 | No match | For an exact match: a value of the first table isn't in the second | "3 values have no match: P-17, P-20 and P-31." |
 | There twice | A value that is looked for is in the second table more than once, for an exact match | "P-04 is there 2 times, and the rows differ. Only the first one is found." When the rows give the same: "It makes no difference here, because they say the same." |
 | A space | A value has no match, but it has one without the spaces in front or behind, or with a common space in place of a hidden one | "P-09 has a space at the end in the second table. Without it, it matches." |
-| Number and text | The kinds of R9 differ, or one column has both | "ID is a number in the first table and text in the second, so nothing matches. Make them the same." When one column has both: "12 of the 40 values in ID are text. Those don't match a number." |
-| Out of order | The mode is steps, and the numbers of the second table don't go up, or are there twice, or aren't numbers. When a step is there twice, XLOOKUP takes the first one, and VLOOKUP and MATCH the last one | "The steps have to go up. 5,000 comes after 10,000." |
-| Below the first step | The mode is steps, and a value is smaller than the first step | "2 values are below the first step, so they give #N/A." Or, with a text for "nothing found": "so they show that text." |
-| A sign with a meaning | For an exact match in Excel: a value to find has `*`, `?` or `~` | "A* finds the first value that starts with A in VLOOKUP and MATCH. XLOOKUP looks for the sign itself. In the other two, ~ in front of a sign means the sign itself, so use XLOOKUP or write ~*." |
+| Number and text | The kinds of R9 differ, or one column has both | "ID is a number in the first table and text in the second, so nothing matches. Make them the same." When one column has both: "12 of the 40 values in ID are text. Those don't match a number." In a column of dates: "a real date" |
+| Out of order | The mode is steps, and the numbers of the second table don't go up, or are there twice, or aren't numbers. When a step is there twice, XLOOKUP takes the first one, and VLOOKUP and MATCH the last one | "The steps have to go up. 5,000 comes after 10,000.", "The steps have to go up. 10,000 is there twice. XLOOKUP takes the first one, and VLOOKUP and MATCH the last one." or "The steps have to be numbers that go up, and "ten" isn't one." |
+| Below the first step | The mode is steps, and a value is smaller than the first step | "2 values are below the first step, so they give #N/A." Or, with a text for "nothing found": "so they show that text" |
+| A sign with a meaning | For an exact match, in Excel and Google Sheets: a value to find has `*`, `?` or `~`, and the column to match has text | "A* finds the first value that starts with A in VLOOKUP and MATCH. XLOOKUP looks for the sign itself. In the other two, ~ in front of a sign means the sign itself, so use XLOOKUP or write ~*." For another place of the sign, it starts with "A*B has a sign with a meaning in VLOOKUP and MATCH, and can find another value." |
 | To the left | What to bring back is to the left of the column to match | "VLOOKUP can't look to the left, so it isn't offered." |
-| Too long | A value to find has more than 255 characters | "In Excel, VLOOKUP and MATCH give #VALUE! for it, and IFNA doesn't hide that. XLOOKUP can do it." |
+| Too long | For Excel: a value to find has more than 255 characters | "1 value has more than 255 characters:" with its start, and then "In Excel, VLOOKUP and MATCH give #VALUE! for it, and IFNA doesn't hide that. XLOOKUP can do it." |
 
 - Up to 5 values are named, and "and 12 more".
-- "Keep it because" under the list takes a reason in the visitor's own words, and closes all findings.
-- "To the left" is a line of information, and needs no reason.
+- "Keep it because" under the list takes a reason in the visitor's own words, and closes all findings: "One reason closes all of them." After another paste or another choice, the rows have to be checked again first.
+- "To the left" stands at the formula and needs no reason. Neither does a value that is there twice with rows that say the same.
+- Without the rows, the findings show as numbers only, such as "3 values have no match.", because no value is saved. When there were none: "Nothing was found, the last time you pasted the rows."
 - When nothing is found, for an exact match: "Every value has exactly one match, in the 40 rows you pasted." For steps: "Every value has a step, in the 40 rows you pasted." It shows only when that is true.
+
+**Copy what was found** is a plain button at the heading. It copies text for an email or a note:
+
+```
+What was found in "Prices for the orders"
+
+• 3 values have no match: P-17; P-20; P-31.
+• P-04 is there 2 times, and the rows differ. Only the first one is found.
+
+Keep it because: these are gift cards, without a price
+```
+
+- It has the title, each finding and the reason, with up to 50 values for each finding, then "and 12 more". A value of more than 40 characters is cut, as on the page.
+- A line under the heading says before anybody presses it: "The copy has values from your sheet."
+- After a refresh it has what the page shows, without values. The line then says "Your rows are gone, so the copy has no values.", and the copy ends with "The rows weren't open any more, so this has no values."
+- When the tool looked and nothing was found, the copy says so in the words of the page, and never that the work is right. A line says "The copy has no values from your sheet."
+- Every line starts with a word of the tool or with "•", and a tab or line break in a title, a value or a reason becomes a space. So in Excel and Google Sheets each line is text in one cell. An Excel that still splits at a comma or a semicolon, after "Text to Columns", can spread a line over more cells.
+- It isn't a format to import. "Copy as Markdown", the CSV and the backup stay without values.
+- There is no button while there is nothing to say: nothing was pasted, a question is still open, or the lookup wasn't checked.
 
 ### R12. The formulas
 
@@ -193,15 +253,16 @@ For each column to bring back, a formula for the first row, to copy down. With t
 - A double quote in that text is written twice.
 - The value to find is the cell of the column to match in the first row, not always A2. The range of VLOOKUP starts at the column to match in the second table, and the column number is counted from there.
 - The exact match is always asked for. TRUE and 1 are only there for steps.
-- The range goes to the last pasted row, with empty rows in between counted. "Last row of the list" can be changed, with a line: "Did you copy all of it? Rows that a filter hides aren't copied. Will the list grow? Then choose a higher number."
+- The range goes to the last pasted row, with empty rows in between counted. "Last row of the list" can be changed, with a line: "Did you copy all of it? Rows that a filter hides aren't copied. Will the list grow? Then choose a higher number." A row above the end leaves out the rows under it: "The rows you pasted go down to 91. Those under row 50 don't count now."
 - The name of a sheet is always in single quotes, unless it has only letters and isn't a cell, `RC`, `TRUE` or `FALSE`. So 2027 and Q1 have quotes. A single quote in it is written twice.
 - Under XLOOKUP: "In Excel 2019 or older this shows #NAME?. Do others open your file? Then INDEX with MATCH is safer."
-- "My sheet uses ;" shows the formulas with ";" between the parts. It is remembered for the lookup. Next to it: "An Excel in another language also has other names for its functions. This tool only knows the English ones."
-- With each formula stands what it does in one line, from the formula explainer's words when they are there.
+- "My sheet uses ;" shows the formulas with ";" between the parts. It is remembered for the lookup. When it is on, a line says: "An Excel in another language also has other names for its functions. This tool only knows the English ones."
+- XLOOKUP is open, and the other two are folded. Each says once what it does, in one line: "It finds the first row where ID is the same as A2, and gives Price from that row."
+- With steps out of order, INDEX with MATCH and VLOOKUP say: "The steps are out of order, so it can give something else than the result above."
 
 ### R13. Tested against a real program
 
-The tests write a workbook with the pasted rows and each formula, let LibreOffice calculate it on GitHub, and compare every cell with the page. For exact matches, steps, no match, a value that is there twice, text and numbers, spaces and capital letters. Where Excel is documented to differ from LibreOffice, the test says so and follows Excel.
+The tests write a workbook with the pasted rows and each formula, let LibreOffice calculate it on GitHub, and compare every cell with the page. For exact matches, steps, no match, a value that is there twice, text and numbers, spaces and capital letters. Where Excel is documented to differ from LibreOffice, the test says so and follows Excel. Two kinds are left out in LibreOffice for that reason: signs with a meaning, and a step that is there twice. They were tried in Excel itself.
 
 ### R14. Sample lookups
 
@@ -222,8 +283,10 @@ The tests write a workbook with the pasted rows and each formula, let LibreOffic
 - CSV: column names may be in any order and any letter case. Required column: bring back. Ignored, because the tool works them out: rows, no match, there twice, missing.
 - Rows with the same "lookup number" belong together. Without that column, neighboring rows with the same title become one lookup.
 - Each row is a column to bring back. "first cell", "sheet", "second cell", "match in first", "match in second" and the other choices can't differ from row to row.
+- "column", "column in first" and "column in second" are the letters of the columns in the sheet. Without them, the columns are taken in order.
 - An import brings the choices and never any rows. The names of the columns that it needs are made from what the file says.
-- "how" is exact or steps, and empty is exact. "number or text" is number, text or empty.
+- "how" is exact or steps, and empty is exact. "number or text in first" and "in second" are number, text, real date or empty. "day or month in first" and "in second" are day, month or empty. "uses ;" is yes or empty.
+- Up to 5 columns to bring back.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new lookup. Code block marks around the text are ignored. Text that is not part of a lookup is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That lookup is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -254,7 +317,8 @@ The tests write a workbook with the pasted rows and each formula, let LibreOffic
 | Export | Scope | Format |
 | --- | --- | --- |
 | Copy as Markdown | Open lookup | The layout below |
-| Download CSV | All lookups | `lookups.csv`. One row for each column to bring back, and one for a lookup without any. Columns: name, for, how, first cell, match in first, number or text in first, sheet, second cell, match in second, number or text in second, bring back, when nothing is found, keep it because, rows, no match, there twice, missing, lookup number. "name" is the title. No values from the tables |
+| Copy what was found | Open lookup | Text, as in R11 |
+| Download CSV | All lookups | `lookups.csv`. One row for each column to bring back, and one for a lookup without any. Columns: name, for, how, first cell, match in first, column in first, number or text in first, day or month in first, sheet, second cell, match in second, column in second, number or text in second, day or month in second, last row, bring back, column, when nothing is found, uses ;, keep it because, rows, no match, there twice, missing, lookup number. "name" is the title. No values from the tables |
 | Download backup | All lookups | The saved JSON, as a file |
 | Restore backup | All lookups | Reads a backup file. Asks before replacing existing work |
 
@@ -264,12 +328,24 @@ The tests write a workbook with the pasted rows and each formula, let LibreOffic
 - **For:** Excel
 - **How:** Exact
 - **First cell:** A2
-- **Match in the first table:** Product ID (text)
+- **Match in the first table:** Product ID
+- **Column in the first table:** B
+- **Number or text in the first table:** Text
 - **Sheet of the second table:** Prices
 - **First cell of the second table:** A2
-- **Match in the second table:** ID (text)
+- **Match in the second table:** ID
+- **Column in the second table:** A
+- **Number or text in the second table:** Text
+- **Last row of the second table:** 90
 - **When nothing is found:** not found
 - **Keep it because:** The 3 without a match are gift cards
+
+1. Price, with XLOOKUP: `=XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$C$2:$C$90,"not found")`
+2. Price, with INDEX with MATCH: `=IFNA(INDEX(Prices!$C$2:$C$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")`
+3. Price, with VLOOKUP: `=IFNA(VLOOKUP(B2,Prices!$A$2:$C$90,3,FALSE),"not found")`
+4. Supplier, with XLOOKUP: `=XLOOKUP(B2,Prices!$A$2:$A$90,Prices!$D$2:$D$90,"not found")`
+5. Supplier, with INDEX with MATCH: `=IFNA(INDEX(Prices!$D$2:$D$90,MATCH(B2,Prices!$A$2:$A$90,0)),"not found")`
+6. Supplier, with VLOOKUP: `=IFNA(VLOOKUP(B2,Prices!$A$2:$D$90,4,FALSE),"not found")`
 
 | Bring back | Column |
 | --- | --- |
@@ -277,7 +353,7 @@ The tests write a workbook with the pasted rows and each formula, let LibreOffic
 | Supplier | D |
 ```
 
-An unfinished lookup exports too. The formulas are added under the table, and import leaves them out, because it makes them again. "Column" is the letter of that column in the sheet.
+An unfinished lookup exports too. The formulas stand above the table as code, and import leaves them out, because it makes them again. "Column" is the letter of that column in the sheet. A line without anything behind it is left out. When they are filled in, "Day or month first in the first table", the same for the second table, and "Uses ;" have a line too.
 
 ## Screens
 
@@ -285,7 +361,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 
 - **Empty state:** "Find it in the other table", then "Paste two tables, and say which column is in both and what to bring back. You get the formula, and you see which values have no match or are there twice, before you trust the result. Your rows are never saved.", with "Start your first lookup", "See it with sample lookups", "Import lookups" and "Restore backup".
 - **Editor:** title, with "Export" and a menu with "Duplicate lookup" and "Delete lookup" beside it, then "The two tables", "What to match", "What was found", "The result", "The formula", then the agent instructions. The callout and the counts are in the bottom bar.
-- **Formulas** show in `--font-mono`, where `l`, `1`, `O` and `0` are different, and each has a "Copy" button. A long one breaks over several lines, or scrolls inside its own box.
+- **Formulas** show in `--font-code`, where `l`, `1`, `O` and `0` are different, and each has a "Copy" button. A long one breaks over several lines, or scrolls inside its own box.
 - **Under 700px:** the list is the first screen. Opening a lookup shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the lookup open, and a new visit starts at the list.
 - **Words that find it:** "VLOOKUP", "XLOOKUP", "INDEX MATCH", "find a value in another sheet", "match two lists", "lookup formula".
 
@@ -313,7 +389,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-12 (refuses)** Given a value that is in the second table twice with different rows, then it is named, and the first one is shown.
 - **AC-13 (refuses)** Given a space at the end, or a hidden space, then the tool says that it would match without it.
 - **AC-14 (refuses)** Given a column that is a number in one table and text in the other, then the status is "Fix the values first" and nothing matches. Given one column with both, then only the ones that differ don't match.
-- **AC-15 (allows)** Given columns that look like numbers, then the tool asks once for each, and says how to see it.
+- **AC-15 (allows)** Given columns with a value that looks like a number or a date, then the tool asks once for each, and says how to see it.
 - **AC-16 (allows)** Given steps that go up, then each value gets the largest step that isn't above it, also exactly on a step, and every formula gives that too without a text for "nothing found".
 - **AC-17 (refuses)** Given steps that don't go up, then the tool names the first one that is out of order.
 - **AC-18 (edge)** Given "ab1" and "AB1", then they match. Given 2027-03-04 and 4 March 2027, both real dates, then they match. Given an empty cell that is brought back, then the page says what Excel shows.
@@ -326,7 +402,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-22 (refuses)** Given an exact match, then no formula leaves out the part that asks for it.
 - **AC-23 (allows)** Given a sheet called It's 2027, then its name is in quotes, with the quote in it twice.
 - **AC-24 (allows)** Given "My sheet uses ;", then every formula has ";" between its parts.
-- **AC-25 (allows)** Given the formulas and rows of the tests, when LibreOffice calculates them, then every cell is what the page says.
+- **AC-25 (allows)** Given the formulas and rows of the tests, when LibreOffice calculates them, then every cell is what the page says, apart from the two kinds that R13 leaves out there.
 - **AC-26 (allows)** Given a finding, when I write a reason, then the status can become "Ready" and the finding still shows.
 
 ### Status (step 72.4)
@@ -383,6 +459,22 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-58 (allows)** Given no lookups, when I choose "See it with sample lookups", then the tool opens with 12 sample lookups, and every status is there.
 - **AC-59 (refuses)** Given I have lookups of my own, when I change or delete a sample, then my own lookups are unchanged, and "Go to your own lookups" shows them.
 
+### Copy what was found (step 78.4)
+
+- **AC-60 (allows)** Given values without a match, when I choose "Copy what was found", then the text has each finding with up to 50 values, how many more there are, and my reason.
+- **AC-61 (refuses)** Given the page was refreshed, then the copy has no values and says so, and the line beside the button says it before I press. Given a lookup that wasn't checked, then there is no button.
+- **AC-62 (refuses)** Given a title, a value or a reason that starts with "=" or has a tab or line break in it, then the copy has no tab, no line break inside a line, and no line that starts with "=", "+", "-" or "@".
+
+## Known limits
+
+- A first row with only names, such as Anna and red, is taken as headings without a question.
+- A finding without a reason is gone after an export and an import, because no row is in a file.
+- XLOOKUP in Excel takes a German sharp s and ss as the same. The page says that there is no match.
+- Beside numbers, 101 with a space behind it is called text, and the space isn't named.
+- A number in a column of dates never matches a date on the page. It is counted as text there.
+- When both tables would be on the same cells, there is a warning, and the lookup can still be "Ready".
+- With thousands of saved lookups, typing gets slow.
+
 ## Out of scope
 
 - Sending lookups to another tool, or importing another tool's files
@@ -403,3 +495,5 @@ Approved by the product owner on 29 December 2026.
 | How many rows? | 1,000 and 5,000. It says "small tables" in the notes, and this stays quick on a phone |
 | What shows when nothing is found? | #N/A, unless the visitor fills in a text. An empty cell would hide what is missing |
 | Saved rows | Decided by the product owner: names, choices and counts, and no rows |
+| Approved on 31 December 2026 | More choices are saved and in the files, but no value from a row. The tool asks as soon as one value looks like a number or a date, asks before it saves a first row that looks like data, and checks the rows again after a change |
+| What was added on 31 December 2026? | "Copy what was found" |

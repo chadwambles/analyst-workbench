@@ -1,7 +1,7 @@
 # Spec: Formula explainer
 
 Tool id: `formula-explainer`
-Status: approved 2026-12-29
+Status: approved 2026-12-29, updated 2026-12-31
 
 ## Purpose
 
@@ -48,7 +48,7 @@ Saved under the key `aw:formula-explainer:v1`.
 }
 ```
 
-A formula holds up to 60 reasons. A reason belongs to a trap and to the words of the part it is about, so it stays when something else in the formula changes. The steps and the findings are worked out each time, and never saved.
+A formula holds up to 60 reasons. In a full list, a new one takes the place of one that fits nothing in this formula. Without such a one it is refused: "No more can be added. The limit is 60 reasons for one formula." "part" of more than 200 characters is kept as its first 120, " ... " and its last 75. A reason belongs to a trap and to the words of the part it is about, so it stays when something else in the formula changes. The steps and the findings are worked out each time, and never saved.
 
 ## Rules
 
@@ -82,6 +82,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Paste a formula | Paste the formula you want to understand. It's never calculated. | Go to "Formula" |
 | Find what isn't closed | The parenthesis at character 12 is never closed, so nothing is explained yet. | Show it |
 |  | The quote at character 30 is never closed, so nothing is explained yet. | Show it |
+|  | The closing parenthesis at character 18 is one too many, so nothing is explained yet. | Show it |
 |  | Something is missing after the comma at character 18. | Show it |
 | Look up a function | The tool doesn't know MYTAX, so it can't say what that part does. Look it up, then write it under "Why that's fine". | Go to MYTAX |
 | Say if you copy it | Will you copy this formula to other cells? Then A2:B50 moves along with it. | Go to "Will you copy it" |
@@ -165,22 +166,22 @@ When a function came, for those that aren't in every version. "No" is a program 
 
 ### R10. A function it doesn't know
 
-- It is named in its step: "MYTAX: the tool doesn't know this function, so it can't say what this part does." The steps inside it are explained. A step that uses its answer says "the answer of MYTAX".
+- It is named in its step: "MYTAX(A1): the tool doesn't know this function, so it can't say what this part does." The steps inside it are explained. A step that uses its answer says "the answer of MYTAX".
 - It is a finding of its own, with "Look it up in the help of your program. It can also be a function that someone made for this file." A reason under "Why that's fine" closes it.
 - When a known name is one letter away, it adds: "Did you mean VLOOKUP?" It never explains the formula as if that were true.
 
 ### R11. The explanation
 
-"What it does" starts with one sentence for the whole formula, from its outermost part, such as "Looks up the value of A2, and gives "not found" when there is an error." It names cells, and never says what is in them, because it can't know. Under it are numbered steps, from the inside out: what is worked out first comes first.
+"What it does" starts with one sentence for the whole formula, from its outermost part, such as "Looks for the value of A2 in the first column of B2:C9, and gives what is in column 2 of the first row where it finds it, and gives "not found" when there is an error." It names cells, and never says what is in them, because it can't know. Under it are numbered steps, from the inside out: what is worked out first comes first.
 
-- Each function, calculation or comparison is a step. A cell, a number or a text on its own isn't one. A step that uses an earlier one says "the answer of step 2".
+- Each function and each sign of a calculation or comparison is a step. A cell, a number or a text on its own isn't one, and neither is "-1". Only in front of `^` the minus is a step. A LAMBDA that is used at once gets two steps: what it is, and its use. A step that uses an earlier one says "the answer of step 2".
 - Steps that are the same words are one step.
 - Pressing a step marks its part in the formula. On a phone the formula stays in view above the steps.
 - Each function has fixed words in the list of R9, with its own parts filled in. When a part is left out that has a default, the step says what the default does: "Because the last part is left out, it takes the nearest smaller value when there is no exact match."
 - A step says what comes back when it matters: "gives #N/A when nothing is found". IF without its last part gives FALSE, and IFS gives #N/A when no rule fits.
 - A lookup says two things more: "the first row where it finds it", and "a number and a text never match, also when they look the same".
 - SUBTOTAL says whether hidden rows count, SUMIF what happens with ranges of another size, and DATEDIF with "MD" that Microsoft warns that it can be wrong.
-- A calculation with a range, such as `A1:A10*2`, says how many answers come back: "In Excel 2021 or newer it fills 10 cells. In Excel 2019 and 2016 it gives one, unless it is entered with Ctrl+Shift+Enter. In Google Sheets it needs ARRAYFORMULA."
+- A calculation with a range, such as `A1:A10*2`, says how many answers come back: "In Excel 2021 or newer it fills 10 cells. In Excel 2019 and 2016 it gives one, unless it is entered with Ctrl+Shift+Enter. In Google Sheets it needs ARRAYFORMULA." With Google Sheets chosen: "In Google Sheets it needs ARRAYFORMULA to give all 10 answers."
 - Texts and ranges longer than 60 characters are cut in a step, with "..." behind them. The formula always shows all of it.
 - More than 60 steps: the first 60 show, with "Show the other 14 steps".
 - Never "correct", "right" or "safe".
@@ -210,7 +211,7 @@ Each has a short name, a line on why it matters and a line on what to check.
 
 "What was found" lists the findings in the order of the formula: the part, its short name, why it matters and what to check. Under each is "Why that's fine", up to 200 characters. A kept finding stays in the list, in gray.
 
-- When nothing is found: "The tool found none of its 11 traps. That doesn't mean the formula is correct."
+- When nothing is found: "The tool found none of its 11 traps. That doesn't mean the formula is correct." While "Will you copy it to other cells?" still has to be answered: "Nothing was found so far. Answer "Will you copy it to other cells?" too, because a range can move then."
 - Always under it: "These are written rules, not AI. They look for 11 traps and nothing else. They can't see your cells, they can miss something, and they can be wrong."
 
 ### R14. The accuracy test
@@ -236,11 +237,11 @@ Each has a short name, a line on why it matters and a line on what to check.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a formula already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each formula found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 formulas" (the real number).
-- CSV: column names may be in any order and any letter case. Required column: formula. Ignored, because the tool works them out: steps, found, missing.
+- CSV: column names may be in any order and any letter case. Required column: formula. Ignored, because the tool works them out: found, missing.
 - Rows with the same "formula number" belong together. Without that column, neighboring rows with the same title become one formula.
 - Each row is a reason. A formula without reasons has one row.
 - "for" is Excel or Google Sheets, and empty is Excel. "version" is Microsoft 365, 2024, 2021, 2019 or 2016, and empty is Microsoft 365. "copy it" is no, down, to the right, both or empty. They can't differ from row to row.
-- A reason needs the short name of a trap and its part. One that fits no finding is kept, and doesn't show until it does.
+- A reason needs the short name of a trap and its part. For a function that the tool doesn't know, the name is "The tool doesn't know it". "The row number is typed in" is read as trap 2. One that fits no finding is kept, and doesn't show until it does.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new formula. Code block marks around the text are ignored. Text that is not part of a formula is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That formula is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -270,7 +271,7 @@ Each has a short name, a line on why it matters and a line on what to check.
 
 | Export | Scope | Format |
 | --- | --- | --- |
-| Copy as Markdown | Open formula | The layout below. When traps have no reason yet, the confirmation says how many aren't in it |
+| Copy as Markdown | Open formula | The layout below. When traps have no reason yet, the confirmation says how many: "3 traps aren't in it, because they have no reason yet." |
 | Download CSV | All formulas | `formulas.csv`. One row for each reason, and one for a formula without any. Columns: name, for, version, copy it, formula, trap, part, why that's fine, found, missing, formula number. "name" is the title |
 | Download backup | All formulas | The saved JSON, as a file |
 | Restore backup | All formulas | Reads a backup file. Asks before replacing existing work |
@@ -286,8 +287,8 @@ Each has a short name, a line on why it matters and a line on what to check.
 =IFERROR(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),"not found")
 ```
 
-1. VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE): looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found.
-2. IFERROR(step 1, "not found"): gives "not found" when step 1 is an error, and otherwise the answer of step 1.
+1. VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE): looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+2. IFERROR(step 1, "not found"): gives "not found" when the answer of step 1 is an error, whatever the error is. Otherwise it gives the answer of step 1.
 
 | Trap | Part | Why that's fine |
 | --- | --- | --- |
@@ -295,7 +296,7 @@ Each has a short name, a line on why it matters and a line on what to check.
 | The column number is typed in | VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE) | The price list is locked |
 ```
 
-An unfinished formula exports too. The steps are for the reader: import leaves them out and works them out again. So an agent can leave them out as well.
+An unfinished formula exports too. A line without anything behind it is left out. The steps are for the reader: import leaves them out and works them out again. So an agent can leave them out as well.
 
 ## Screens
 
@@ -303,7 +304,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your formulas" wi
 
 - **Empty state:** "What does this formula do?", then "Paste a formula from Excel or Google Sheets. The tool explains it step by step in plain words, and points to traps such as a lookup that takes a near match. It never calculates the formula, it can't see your cells, and it isn't AI.", with "Start your first formula", "See it with sample formulas", "Import formulas" and "Restore backup".
 - **Editor:** title, with "Export" and a menu with "Duplicate formula" and "Delete formula" beside it, then "The formula" with "Formula", "For", "Version" and "Will you copy it to other cells?", "What it does", "What was found", then the agent instructions. The callout and the counts are in the bottom bar.
-- **Formulas** show in `--font-mono`, where `l`, `1`, `O` and `0` are different, and each has a "Copy" button. A long one breaks over several lines, or scrolls inside its own box.
+- **Formulas** show in `--font-code`, where `l`, `1`, `O` and `0` are different, and each has a "Copy" button. A long one breaks over several lines, or scrolls inside its own box.
 - **Under 700px:** the list is the first screen. Opening a formula shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the formula open, and a new visit starts at the list.
 - **Words that find it:** "what does this formula do", "explain formula", "excel formula", "google sheets formula", "understand a formula".
 
@@ -407,6 +408,15 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your formulas" wi
 - **AC-61 (allows)** Given no formulas, when I choose "See it with sample formulas", then the tool opens with 14 sample formulas, and every status is there.
 - **AC-62 (refuses)** Given I have formulas of my own, when I change or delete a sample, then my own formulas are unchanged, and "Go to your own formulas" shows them.
 
+## Known limits
+
+- It warns about dividing by zero in a few formulas that are safe, such as `A2/MAX(B2,1)`.
+- `=IF(B2<>"",A2/B2)` counts as tested, though a typed 0 in B2 still gives #DIV/0!.
+- It doesn't see that a nested IF asks for the same text twice, as in `=IF(A2="x","a",IF(A2="x","b","c"))`.
+- Two parts of more than 200 characters that only differ in the middle share a reason.
+- In `=INDEX({1,2;3,4),2,1)` it names the closing parenthesis as one too many, and not the brace that is never closed.
+- With 5,000 formulas, "New formula" takes 2 to 5 seconds.
+
 ## Out of scope
 
 - Sending formulas to another tool, or importing another tool's files
@@ -428,6 +438,7 @@ Approved by the product owner on 29 December 2026.
 | Is `TODAY` always flagged? | Yes. It is right in many formulas, so it takes one reason, and that reason tells the next reader that it is on purpose |
 | Are translated names read? | No. They would need a list for each language. The tool says that it only knows the English names |
 | Two more traps than in the notes | Dividing by zero, an empty cell that counts as zero and signs with a meaning are added, because they give a wrong number or an error that people often meet |
+| Approved on 31 December 2026 | How a long part is kept, a full list of reasons, each sign as its own step, `A2:$A$50` as a trap, and the sentences as the tool says them |
 
 ### Decided while building
 
