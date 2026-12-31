@@ -46,14 +46,19 @@ function yearOf({ year }, years) {
   if (year.length === 4) return Number(year);
   return Number(year) + (years === '1900' && Number(year) >= 30 ? 1900 : 2000);
 }
+// The years that it can be, while its century isn't known.
+const yearsOf = (date) =>
+  isShort(date)
+    ? [1900, 2000].map((century) => century + Number(date.year))
+    : [Number(date.year)];
 // Which order a date with two numbers proves. One that doesn't exist proves nothing.
 function orderIn(date) {
   if (date?.way !== 'dm' || date.isWrongTime) return '';
   const { a, b } = date;
-  // 1896 has a February 29, for a year of which the century isn't known.
-  const year = isShort(date) ? 1896 : Number(date.year);
-  if (a > 12 && exists(year, b, a)) return 'dmy';
-  return b > 12 && exists(year, a, b) ? 'mdy' : '';
+  const isDate = (month, day) =>
+    yearsOf(date).some((year) => exists(year, month, day));
+  if (a > 12 && isDate(b, a)) return 'dmy';
+  return b > 12 && isDate(a, b) ? 'mdy' : '';
 }
 // isSettled: one date in every order that is still possible, such as 12-03-12 next to 27-03-14.
 const isEither = ({ way, a, b, isSettled }) =>
@@ -90,10 +95,7 @@ function cleanDate(date, order, years) {
 const isYearLast = ({ date }) => date?.way === 'dm' && !date.isWrongTime;
 // A date that doesn't exist in any order says nothing about the others.
 const isReal = ({ date }) =>
-  (isShort(date)
-    ? [1900, 2000].map((century) => century + Number(date.year))
-    : [Number(date.year)]
-  ).some(
+  yearsOf(date).some(
     (year) => exists(year, date.b, date.a) || exists(year, date.a, date.b),
   );
 const differ = ({ ymd, dmy, mdy }, isMonthFine) =>
@@ -104,12 +106,13 @@ const differ = ({ ymd, dmy, mdy }, isMonthFine) =>
 // so. unclear: the ones that differ. answers: what somebody can say, when it is asked.
 // isKnown: false when no value and no answer says it, also when it makes no difference.
 // either: the ones that could start with their year, so they prove no order either.
+// weak: the same, when others show that the year is last. says: the values that show it.
 function yearIn(all, order) {
   const short = all
     .filter((one) => isYearLast(one) && isShort(one.date))
     .map((one) => ({ ...one, reads: readingsOf(one.text, one.date) }));
   const isLast = ({ reads }) => reads.dmy || reads.mdy;
-  const last = short.some((one) => isLast(one) && !one.reads.ymd);
+  const last = short.find((one) => isLast(one) && !one.reads.ymd);
   const front = short.filter((one) => one.reads.ymd && !isLast(one));
   const either = short.filter(({ reads }) => reads.ymd && isLast({ reads }));
   const isMonthFine = either.every(({ reads }) => reads.mdy);
@@ -127,9 +130,21 @@ function yearIn(all, order) {
     return {
       ...unknown,
       place: 'open',
-      unclear: lines([...front, ...unclear]),
+      // The ones with their year last can have the month first.
+      unclear: lines([
+        ...front,
+        ...either.filter(({ reads }) => differ(reads, true)),
+      ]),
+      says: { front: front[0].text, last: last.text },
     };
-  if (last) return none;
+  if (last)
+    return {
+      ...none,
+      weak: lines(either),
+      // The month is the order of the others here, also when it doesn't fit all of these.
+      weakUnclear: lines(either.filter(({ reads }) => differ(reads, true))),
+      says: { last: last.text },
+    };
   const inFront = lines([...front, ...either]);
   if (front.length > 0) {
     const [{ line, value }] = front;
@@ -170,17 +185,45 @@ function cleanDates(counted, { order, years, serial }) {
     // An answer is no proof.
     const isProof =
       !isWaiting(one) && !(year.isSaid && year.inFront.has(one.line));
-    return { ...one, proves: isProof ? orderIn(one.date) : '' };
+    return {
+      ...one,
+      proves: isProof ? orderIn(one.date) : '',
+      isWeak: Boolean(year.weak?.has(one.line)),
+    };
   });
   const hasOthers = all.some((one) => isYearLast(one) && isReal(one));
   const answer = order === 'ymd' && hasOthers ? '' : order;
-  const others = decided(all, ['dmy', 'mdy'], answer);
+  // 27-03-14 only has its day first because the year is last in another one. So a value that
+  // proves an order by itself wins, and then this one is left when it doesn't fit.
+  const ORDERS = ['dmy', 'mdy'];
+  const sure = decided(
+    all.filter(({ isWeak }) => !isWeak),
+    ORDERS,
+    answer,
+  );
+  const isSure = sure.proof !== null || sure.isMixed;
+  const others = isSure ? sure : decided(all, ORDERS, answer);
+  const odd = isSure
+    ? all.find(
+        ({ isWeak, proves }) => isWeak && proves !== '' && proves !== sure.used,
+      )
+    : undefined;
+  // When one doesn't fit, the others that are written like it can have their year in front too.
+  const isOdd = ({ line }) => odd !== undefined && year.weakUnclear.has(line);
   const isFront = year.place === 'front' && !hasOthers;
   const used = isFront ? 'ymd' : year.place === 'asked' ? '' : others.used;
-  const proof = isFront ? year.proof : others.proof;
+  const isByLast =
+    !isSure && all.some((one) => one.isWeak && one.line === others.proof?.line);
+  const proof = isFront
+    ? year.proof
+    : isByLast
+      ? { ...others.proof, last: year.says.last }
+      : others.proof;
   const { isMixed } = others;
   const dates = all.flatMap((one) =>
-    one.date && !one.date.isWrongTime && !isWaiting(one) ? [one.date] : [],
+    one.date && !one.date.isWrongTime && !isWaiting(one) && !isOdd(one)
+      ? [one.date]
+      : [],
   );
   const either = dates.filter(
     (date) => isEither(date) && (isShort(date) || Number(date.year) >= 1900),
@@ -195,10 +238,13 @@ function cleanDates(counted, { order, years, serial }) {
         return serial === 'yes'
           ? clean(fromDays(Number(text)))
           : left('unclear');
-      if (isWaiting(one)) return left('unclear');
+      // Nobody can say where its year is, so it is no example for another question.
+      if (isWaiting(one) || isOdd(one))
+        return { ...left('unclear'), isYearUnclear: true };
       const own = date ? cleanDate(date, used, years) : unread(text);
       if (date?.way === 'yf') return { ...own, isYearFirst: true };
-      return !year.isKnown && isYearLast(one) && isShort(date)
+      // The formula can't tell 3-14-27 from the others that don't fit.
+      return (!year.isKnown || odd) && isYearLast(one) && isShort(date)
         ? { ...own, isYearOpen: true }
         : own;
     }),
@@ -206,6 +252,11 @@ function cleanDates(counted, { order, years, serial }) {
     orderProof: proof,
     isMixed,
     yearAnswers: year.answers,
+    yearSays: {
+      ...year.says,
+      ...(year.place === 'front' && !isFront ? { proof: year.proof } : {}),
+      odd: odd?.text,
+    },
     asks: [
       days.length > 0 && serial === '' && 'serial',
       (year.place === 'asked' ||
@@ -217,7 +268,10 @@ function cleanDates(counted, { order, years, serial }) {
         'years',
     ],
     finds: [
-      year.place === 'open' && 'year-open',
+      year.place === 'front' && !isFront && 'year-front',
+      year.place === 'open' && (year.says ? 'year-both' : 'year-open'),
+      // With both orders, the page says that already.
+      odd && !isMixed && 'year-odd',
       either.length > 0 && isOtherWay && 'changed',
       days.length > 0 && serial === 'yes' && 'serial-1904',
     ],

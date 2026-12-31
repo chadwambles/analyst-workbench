@@ -8,6 +8,7 @@ import {
   addressOf,
   capital,
   formulasOf,
+  LOST,
   sayFinding,
   titleOf,
   whatToDo,
@@ -16,8 +17,6 @@ import styles from './WorkbookChecker.module.css';
 
 const { why } = sheet.tables.findings.parts;
 const CUT = 'Only a part of this formula is kept. The cell has all of it.';
-const LOST =
-  ' It was not found again in the newer version, and nobody can be sure that it was fixed.';
 
 // The open finding. together: the ids of the ones that get the same reason.
 export default function Finding(props) {
@@ -55,7 +54,7 @@ export default function Finding(props) {
           <p>
             {capital(said)}
             {/[!?]$/.test(said) ? '' : '.'}
-            {finding.gone === 'lost' && LOST}
+            {finding.gone === 'lost' && ` ${LOST}`}
           </p>
           <p>{KINDS[finding.kind].why}</p>
         </div>

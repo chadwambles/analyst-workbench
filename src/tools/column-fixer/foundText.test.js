@@ -58,9 +58,9 @@ describe('AC-65: what is in it', () => {
     );
     expect(text).not.toContain(GONE);
   });
-  test('"You said so" when it was an answer', () => {
+  test('what it was read as when it was an answer', () => {
     expect(copied(['3/4/2027'], { answers: { order: 'dmy' } })).toContain(
-      'The day comes first. You said so.',
+      'The day comes first. So a date such as 3/4/2027 is April 3. Nothing in the column proves it.',
     );
   });
   const FILL = ['1.5', '2.5'];
@@ -353,4 +353,55 @@ test('after a refresh it never asks to paste the column again', () => {
   const next = withPaste(said, ['2027-03-04', '2027-03-05']);
   expect(foundText(next, null)).toContain('2 values, 2 clean, 0 left.');
   expect(foundText(next, null)).not.toContain('Paste the column again');
+});
+
+describe('an answer is said so that somebody else understands it', () => {
+  const PROOF = 'Nothing in the column proves it.';
+  test.each([
+    [['27-03-14', '26-01-02'], 'ymd', 'March 14, 2027'],
+    [['27-03-14', '26-01-02'], 'dmy', 'March 27, 2014'],
+    [['3/4/2027'], 'dmy', 'April 3'],
+    [['3/4/2027'], 'mdy', 'March 4'],
+    [['05-03-04'], 'mdy', 'May 3, 2004'],
+  ])('%j, %s', (values, order, date) => {
+    const answers = { order, years: '2000' };
+    const text = copied(values, { answers });
+    expect(text).toMatch(
+      new RegExp(`So a date such as .* is ${date}\\. ${PROOF}`),
+    );
+    expect(text).not.toContain('You said so');
+    expect(refreshed(values, { answers })).toContain(`${date}. ${PROOF}`);
+  });
+  test.each([
+    ['comma', 'So 1.234 is more than 1 thousand.'],
+    ['period', 'So 1.234 is a little more than 1.'],
+  ])('amounts, %s', (mark, words) => {
+    const parts = { kind: 'number', answers: { mark } };
+    expect(copied(['1.234', '5.678'], parts)).toContain(`${words} ${PROOF}`);
+  });
+  test('the century, only with years of two digits', () => {
+    const answers = { order: 'dmy', years: '1900' };
+    expect(copied(['3/4/31'], { answers })).toContain(
+      'up to 29 is in the 2000s, and the rest in the 1900s.',
+    );
+    expect(copied(['3/4/2027'], { answers })).not.toContain('two digits');
+  });
+});
+
+test('the value that proves the year is in the copy, and the line says so', () => {
+  const { item, found } = build(['85-03-14', '3/3/2027'], {
+    answers: { years: '2000' },
+  });
+  expect(foundText(item, found)).toContain('85-03-14 on line 1');
+  expect(foundCopy(item, found).line).toBe(
+    'The copy has values from your column.',
+  );
+});
+test('the century is said for 03-03-03, and never for numbers', () => {
+  const answers = { years: '2000' };
+  expect(copied(['14/3/2027', '03-03-03'], { answers })).toContain(
+    'Years of two digits: all are in the 2000s.',
+  );
+  const numbers = copied(['(500 )', '(750 )'], { kind: 'number', answers });
+  expect(numbers).not.toContain('two digits');
 });

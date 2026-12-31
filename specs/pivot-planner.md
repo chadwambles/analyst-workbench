@@ -226,7 +226,7 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 - When nothing is found: "None of the 10 things that this tool looks for was found. That doesn't mean that the numbers in the file are right."
 - Without the rows: "Most of what this tool looks for can only be seen with the rows. Open them again."
 
-**Copy what was found** is a plain button at the heading. It copies text for an email or a note: the title, the question in words, and each finding with its reason. For amounts and dates that can't be read, IDs that are there more than once and codes, it has their values. The result isn't in it, because that has a button of its own.
+**Copy what was found** is a plain button at the heading. It copies text for an email or a note: the title, the question in words, what somebody said that the period means, and each finding with its reason. For amounts and dates that can't be read, IDs that are there more than once and codes, it has their values. The result isn't in it, because that has a button of its own.
 
 - It has up to 50 values for each finding, then "and 12 more". A value of more than 40 characters is cut, as on the page.
 - A line under the heading says before anybody presses it: "The copy has values from your sheet."

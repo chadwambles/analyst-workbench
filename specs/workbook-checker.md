@@ -225,7 +225,7 @@ Prices
 
 When nothing has to be fixed, the button is off, with the line "You haven't marked anything to fix yet."
 
-**Copy what was found** is a plain button in front of it, at the heading "What was found". It copies all findings, those of one sheet together and each with the name of its sheet, also the ones that are fine or have no answer yet, each with its answer and its reason, and how many were left out. What is "Gone in this version" isn't in it.
+**Copy what was found** is a plain button in front of it, at the heading "What was found". It copies all findings, those of one sheet together and each with the name of its sheet, also the ones that are fine or have no answer yet, each with its answer and its reason, and how many were left out. One that wasn't found again says so, as on the page. What is "Gone in this version" isn't in it.
 
 - It has formulas and the names of sheets and linked files, as the list for the owner has. It has the value of a cell only when "Keep the values of cells too" is on. A value of more than 40 characters is cut.
 - A line under the heading says before anybody presses it: "The copy of what was found has formulas and the names of sheets and linked files, but no values of cells." or "The copy of what was found has formulas, the names of sheets and linked files, and values of cells."

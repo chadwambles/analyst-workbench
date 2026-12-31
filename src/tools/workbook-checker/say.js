@@ -251,3 +251,5 @@ export function sayDate(text) {
   const name = MONTHS[Number(month) - 1];
   return name ? `${name} ${Number(day)}, ${year}` : text;
 }
+export const LOST =
+  'It was not found again in the newer version, and nobody can be sure that it was fixed.';

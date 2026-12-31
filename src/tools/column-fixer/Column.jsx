@@ -5,7 +5,7 @@ import { ChoiceField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import styles from './ColumnFixer.module.css';
-import { needsValues, sheet } from './logic.js';
+import { needsValues, sheet, yearAsked } from './logic.js';
 import { isEmpty, isHeading, readValues } from './read.js';
 import { many, signIn } from './words.js';
 
@@ -189,11 +189,10 @@ export default function Column(props) {
       onChange={(value) => chooseAgain(id, value)}
     />
   );
-  // What the short dates leave possible. Without the values, nobody knows that.
+  // What the short dates leave possible: the year and the day, or all three.
+  const howMany = found ? found.yearAnswers.length : yearAsked(item);
   const isPossible = (order) =>
-    found?.yearAnswers.length > 0
-      ? found.yearAnswers.includes(order)
-      : order !== 'ymd';
+    howMany > 0 ? order !== 'mdy' || howMany === 3 : order !== 'ymd';
   const orders = Object.fromEntries(
     Object.entries(ORDERS).filter(
       ([order]) =>

@@ -86,7 +86,7 @@
 "14/3/31" (date): Unclear | 1931-03-14 | 2031-03-14 | [dmy,years] | dm.2.:1 +s
 "3/3/31" (date): Unclear | 1931-03-03 | 2031-03-03 | [years] | same.2.:1 +s
 "29/2/00" (date): Unclear | 2000-02-29 | 2000-02-29 | [dmy,years] | dm.2.:1 +s
-"29/2/31" (date): Doesn't exist | [dmy,years]
+"29/2/31" (date): Doesn't exist | [years]
 "29/2/32" (date): Unclear | 1932-02-29 | 2032-02-29 | [dmy,years] | dm.2.:1 +s
 "31/4/31" (date): Doesn't exist | [years]
 "13/13/31" (date): Doesn't exist | [years]
@@ -1073,7 +1073,7 @@ status: Say which comes first
 next: Is 27-03-14 March 14, 2027 or March 27, 2014? Nothing in the column proves it. [Go to the question] {"part":"ask"}
 counts: values 2 values, clean 0 clean, left 2 left
 saved: kind date, total 2, clean 0, left 2, forms "?order ?years ?year2", unclear=Unclear 2
-question order: Is 31-03-04 March 4, '31 or March 31, 2004? Nothing in the column proves it. ymd=March 4, '31 / dmy=March 31, 2004
+question order: Is 31-03-04 March 4, '31 or March 31, '04? Nothing in the column proves it. ymd=March 4, '31 / dmy=March 31, '04
 sign: comma
 waits: 1 waits for your answer, 2 waits for your answer
 read, waiting: 2 values wait for your answer.
@@ -1150,7 +1150,7 @@ answer 1900: Look at what is left; kind date, order dmy, orderFrom proof, years 
 answer 2000: Look at what is left; kind date, order dmy, orderFrom proof, years 2000, total 3, clean 1, left 2, forms "old:1 +d", unclear=Unclear 2; formula for 0, 0 long
 read: 14-3-27 on line 1 proves that the day comes first.
 the formula does 0 of 3
-finding year-open false: 85-03-14 could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which.
+finding year-both false: 85-03-14 can only have the year in front, and in 14-3-27 it is last. So nobody can say where it is in the others. Ask where the column comes from.
 1 "14-3-27": Unclear
 2 "85-03-14": Unclear
 3 "27-03-14": Unclear

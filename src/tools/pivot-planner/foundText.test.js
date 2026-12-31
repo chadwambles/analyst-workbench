@@ -3,7 +3,8 @@ import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { foundCopy, foundText } from './foundText.js';
-import { sheet, withRows } from './logic.js';
+import { findingsFor } from './found.js';
+import { asSaid, sheet, withDecimals, withRows } from './logic.js';
 import { prepare } from './rows.js';
 
 const NOW = '2027-05-20T09:00:00.000Z';
@@ -469,4 +470,42 @@ test('one value that its sentence names is not there twice', () => {
   const text = copied(cut(['Region|Amount', 'North|5', 'South|n/a']), EACH);
   expect(text.split('n/a')).toHaveLength(2);
   expect(text).not.toContain('These are');
+});
+
+test('what somebody said about 1.234 is in the copy, also after a refresh', () => {
+  const rows = cut(['Region|Amount', 'North|1.234', 'South|5.678']);
+  const { item, table } = build(rows, EACH);
+  const said = (decimals) => withDecimals(item, decimals, table);
+  const words =
+    'is read as the sign for thousands, so 1.234 is more than 1 thousand. Nothing in the column proves it.';
+  expect(foundText(said('comma'), table)).toContain(
+    `The period in Amount ${words}`,
+  );
+  expect(foundText(said('comma'), null)).toContain(words);
+  expect(foundText(said('period'), table)).toContain(
+    'so 1.234 is a little more than 1.',
+  );
+  expect(copied(cut(['Region|Amount', 'North|1.5']), EACH)).not.toContain(
+    '1.234',
+  );
+  expect(
+    foundText({ ...said('comma'), measure: 'count' }, table),
+  ).not.toContain('1.234');
+});
+
+test('dates before 1900 are only counted, and the line says so', () => {
+  const rows = (...days) => [
+    ['Day', 'Amount'],
+    ...days.map((day) => [day, '5']),
+  ];
+  const line = (own) => {
+    const { item, table } = build(own, { ...TIME, program: 'excel' });
+    return foundCopy(item, table, findingsFor(asSaid(table, item), item)).line;
+  };
+  expect(line(rows('1887-03-14', '1888-04-15'))).toBe(
+    'The copy has no values from your sheet.',
+  );
+  expect(line(rows('2027-03-14', 'soon'))).toBe(
+    'The copy has values from your sheet.',
+  );
 });

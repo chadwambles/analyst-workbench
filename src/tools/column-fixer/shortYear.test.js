@@ -15,7 +15,7 @@ import {
   withAnswer,
   withPaste,
 } from './logic.js';
-import { findsFor, howRead, questionFor } from './words.js';
+import { bothOrders, findsFor, howRead, questionFor } from './words.js';
 
 const clean = (values, answers = {}) =>
   cleanColumn(values, {
@@ -779,6 +779,7 @@ describe('AC-61: random columns are never read in only one of the ways', () => {
   const WAYS = [true, false].flatMap((isFront) =>
     ['dmy', 'mdy'].map((order) => [isFront, order]),
   );
+  const isHyphen = (text) => /^\d\d-\d\d-\d\d$/.test(text);
   const canBeFront = (text) => read(text, true, 'dmy') !== '';
   const waysOf = (values) => {
     const known = values.filter((text) =>
@@ -807,10 +808,13 @@ describe('AC-61: random columns are never read in only one of the ways', () => {
   const long = fc
     .tuple(fc.constantFrom(3, 5, 14), fc.constantFrom(3, 4, 14))
     .map(([a, b]) => `${a}/${b}/2027`);
-  const other = fc.constantFrom('14-3-27', '3/4/27', '85-03-14', '00-00-00');
+  const other = fc.constantFrom(
+    ...['14-3-27', '3-14-27', '3/4/27', '85-03-14', '00-00-00', '29/02/27'],
+  );
 
   test('without an answer', async () => {
     let seen = 0;
+    let odd = 0;
     await fc.assert(
       fc.property(
         fc.array(
@@ -823,7 +827,31 @@ describe('AC-61: random columns are never read in only one of the ways', () => {
         ),
         (values) => {
           const ways = waysOf(values);
-          if (ways.length === 0) return;
+          // A column that contradicts itself has no such way. Then a date that could start
+          // with its year is only clean when each way that it can be read gives the same.
+          if (ways.length === 0) {
+            // The short ones can still agree with each other.
+            const own = waysOf(values.filter((text) => !/2027$/.test(text)));
+            // 14-3-27 has its year last, and only 85-03-14 says something else.
+            const isLast =
+              values.some((text) => /^(14-3|3-14|3\/4)[-/]27$/.test(text)) &&
+              !values.includes('85-03-14');
+            const rest = WAYS.filter(([isFront]) => !(isFront && isLast));
+            const isMonthSeen = values.includes('3-14-27');
+            in2000s(values).forEach((date, at) => {
+              if (date === '' || !isHyphen(values[at])) return;
+              if (!canBeFront(values[at])) return;
+              odd += 1;
+              for (const [isFront, order] of own.length > 0 ? own : rest) {
+                const other = read(values[at], isFront, order);
+                if (other !== '' && (order === 'dmy' || isMonthSeen))
+                  expect(`${values[at]} ${other}`).toBe(
+                    `${values[at]} ${date}`,
+                  );
+              }
+            });
+            return;
+          }
           in2000s(values).forEach((date, at) => {
             if (date === '') return;
             seen += 1;
@@ -837,5 +865,136 @@ describe('AC-61: random columns are never read in only one of the ways', () => {
       { numRuns: 5000 },
     );
     expect(seen).toBeGreaterThan(1000);
+    expect(odd).toBeGreaterThan(20);
+  });
+});
+
+describe('what proves it is said as it is', () => {
+  const read = (values, answers = {}) => {
+    const item = pasted(values, { years: '2000', ...answers });
+    return { item, found: cleaned(item, values) };
+  };
+  test('the year in front of the short dates only', () => {
+    const { found } = read(['14/3/2027', '27-03-14', '85-03-14']);
+    expect(found.orderProof).toMatchObject({ value: '14/3/2027' });
+    expect(findsFor(found)).toContainEqual({
+      id: 'year-front',
+      words:
+        '85-03-14 on line 3 proves that the year comes first in the short dates.',
+      isQuiet: true,
+    });
+  });
+  test('27-03-14 is not named when another value proves it by itself', () => {
+    const { found } = read(['27-03-14', '27.03.14', '05-3-04']);
+    expect(found.orderProof).toMatchObject({ value: '27.03.14' });
+  });
+  test('27-03-14 only proves the day with the value that has its year last', () => {
+    const { item, found } = read(['01-02-31', '27-03-14', '30-06-05']);
+    expect(found.order).toBe('dmy');
+    expect(howRead(item, found, 0, false).words).toBe(
+      'proves that the day comes first, because the year is last in 01-02-31.',
+    );
+  });
+  test('27-03-14 is left when the others have the month first', () => {
+    const { found } = read(['3/14/2027', '27-03-14', '3-14-27']);
+    expect(found.isMixed).toBe(false);
+    expect(found.rows.map((row) => row.becomes)).toEqual([
+      '2027-03-14',
+      '',
+      '2027-03-14',
+    ]);
+    expect(findsFor(found).map(({ words }) => words)).toEqual([
+      "27-03-14 doesn't fit the other dates, because the month can't come first in it. It may have the year in front. Ask where the column comes from.",
+    ]);
+  });
+  test('two short dates that can not be the same way', () => {
+    const { found } = read(['85-03-14', '14-3-27']);
+    expect(findsFor(found).map(({ words }) => words)).toEqual([
+      '85-03-14 can only have the year in front, and in 14-3-27 it is last. So nobody can say where it is in the others. Ask where the column comes from.',
+    ]);
+  });
+  test('one question writes its years in one way', () => {
+    const { words } = questionFor(
+      'order',
+      clean(['31-03-04', '30-01-02']).rows,
+    );
+    expect(words).toBe("Is 31-03-04 March 4, '31 or March 31, '04?");
+  });
+});
+
+test('a hidden line separator in a value does not stop the paste', () => {
+  expect(becomes(['14/3/2027', 'ab\u2028cd', '15/3/2027'])).toEqual([
+    '2027-03-14',
+    '',
+    '2027-03-15',
+  ]);
+});
+
+describe('what the last review found', () => {
+  test('when 27-03-14 does not fit, 05-03-04 is not sure either', () => {
+    expect(in2000s(['3-14-27', '27-03-14', '05-03-04', '12-03-12'])).toEqual([
+      '2027-03-14',
+      '',
+      '',
+      '',
+    ]);
+  });
+  test('with both orders, a short date is left and no line says the month is first', () => {
+    const values = ['14/3/2027', '3/14/2027', '3-4-27', '27-03-14'];
+    const found = clean(values, { years: '2000' });
+    expect(found.isMixed).toBe(true);
+    expect(found.rows.at(-1).becomes).toBe('');
+    expect(findsFor(found).map(({ id }) => id)).not.toContain('year-odd');
+  });
+  test('29/02/27 does not exist, so it proves nothing', () => {
+    const item = pasted(['29/02/27', '3/4/27']);
+    expect(item).toMatchObject({ order: '', orderFrom: '' });
+    expect(openQuestion(item)).toBe('order');
+    const values = ['29/02/27', '05-03-04'];
+    const said = pasted(values, { order: 'mdy', years: '2000' });
+    expect(said).toMatchObject({ order: 'mdy', orderFrom: 'answer' });
+    expect(cleaned(said, values).rows[1].becomes).toBe('2004-05-03');
+  });
+  test('29/02/00 exists in one century, so it still proves the day', () => {
+    expect(clean(['29/02/00']).orderProof).toMatchObject({ value: '29/02/00' });
+  });
+  test('85-03-14 is not named as one with its day first', () => {
+    const found = clean(['85-03-14', '14/3/2027', '3/14/2027'], {
+      years: '2000',
+    });
+    expect(bothOrders(found.rows)).toBe(
+      '14/3/2027 on line 2 has the day first, and 3/14/2027 on line 3 has the month first.',
+    );
+  });
+});
+
+describe('a short date is no example for a question about another one', () => {
+  const words = (id, values) => questionFor(id, clean(values).rows).words;
+  test('12-03-12 is not sure when the others with their year last have the month first', () => {
+    const values = ['85-03-14', '3-14-27', '27-03-14', '12-03-12', '14-03-14'];
+    expect(in2000s(values)).toEqual(['', '2027-03-14', '', '', '2014-03-14']);
+  });
+  test.each([
+    [['05-03-04', '3/4/2027']],
+    [['85-03-14', '05-03-04', '3/4/2027']],
+  ])('%j asks about 3/4/2027', (values) => {
+    expect(clean(values).asks).toContain('order');
+    expect(words('order', values)).toContain('3/4/2027');
+  });
+  test.each([
+    [['3-14-27', '27-03-31']],
+    [['85-03-14', '14-3-27', '27-03-31']],
+    [['14/3/2027', '27-03-31', '4-Mar-27']],
+  ])('%j asks about the century without 27-03-31', (values) => {
+    expect(clean(values).asks).toContain('years');
+    expect(words('years', values)).toBe(
+      'The years have two digits. In which century are they?',
+    );
+  });
+  test('14-03-14 is not named as one with its day first', () => {
+    const { rows } = clean(['14-03-14', '14/3/2027', '3/14/2027'], {
+      years: '2000',
+    });
+    expect(bothOrders(rows)).toContain('14/3/2027 on line 2 has the day first');
   });
 });

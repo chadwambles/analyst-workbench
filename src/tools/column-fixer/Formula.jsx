@@ -31,10 +31,18 @@ function lineFor(item) {
 
 // R12. rested: the item once the typing rests.
 // What a new list has to have in common with this one.
-const still = ({ kind, order }) =>
-  kind === 'date' && order
-    ? `the ${{ mdy: 'month', dmy: 'day', ymd: 'year' }[order]} still comes first`
-    : 'it is written the same way';
+const inShort = 'in short dates such as 27-03-14';
+function still({ kind, order, forms }) {
+  if (kind !== 'date') return 'it is written the same way';
+  const first = { mdy: 'month', dmy: 'day', ymd: 'year' }[order];
+  // 85-03-14 next to 14/3/2027: only the short ones have the year in front.
+  const isAlso = order !== 'ymd' && forms.includes('yf.');
+  if (!first)
+    return isAlso
+      ? `it is written the same way, with the year first ${inShort}`
+      : 'it is written the same way';
+  return `the ${first} still comes first${isAlso ? `, and the year ${inShort}` : ''}`;
+}
 
 export default function Formula({ item, rested, found, question, set, copy }) {
   const waits = question

@@ -278,7 +278,7 @@ export const ROWS = [
       const [range] = all[0].parts;
       return {
         about: all,
-        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once?${NOT} MODE gives the one that is there most often.`,
+        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once?${NOT} ${all[0].name === 'MODE.MULT' ? 'MODE.MULT gives those that are' : 'MODE gives the one that is'} there most often.`,
         fix: 'Correct the range, or use another function, such as MEDIAN.',
       };
     },

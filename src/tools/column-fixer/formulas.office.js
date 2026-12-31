@@ -212,6 +212,17 @@ const dateColumns = [
       ['85 03 14', [CHECK]],
     ],
   })),
+  // Where one doesn't fit the others, and where 27-03-14 has its day first.
+  ...[
+    ['3-14-27', '27-03-14', '05-03-04', '12-03-12', '3/14/2027'],
+    ['01-02-31', '27-03-14', '05-03-04', '3/4/2027'],
+    ['85-03-14', '27-03-14', '14/3/2027', '3/4/2027'],
+  ].map((values) => ({
+    name: `short, ${values.join(' and ')}`,
+    kind: 'date',
+    values,
+    answers: { years: '2000' },
+  })),
   // Next to a date with a slash or a period, the year is still only in front with hyphens.
   {
     name: 'short year in front, next to other signs',

@@ -16,7 +16,7 @@ import {
   wordsWithoutRows,
 } from './found.js';
 import { asSaid, foundIn, isOrderOpen, isPeriodOpen } from './logic.js';
-import { hasFilter, missingIn } from './question.js';
+import { hasFilter, missingIn, usesAmounts } from './question.js';
 import { inWords } from './steps.js';
 
 const ONLY_FILTER =
@@ -42,7 +42,18 @@ export function foundCopy(item, table, findings) {
   const all = foundIn(item);
   const isInQuestion = hasFilter(item) && isFilled(item.keepOnly);
   const hasValues =
-    isInQuestion || all.some(({ finding }) => NAMES_ONE.includes(finding));
+    isInQuestion ||
+    all.some(
+      ({ finding, column }) =>
+        NAMES_ONE.includes(finding) &&
+        // Dates before 1900 are only counted.
+        !findings?.some(
+          (one) =>
+            one.finding === finding &&
+            one.column === column &&
+            / before 1900\. /.test(one.words),
+        ),
+    );
   return {
     get text() {
       return textFor(item, table, { findings, all, isInQuestion });
@@ -79,10 +90,18 @@ function textFor(item, table, { findings, all, isInQuestion }) {
       ? [`${words}${list}`, `That's fine because: ${keep.why}`]
       : `${words}${list}`;
   });
+  // What somebody answered is a thing to look out for too.
+  const said =
+    usesAmounts(item) &&
+    item.columns.find(({ name }) => name === item.value)?.decimals;
+  const read = {
+    comma: `The period in ${item.value} is read as the sign for thousands, so 1.234 is more than 1 thousand. Nothing in the column proves it.`,
+    period: `The period in ${item.value} is read as the sign for decimals, so 1.234 is a little more than 1. Nothing in the column proves it.`,
+  }[said];
   const none = table ? (all.length === 0 ? [NOTHING_FOUND] : []) : [NOT_SEEN];
   return textOf({
     title: item.title,
-    findings: [inWords(item), ...lines, ...none],
+    findings: [inWords(item), ...(read ? [read] : []), ...lines, ...none],
     last: table ? '' : isInQuestion ? LAST_FILTER : LAST,
   });
 }

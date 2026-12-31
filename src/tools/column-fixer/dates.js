@@ -106,7 +106,7 @@ function readDay(text) {
   const last = YEAR_LAST.exec(text);
   if (last)
     return { way: 'dm', a: Number(last[1]), b: Number(last[2]), year: last[3] };
-  const [, weekday, named] = /^(?:([a-z]+),? )?(.*)$/i.exec(
+  const [, weekday, named] = /^(?:([a-z]+),? )?(.*)$/is.exec(
     text.replaceAll(', ', ' '),
   );
   const isDay = weekday && WEEKDAY_NAMES.includes(weekday.toUpperCase());

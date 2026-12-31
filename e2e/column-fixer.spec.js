@@ -860,6 +860,16 @@ test('AC-61: a short date is asked about, and nothing is clean until then', asyn
   await expect
     .poll(() => cells(page))
     .toEqual(['1|27-03-14|2014-03-27', '2|26-01-02|2002-01-26']);
+  const options = choice(page, FIRST).getByRole('option');
+  await expect(options).toHaveText(['The year', 'The day']);
+  await page.waitForTimeout(700); // Every change is saved in half a second.
+  await page.reload();
+  // On a phone, this part is folded after a refresh.
+  const part = page.getByRole('button', { name: /^The column$/ });
+  if ((await part.getAttribute('aria-expanded')) === 'false')
+    await part.click();
+  await expect(choice(page, FIRST)).toHaveValue('dmy');
+  await expect(options).toHaveText(['The year', 'The day']);
 });
 test('AC-61: a date that can be three has three answers', async ({ page }) => {
   await start(page, '05-03-04');

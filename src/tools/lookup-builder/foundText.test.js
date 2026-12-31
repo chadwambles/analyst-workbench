@@ -147,7 +147,9 @@ describe('AC-60: each kind of finding', () => {
       ['P-01'],
       [['4.50', 'P-01']],
       { heads: ['Price', 'ID'] },
-      ["VLOOKUP can't look to the left, so it isn't offered."],
+      [
+        "VLOOKUP can't look to the left, so it isn't offered for a column to the left of ID.",
+      ],
     ],
     [
       'too long',

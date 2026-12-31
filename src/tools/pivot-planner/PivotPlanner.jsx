@@ -162,15 +162,13 @@ export default function PivotPlanner({ item, change, changeAll, copy }) {
       isPeriodOpen({ ...item, order: own }) ? 'ask' : 'order',
     );
   }
-  const setDecimals = (own) => change((now) => withDecimals(now, own, table));
+  function setDecimals(own) {
+    change((now) => withDecimals(now, own, table));
+    setSaid(`The period is for ${own === 'comma' ? 'thousands' : 'decimals'}.`);
+  }
   function answerPeriod(own) {
     answeredAt.current = performance.now();
-    flushSync(() => {
-      setDecimals(own);
-      setSaid(
-        `The period is for ${own === 'comma' ? 'thousands' : 'decimals'}.`,
-      );
-    });
+    flushSync(() => setDecimals(own));
     focusField(item.id, 'decimals');
   }
   const setUse = (id, use) =>

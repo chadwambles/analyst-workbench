@@ -24,7 +24,12 @@ const EXAMPLES = {
 // The value to ask with: the first one that waits for this answer.
 function exampleFor(id, rows) {
   const all = (rows ?? [])
-    .filter(({ reason }) => reason === 'unclear')
+    .filter(
+      ({ reason, isYearFirst, isYearUnclear }) =>
+        reason === 'unclear' &&
+        !isYearUnclear &&
+        !(id === 'order' && isYearFirst),
+    )
     .map(({ value }) => tidy(value));
   const yearOf = (text) => {
     const row = rows.find(({ value }) => tidy(value) === text);
@@ -47,8 +52,8 @@ function exampleFor(id, rows) {
 }
 
 const ORDERS = ['ymd', 'dmy', 'mdy'];
-const fullWords = ({ year, month, day }) =>
-  `${dayWords(month, day)}, ${Number(year) > 29 ? `'${year}` : `20${year}`}`;
+const fullWords = ({ year, month, day }, isNew = Number(year) <= 29) =>
+  `${dayWords(month, day)}, ${isNew ? `20${year}` : `'${year}`}`;
 // The question where the year is in dates such as 27-03-14, or null when it is another one.
 function askYear(rows, answers) {
   const all = (rows ?? []).flatMap(({ value, reason }) => {
@@ -74,14 +79,16 @@ function askYear(rows, answers) {
   const datesOf = ({ reads }) =>
     orders.flatMap((order) => (reads[order] ? [reads[order]] : []));
   const isClear = (one) =>
-    new Set(datesOf(one).map(fullWords)).size === orders.length;
+    new Set(datesOf(one).map((date) => fullWords(date))).size === orders.length;
   const isNew = (one) => datesOf(one).every(({ year }) => Number(year) <= 29);
   const text = isMonthFine ? '05-03-04' : '27-03-14';
   const { text: value, reads } = all.find(
     (one) => isClear(one) && isNew(one),
   ) ??
     all.find(isClear) ?? { text, reads: readingsOf(text, readDate(text)) };
-  const words = orders.map((order) => fullWords(reads[order]));
+  // One way of writing the years, for all answers of one question.
+  const isAllNew = isNew({ reads });
+  const words = orders.map((order) => fullWords(reads[order], isAllNew));
   return {
     words: isMonthFine
       ? `Which date is ${value}?`
@@ -243,7 +250,11 @@ export function howRead(item, found, waits, isOpen) {
         'This column has two ways of writing. In some, the comma is for decimals, and in others the period.',
     };
   const proof = found?.orderProof ?? found?.markProof;
-  if (proof) return { ...proof, words: `proves that ${says}.` };
+  if (proof)
+    return {
+      ...proof,
+      words: `proves that ${says}${proof.last ? `, because the year is last in ${cut(proof.last)}` : ''}.`,
+    };
   if (waits)
     return {
       words:
@@ -287,7 +298,13 @@ export function bothMarks(rows) {
 }
 // The two values that prove another order, in words.
 export function bothOrders(rows) {
-  const all = rows.map((row) => ({ ...row, date: readDate(tidy(row.value)) }));
+  const all = rows
+    .map((row) => ({ ...row, date: readDate(tidy(row.value)) }))
+    // 14-03-14 can have its year in front, so it doesn't show that the day is first.
+    .filter(
+      ({ value, date, isYearFirst, isYearOpen }) =>
+        !isYearFirst && !(isYearOpen && readingsOf(tidy(value), date).ymd),
+    );
   const dm = all.filter(({ date, becomes }) => date?.way === 'dm' && becomes);
   const day = dm.find(({ date }) => date.a > 12);
   const month = dm.find(({ date }) => date.b > 12);
@@ -308,8 +325,9 @@ const listed = (words) =>
   [words.slice(0, -1).join(', '), words.at(-1)].filter(Boolean).join(' and ');
 export const CHANGED =
   'Your sheet may already have turned some of these into dates, with day and month the wrong way around. Compare a few with the source.';
+const QUIET = ['serial-1904', 'year-front'];
 // What is worth a line: [{ id, words, isQuiet }].
-export function findsFor({ finds, rows, asks }) {
+export function findsFor({ finds, rows, asks, yearSays: year = {} }) {
   const canStartWithYear = ({ value, reason }) => {
     const date = readDate(tidy(value));
     return (
@@ -324,6 +342,9 @@ export function findsFor({ finds, rows, asks }) {
     : '';
   const words = {
     'year-open': `${open} could have the year in front, and the other dates don't show it. Paste the short dates by themselves to say which.`,
+    'year-both': `${cut(year.front ?? '')} can only have the year in front, and in ${cut(year.last ?? '')} it is last. So nobody can say where it is in the others. Ask where the column comes from.`,
+    'year-odd': `${cut(year.odd ?? '')} doesn't fit the other dates, because the month can't come first in it. It may have the year in front. Ask where the column comes from.`,
+    'year-front': `${cut(year.proof?.value.trim() ?? '')} on line ${count(year.proof?.line ?? 0)} proves that the year comes first in the short dates.`,
     // While the order is open, the question comes first.
     changed: !asks.includes('order') && CHANGED,
     currencies: `There are different currencies in this column: ${listed(moneyIn(rows))}. The clean values don't say which is which.`,
@@ -335,7 +356,7 @@ export function findsFor({ finds, rows, asks }) {
     'serial-1904': MAC,
   };
   return finds.flatMap((id) =>
-    words[id] ? [{ id, words: words[id], isQuiet: id === 'serial-1904' }] : [],
+    words[id] ? [{ id, words: words[id], isQuiet: QUIET.includes(id) }] : [],
   );
 }
 

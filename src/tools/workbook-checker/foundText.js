@@ -3,7 +3,7 @@ import { NOTHING, shortValue, textOf } from '../../lib/foundText.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { KINDS } from './find.js';
 import { leftOutOf, shownOf } from './groups.js';
-import { moreOf, sayWhole } from './say.js';
+import { LOST, moreOf, sayWhole } from './say.js';
 
 const HAS_VALUES =
   'The copy of what was found has formulas, the names of sheets and linked files, and values of cells.';
@@ -33,6 +33,7 @@ export function foundCopy(item) {
     [
       sayWhole(one),
       moreOf(one),
+      one.gone === 'lost' && LOST,
       hasValues &&
         isFilled(one.value) &&
         `The cell has: ${shortValue(one.value)}.`,

@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { foundText } from './foundText.js';
 import { sheet } from './logic.js';
+import sample from './sample.json';
 
 const NOW = '2027-03-04T12:00:00.000Z';
 const REASON = 'Last year, kept on purpose';
@@ -313,4 +314,14 @@ describe('AC-63: nothing in it runs in a sheet', () => {
       { numRuns: 300 },
     );
   });
+});
+
+test('one that was not found again says so', () => {
+  const lost = 'It was not found again in the newer version';
+  const one = sample.workbooks
+    .flatMap((item) => item.findings.map((finding) => ({ item, finding })))
+    .find(({ finding }) => finding.gone === 'lost');
+  expect(foundText(one.item)).toContain(lost);
+  const findings = one.item.findings.map((own) => ({ ...own, gone: '' }));
+  expect(foundText({ ...one.item, findings })).not.toContain(lost);
 });
