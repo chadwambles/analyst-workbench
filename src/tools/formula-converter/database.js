@@ -271,6 +271,9 @@ function pass(setting, { mode, hasRow: wasRow }) {
     const typed = info.value;
     const plain = typed.trim();
     if (plain === '') return { kind: '', typed: undefined };
+    // With a decimal comma this is a thousand, and never 1.
+    if (decimalComma && /^-?[1-9]\d{0,2}(?:\.\d{3})+$/.test(plain))
+      return { kind: 'text', typed };
     const number = decimalComma ? plain.replace(',', '.') : plain;
     if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(number))
       return {
@@ -1416,8 +1419,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
         .map(({ typed }) =>
           typeof typed === 'boolean'
             ? String(typed).toUpperCase()
-            : decimalComma
-              ? String(typed).replace(/^(-?\d+)\.(\d+)$/, '$1,$2')
+            : typeof typed === 'number' && decimalComma
+              ? String(typed).replace('.', ',')
               : String(typed),
         )
         .join(''),

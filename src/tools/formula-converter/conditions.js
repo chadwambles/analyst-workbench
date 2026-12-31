@@ -24,6 +24,8 @@ export function dateIn(text) {
 
 function numberIn(text, decimalComma) {
   const typed = text.trim();
+  // A sheet with a decimal comma can read "1.5" as a day or a text.
+  if (decimalComma && typed.includes('.')) return null;
   const plain = decimalComma ? typed.replace(',', '.') : typed;
   const found = NUMBER.exec(plain);
   if (!found) return null;
@@ -193,7 +195,8 @@ export function conditionOf({
     });
   }
   // A code such as 100 in a column with texts: a sheet finds the number and the text.
-  if (kind === 'text' && number !== null) refuse(node, WHY.codes);
+  const isCode = number !== null || numberIn(rest, false) !== null;
+  if (kind === 'text' && isCode) refuse(node, WHY.codes);
   note('case');
   note('spaces');
   const isEqual = how === '=' || how === '<>';
