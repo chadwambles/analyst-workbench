@@ -336,6 +336,7 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | Component | Notes |
 |---|---|
 | `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
+| `copyFound` | "Copy what was found", a plain button at "What was found" in four tools: lookup builder, date and number fixer, pivot planner and workbook checker. A 13px `--ink-3` line under the heading says if the copy has values, also while it is folded, and describes the button. It isn't there while there is nothing to copy. With two buttons there is a line for each, in the same order, 4px apart |
 | `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted. `totals` is for a pivot table: its last row and last column are 600 and stay in view while the rest scrolls, with a `--line` edge when the table is wider than its box. It is at most 60vh tall, 292px on a phone, where the last column doesn't stay |
 | `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
@@ -647,7 +648,7 @@ How the column was read on the left, what you get on the right. What to notice: 
 | Part | How it looks |
 |---|---|
 | "The column" | The box to paste in, as in the lookup builder. Always under it, that no value is saved. Then "These are", and a dropdown for each question that was answered |
-| The question | One at a time, on `--ground` with `--radius-item`, 14px, 600, a 13px line, and two plain buttons that look the same, because neither is the better answer. Once answered it is a dropdown in the same place |
+| The question | One at a time, on `--ground` with `--radius-item`, 14px, 600, a 13px line, and two or three plain buttons that look the same, because none is the better answer. With three, the heading is short and the answers have the dates. Once answered it is a dropdown in the same place |
 | "What was found" | One line on how it was read, with the value that proves it in 600. Then findings with a "!" in `--warn-ink`. Then a long `ResultTable`. What is left has its reason in `--ink-3`, and what waits shows both, as in "2027-03-04 or 2027-04-03" |
 | "Left as they are" | For each reason a "!", its name in 600 and `--warn-ink`, how many, and up to 5 values. With a reason of the visitor, all of it is `--ink-3`. The place of the "!" stays |
 | "The clean values" | How many are clean. What to know before pasting comes under it after a copy, never above the button |
@@ -671,7 +672,7 @@ Your rows and your question on the left, and what you get on the right. What to 
 | "Your rows" | `OpenCsv`, with a box to paste in under it. With rows, one line with the file and its size, and "Open other rows" is a menu. Always under it, that no row is saved |
 | "What is this column?" | A folded line that says what the columns of numbers are, such as "1 amount, 2 IDs and 1 year". Open, a dropdown for each, 8 at first |
 | "Your question" | The four kinds are a block on `--ground`, each with an example under it that has the visitor's own columns. Once chosen, the dropdowns read as a sentence, from left to right: "Show the Total, of Amount, for each Region". Under them the question in words, with the visitor's words in 600 |
-| The question about 3/4/2027 | As in the date and number fixer, right under the date. What moves up after an answer ignores the second half of a double click |
+| The question about 3/4/2027 | As in the date and number fixer, right under the date. What moves up after an answer ignores the second half of a double click. The one about 1.234 is the same, in the same place, after it. Once answered it is a dropdown on a line of its own |
 | "What was found" | For each a "!" and its words in `--warn-ink`. "That's fine because" is a small button first, and then the field. With a reason, the site's words are `--ink-3` and the place of the "!" stays |
 | "The result" | Four 13px labels with what goes in Rows, Columns, Values and Filters. Then a `ResultTable` with `totals`, "Largest first", and at most three 13px lines |
 | "How to make it" | "For", then a numbered list with `--ink-3` numbers. The names of columns are 600. The last step is the total to compare with |
@@ -679,7 +680,7 @@ Your rows and your question on the left, and what you get on the right. What to 
 | State | What shows |
 |---|---|
 | Nothing yet | The button and the box, and one line in the other parts |
-| Not finished, or a question about the dates | What it waits for, in the place of the table |
+| Not finished, or a question about the dates or the period | What it waits for, in the place of the table |
 | The rows are gone after a refresh | The plan and the steps. What was found, without its numbers |
 | Finished, in one column | "Your rows" and "Your question" start folded, with one line each |
 

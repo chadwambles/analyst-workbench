@@ -58,6 +58,7 @@ A very large file is only read in part, and the page keeps saying which part.
 
 ## Keeping your work
 
+- **"Copy what was found"** gives you the whole list as text, also what is fine and why. "Copy the list for the owner" has only what has to be fixed.
 - **"Copy as Markdown"** gives you one workbook, to send to a colleague or to import again.
 - **"Download CSV"** gives you every workbook, for a spreadsheet, with a row for each finding.
 

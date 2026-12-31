@@ -32,6 +32,12 @@ A pivot table never says "are you sure?". So ask yourself, before you drop a col
 - Two years? No.
 - Two percentages? No. 50% of ten and 50% of a thousand aren't 100% of anything.
 
+## Is 1.234 a lot?
+
+In a file from the United States, 1.234 is a little more than 1. In a file from Germany, it's more than a thousand. That's a big difference for one little dot.
+
+The tool looks for an amount that gives it away, such as 2.5. When there is none, it asks you. Once.
+
 ## Rows aren't people
 
 You count the rows and get 340. "We have 340 customers!"
@@ -62,6 +68,7 @@ You open your rows in this page, and they stay in this page. They're never saved
 
 ## Keeping your work
 
+- **"Copy what was found"** gives you the warnings in words, for an email to whoever owns the file. It has some of your values in it, and the page says so before you press.
 - **"Copy as Markdown"** gives you the plan for one pivot, to send to a colleague or to import again.
 - **"Download CSV"** gives you every pivot, for a spreadsheet, with a row for each column.
 

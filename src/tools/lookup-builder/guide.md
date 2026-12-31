@@ -46,6 +46,7 @@ One thing to know: the names of the columns are saved. If your first row looks l
 
 ## Keeping your work
 
+- **"Copy what was found"** gives you what has no match and what is there twice, for an email to whoever owns the list. It has values from your tables in it, and the page says so before you press.
 - **"Copy as Markdown"** gives you one lookup, to send to a colleague or to import again.
 - **"Download CSV"** gives you every lookup, for a spreadsheet, with a row for each column to bring back.
 

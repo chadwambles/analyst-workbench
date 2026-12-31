@@ -837,7 +837,7 @@ The product owner answered the nine questions of `AWAY-REPORT.md` on 31 December
 | 78.2 ✅ | Date and number fixer: ask when a short year can be in front, such as 27-03-14, tests first, by `spec-tester` | No such date changes before the answer. Excel and LibreOffice give what the page says, or "check" |
 | 78.3 ✅ | Pivot planner: ask what the period means when nothing proves it, such as 1.234, tests first, by `spec-tester` | No result before the answer. The answer survives a refresh, an export and an import |
 | 78.4 ✅ | "Copy what was found" in the lookup builder, the date and number fixer, the pivot planner and the workbook checker, tests first, after `ui-designer` designed it | It pastes well into an email and a sheet, and nothing in it runs |
-| 78.5 | Samples, guides, skills and pictures that change | The example in each skill still imports with no errors |
+| 78.5 ✅ | Samples, guides, skills and pictures that change | The example in each skill still imports with no errors |
 | 78.6 | `formula-checker`, `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
 
 ## Decisions already made

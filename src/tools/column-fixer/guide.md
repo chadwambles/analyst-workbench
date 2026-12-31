@@ -16,6 +16,12 @@ That's what this tool looks for. When it finds that value, it shows you which on
 
 And if one value says day first, and another says month first? Then two systems wrote this column. No formula can fix that. Ask where it came from.
 
+## And 27-03-14?
+
+This one is worse. It can be March 14, 2027, with the year in front. It can also be March 27, 2014. That's thirteen years.
+
+Same trick. 85-03-14 gives it away, because there is no day 85. Is there nothing like that? Then the tool asks you, and changes nothing until you answer.
+
 ## Numbers have the same problem
 
 1,234 can be over a thousand. It can also be a little more than one. It depends on who wrote it.
@@ -48,6 +54,7 @@ You paste your column in this page, and it stays in this page. It's never saved.
 
 ## Keeping your work
 
+- **"Copy what was found"** gives you how the column was read and what was left, with the lines, for an email to whoever made the file. It has some of your values in it, and the page says so before you press.
 - **"Copy as Markdown"** gives you the choices for one column, to send to a colleague or to import again.
 - **"Download CSV"** gives you every column, for a spreadsheet, with a row for each reason that values were left.
 
