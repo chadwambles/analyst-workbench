@@ -273,7 +273,17 @@ function onlyNotIn({ sentences, whole, sure, hasExample }) {
   const rest = without(whole);
   const isSaid =
     LENGTH.test(rest) || SAYS_FORM.test(without(sure)) || SAYS_TONE.test(rest);
-  return isSaid ? [] : found.sort((a, b) => a.from - b.from);
+  if (isSaid) return [];
+  // "No bullets, no markdown" needs one answer, so it is one finding.
+  return [true, false]
+    .map((isForm) =>
+      found
+        .filter((one) => one.isForm === isForm)
+        .sort((a, b) => a.from - b.from),
+    )
+    .filter((same) => same.length > 0)
+    .map(([first, other]) => ({ ...first, ...(other && { other }) }))
+    .sort((a, b) => a.from - b.from);
 }
 
 const isBetween = (prompt, from, to) => prompt.slice(from, to).trim() === '';

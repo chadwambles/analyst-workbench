@@ -895,7 +895,7 @@ Paste a prompt, and see what is vague, missing or contradictory before you send 
 | 81.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the prompt, and what was found at its place. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 81.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 81.8 ✅ | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
-| 81.9 | The try in practice: `ai-checker` takes 20 made-up prompts that the tool flags, and repairs them as the tool says. Separate agents answer the old and the new version, and another one judges without knowing which is which | The result is in the report, whatever it is. If the advice doesn't help, the advice changes, and not the test |
+| 81.9 ✅ | The try in practice: `ai-checker` takes 20 made-up prompts that the tool flags, and repairs them as the tool says. Separate agents answer the old and the new version, and another one judges without knowing which is which | The result is in the report, whatever it is. If the advice doesn't help, the advice changes, and not the test |
 | 81.10 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 82: Safe to paste

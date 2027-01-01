@@ -99,7 +99,7 @@ const countWords = ({ item, items }, number) =>
 //     onClose and onDone
 //   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
-//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
+//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message, place), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
@@ -242,9 +242,16 @@ export default function SheetTool({
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
   }
 
-  function changeAll(change, message) {
+  // place: the data-place of what the focus goes to after Undo.
+  function changeAll(change, message, place) {
     edit(change);
-    setUndoable({ id: newId(), message, itemId: item.id, before: item });
+    setUndoable({
+      id: newId(),
+      message,
+      itemId: item.id,
+      before: item,
+      place,
+    });
   }
 
   const changeField = (part, value) =>
@@ -443,7 +450,8 @@ export default function SheetTool({
       setUndoable(null);
       return closeEditor();
     }
-    const { itemId, held, table, addedIds, deletedFrom, before } = undoable;
+    const { itemId, held, table, addedIds, deletedFrom, before, place } =
+      undoable;
     const undo = (own) => {
       if (before) return before;
       return held
@@ -467,6 +475,7 @@ export default function SheetTool({
     setNewPart(undefined);
     setUndoable(null);
     openEditor();
+    if (place) requestAnimationFrame(() => goToPlace(editorRef.current, place));
   }
 
   const sayFailed = (message) =>

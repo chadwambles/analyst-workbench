@@ -337,6 +337,58 @@ test('AC-21: a reason keeps a finding until its own words change', async ({
   await expect(lines(page)).toHaveCount(1);
 });
 
+test('Tab goes on from an empty reason, and back from a filled one', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has no Tab key');
+  await start(page, 'Summarize the report above in 3 bullets for my team.');
+  await named(page, /^That's fine, because/).click();
+  const ready = page.getByRole('button', {
+    name: 'It was sent earlier in the chat',
+  });
+  await page.keyboard.press('Tab');
+  await expect(ready).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.type('it comes with it');
+  const line = lines(page).first();
+  await page.keyboard.press('Shift+Tab');
+  await expect(
+    line.or(named(page, /^Show it/)).and(page.locator(':focus')),
+  ).toHaveCount(1);
+});
+
+test('an empty reason left for another one leaves that one alone', async ({
+  page,
+}) => {
+  await start(page, 'Write a job ad. Keep it friendly. Make it engaging.');
+  await lines(page).nth(1).click();
+  await named(page, /^That's fine, because: .*friendly/).click();
+  await named(page, /^That's fine, because: .*engaging/).click();
+  await page.keyboard.type('our readers know it');
+  await expect(page.locator(':focus')).toHaveValue('our readers know it');
+});
+
+test('a reason is under what was kept when its line is folded', async ({
+  page,
+}) => {
+  await start(page, LETTER);
+  await named(page, /^That's fine, because/).click();
+  await page.keyboard.type('our readers know it');
+  await lines(page).first().click();
+  await page.getByRole('heading', { name: 'The prompt', exact: true }).click();
+  await expect(lines(page)).toHaveCount(0);
+  await expect(page.getByText('You kept all that was found.')).toBeVisible();
+});
+
+test('Undo goes back to the finding, open', async ({ page }) => {
+  await start(page, LETTER);
+  await named(page, /^Add to the prompt/).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(lines(page).first()).toBeFocused();
+  await expect(lines(page).first()).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('Escape takes a new reason away, and the button is back', async ({
   page,
 }) => {

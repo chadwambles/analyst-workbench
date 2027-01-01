@@ -108,8 +108,14 @@ const rules = fromGaps(
       ask: (item) => openOf(item)[0].ask,
       action: 'Go to that finding',
       goTo: (item) => {
-        const [{ key, from, to }] = openOf(item);
-        return { place: key, ...(from !== null && { marks: [{ from, to }] }) };
+        const [{ key, from, to, other }] = openOf(item);
+        const places = [{ from, to }, other].filter(Boolean);
+        return {
+          place: key,
+          ...(from !== null && {
+            marks: places.map((one) => ({ from: one.from, to: one.to })),
+          }),
+        };
       },
     },
   ],

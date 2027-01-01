@@ -10,6 +10,7 @@ import OpenLines from '../../components/OpenLines.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { cutText } from '../../lib/cutText.js';
 import { isFilled } from '../../lib/sheet/work.js';
+import { useAfterPress } from '../../lib/useAfterPress.js';
 import { addTo, gapIn, putMarks } from './add.js';
 import { isEnglish } from './cut.js';
 import { isShortRequest } from './findings.js';
@@ -57,14 +58,30 @@ export default function Found({
   sayFailed,
 }) {
   const ref = useRef(null);
-  // The finding whose reason is being typed stays where it is: { key, place }.
+  const afterPress = useAfterPress();
+  // The finding whose reason is being typed stays where it is, until the focus leaves it:
+  // { key, place }. One whose reason was emptied under "What you kept" is back in the list
+  // at once, so the bar can go to it.
   const [held, setHeld] = useState(null);
-  const isIn = (place) => (found) =>
-    held?.key === found.key
-      ? held.place === place
-      : found.isKept === (place === 'kept');
-  const open = findings.filter(isIn('list'));
-  const kept = findings.filter(isIn('kept'));
+  const isHeld = (found, place) =>
+    held?.key === found.key && held.place === place;
+  const open = findings.filter(
+    (found) => !found.isKept || isHeld(found, 'list'),
+  );
+  const kept = findings.filter(
+    (found) =>
+      (found.isKept && !isHeld(found, 'list')) || isHeld(found, 'kept'),
+  );
+
+  function handleLeave({ target, relatedTarget }) {
+    const line = target.closest('[data-whole]');
+    if (!line || line.contains(relatedTarget) || !document.hasFocus()) return;
+    const { place: key } = line.querySelector('[data-place]').dataset;
+    afterPress(() => {
+      if (line.contains(document.activeElement)) return;
+      setHeld((now) => (now?.key === key && now.place === 'list' ? null : now));
+    });
+  }
 
   // The line that is now in the place of the one that went, or the heading.
   function goNext(index) {
@@ -82,9 +99,9 @@ export default function Found({
     return change((own) => setReason(withoutOldReasons(own), found, why));
   }
 
-  function handlePrompt(index, prompt, added, message) {
+  function handlePrompt(index, prompt, added, message, place) {
     if (prompt.length > longest) return sayFailed(NO_ROOM);
-    flushSync(() => changeAll((own) => ({ ...own, prompt }), message));
+    flushSync(() => changeAll((own) => ({ ...own, prompt }), message, place));
     const gap = added && gapIn(prompt, added);
     if (!gap) return goNext(index);
     // The next key takes the place of the whole gap.
@@ -128,7 +145,7 @@ export default function Found({
               aria-label={`Add to the prompt: ${called}`}
               disabled={isBusy}
               onClick={() =>
-                handlePrompt(index, longer, add, 'Added to the prompt.')
+                handlePrompt(index, longer, add, 'Added to the prompt.', key)
               }
             >
               Add to the prompt
@@ -146,6 +163,7 @@ export default function Found({
                   putMarks(item.prompt, found),
                   '',
                   'Marks added.',
+                  key,
                 )
               }
             >
@@ -217,18 +235,20 @@ export default function Found({
         )}
         {isQuick && <p>A short question doesn&apos;t need a long prompt.</p>}
         {open.length > 0 && (
-          <OpenLines
-            name="What to look at"
-            items="findings"
-            lines={open.map((found, index) => ({
-              key: found.key,
-              name: found.name,
-              words: wordsOf(found),
-              isPicked: mark.id === found.key,
-              isAlways: found.id === 'private',
-              body: bodyOf(found, index),
-            }))}
-          />
+          <div onBlur={handleLeave}>
+            <OpenLines
+              name="What to look at"
+              items="findings"
+              lines={open.map((found, index) => ({
+                key: found.key,
+                name: found.name,
+                words: wordsOf(found),
+                isPicked: mark.id === found.key,
+                isAlways: found.id === 'private',
+                body: bodyOf(found, index),
+              }))}
+            />
+          </div>
         )}
         {open.length === 0 && kept.length > 0 && (
           <p>You kept all that was found.</p>

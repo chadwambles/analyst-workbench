@@ -187,7 +187,10 @@ export default function Checker({
           mark={mark}
           field={field}
           change={change}
-          changeAll={changeAll}
+          changeAll={(...args) => {
+            setTyped(null);
+            changeAll(...args);
+          }}
           copy={copy}
           sayFailed={sayFailed}
         />
