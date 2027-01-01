@@ -87,6 +87,7 @@ const countWords = ({ item, items }, number) =>
 //     it goes to where that is copied. text gives null
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
+//   mark(item): a word behind its title in the list, such as "Look again", or nothing
 //   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
 //   downloadNote(items): the same for a file with all of them
 //   parts: { [part]: ... }, see SheetFields
@@ -889,6 +890,7 @@ export default function SheetTool({
                 title: own.title,
                 status,
                 ready: sheets.isReady(sheet, status),
+                mark: view.mark?.(own),
               };
             })}
             selectedId={item.id}

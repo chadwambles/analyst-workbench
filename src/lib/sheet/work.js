@@ -9,7 +9,8 @@
 //   number: the name of the column that keeps two items apart there, when it isn't the item with
 //     "number" behind it
 //   fields: { [part]: shape }, the parts there is one of
-//   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
+//   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }. Without any, each
+//     row of a CSV is an item, and it needs hasNoRow, nothing and about
 //   main: the table that an empty item says it has nothing in. Or the first
 //   usual: the table that a row of a CSV is for, when it doesn't say and could be more
 //   status(item): in words. ready: the words for nothing missing

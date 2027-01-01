@@ -35,6 +35,7 @@ test('every tool is listed, in its place, and available', () => {
     'safe-to-paste',
     'answer-checker',
     'agent-instructions',
+    'ai-fit',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',

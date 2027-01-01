@@ -949,10 +949,10 @@ Is AI right for this job, or is a simple rule enough? It shows what speaks for a
 
 | # | Step | Done when |
 |---|---|---|
-| 85.1 | The eight questions and the three lists, tests first, by `spec-tester` | Each answer gives the line of the spec. No set of answers gives a score or a yes |
-| 85.2 | The first step, who checks it, and the decision | A mistake that can hurt somebody needs a person who checks |
-| 85.3 | The screen, on the shared engine, after `ui-designer` designed it: the questions, the three lists and the decision. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 85.4 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 85.1 ✅ | The eight questions and the three lists, tests first, by `spec-tester` | Each answer gives the line of the spec. No set of answers gives a score or a yes |
+| 85.2 ✅ | The first step, who checks it, and the decision | A mistake that can hurt somebody needs a person who checks |
+| 85.3 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the three lists and the decision. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 85.4 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 85.5 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 86: AI test set builder

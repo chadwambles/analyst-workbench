@@ -12,7 +12,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 13 to 80 are finished. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. 68 gave the CSV masker the tests it was missing, and fixed what they found. 69 took away the white page that Chrome could show while a newer version of the site came. 70 made the formula explainer, the first of eight tools for spreadsheets. 71 made the formula error helper, 72 the lookup builder, 73 the conditional formula builder, 74 the date and number fixer, 75 the pivot planner, 76 the workbook checker, and 77 the formula converter. 78 built what was decided about them: the date and number fixer asks whether 27-03-14 has its year in front, the pivot planner asks what the period in 1.234 means, and four of them have "Copy what was found". 79 opened the first four, after 91 formulas were tried in Google Sheets, and repaired what that showed. 80 opened the other four.
 
-**Being built:** 84 is built and checked, apart from the full run, which comes once on the last branch. Its mutation score is 93.9 and the floor is 90. Next: 85
+**Being built:** 85 is built (85.1 to 85.4). Next: ai-checker, ui-designer, breaker, first-timer, reviewer. 84 waits for its testers
 
 ## What only previews have
 

@@ -9,7 +9,7 @@ import styles from './SheetTool.module.css';
 // a row of two sits side by side when there is room. parts: { [part]: { label,
 // hint, prompt, problem(item), settle(text), isShown(item),
 // applies(item) } }. isShown hides a field with what is in it, and applies only an empty one.
-// offer(item): { words, value } or null, a button under the field that fills it. A choice can have
+// hint can be a function of the item. offer(item): { words, value } or null, a button under the field that fills it. A choice can have
 // empty, the words for nothing chosen, canEmpty to go back to that, and choices, for
 // longer words than the files have. view.folds: once all is filled in but what is optional,
 // the section is one line that opens. When something else is needed later, it stays folded,
@@ -40,7 +40,7 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
           // One that starts with a choice is never empty.
           empty={start ? null : empty}
           canEmpty={canEmpty}
-          hint={hint}
+          hint={typeof hint === 'function' ? hint(item) : hint}
         />
       );
     const offer = parts[part].offer?.(item);

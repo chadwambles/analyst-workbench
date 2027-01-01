@@ -9,7 +9,10 @@
 //   isUnder: those steps come under the tables, and not above them
 //   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
 //     has a colon in it
+//   lists: { [heading]: (item) => [text] }       lists under all the rest, only in Markdown.
+//     One without a line isn't there
 // }
+// A field whose name is a question has no colon behind it in Markdown.
 // Import knows these names and skips them.
 // A sheet with rowKind: 'row kind' says in a column of that name which table a row is of,
 // and its column "row" has only the number. Without it, "row" says both: "step 1".
@@ -263,7 +266,10 @@ export function toMarkdown(given, saved, leftOut = '') {
         ])),
   ]
     .filter(([, words]) => isFilled(words))
-    .map(([name, words]) => `- **${toLabel(name)}:** ${words}`);
+    .map(
+      ([name, words]) =>
+        `- **${toLabel(name)}${name.endsWith('?') ? '' : ':'}** ${words}`,
+    );
   const filled = Object.keys(sheet.tables).filter(
     (table) => item[table].length > 0,
   );
@@ -292,6 +298,13 @@ export function toMarkdown(given, saved, leftOut = '') {
     ...filled.map((table) => tableText(sheet, item, table)),
     isUnder && list,
     isCodeUnder && codeBlock,
+    ...Object.entries(sheet.worked?.lists ?? {}).map(([name, work]) => {
+      const own = work(saved);
+      return (
+        own.length > 0 &&
+        [`${name}:`, ...own.map((text) => `- ${keepSpaces(text)}`)].join('\n')
+      );
+    }),
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&

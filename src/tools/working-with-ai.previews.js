@@ -41,6 +41,7 @@ export const tools = [
     description:
       'Weigh up if AI is right for a job, or if a simple rule is enough',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'ai-test-set',

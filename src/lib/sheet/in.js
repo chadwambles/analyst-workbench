@@ -302,7 +302,7 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   );
   return {
     title,
-    detail: [`${words.join(', ')}.`, sheet.about?.(item)]
+    detail: [words.length > 0 && `${words.join(', ')}.`, sheet.about?.(item)]
       .filter(Boolean)
       .join(' '),
     status,
@@ -502,14 +502,17 @@ export function fromCsv(given, text) {
       problem: `There are no ${sheet.items} in the file. Nothing was added.`,
     };
   }
-  const groups = groupRows(withNeeded(sheet, table.rows), {
-    numberColumn: numberName(sheet),
-    // Another text in the needed column is another item, also with the same title.
-    sharedColumns: [
-      sheet.column,
-      ...(isNeededShared(sheet) ? [sheet.required] : []),
-    ],
-  });
+  const groups =
+    tablesOf(sheet).length === 0
+      ? table.rows.map((row) => [row])
+      : groupRows(withNeeded(sheet, table.rows), {
+          numberColumn: numberName(sheet),
+          // Another text in the needed column is another item, also with the same title.
+          sharedColumns: [
+            sheet.column,
+            ...(isNeededShared(sheet) ? [sheet.required] : []),
+          ],
+        });
   return {
     found: groups.map((group) => itemFromRows(sheet, group)),
     unused: table.unused,
@@ -573,6 +576,13 @@ const isStep = ({ worked }, line) => {
   return worked.isStep?.(step) ?? /:\s/.test(step);
 };
 
+// "Speaks for AI:", above a list that the tool worked out.
+const isListName = ({ worked }, line) =>
+  line.code === undefined &&
+  Object.keys(worked?.lists ?? {}).some((name) =>
+    isSameText(line.replace(/[*:]+/g, ''), name),
+  );
+
 // lines: what is under one heading of an item.
 function itemFromLines(sheet, heading, lines) {
   const names = [
@@ -589,7 +599,7 @@ function itemFromLines(sheet, heading, lines) {
   const field =
     names.length > 0 &&
     new RegExp(
-      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
+      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})(?:\\*{0,2}:\\*{0,2}|(?<=\\?)\\*{0,2})(?:\\s+(.*))?$`,
       'i',
     );
   const fields = {};
@@ -598,7 +608,16 @@ function itemFromLines(sheet, heading, lines) {
   let header = null; // Of the table that the last line was in.
   let underHeading = null;
   let isPart = false;
+  let isInList = false; // One that the tool worked out.
   for (const line of lines) {
+    if (
+      isInList &&
+      line.code === undefined &&
+      /^\s*[-*+]\s+(?!\*\*)/.test(line)
+    )
+      continue;
+    isInList = isListName(sheet, line);
+    if (isInList) continue;
     if (line.code !== undefined) {
       isPart = true;
       header = null;
