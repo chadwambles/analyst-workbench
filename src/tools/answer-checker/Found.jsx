@@ -1,9 +1,8 @@
-import { use, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../components/Button.jsx';
 import CodeBox from '../../components/CodeBox.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import styles from './AnswerChecker.module.css';
-import { ChangedContext } from './changed.js';
 import {
   addClaims,
   checkedCopy,
@@ -11,7 +10,6 @@ import {
   findingsOf,
   sheet,
   whyItCameUp,
-  withoutChanged,
 } from './logic.js';
 
 const MOST = 30;
@@ -82,8 +80,7 @@ export function Found({ item, goTo }) {
 }
 
 // R13
-export function ToCopy({ item: whole, copy }) {
-  const item = withoutChanged(whole, use(ChangedContext));
+export function ToCopy({ item, copy }) {
   const { text, line } = checkedCopy(item);
   const note = copyNote(item);
   return (

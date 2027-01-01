@@ -9,7 +9,7 @@ import {
   findingsOf,
   isChecked,
   sheet,
-  withoutChanged,
+  changeClaim,
 } from './logic.js';
 import { claimsIn, isQuotedIn, sayWhy, strongWordIn } from './split.js';
 import { wrongSum, wrongTotals } from './sums.js';
@@ -179,7 +179,7 @@ describe('what counts as checked', () => {
     expect(words).toEqual(['1 claim', '0 checked', '1 that matters to check']);
   });
   test('not when its words changed since', () => {
-    const now = withoutChanged(answerOf([SURE, SURE]), { c2: true });
+    const now = changeClaim(answerOf([SURE, SURE]), 'c2', 'It closed in 1999.');
     expect(counts(now)[1].count).toBe(1);
     expect(copyNote(now)).toContain("1 wasn't checked.");
   });
@@ -216,7 +216,7 @@ describe('the note', () => {
 describe('the lines under a claim', () => {
   const asksOf = (more) => {
     const item = answerOf([{ ...SURE, ...more }]);
-    return linesFor(item.claims[0], item, false).map(({ ask }) => ask);
+    return linesFor(item.claims[0], item).map(({ ask }) => ask);
   };
   const OWN = "Change it in your own text too. This tool doesn't change it.";
   test('a wrong claim has to be changed in the text itself', () => {

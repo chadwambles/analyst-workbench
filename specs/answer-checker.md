@@ -143,7 +143,7 @@ Next to each claim stands why it came up: "It has a number and a source." A word
 
 "Add a claim" makes an empty one. "Join with the next" puts two together, with both texts. The result stays only when both had the same result and the same check. Otherwise it is empty, and a line says: "Check this again. Part of it wasn't checked." The more serious "If it's wrong" of the two stays.
 
-Each claim can be typed over and removed, with Undo. When the words of a claim with a result are changed, a line asks: "You changed this after checking it. Is the result still right?", with "Yes" and "Empty the result". A reason is emptied too when the words change.
+Each claim can be typed over and removed, with Undo. When the words of a claim change, its result, its comparison word for word, what was done with it and its reason are emptied, because they were about the old words. A line asks: "You changed this after checking it. You called it "Right". Is that still so?", with "Yes", which puts the result back, and "No". When the words are as they were again, such as after Escape, everything comes back. After a refresh the line is gone, and the claim isn't checked.
 
 ### R10. Checking a claim
 
@@ -158,7 +158,7 @@ Each claim can be typed over and removed, with Undo. When the words of a claim w
 
 "Right" means that the visitor found it to be right. The page always says "You found this right", and never "true" or "verified".
 
-**A claim whose words changed** doesn't count as checked, in the bar or the note, until its line is answered.
+**A claim whose words changed** doesn't count as checked anywhere, also not in an export or after a refresh, until its line is answered.
 
 **A claim counts as checked** when it is called right or wrong, and the check is the source, somewhere else, counted, somebody who knows, or tried. "I asked an AI", "I only saw that the link works" and an empty check don't count, in the bar or in the note, and neither does a claim with finding 2. If somebody checked in two ways: "If you checked a claim in two ways, choose the stronger one under "How you checked it"."
 

@@ -334,9 +334,77 @@ test('a claim that changes after it was checked asks if the result still fits', 
   await claims(page).first().press('Tab');
   const ask = page.getByText('You changed this after checking it.');
   await expect(ask).toBeVisible();
-  await page.getByRole('button', { name: /^Empty the result/ }).click();
+  // It counts as checked nowhere until that is answered.
+  await expect(choice(page, 'Result, claim 1')).toHaveValue('');
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(choice(page, 'Result, claim 1')).toHaveValue('right');
+
+  await claims(page).first().fill('It opened in 1941.');
+  await claims(page).first().press('Tab');
+  await page.getByRole('button', { name: 'No', exact: true }).click();
   await expect(ask).toHaveCount(0);
   await expect(choice(page, 'Result, claim 1')).toHaveValue('');
+});
+
+test('a claim that changed is not checked after a refresh either', async ({
+  page,
+}) => {
+  await mine(page, [
+    one('It opened in 1921.', {
+      matters: 'work',
+      how: 'source',
+      where: 'a',
+      result: 'right',
+    }),
+  ]);
+  await openRow(page, 1);
+  await claims(page).first().fill('It opened in 1999.');
+  await claims(page).first().press('Tab');
+  await expect(
+    page.getByText('You changed this after checking it.'),
+  ).toBeVisible();
+  // Long enough to be saved.
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expectCounts(page, ['1 claim', '0 checked', '1 that matters to check']);
+});
+
+test('the same words again bring back what was said about them', async ({
+  page,
+}) => {
+  await mine(page, [
+    one('40 and 35 make 80 in total.', {
+      how: 'count',
+      result: 'right',
+      keep: '5 left early',
+    }),
+  ]);
+  await openRow(page, 1);
+  const words = claims(page).first();
+  const why = page.getByRole('textbox', { name: "Why it's fine, claim 1" });
+  await words.press('End');
+  await words.press('x');
+  await expect(why).toHaveValue('');
+  await words.press('Backspace');
+  await expect(why).toHaveValue('5 left early');
+  await expect(choice(page, 'Result, claim 1')).toHaveValue('right');
+  await words.press('x');
+  await words.press('Escape');
+  await expect(why).toHaveValue('5 left early');
+});
+
+test('Ctrl+Z takes a join back', async ({ page }) => {
+  await mine(page, [
+    one('It opened in 2014.'),
+    one('It closed in 2016.'),
+    one('Then 5 left.', { where: 'Report page 12' }),
+  ]);
+  await openRow(page, 1);
+  await page.getByRole('button', { name: /^Join with the next/ }).click();
+  await expect(rows(page)).toHaveCount(2);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(rows(page)).toHaveCount(3);
 });
 
 const CHECKED = [

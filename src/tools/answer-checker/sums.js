@@ -292,7 +292,7 @@ function change(text, numbers) {
 
 // Something else than a part: "In 5 cities", "on 3 May", "room 40", "2 days".
 const BEFORE =
-  /\b(?:in|at|on|across|for|from|with|within|during|of|by|than|to|until|since|room|page|pages|version|bus|line|chapter|section|step|floor|no\.?|number|phase|week|day|year|age|aged|top) $/i;
+  /\b(?:in|at|on|across|for|from|with|within|during|of|by|than|to|until|since|room|page|pages|version|bus|line|chapter|section|step|floor|no\.?|number|phase|week|day|year|age|aged|top)(?: (?:the|all|all the|these|those|our))? $/i;
 // "Chapters 1, 2 and 3", "May 3 and 4": numbers that are a name and no amount.
 const LABELED = new RegExp(
   `\\b(?:(?:${MONTH})\\.?|(?:flight|chapter|version|room|page|phase|line|bus|gate|floor|table|figure|platform|team|group|grade|class|level|unit|section|part|item|question|apartment|apt|track|lane|season|episode|volume|no|nr|number|step|day|week|year|python|java|windows)s?\\.?) \\d+(?:(?:, | and |, and | & | to |-)\\d+(?! (?!and\\b)\\p{L}+ (?:and|,)))*`,
@@ -324,7 +324,7 @@ function total(text, numbers) {
     return (
       labels.some(([start, end]) => from >= start && to <= end) ||
       (BEFORE.test(before) &&
-        !/\b(?:made up|consists?|total) of $/i.test(before)) ||
+        !/\b(?:made up|consists?|total) of(?: the)? $/i.test(before)) ||
       AFTER.test(text.slice(to, to + 16))
     );
   };

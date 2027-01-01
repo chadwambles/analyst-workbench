@@ -78,6 +78,9 @@ function endsIn(text) {
       const before = text.slice(Math.max(0, index - 12), index);
       if (ABBREVIATION.test(before)) continue;
       if (BEFORE_NUMBER.test(before) && /^\d/.test(rest)) continue;
+      // "At 5 p.m. John left."
+      if (/\d ?[ap]\.m$/i.test(before) && !STARTS_SENTENCE.test(rest) && rest)
+        continue;
       if (INITIALS.test(before) && !STARTS_SENTENCE.test(rest) && rest !== '')
         continue;
       if (/^\p{Ll}/u.test(rest)) continue;
@@ -159,7 +162,7 @@ export function sentencesIn(answer) {
     }
     if (isTable(at)) {
       const headings = cellsOf(text);
-      add('heading', from, to, headings.join(' | '));
+      add('headings', from, to, headings.join(' | '));
       at += 1;
       while (at + 1 < lines.length && isRow(lines[at + 1].text)) {
         at += 1;
@@ -314,7 +317,8 @@ function partsOf(text) {
 }
 
 const isClaim = ({ kind, text }, why) => {
-  if (kind === 'code' || kind === 'greeting') return false;
+  // The headings of a table stand in each of its rows.
+  if (['code', 'greeting', 'headings'].includes(kind)) return false;
   if (kind === 'heading' || kind === 'question')
     return (
       /\d|\b(?:percent|million|billion)\b/i.test(text) && why.includes('number')

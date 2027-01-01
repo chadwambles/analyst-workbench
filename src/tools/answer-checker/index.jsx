@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import SheetTool from '../../components/SheetTool.jsx';
-import { isFilled } from '../../lib/sheet/work.js';
 import Answer from './Answer.jsx';
-import { ChangedContext } from './changed.js';
 import { Found, LeftOut, ToCopy } from './Found.jsx';
 import { importAsks, linesFor } from './lines.js';
 import {
@@ -11,8 +9,8 @@ import {
   joinWithNext,
   needsDone,
   nextStep,
+  settleClaim,
   sheet,
-  withoutChanged,
 } from './logic.js';
 import skill from './SKILL.md?raw';
 import { hasQuote } from './split.js';
@@ -84,8 +82,10 @@ const VIEW = {
 };
 
 export default function AnswerChecker(props) {
-  // The claims whose words changed after they were checked. Only until a refresh.
-  const [changed, setChanged] = useState({});
+  // The claims whose words changed, as they were before that: { [id]: claim }. Only until a
+  // refresh. What was said about the old words is gone from the work itself.
+  const [before, setBefore] = useState({});
+  const forget = (id) => setBefore((all) => ({ ...all, [id]: undefined }));
   const claims = {
     table: 'claims',
     heading: 'The claims',
@@ -96,14 +96,28 @@ export default function AnswerChecker(props) {
     ],
     pasteHint: 'One claim on each line.',
     columns: COLUMNS,
-    question: (claim, item) => linesFor(claim, item, changed[claim.id]),
-    onChanged(item, id, part) {
-      const { claim, result } = item.claims.find((row) => row.id === id);
-      const isChecked = part === 'claim' && result !== '' && isFilled(claim);
-      if (isChecked || ['result', 'how'].includes(part))
-        setChanged((ids) => ({ ...ids, [id]: isChecked }));
+    question: (claim, item) => linesFor(claim, item, before[claim.id]),
+    onChanged(item, id, part, value) {
+      const row = item.claims.find((one) => one.id === id);
+      if (part === 'claim') {
+        if (!before[id]) setBefore((all) => ({ ...all, [id]: row }));
+        else if (before[id].claim === value) forget(id);
+      } else if (row.claim !== before[id]?.claim) {
+        // Anything else that they say is about the new words.
+        if (['result', 'how', 'keep', 'quote'].includes(part)) forget(id);
+      }
     },
-    onAct: (id) => setChanged((ids) => ({ ...ids, [id]: false })),
+    settle(after, item, id, part) {
+      if (part !== 'claim') return after;
+      const was = before[id] ?? item.claims.find((one) => one.id === id);
+      return {
+        ...after,
+        claims: after.claims.map((row) =>
+          row.id === id ? settleClaim(row, was) : row,
+        ),
+      };
+    },
+    onAct: forget,
     rowActions: [
       {
         words: 'Join with the next',
@@ -114,7 +128,7 @@ export default function AnswerChecker(props) {
             item,
             problem,
             message: says ? `Joined. ${says}` : 'Joined.',
-            goTo: { row: id, part: 'claim' },
+            goTo: { row: id },
           };
         },
       },
@@ -122,7 +136,7 @@ export default function AnswerChecker(props) {
   };
   const view = {
     ...VIEW,
-    counts: (item) => counts(withoutChanged(item, changed)),
+    counts,
     layout: [
       {
         fold: 'The answer',
@@ -139,8 +153,6 @@ export default function AnswerChecker(props) {
     ],
   };
   return (
-    <ChangedContext value={changed}>
-      <SheetTool toolId="answer-checker" sheet={sheet} view={view} {...props} />
-    </ChangedContext>
+    <SheetTool toolId="answer-checker" sheet={sheet} view={view} {...props} />
   );
 }

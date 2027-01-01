@@ -42,13 +42,7 @@ const shape = {
       items: 'claims',
       limit: 200,
       parts: {
-        // The reason was for the old words.
-        claim: {
-          name: 'claim',
-          limit: 1000,
-          isNeeded: true,
-          clears: ['keep'],
-        },
+        claim: { name: 'claim', limit: 1000 },
         matters: {
           name: "if it's wrong",
           choices: {
@@ -109,9 +103,10 @@ const isSerious = ({ matters }) => ['work', 'harm'].includes(matters);
 
 // R11
 const ONLY_AI =
-  /^(?:(?:an?|the|my|our|another|asked) )*(?:ai|a\.i\.|chat ?bot|ai (?:assistant|chat|chat ?bot|tool|model)|chat ?gpt|copilot|gemini)[.!]*$/i;
+  /^(?:(?:an?|the|my|our|another|asked|and|or) |[,;/&+] ?|(?:ai (?:assistant|chat|chat ?bot|tool|model)|ai|a\.i\.|chat ?bot|chat ?gpt|copilot|gemini)(?![\p{L}\p{N}]) ?)+[.!]*$/iu;
 const isByAi = ({ how, where }) =>
-  how === 'ai' || ONLY_AI.test(onOneLine(where));
+  how === 'ai' ||
+  (ONLY_AI.test(onOneLine(where)) && /\p{L}{2}|\./u.test(where));
 // R10. An AI, a link that opens or an empty check is no check.
 const REAL_CHECKS = ['source', 'other', 'count', 'person', 'tried'];
 export const isChecked = (claim) =>
@@ -328,15 +323,6 @@ const rules = fromGaps(
 );
 export const { nextStep } = rules;
 
-// R9. The results of claims whose words changed since don't count until the visitor says so.
-// ids: { [id]: true }.
-export const withoutChanged = (item, ids) => ({
-  ...item,
-  claims: item.claims.map((claim) =>
-    ids[claim.id] ? { ...claim, result: '', quote: '', done: '' } : claim,
-  ),
-});
-
 // R4
 export const counts = ({ claims }) => [
   countOf('claims', claims.length, 'claim'),
@@ -400,6 +386,8 @@ export const findClaims = (item, newId) => addClaims(item, newId).item;
 // R9. { item, says: a line about what has to be done again, problem: why it can't be }
 export const AGAIN = "Check this again. Part of it wasn't checked.";
 export const TOO_LONG = "Together they're too long for one claim.";
+export const WHERE_TOO_LONG =
+  'Together, what is under "Where you found it" is too long for one claim. Make one of them shorter.';
 const ORDER = ['', 'little', 'work', 'harm'];
 const both = (one, other, between) =>
   one.trim() === other.trim()
@@ -411,8 +399,10 @@ export function joinWithNext(item, claimId) {
   if (at === -1 || !next) return { item, says: '' };
   const claim = [first.claim, next.claim].filter(isFilled).join(' ');
   const where = both(first.where, next.where, '; ');
-  if (claim.length > PARTS.claim.limit || where.length > PARTS.where.limit)
+  if (claim.length > PARTS.claim.limit)
     return { item, says: '', problem: TOO_LONG };
+  if (where.length > PARTS.where.limit)
+    return { item, says: '', problem: WHERE_TOO_LONG };
   const isSame = first.result === next.result && first.how === next.how;
   const joined = {
     ...first,
@@ -444,13 +434,17 @@ export function joinWithNext(item, claimId) {
     says: isSame ? '' : AGAIN,
   };
 }
-// The reason was for the old words.
-export const withoutReason = (was, row) =>
-  was.claim === row.claim ? row : { ...row, keep: '' };
-export const changeClaim = (item, claimId, claim) => ({
+// R9. What was said about the old words is emptied, so a claim that nobody looked at again
+// never counts as checked, also after a refresh or in an export. was: the claim as it was
+// before its words changed, whose answers come back with its words.
+export function settleClaim(row, was) {
+  if (row.claim === was.claim) return was;
+  return { ...row, result: '', quote: '', done: '', keep: '' };
+}
+export const changeClaim = (item, claimId, claim, was) => ({
   ...item,
   claims: item.claims.map((row) =>
-    row.id === claimId ? withoutReason(row, { ...row, claim }) : row,
+    row.id === claimId ? settleClaim({ ...row, claim }, was ?? row) : row,
   ),
 });
 

@@ -571,10 +571,17 @@ describe('AC-16: joining two claims', () => {
 describe('R9: changing a claim', () => {
   const before = answerOf([{ ...GOOD, keep: REASON }, GOOD]);
 
-  test('R9 the reason is emptied when the words change, and nothing else', () => {
+  test('R9 what was said about the old words is emptied, and nothing else', () => {
     const after = changeClaim(before, 'c1', 'It opened in 1988.');
     expect(after.claims).toEqual([
-      { ...before.claims[0], claim: 'It opened in 1988.', keep: '' },
+      {
+        ...before.claims[0],
+        claim: 'It opened in 1988.',
+        result: '',
+        quote: '',
+        done: '',
+        keep: '',
+      },
       before.claims[1],
     ]);
     expect(before.claims[0].keep).toBe(REASON);

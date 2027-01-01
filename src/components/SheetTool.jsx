@@ -102,7 +102,8 @@ const countWords = ({ item, items }, number) =>
 //     onClose and onDone
 //   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
-//     isShown(item) and onChanged(item, id, part, value), about a row before it changes, or
+//     isShown(item), onChanged(item, id, part, value), about a row before it changes, and
+//     settle(after, before, id, part), which gives the item with what else has to change, or
 //     { fold, place, parts, summary(item), startsOpen(item) } for a section that folds.
 //     startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message, place), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
@@ -309,6 +310,11 @@ export default function SheetTool({
       if (goTo.marks) setWent({ marks: goTo.marks, place: goTo.place });
       return;
     }
+    // Only the row, and no field of it: Ctrl+Z is the browser's in a field, and ours here.
+    if (goTo.row && !goTo.part)
+      return editorRef.current
+        .querySelector(`[data-row="${CSS.escape(goTo.row)}"] [data-number]`)
+        ?.focus();
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {
@@ -823,7 +829,10 @@ export default function SheetTool({
               : toast,
           );
           part.onChanged?.(item, id, name, value);
-          edit((own) => sheets.changeRow(sheet, own, table, id, name, value));
+          edit((own) => {
+            const after = sheets.changeRow(sheet, own, table, id, name, value);
+            return part.settle?.(after, own, id, name) ?? after;
+          });
         }}
         // A button of a row that changes more than that row. See rowActions in SheetTable.
         onAct={(act) => {

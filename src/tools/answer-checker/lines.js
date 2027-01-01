@@ -12,23 +12,25 @@ const DONE = [
   { words: 'Left it in', value: 'left', goTo: 'keep' },
 ];
 
-// changed: whether its words changed after it was checked.
-export function linesFor(claim, item, isChanged) {
+const CALLED = { right: 'Right', wrong: 'Wrong', unknown: "Can't be found" };
+
+// was: the claim before its words changed, when it was checked then.
+export function linesFor(claim, item, was) {
   const lines = [];
   const add = (part, ask, more) =>
     lines.push({ part, ask, waits: true, ...more });
   if (!isFilled(claim.claim)) return lines;
   const why = sayWhy(whyItCameUp(claim.claim), strongWordIn(claim.claim));
   if (why) add('claim', why);
-  if (isChanged && claim.result !== '')
+  if (was?.result && claim.result === '')
     add(
       'result',
-      'You changed this after checking it. Is the result still right?',
+      `You changed this after checking it. You called it "${CALLED[was.result]}". Is that still so?`,
       {
         isStrong: true,
         answers: [
-          { words: 'Yes', act: 'same' },
-          { words: 'Empty the result', value: '' },
+          { words: 'Yes', value: was.result, staysClosed: true },
+          { words: 'No', act: 'forget', staysClosed: true },
         ],
       },
     );
