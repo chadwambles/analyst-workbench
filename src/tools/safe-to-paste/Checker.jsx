@@ -67,6 +67,7 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
     page.set((old) => ({
       ...old,
       isTouched: true,
+      notice: '',
       ...(isOneKey && typed.length > LONG
         ? { draft: typed }
         : { draft: null, session: withText(old.session, typed) }),
@@ -199,6 +200,11 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
               onTooLong={setIsTooLong}
               onChange={handleText}
             />
+            {state.notice !== '' && (
+              <p role="alert" className={styles.problem}>
+                {state.notice}
+              </p>
+            )}
             {isTooLong && (
               <p role="alert" className={styles.problem}>
                 {TOO_LONG}

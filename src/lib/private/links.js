@@ -1,5 +1,6 @@
 // Links with a key or a password in them, and private keys, by rule R8 in
 // specs/safe-to-paste.md. Each gives [{ kind, from, to, isSure }].
+import { withoutEnd } from './ends.js';
 import { PRIVATE_KEY, SECRET_PATHS } from './starts.js';
 
 const match = (kind, from, to, isSure) => ({ kind, from, to, isSure });
@@ -8,12 +9,14 @@ const HAS_LOGIN = /^[^/?#@]*:[^/@]+@/;
 const SECRET_PART =
   /(?:token|secret|password|passwd|pwd|sig|signature|auth|credentials?)$/i;
 // These are in ordinary links too.
-const KEY_PART =
-  /^session(?:_?id)?$|^sid$|(?:^|[_.-]|api|access|secret|private)key$|^code$/i;
+const KEY_PART = /^session(?:_?id)?$|^sid$|key$|^code$/i;
+const IS_KEY =
+  /(?:^|[_.-]|api|app|auth|access|secret|private|account|license)key$/i;
 // "?page_token=3", "?auth=none" and "?sort_key=name" say nothing secret.
 const IS_PLAIN = /^(?:\d{1,3}|true|false|none|null|yes|no|basic|oauth2?)$/i;
 const OF_A_PAGE =
   /(?:page|cursor|sort|order|group|next|issue|category|cache|primary|object|partition)[_-]?(?:token|key)$/i;
+const IS_ORDER = /(?:page|cursor|sort|order|next)[_-]?(?:token|key)$/i;
 // A link that lets somebody in, with its secret in the path.
 const LETS_IN =
   /\/(?:reset|password-reset|reset-password|verify|confirm|invite|invitation|magic|magic-link|activate|unsubscribe|login|signin|token|share|s)\/(?=[\w.~-]*\d)(?=[\w.~-]*[A-Za-z])[\w.~-]{16,}/i;
@@ -29,12 +32,18 @@ function secretIn(link) {
     if (at < 1 || at === part.length - 1) continue;
     const name = part.slice(0, at);
     const value = part.slice(at + 1);
-    if (OF_A_PAGE.test(name) && value.length < 40) continue;
+    const isOfPage = OF_A_PAGE.test(name) && value.length < 40;
+    if (isOfPage && IS_ORDER.test(name)) continue;
     const isPlain = !/pass|pwd/i.test(name) && IS_PLAIN.test(value);
     if (isPlain) continue;
+    if (isOfPage) {
+      if (value.length >= LONG) found = 'maybe';
+      continue;
+    }
     if (SECRET_PART.test(name)) return 'sure';
     if (!KEY_PART.test(name)) continue;
-    if (part.length - at - 1 >= LONG) return 'sure';
+    if (value.length >= LONG && !(/key$/i.test(name) && !IS_KEY.test(name)))
+      return 'sure';
     found = 'maybe';
   }
   return found;
@@ -59,13 +68,18 @@ export function findLinks(text) {
     REST.lastIndex = at + 3;
     const rest = REST.exec(text);
     if (from === at || !rest) continue;
-    let words = text.slice(from, REST.lastIndex).replace(/[.,;:!?*_]+$/, '');
+    const AFTER = '.,;:!?*_';
+    let words = withoutEnd(text.slice(from, REST.lastIndex), AFTER);
     // A bracket that isn't opened in it is from the text around it.
+    const counts = {};
+    for (const sign of words)
+      if ('()[]{}'.includes(sign)) counts[sign] = (counts[sign] ?? 0) + 1;
     while (/[)\]}]$/.test(words)) {
       const end = words.at(-1);
       const start = { ')': '(', ']': '[', '}': '{' }[end];
-      if (words.split(start).length >= words.split(end).length) break;
-      words = words.slice(0, -1).replace(/[.,;:!?*_]+$/, '');
+      if ((counts[start] ?? 0) >= counts[end]) break;
+      counts[end] -= 1;
+      words = withoutEnd(words.slice(0, -1), AFTER);
     }
     last = from + words.length;
     const secret = secretIn(words);

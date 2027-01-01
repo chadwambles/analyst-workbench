@@ -696,12 +696,12 @@ test('an answer that was here before the text keeps its warning', async ({
   await expect(page.getByText('The real values are gone')).toHaveCount(0);
   await copied(page, 'Copy the text');
   await expect(
-    page.getByText('This answer was here before the text.'),
+    page.getByText('This answer was here before the text was copied.'),
   ).toBeVisible();
   await answer(page).fill('');
   await answer(page).fill('To [Email 1]');
   await expect(
-    page.getByText('This answer was here before the text.'),
+    page.getByText('This answer was here before the text was copied.'),
   ).toHaveCount(0);
 });
 
@@ -764,4 +764,53 @@ test.describe('the live site', () => {
     await expect(page.getByText('Safe to paste')).toHaveCount(0);
     await expect(page.getByText('Working with AI')).toHaveCount(0);
   });
+});
+
+test('a text pasted in the title is never lost without a word', async ({
+  page,
+}) => {
+  await start(page, { text: 'Mail tomas.reed@brightfen.net' });
+  const title = page.locator('[data-title]');
+  const paste = (text) =>
+    title.evaluate((field, words) => {
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', {
+        value: { getData: () => words },
+      });
+      field.dispatchEvent(event);
+    }, text);
+  await paste('Dear Maria,\nhello');
+  await expect(
+    page.getByText('so what you pasted in the title was not added'),
+  ).toBeVisible();
+  await expect(box(page)).toHaveValue('Mail tomas.reed@brightfen.net');
+  await box(page).fill('');
+  await expect(
+    page.getByText('so what you pasted in the title was not added'),
+  ).toHaveCount(0);
+  await paste('Maria Lopez 212-555-0147');
+  await expect(box(page)).toHaveValue('Maria Lopez 212-555-0147');
+  await expect(title).not.toHaveValue(/0147/);
+});
+
+test('a part of a link that stays in the text can be hidden', async ({
+  page,
+}) => {
+  const text = 'See https://vexlo.io/a?turkey=abcdef123456 now';
+  await start(page, { text });
+  await page
+    .getByRole('button', { name: /^Leave/ })
+    .first()
+    .click();
+  const at = text.indexOf('abcdef123456');
+  await box(page).evaluate(
+    (field, [from, to]) => {
+      field.focus();
+      field.setSelectionRange(from, to);
+    },
+    [at, at + 12],
+  );
+  await expect(
+    page.getByRole('button', { name: 'Hide this too' }),
+  ).toBeVisible();
 });

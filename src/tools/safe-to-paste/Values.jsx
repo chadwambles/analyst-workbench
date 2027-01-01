@@ -10,7 +10,7 @@ import { newId } from '../../lib/ids.js';
 import { addRows, newRow } from '../../lib/sheet/work.js';
 import { showWhole } from '../../lib/useWholeFocus.js';
 import { HIDE_KINDS, kindOf } from './kinds.js';
-import { wholeWord } from './find.js';
+import { placesOf } from './find.js';
 import { sheet } from './logic.js';
 import NAMES from './names.found.js';
 import {
@@ -43,7 +43,7 @@ function AddWord({ text, onHide }) {
   const [problem, setProblem] = useState('');
   const ref = useRef(null);
   function pick(kind) {
-    const [place] = word.trim() === '' ? [] : text.matchAll(wholeWord(word));
+    const [place] = placesOf(text, word);
     if (!place) {
       setProblem(
         word.trim() === ''
@@ -51,9 +51,8 @@ function AddWord({ text, onHide }) {
           : `"${word.trim()}" isn't in your text.`,
       );
     } else {
-      const { index: from, 0: words } = place;
       flushSync(() => {
-        onHide({ from, to: from + words.length }, kind);
+        onHide(place, kind);
         setWord('');
       });
     }

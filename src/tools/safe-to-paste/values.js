@@ -4,10 +4,12 @@
 const EXACT = new Set(['key', 'privatekey', 'password', 'link']);
 const NUMBERS = new Set(['card', 'iban', 'account', 'ssn', 'itin', 'phone']);
 
+import { clean } from '../../lib/private/clean.js';
+
 // What is the same for two ways of writing one value.
 export function keyOf({ kind }, words) {
   if (EXACT.has(kind)) return `${kind}:${words}`;
-  const small = words.normalize('NFC').toLowerCase();
+  const small = clean(words).text.normalize('NFC').toLowerCase();
   if (NUMBERS.has(kind))
     return `number:${small.replace(/[\s().\-/\u2010-\u2013]/g, '')}`;
   return `text:${small.replace(/\s+/g, ' ').trim()}`;

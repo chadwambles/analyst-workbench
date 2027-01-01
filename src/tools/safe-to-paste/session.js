@@ -286,7 +286,12 @@ export function wordsOf(session) {
 // What left the page keeps its words: the list of what was found, for one.
 export function keepWords(session) {
   const { given, meanings, foreign } = writeOnce(session);
-  return { ...session, given, meanings, foreign };
+  // Which names a word stands for changes only when the text itself is copied.
+  const same = Object.entries(meanings).map(([word, one]) => [
+    word,
+    { ...one, names: get(session.meanings, word)?.names ?? one.names },
+  ]);
+  return { ...session, given, meanings: Object.fromEntries(same), foreign };
 }
 
 export function copyText(session) {

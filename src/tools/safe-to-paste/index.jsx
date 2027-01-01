@@ -2,8 +2,9 @@ import { use, useLayoutEffect, useMemo } from 'react';
 import { flushSync } from 'react-dom';
 import SheetTool from '../../components/SheetTool.jsx';
 import Back from './Back.jsx';
-import Checker from './Checker.jsx';
+import Checker, { TOO_LONG } from './Checker.jsx';
 import Keep from './Keep.jsx';
+import { findForms } from '../../lib/private/forms.js';
 import { TITLE_LIMIT } from '../../lib/sheet/work.js';
 import { hidesWords, MOST_CHARACTERS, NOT_KEPT, sheet } from './logic.js';
 import { PageContext, sessionFor, usePage } from './page.js';
@@ -87,24 +88,36 @@ const VIEW = {
   ],
 };
 
-// The title is saved, and a text never is. A text that is pasted in the title, which has
-// the focus in a new list, goes to its own box.
+const IS_FULL =
+  'Your text already has something in it, so what you pasted in the title was not added. Clear it first, or paste over it here.';
+
+// The title is saved, and a text never is. A text that is pasted or dropped in the title,
+// which has the focus in a new list, goes to its own box.
 function moveText(event, page) {
   if (!event.target.matches('[data-title]')) return;
-  const typed = event.clipboardData.getData('text/plain');
-  if (typed.length <= TITLE_LIMIT && !/[\r\n]/.test(typed.trim())) return;
+  const from = event.clipboardData ?? event.dataTransfer;
+  const typed = from.getData('text/plain');
+  const isTitle =
+    typed.length <= TITLE_LIMIT &&
+    !/[\r\n]/.test(typed.trim()) &&
+    findForms(typed).length === 0;
+  if (isTitle) return;
   event.preventDefault();
   const isFree = page.get().session.text === '' && !page.get().draft;
   const fits = typed.length <= MOST_CHARACTERS;
   const text = typed.replace(/\r\n?/g, '\n');
-  if (isFree && fits)
-    flushSync(() =>
-      page.set((old) => ({
-        ...old,
-        isTouched: true,
-        session: withText(old.session, text),
-      })),
-    );
+  flushSync(() =>
+    page.set((old) =>
+      isFree && fits
+        ? {
+            ...old,
+            isTouched: true,
+            notice: '',
+            session: withText(old.session, text),
+          }
+        : { ...old, notice: fits ? IS_FULL : TOO_LONG },
+    ),
+  );
   document.querySelector('[data-box="text"] textarea')?.focus();
 }
 
@@ -129,6 +142,7 @@ export default function SafeToPaste({ texts, saveAs, samples }) {
         className={styles.all}
         data-safe
         onPasteCapture={(event) => moveText(event, page)}
+        onDropCapture={(event) => moveText(event, page)}
         {...PRIVATE}
         writingsuggestions="false"
       >

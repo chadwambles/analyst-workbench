@@ -760,7 +760,7 @@ Two sides, as in `TwoSides`, and under them "The text to copy" and "Put them bac
 
 - After a choice the next open line has the focus, and after the last one "The text to copy".
 - The note about the title stands 4px under it.
-- A text that is pasted in the title goes to "Your text", because the title is saved and the text never is.
+- A text that is pasted or dropped in the title goes to "Your text", because the title is saved and the text never is. That is a text with more than one line, one that is too long for a title, and one with something private in it. When "Your text" has something in it already, a line says that nothing was added.
 - The whole tool asks the browser not to translate it and not to check the spelling.
 
 ## The SQL translator

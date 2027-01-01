@@ -8,7 +8,7 @@ const wordsFor = (isOn, isSaved) => {
       : "These words aren't saved yet. Read the message about saving.";
   return isSaved
     ? 'These words are gone after a refresh. The title stays.'
-    : 'Words that were kept before are still saved in this browser. Read the message about saving.';
+    : 'These words are gone after a refresh. If they were kept before, they are still saved in this browser. Read the message about saving.';
 };
 
 // Whether the words of the list are saved. Off in a new list.

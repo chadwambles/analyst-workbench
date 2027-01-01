@@ -54,7 +54,12 @@ export default function AtCursor({ text, values, field, onHide, onGoTo }) {
           : from <= at.from && at.from <= to,
       ),
     );
-  if (isMarked && !value)
+  // A part of what stays in the text can be hidden.
+  const canHide =
+    !value ||
+    value.choice === 'leave' ||
+    (value.choice === '' && value.kind === 'name');
+  if (isMarked && canHide)
     return (
       <div className={styles.atCursor}>
         <Menu

@@ -51,6 +51,7 @@ const WHYS = {
   ssn: "Looks like a Social Security number, but this range isn't given out.",
   account: 'These are only the last digits.',
   phone: 'It can be another number.',
+  ip: 'It can also be a version or another number.',
   link: 'It can also be an ordinary link.',
   password: 'It can also be an ordinary word.',
 };
@@ -117,9 +118,22 @@ function findSuggestions(text) {
   return found;
 }
 
+// Where a word is, in the text as it was given: [{ from, to }].
+export function placesOf(text, word) {
+  const plain = clean(text);
+  const own = clean(word).text;
+  if (own.trim() === '') return [];
+  return [...plain.text.matchAll(wholeWord(own))].map(({ 0: all, index }) => ({
+    from: plain.placeOf(index),
+    to: plain.endOf(index + all.length),
+  }));
+}
+
 function findOwn(text, words) {
   const own = new Map();
-  for (const { word, kind } of words) {
+  // The text has no signs that nobody sees, so the word has none either.
+  for (const { word: typed, kind } of words) {
+    const word = clean(typed).text;
     const key = word.trim().replace(/\s+/g, ' ').toLowerCase();
     if (key !== '' && !own.has(key)) own.set(key, { word, kind });
   }

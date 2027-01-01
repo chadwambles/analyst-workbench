@@ -10,10 +10,16 @@ const match = (from, value, isSure) => ({
 
 // What is written there in code, in a form or in an example, and is no password.
 const TYPES =
-  /^(?:string|str|text|varchar|char|bool|boolean|int|integer|number|none|null|nil|undefined|true|false|optional|required|yes|no|the|an?|your|my|our|his|her|their|its|this|that|not|must|should|is|was|too|very|at|in|on|for|of|to|and|or|with|by|from|has|will|can|as|if|when|wrong|incorrect|invalid|correct|expired|empty|missing|same|strong|weak|secret|private|protected|needed|used|sent|reset|changed|valid)[.,;:!?)\]}"']*$/i;
+  /^(?:string|str|text|varchar|char|bool|boolean|int|integer|number|none|null|nil|undefined|true|false|optional|required|yes|no|the|an?|your|my|our|his|her|their|its|this|that|not|must|should|is|was|too|very|at|in|on|for|of|to|and|or|with|by|from|has|will|can|as|if|when|wrong|incorrect|invalid|correct|expired|empty|missing|same|strong|weak|protected|needed|used|sent|reset|changed|valid)[.,;:!?)\]}"']*$/i;
 const PLACE =
-  /^(?:<[^>\n]*>|\$?\{\{?|\$\(|\[|%\(|%[sd]\b|\$[A-Za-z_]|process\.|env\.|os\.|config\.|getenv|input\(|\*{3,}|\u2022{3,}|x{4,}$|your[ _-]|[\w.]+\()/i;
-export const isNoSecret = (value) => TYPES.test(value) || PLACE.test(value);
+  /^(?:<[^>\n]*>|\$?\{\{?|\$\(|\[[^\]\n]*\]|%\(|%[sd]\b|process\.|env\.|os\.|config\.|getenv|input\(|\*{3,}|\u2022{3,}|x{4,}$|your[ _-])/i;
+// A name of something in code, such as $DB_PASSWORD, or a call, such as hash(password).
+const IN_CODE =
+  /^(?:\$(?:[A-Z_][A-Z\d_]*|[A-Za-z_]+)(?:->\w*|\[.*)?|[\w.]+\((?![^()]*\d[^()]*\)))(?=[;,.)"'\s]|$|[^\d!@#%^&*?]*$)/;
+// "$ummer2026!" and "Summer(2026)" look like code, and can be a password.
+const LIKE_CODE = /^(?:\$[A-Za-z_]|\[|[\w.]+\(|secret\b|private\b)/i;
+export const isNoSecret = (value) =>
+  TYPES.test(value) || PLACE.test(value) || IN_CODE.test(value);
 // A digit or a sign beside letters, or only digits.
 const isOdd = (value) =>
   /^\d{4,}$/.test(value) ||
@@ -85,13 +91,20 @@ function findAfterSigns(text, found) {
     const quoted = quotedAt(line);
     if (quoted) {
       if (!isNoSecret(quoted.value))
-        found.push(match(from + 1, quoted.value, !under));
+        found.push(
+          match(
+            from + 1,
+            quoted.value,
+            !under && !LIKE_CODE.test(quoted.value),
+          ),
+        );
       continue;
     }
     const isPhrase = /^pass ?phrase/i.test(words);
     // A phrase can start with any word.
     const start = isPhrase ? line : line.split(/\s/)[0];
     if (line === '' || isNoSecret(start) || PLACE.test(line)) continue;
+    const isLikeCode = LIKE_CODE.test(start);
     // "Username / password: ines / Plum-Kite-77"
     const both = /^\S{1,64} ?\/ ?(?=\S)/.exec(line);
     if (both && /\/ ?$/.test(text.slice(Math.max(0, index - 3), index))) {
@@ -136,7 +149,10 @@ function findAfterSigns(text, found) {
         match(
           from,
           first,
-          !under && !more && !(isCode && /^[a-z._]+$/i.test(first)),
+          !under &&
+            !more &&
+            !isLikeCode &&
+            !(isCode && /^[a-z._]+$/i.test(first)),
         ),
       );
   }
@@ -144,7 +160,34 @@ function findAfterSigns(text, found) {
 
 // A column of a table, or of lines with a comma, under the word "password".
 const IS_LABEL = new RegExp(`^[*_"'\`]*${LABEL}[*_"'\`]*$`, 'i');
-const MOST_LINES = 200;
+// What nobody would call a list of tests.
+const IS_CERTAIN = /pass ?(?:word|phrase|code)|passwd|pwd/i;
+// The cells of a line, as [{ text, at }]. A comma between quotes ends no cell.
+function cellsIn(words, sign) {
+  const cells = [];
+  let from = 0;
+  let isOpen = false;
+  const add = (to) => cells.push({ text: words.slice(from, to), at: from });
+  for (let at = 0; at < words.length; at += 1) {
+    const isStart = words.slice(from, at).trim() === '';
+    if (words[at] === '"' && (isOpen || isStart)) isOpen = !isOpen;
+    else if (words[at] === sign && !isOpen) {
+      add(at);
+      from = at + 1;
+    }
+  }
+  // A quote that is never closed is an ordinary sign.
+  if (!isOpen) {
+    add(words.length);
+    return cells;
+  }
+  let place = 0;
+  return words.split(sign).map((text) => {
+    const at = place;
+    place += text.length + 1;
+    return { text, at };
+  });
+}
 function findInColumns(text, found) {
   let at = 0;
   const lines = text.split('\n').map((words) => {
@@ -157,20 +200,25 @@ function findInColumns(text, found) {
     if (words.length > 500 || !/pass|pwd|pw|pin/i.test(words)) continue;
     const sign = ['|', '\t', ';', ','].find((one) => words.includes(one));
     if (!sign) continue;
-    const heads = words.split(sign);
-    const column = heads.findIndex((cell) => IS_LABEL.test(cell.trim()));
+    const columnOf = (cells) =>
+      cells.findIndex(({ text: cell }) => IS_LABEL.test(cell.trim()));
+    const heads = cellsIn(words, sign);
+    const column = columnOf(heads);
     if (column === -1) continue;
+    const isCertain = IS_CERTAIN.test(heads[column].text);
     // What is under it is no heading, so every line is looked at once.
-    const under = lines.slice(head + 1, head + 1 + MOST_LINES);
-    for (const line of under) {
-      const cells = line.words.split(sign);
-      if (cells.length !== heads.length) break;
+    while (head + 1 < lines.length) {
+      const line = lines[head + 1];
+      const cells = cellsIn(line.words.slice(0, 2000), sign);
+      // An empty line or the heading of another table ends it, and an odd row doesn't.
+      if (line.words.trim() === '' || columnOf(cells) !== -1) break;
       head += 1;
-      const before = cells.slice(0, column).join(sign).length + (column > 0);
-      const cell = cells[column];
+      if (cells.length !== heads.length) continue;
+      const { text: cell, at: before } = cells[column];
       const value = cell.trim().replace(/^["'`*]+|["'`*]+$/g, '');
       // "pass" can also be the heading of a list of tests.
-      if (!isOdd(value) || isNoSecret(value)) continue;
+      const isWord = isCertain && /^\p{L}{5,}$/u.test(value);
+      if (!(isOdd(value) || isWord) || isNoSecret(value)) continue;
       found.push(match(line.from + before + cell.indexOf(value), value, false));
     }
   }

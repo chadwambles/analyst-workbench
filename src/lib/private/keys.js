@@ -1,4 +1,5 @@
 // Keys of an API, by rule R8 in specs/safe-to-paste.md. The beginnings are in starts.js.
+import { withoutEnd } from './ends.js';
 import { isNoSecret } from './passwords.js';
 import { KEY_FORMS, KEY_STARTS, PUBLIC_STARTS } from './starts.js';
 
@@ -43,7 +44,10 @@ const looksLikeKey = (value) =>
 const CUT_NPM =
   /(?<![A-Za-z0-9])npm_(?=[a-z]{0,35}[A-Z\d])[A-Za-z\d]{4,35}(?![A-Za-z\d_])/g;
 // In a link, the next part of it is no key.
-const ENDS = /&[\w.-]+=.*$|[.)\]}|*>]+$/;
+const cutEnd = (words) => {
+  const next = words.search(/&[\w.-]+=/);
+  return next === -1 ? withoutEnd(words, '.)]}|*>') : words.slice(0, next);
+};
 const BEARER = /\bBearer +([A-Za-z0-9_.~+/=-]{12,})/gi;
 const AUTHORIZATION =
   /\bAuthorization["']? ?[:=] ?["']?(?:Basic|Token|ApiKey|Digest) +([A-Za-z0-9_.~+/=-]{8,})/gi;
@@ -53,7 +57,7 @@ export function findKeys(text) {
   const add = (from, words, isSure) =>
     found.push({ kind: 'key', from, to: from + words.length, isSure });
   for (const { 0: all, 1: start, 2: after, index } of text.matchAll(STARTS)) {
-    const rest = after.replace(/[.-]+$/, '');
+    const rest = withoutEnd(after, '.-');
     if (rest === '') continue;
     if (needsDigit.has(start) && !/\d/.test(rest)) continue;
     const words = all.slice(0, start.length + rest.length);
@@ -76,7 +80,7 @@ export function findKeys(text) {
     add(index, words, false);
   for (const { 0: all, 1: words, index } of text.matchAll(AFTER_WORDS)) {
     if (isNoSecret(words) || words.length < 4) continue;
-    const value = words.replace(ENDS, '');
+    const value = cutEnd(words);
     // "Secret: nobody likes the new logo"
     const isSaid =
       /^[A-Za-z]+$/.test(value) &&
@@ -90,7 +94,7 @@ export function findKeys(text) {
     );
   }
   for (const { 0: all, 1: words, index } of text.matchAll(LOOSE)) {
-    const value = words.replace(ENDS, '');
+    const value = cutEnd(words);
     if (isNoSecret(words) || !looksLikeKey(value)) continue;
     add(index + all.length - words.length, value, true);
   }

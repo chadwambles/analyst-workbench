@@ -20,8 +20,22 @@ const COUNTED =
 const isCounted = (text, before, to) =>
   !/[:#=]["']?[ \t]*$/.test(before) && COUNTED.test(text.slice(to, to + 16));
 // The time of a computer, in seconds, and the largest number of one.
-const IS_TIME =
-  /(?:time(?:stamp)?|epoch|unix|created|updated|expires?|iat|exp|int|max)[a-z_]*["']?[ \t]*(?:[:=][ \t]*)?$/i;
+const LAST_WORD = /(?<![A-Za-z])([A-Za-z_]+)["']?[ \t]*(?:[:=][ \t]*)?$/;
+const TIME_WORD =
+  /^(?:(?:date|life)?time(?:stamp|out)?|epoch|unix|created|updated|expir(?:es?|y|ed|ation)|iat|exp|nbf|int(?:eger)?)$/i;
+// "created_at" and "expiresIn", and not "Maxine" or "printer".
+function isTime(before) {
+  const [, word = ''] = LAST_WORD.exec(before) ?? [];
+  const parts = word
+    .replace(/([a-z])(?=[A-Z])/g, '$1_')
+    .split('_')
+    .filter(Boolean);
+  return (
+    parts.some((part) => TIME_WORD.test(part)) ||
+    // "Max" can be somebody.
+    (parts.length > 1 && /^max$/i.test(parts[0]))
+  );
+}
 // A date with a period, dash or slash, with or without a time after it.
 export const DATE =
   /^(?:\d{4}([-./])\d{1,2}\1\d{1,2}|\d{1,2}([-./])\d{1,2}\2(?:\d{4}|\d{2}))(?!\d|\1\d|\2\d)/;
@@ -73,7 +87,7 @@ export function findPhones(text) {
     // With 00 in place of the +.
     if (/^\(?00\D?[1-9]/.test(run) && digits >= 11 && digits <= 17)
       add(run, false);
-    if (/^\d{10}$/.test(run) && !IS_TIME.test(before) && run !== '2147483647')
+    if (/^\d{10}$/.test(run) && !isTime(before) && run !== '2147483647')
       add(run, false);
   }
   return found;
@@ -168,7 +182,10 @@ const FOUR = new RegExp(
   'gu',
 );
 const SAYS_VERSION =
-  /(?<!\p{L})(?:versions?|ver|v|release|build|firmware|software|section|chapter|paragraph|clause|article|step|firefox|chrome|edge|safari|\.net|oracle|java|windows|android|ios|macos|node|python|postgres(?:ql)?|mysql|server 20\d\d)[.:]?[ \t]{0,3}$/iu;
+  /(?<!\p{L})(?:versions?|ver|v|release|build|firmware|software|section|chapter|paragraph|clause|article|step|firefox|chrome|edge|safari|\.net)[.:]?[ \t]{0,3}$/iu;
+// After these it can be a version and an address.
+const CAN_BE_VERSION =
+  /(?<!\p{L})(?:oracle|java|windows|android|ios|macos|node|python|postgres(?:ql)?|mysql|server 20\d\d)[.:]?[ \t]{0,3}$/iu;
 const WITH_COLONS =
   /(?<![\p{L}\d:_.])(?=[\p{L}\d]{0,4}:)[\da-f:]{2,39}(?:\.\d{1,3}){0,3}(?![\p{L}\d_:])/giu;
 function isLongAddress(words) {
@@ -190,9 +207,12 @@ function isLongAddress(words) {
 }
 export function findIps(text) {
   const found = [];
-  for (const { 0: words, index } of text.matchAll(FOUR))
-    if (!SAYS_VERSION.test(text.slice(Math.max(0, index - 16), index)))
-      found.push(match('ip', index, index + words.length, true));
+  for (const { 0: words, index } of text.matchAll(FOUR)) {
+    const before = text.slice(Math.max(0, index - 16), index);
+    if (SAYS_VERSION.test(before)) continue;
+    const isSure = !CAN_BE_VERSION.test(before);
+    found.push(match('ip', index, index + words.length, isSure));
+  }
   for (const { 0: words, index } of text.matchAll(WITH_COLONS))
     if (isLongAddress(words))
       found.push(match('ip', index, index + words.length, true));

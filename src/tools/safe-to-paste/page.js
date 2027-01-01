@@ -15,6 +15,8 @@ const empty = () => ({
   isTouched: false,
   // The sample list whose own text is in the box.
   sample: null,
+  // Why a text that was pasted in the title is nowhere, in words.
+  notice: '',
   // Goes up with "Clear everything", so a field and its undo start again.
   round: 0,
 });
@@ -92,15 +94,27 @@ export const settled = (state) =>
         draft: null,
       };
 
+// Whether another answer took the place of the old one: less than half of it is the same at
+// the start and the end.
+function isOther(old, typed) {
+  const least = Math.min(old.length, typed.length);
+  let same = 0;
+  while (same < least && old[same] === typed[same]) same += 1;
+  let end = 0;
+  while (end < least - same && old.at(-1 - end) === typed.at(-1 - end))
+    end += 1;
+  return same + end < least / 2;
+}
+
 export const withAnswer = (state, typed) => {
   const now = settled(state);
-  const hasNothing =
-    now.session.text === '' && Object.keys(now.session.meanings).length === 0;
+  const hasNothing = Object.keys(now.session.meanings).length === 0;
+  const stays = now.isLost && !isOther(now.answer, typed);
   return {
     ...now,
     isTouched: true,
     answer: typed,
-    isLost: typed.trim() !== '' && (now.isLost || hasNothing),
+    isLost: typed.trim() !== '' && (stays || hasNothing),
   };
 };
 

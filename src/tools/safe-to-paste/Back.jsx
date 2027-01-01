@@ -18,8 +18,10 @@ import styles from './SafeToPaste.module.css';
 const MOST_SHOWN = 30;
 const GONE =
   'The real values are gone, so nothing can be put back here. If you paste the first text again, the numbers can come out differently. Check every name before you use the result.';
+const NOT_COPIED =
+  'The text was not copied since this page opened, so nothing can be put back. If you copied it before a refresh, the numbers can come out differently now. Check every name before you use the result.';
 const WAS_HERE =
-  'This answer was here before the text. Its numbers can stand for other values now. Check every name before you use the result.';
+  'This answer was here before the text was copied. Its numbers can stand for other values now. Check every name before you use the result.';
 const HOW =
   'Copy the answer with the copy button of the chat. Marking it with the mouse can lose the brackets, or a whole line that starts with a word such as [Person 1].';
 
@@ -198,12 +200,12 @@ export default function Back({ item, copy }) {
             <h3 className={styles.heading}>
               <label htmlFor={answerId}>The AI&apos;s answer</label>
             </h3>
-            {hasWords || isEmpty || session.text.trim() !== '' ? (
+            {hasWords || isEmpty ? (
               <p id={howId} className={styles.small}>
                 {HOW}
               </p>
             ) : (
-              <p id={howId}>{GONE}</p>
+              <p id={howId}>{session.text.trim() === '' ? GONE : NOT_COPIED}</p>
             )}
             {hasWords && state.isLost && <p>{WAS_HERE}</p>}
           </>

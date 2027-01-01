@@ -29,6 +29,11 @@ const NOBODY = set(
   ai chatgpt copilot assistant chatbot
   date subject re fwd sent phone ssn dob start number name street company department`,
 );
+// Nobody by themselves, and a part of a name beside another: "Claude Dubois", "George Best".
+const ALSO_NAMES = set('claude alexa siri best parent may june april august');
+// "Claude Code" is no person, and after "George" comes "Best regards" or "May 5".
+const GOES_ON =
+  /^ (?:code|opus|sonnet|haiku|fable|desktop|pro|max|api|team|regards|wishes|i|we|you|\d)(?![\p{L}\p{M}])/iu;
 const TITLE = 'Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor|Sir|Madam|Doctor';
 const IS_TITLE = new RegExp(`^(?:${TITLE})$`, 'i');
 
@@ -58,16 +63,29 @@ const capitalsIn = (text) =>
     return { word, from: index, to: index + word.length };
   });
 
-// The name that starts at this word, or null. mayBeFirst: a word that is nobody by itself
-// can start it, as in "Will Smith".
-function nameAt(words, at, text) {
+// The name that starts at this word, or null. isSaid: it is where a name is expected, as
+// after "Dear".
+function nameAt(words, at, text, isSaid = false) {
   const own = words[at];
-  if (!own || isNobody(own.word)) return null;
+  if (!own) return null;
+  const isPart = ({ word, to }) =>
+    ALSO_NAMES.has(plainWord(word)) && !GOES_ON.test(text.slice(to, to + 10));
+  if (isNobody(own.word)) {
+    const next = words[at + 1];
+    const startsName =
+      isSaid &&
+      isPart(own) &&
+      next &&
+      !isNobody(next.word) &&
+      LINK.test(text.slice(own.to, next.from));
+    if (!startsName) return null;
+  }
   let { to } = own;
   let count = 1;
   for (let next = at + 1; count < MOST_WORDS && words[next]; next += 1) {
     const { word, from } = words[next];
-    if (!LINK.test(text.slice(to, from)) || isNobody(word)) break;
+    if (!LINK.test(text.slice(to, from))) break;
+    if (isNobody(word) && !isPart(words[next])) break;
     if (IS_TITLE.test(word)) break;
     to = words[next].to;
     count += 1;
@@ -108,19 +126,19 @@ export function namesIn(text) {
 
   for (const { 0: all, 1: link, index } of text.matchAll(AFTER_TITLE)) {
     const to = index + all.length;
-    const own = nameAt(words, starts.get(to), text);
+    const own = nameAt(words, starts.get(to), text, true);
     // "Ms. van der Linden"
     if (own) add({ from: to - link.length, to: own.to });
   }
   for (const from of after(AFTER_GREETING)) {
     // "Dear Maria, Tom and Ann,"
-    let own = add(nameAt(words, starts.get(from), text));
+    let own = add(nameAt(words, starts.get(from), text, true));
     for (let count = 0; own && count < 6; count += 1) {
       const more = /^(?:, (?:and )?| and | & )(?=\p{Lu})/u.exec(
         text.slice(own.to, own.to + 8),
       );
       const next =
-        more && nameAt(words, starts.get(own.to + more[0].length), text);
+        more && nameAt(words, starts.get(own.to + more[0].length), text, true);
       // "Dear Maria, Can you" goes on with a sentence.
       const isPart =
         next &&
@@ -130,7 +148,7 @@ export function namesIn(text) {
     }
   }
   for (const from of after(AFTER_GOODBYE)) {
-    const own = nameAt(words, starts.get(from), text);
+    const own = nameAt(words, starts.get(from), text, true);
     const isWhole =
       own &&
       /^[ \t]*[,.]?[ \t\r]*(?:\n|$)/.test(text.slice(own.to, own.to + 40));
@@ -147,7 +165,7 @@ export function namesIn(text) {
     for (let at = 0; at < words.length; at += 1) {
       const { from } = words[at];
       if (from < start || from >= end) continue;
-      const own = nameAt(words, at, text);
+      const own = nameAt(words, at, text, true);
       if (!own) continue;
       const isFrom = from === start || text[from - 1] === '"';
       if (isFrom || own.count > 1) add(own);
