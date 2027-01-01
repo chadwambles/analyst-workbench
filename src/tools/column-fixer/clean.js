@@ -4,6 +4,7 @@ import {
   exists,
   fromDays,
   isDays,
+  isLeapSlip,
   isSameDay,
   readDate,
   readingsOf,
@@ -112,11 +113,22 @@ function yearIn(all, order) {
     .filter((one) => isYearLast(one) && isShort(one.date))
     .map((one) => ({ ...one, reads: readingsOf(one.text, one.date) }));
   const isLast = ({ reads }) => reads.dmy || reads.mdy;
-  const last = short.find((one) => isLast(one) && !one.reads.ymd);
+  const slips = short.filter(
+    (one) => isLeapSlip(one.text, one.date) && isLast(one),
+  );
+  const last = short.find(
+    (one) => isLast(one) && !one.reads.ymd && !slips.includes(one),
+  );
   const front = short.filter((one) => one.reads.ymd && !isLast(one));
   const either = short.filter(({ reads }) => reads.ymd && isLast({ reads }));
-  const isMonthFine = either.every(({ reads }) => reads.mdy);
-  const unclear = either.filter(({ reads }) => differ(reads, isMonthFine));
+  // A slip can be a mistake, so it takes no answer away from the others.
+  const isMonthFine = (either.length > 0 ? either : slips).every(
+    ({ reads }) => reads.mdy,
+  );
+  const unclear = [
+    ...either.filter(({ reads }) => differ(reads, isMonthFine)),
+    ...slips,
+  ];
   const lines = (some) => new Set(some.map(({ line }) => line));
   const none = {
     place: 'end',
@@ -134,6 +146,7 @@ function yearIn(all, order) {
       unclear: lines([
         ...front,
         ...either.filter(({ reads }) => differ(reads, true)),
+        ...slips,
       ]),
       says: { front: front[0].text, last: last.text },
     };
@@ -145,7 +158,7 @@ function yearIn(all, order) {
       weakUnclear: lines(either.filter(({ reads }) => differ(reads, true))),
       says: { last: last.text },
     };
-  const inFront = lines([...front, ...either]);
+  const inFront = lines([...front, ...either, ...slips]);
   if (front.length > 0) {
     const [{ line, value }] = front;
     return { ...none, place: 'front', proof: { line, value }, inFront };
@@ -171,11 +184,20 @@ function cleanDates(counted, { order, years, serial }) {
   const read = counted.map((one) => ({ ...one, date: readDate(one.text) }));
   const year = yearIn(read, order);
   const isWaiting = ({ line }) => year.unclear.has(line);
-  const all = read.map((one) => {
+  const all = read.map((own) => {
+    const one = {
+      ...own,
+      isSlip: isYearLast(own) && isLeapSlip(own.text, own.date),
+    };
     if (year.place === 'front' && year.inFront.has(one.line)) {
       const date = {
         ...one.date,
-        ...readingsOf(one.text, one.date).ymd,
+        // 27-02-29 doesn't exist that way.
+        ...(readingsOf(one.text, one.date).ymd ?? {
+          year: one.text.slice(0, 2),
+          month: 2,
+          day: 29,
+        }),
         way: 'yf',
       };
       return { ...one, date, proves: '' };
@@ -184,7 +206,9 @@ function cleanDates(counted, { order, years, serial }) {
       return { ...one, date: { ...one.date, isSettled: true }, proves: '' };
     // An answer is no proof.
     const isProof =
-      !isWaiting(one) && !(year.isSaid && year.inFront.has(one.line));
+      !one.isSlip &&
+      !isWaiting(one) &&
+      !(year.isSaid && year.inFront.has(one.line));
     return {
       ...one,
       proves: isProof ? orderIn(one.date) : '',
@@ -220,6 +244,15 @@ function cleanDates(counted, { order, years, serial }) {
       ? { ...others.proof, last: year.says.last }
       : others.proof;
   const { isMixed } = others;
+  // 27-02-29 is only a date when the order of the others fits it.
+  const isStray = (one) =>
+    one.isSlip &&
+    one.date.way === 'dm' &&
+    !(used && readingsOf(one.text, one.date)[used]);
+  const isOrderOpen =
+    used === '' &&
+    !isMixed &&
+    all.some((one) => isStray(one) && !isWaiting(one));
   const dates = all.flatMap((one) =>
     one.date && !one.date.isWrongTime && !isWaiting(one) && !isOdd(one)
       ? [one.date]
@@ -241,6 +274,7 @@ function cleanDates(counted, { order, years, serial }) {
       // Nobody can say where its year is, so it is no example for another question.
       if (isWaiting(one) || isOdd(one))
         return { ...left('unclear'), isYearUnclear: true };
+      if (isStray(one)) return left('unclear');
       const own = date ? cleanDate(date, used, years) : unread(text);
       if (date?.way === 'yf') return { ...own, isYearFirst: true };
       // The formula can't tell 3-14-27 from the others that don't fit.
@@ -260,6 +294,7 @@ function cleanDates(counted, { order, years, serial }) {
     asks: [
       days.length > 0 && serial === '' && 'serial',
       (year.place === 'asked' ||
+        isOrderOpen ||
         (either.length > 0 && used === '' && !isMixed)) &&
         'order',
       years === '' &&
