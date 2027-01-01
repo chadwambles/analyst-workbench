@@ -17,7 +17,6 @@ import { expect, test } from './test.js';
 // Every criterion in specs/answer-checker.md has a test here or in the tool's own folder.
 // What works the same in every tool of this kind is checked by sheet.js.
 
-const skillText = readFileSync('src/tools/answer-checker/SKILL.md', 'utf8');
 // Two claims that were checked, with something in every column.
 const GOOD = [
   '## History of our product',
