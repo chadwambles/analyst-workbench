@@ -115,7 +115,7 @@ With the same parts as the others, which makes 56. All of them are built, and al
 
 ## The next eight tools: Spreadsheets
 
-A new group, after SQL, so the site has eight headings. All eight are planned, stay "Coming soon", and the live site shows nothing of them until the first one opens. `PLAN.md` has the milestones, 70 to 77.
+A new group, after SQL, so the site has eight headings. All eight are finished. The first four, 57 to 60, open in milestone 79. The live site shows nothing of the other four until they open, and the formula converter is the last. `PLAN.md` has the milestones, 70 to 79.
 
 | # | Tool | What it does |
 |---|---|---|

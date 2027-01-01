@@ -147,16 +147,17 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #N/A | One is a number and the other is text | A lookup | Put =ISNUMBER(A2) next to the value, and the same for that value in the list. Are both the same? | Make them the same kind. The date and number fixer can help with a column |
 | #N/A | There is a space too many | A lookup, unless it looks for TODAY, NOW or DATE | Compare =LEN(A2) with the number of letters you see, here and in the list | Take the spaces out with TRIM. A hidden space from a website needs SUBSTITUTE with CHAR(160) too |
 | #N/A | The list moved when the formula was copied | A lookup with a range without `$`, that isn't a whole column | Look at the range in the last row where the formula is. Does it still start at the first row of the list? | Put $ in the range |
-| #N/A | The value isn't in the first column of the range | VLOOKUP or HLOOKUP | Is the column you search the first one of the range? For HLOOKUP it is the first row | Start the range at that column, or use XLOOKUP or INDEX with MATCH |
+| #N/A | The value isn't in the first column or row of the range | VLOOKUP or HLOOKUP | Is the column you search the first one of the range? For HLOOKUP it is the first row | Start the range at that column, or use XLOOKUP or INDEX with MATCH |
 | #N/A | It looks for a near match | VLOOKUP, HLOOKUP or MATCH without the last part, or with TRUE, 1 or -1. LOOKUP always. When the last part is left out, this is the third cause | Is the value smaller than all of the list, or is the list out of order? It has to go up, and down for MATCH with -1 | Ask for an exact match. LOOKUP can't, so use INDEX with MATCH |
 | #N/A | No rule fits | IFS without TRUE as a condition, or SWITCH without a last value | Which answer should this row get? Is there a rule for it? | Add a last rule: TRUE and its answer in IFS, or one more value at the end of SWITCH |
 | #N/A | The value has a sign with a meaning | VLOOKUP or MATCH with an exact match, and HLOOKUP for Excel | Does the value have ~, ? or * in it? | Put ~ in front of that sign |
-| #N/A | The ranges don't have the same size | A calculation with two ranges that don't fit, or FILTER in Google Sheets | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
+| #N/A | The ranges don't have the same size | A calculation with two ranges that don't fit, or FILTER or XLOOKUP in Google Sheets | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
 | #N/A | FILTER found nothing | FILTER, for Google Sheets | Is there a row that fits all conditions? | Change the condition |
+| #N/A | QUERY found nothing | QUERY, for Google Sheets | Is there a row that fits the "where" of the question? | Change the question |
 | #N/A | The LAMBDA isn't used | LAMBDA without its values behind it, for Google Sheets | Does the LAMBDA have its values behind it, as in =LAMBDA(x,x+1)(5)? | Put the values behind it |
-| #N/A | No number is there twice | MODE, MODE.SNGL or MODE.MULT | Is there a number that is in the range more than once? | Correct the range, or use another function |
+| #N/A | No number is there twice | MODE, MODE.SNGL or MODE.MULT | Is there a number that is in the range more than once? Numbers that are text don't count. For MODE.MULT in Excel: was it entered over several cells with Ctrl+Shift+Enter, and do only some of them show it? Then there are more cells than answers | Correct the range, or use another function. For MODE.MULT, leave the extra cells empty |
 | #REF! | A cell, row, column or sheet was deleted | The formula has #REF! in it | Which cell was there? An older copy of the file shows it | Type the right cell in place of #REF! |
-| #REF! | The number of the column or row is larger than the range | VLOOKUP, HLOOKUP or INDEX with a typed number that is too large, or a range that the tool can't count. In Google Sheets, HLOOKUP gives #VALUE! for this | Count the columns of the range, or the rows for HLOOKUP and the first number of INDEX. The tool counts them when it can: "The range has 2 columns, and the formula asks for column 3." | Make the range larger, or the number smaller |
+| #REF! | The number of the column or row is larger than the range | VLOOKUP, HLOOKUP or INDEX with a typed number that is too large, or a range that the tool can't count. | Count the columns of the range, or the rows for HLOOKUP and the first number of INDEX. The tool counts them when it can: "The range has 2 columns, and the formula asks for column 3." | Make the range larger, or the number smaller |
 | #REF! | It was copied past the edge of the sheet | The formula has #REF! in it | Was the formula copied up or to the left? | Copy it from a cell further away, or put $ in it |
 | #REF! | INDIRECT makes an address that isn't there | INDIRECT | Calculate the text inside INDIRECT on its own. Is it a real cell or sheet? In Excel, the other file has to be open | Correct the text, or open the file |
 | #REF! | OFFSET goes past the edge of the sheet | OFFSET | Count from the start cell. Is there still a cell? | Make the number smaller, or start at a cell further away from the edge |
@@ -165,12 +166,12 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #REF! | There is no room for the answers | For Google Sheets, unless the formula gives one answer | Point at the cell. Does the message say that the result was not expanded? | Empty the cells next to it |
 | #VALUE! | A text is used as a number | `+`, `-`, `*`, `/` or `^` with a cell | Put =A2+0 next to each cell. Which one shows #VALUE! too? A text such as "5" doesn't, because it is read as a number | Make it a number. SUM would skip it, so the total would be too low without an error |
 | #VALUE! | The function takes one cell, and gets a range | EDATE, EOMONTH, WEEKNUM, NETWORKDAYS or WORKDAY with a range, for Excel | Is A2:A9 meant to be one cell? | Write one cell and copy the formula down. In Excel 2021 or newer, +A2:A9 works too |
-| #VALUE! | It is a real date already | DATEVALUE of a cell | Does =ISNUMBER(A2) give TRUE? DATEVALUE only takes a text | Leave DATEVALUE out, and use the cell itself |
+| #VALUE! | It is a real date already | DATEVALUE of a cell, for Excel | Does =ISNUMBER(A2) give TRUE? DATEVALUE only takes a text | Leave DATEVALUE out, and use the cell itself |
 | #VALUE! | A date is text | A date function, or a calculation with a cell | Put =A2+0 next to it. Does it show #VALUE!? Then the date is written in a way that this sheet can't read | Make it a real date. The date and number fixer can help with a column |
 | #VALUE! | The text to find isn't there | FIND or SEARCH | Is the text in the cell, with the same capital letters for FIND? | Use SEARCH, or check first with ISNUMBER |
-| #VALUE! | The ranges don't have the same size | SUMIFS, COUNTIFS, AVERAGEIFS, SUMPRODUCT, FILTER or XLOOKUP, for Excel. For Google Sheets the tool says that the error can be another one | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
+| #VALUE! | The ranges don't have the same size | SUMIFS, COUNTIFS, AVERAGEIFS, SUMPRODUCT, and for Excel also FILTER or XLOOKUP. In Google Sheets those two give #N/A | Count the rows of each range. The tool names those that differ | Give them the same first and last row |
 | #VALUE! | A cell only looks empty | A calculation with a cell | Does =LEN(A2) give more than 0? Then there is a space in it. Or is there a formula in it that gives ""? That is a text too | Empty the cell with Delete, or let the formula give 0 |
-| #VALUE! | The number of the column is below 1, or the value is too long | VLOOKUP, HLOOKUP or MATCH. In Google Sheets also an HLOOKUP that asks for a row that isn't there | Is the column number 0 or negative? Does =LEN(A2) give more than 255? | Correct the number, or look for a shorter part |
+| #VALUE! | The number of the column is below 1, or the value is too long | VLOOKUP, HLOOKUP or MATCH | Is the column number 0 or negative? Does =LEN(A2) give more than 255? | Correct the number, or look for a shorter part |
 | #VALUE! | The text to look for is too long | COUNTIF, COUNTIFS, SUMIF or SUMIFS with a cell as the condition, for Excel | Does =LEN(D2) give more than 255? | Look for a shorter part, with * behind it |
 | #VALUE! | The other file is closed | SUMIF, SUMIFS, COUNTIF or COUNTIFS with another file, for Excel | Does it work when that file is open? | Open it, or use SUMPRODUCT |
 | #VALUE! | It needs to be entered as an array | A range in a calculation, for Excel. Not inside SUMPRODUCT | Do you have Excel 2019 or older? Does it work when you press Ctrl+Shift+Enter? | Enter it that way |
@@ -185,9 +186,10 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | #DIV/0! | The number you divide by is 0 or empty | `/`, MOD, QUOTIENT. Not with a typed number other than 0, and not when an IF around it tests for 0 | Look at B2. Is it 0 or empty? | Fill it in. If it may be empty, say what should show then: =IF(B2=0,"",A2/B2). That "" is a text, so a calculation with + that uses this cell gives #VALUE!. For a typed 0: "That always gives this error.", and "Put the right number or cell there." |
 | #DIV/0! | There is nothing to average | AVERAGE, AVERAGEIF or AVERAGEIFS | Does the range have a number? Does a row fit the condition? Numbers that are text don't count | Correct the range, the condition or the numbers |
 | #NUM! | The first date is after the last one | DATEDIF | Which date is later? | Put the earlier date first |
-| #NUM! | The root or the power isn't possible | SQRT, POWER, LN, LOG, LOG10 or `^`. Not with a typed whole power other than 0 | Is the number below zero? For LN and LOG, 0 isn't possible either, and neither is 0 to the power 0 | Check why it is negative |
+| #NUM! | The root or the power isn't possible | SQRT, POWER, LN, LOG, LOG10 or `^`. Not with a typed whole power other than 0, and not with a typed odd root, such as 1/3: that gives -2 for -8. For Google Sheets only 1/3 was tried | Is the number below zero? For LN and LOG, 0 isn't possible either, and neither is 0 to the power 0 | Check why it is negative |
 | #NUM! | It asks for more than there is | LARGE or SMALL | How many numbers are in the range? | Ask for a place that exists |
 | #NUM! | The part of a percentile isn't between 0 and 1 | PERCENTILE, PERCENTILE.INC or PERCENTILE.EXC, unless the typed part is fine | Is the part between 0 and 1? For PERCENTILE.EXC it has to be larger than 0 and smaller than 1 | For 90 percent, write 0.9 or 90% |
+| #NUM! | There are too few numbers for that percentile | PERCENTILE.EXC with a part between 0 and 1 | How many numbers are in the range? For a typed part the tool says how many it needs: 19 for 0.05 or 0.95 | Take more numbers, or use PERCENTILE.INC |
 | #NUM! | It can't find an answer | IRR, XIRR or RATE | Is there at least one amount in and one out? For XIRR, are there as many dates as amounts, and is none before the first one? | Correct the amounts, or give it a first guess |
 | #NUM! | The number is too large, or the date isn't possible | Always | Calculate the inner parts one at a time. Which one is very large, or has a year below 0 or over 9999? | Correct that part. A year such as 1850 gives no error in Excel: it becomes 3750 |
 | #NULL! | There is a space in place of a comma or a colon | A space between two ranges | Look at the space between A1:A9 and C1:C9. Was a comma meant? | Type the comma, or the colon |
@@ -403,12 +405,21 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-51 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-52 (allows)** Given only a keyboard, then I can make an error, copy it, delete it and bring it back.
 - **AC-53 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open an error, then the page does not scroll sideways.
-- **AC-54 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-54 (refuses)** Given the live site, while the date and number fixer waits, then no cause names it. In a preview two causes do: "The date and number fixer can help with a column."
 
 ### Sample errors (step 71.4)
 
 - **AC-55 (allows)** Given no errors, when I choose "See it with sample errors", then the tool opens with 14 sample errors, and every status is there.
 - **AC-56 (refuses)** Given I have errors of my own, when I change or delete a sample, then my own errors are unchanged, and "Go to your own errors" shows them.
+
+### What was missing (step 79.2)
+
+- **AC-58 (edge)** Given Google Sheets and an XLOOKUP whose ranges differ in size, then #N/A has that as a cause, and #VALUE! doesn't.
+- **AC-59 (edge)** Given PERCENTILE.EXC with 0.05 and a range of 8 cells, then the first cause of #NUM! says that it needs 19 numbers.
+
+### On the live site (step 79.3)
+
+- **AC-57 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ## Known limits
 

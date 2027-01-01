@@ -840,6 +840,19 @@ The product owner answered the nine questions of `AWAY-REPORT.md` on 31 December
 | 78.5 ✅ | Samples, guides, skills and pictures that change | The example in each skill still imports with no errors |
 | 78.6 ✅ | `formula-checker`, `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
 
+## Milestone 79: Open the first four spreadsheet tools
+
+Approved on 31 December 2026, and started when the product owner's three checks were in: 0 differences in Excel and in Google Sheets, and the answers of Google Sheets to 91 formulas. The formula explainer, formula error helper, lookup builder and conditional formula builder open to everyone. The other four stay in previews only, and the live site says nothing about them. Nothing is merged until the product owner says so.
+
+| # | Step | Done when |
+|---|---|---|
+| 79.1 ✅ | The specs: what is live, and the repairs of 79.2 | The specs match this plan |
+| 79.2 | What the checks found in these four tools, and the gaps that were known: PERCENTILE.EXC, MODE.MULT, the title for HLOOKUP, and the version in the text of a Google Sheets formula | Each repair has a test that failed first |
+| 79.3 | Open the four: group, search words, page titles, guides, templates, sitemap and counts | A live build has all their pages, and says that 59 tools are ready |
+| 79.4 | Keep the other four out of the live site, and the sentence about the date and number fixer too | A test finds nothing of them in any live file |
+| 79.5 | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass on GitHub, and the product owner approves the pictures |
+| 79.6 | The closing checks on the live build, `STATUS.md`, `README.md` and the full run | `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |

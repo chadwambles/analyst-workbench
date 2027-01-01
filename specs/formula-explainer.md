@@ -125,7 +125,7 @@ The formula is cut into its parts by written rules, in `src/lib/formula/`: funct
 - **The rest:** names, `TRUE` and `FALSE`, the errors of Excel, lists such as `{1,2;3,4}`, and `{1\2;3\4}` with a decimal comma, `%`, `&`, `^`, comparisons, `@` in front of a range, a space between two ranges, which means where they cross, a comma that joins two ranges inside parentheses, as in `SUM((A1:A5,C1:C5))`, and `{=...}` around a whole formula, as an older Excel shows it.
 - `LET` and `LAMBDA`: the names they make are names of the formula, not functions that nobody knows.
 - The prefixes that a file has, `_xlfn.`, `_xlws.` and `_xlpm.`, are left out. `_xlfn.SINGLE(A1:A9)` is `@A1:A9`, and `_xlfn.ANCHORARRAY(A1)` is `A1#`.
-- **The order of signs is that of a spreadsheet:** a minus in front goes before `^`, so `-2^2` is 4. Then `%`, `^`, `*` and `/`, `+` and `-`, `&`, and comparisons last.
+- **The order of signs is that of a spreadsheet:** a minus in front goes before `^`, so `-2^2` is 4. Two `^` in a row go from left to right in Excel, where `2^3^2` is 64, and from right to left in Google Sheets, where it is 512. Then `%`, `^`, `*` and `/`, `+` and `-`, `&`, and comparisons last.
 - **Limits:** 8,192 characters, 64 levels of functions inside each other, and 255 parts in one function. These are Excel's, and the tool uses them for both.
 - A part that is there but empty, as in `VLOOKUP(A2,B:C,2,)`, isn't the same as a part that is left out. Empty counts as 0 or FALSE, so that one is an exact match.
 - A quote, parenthesis, bracket or brace that isn't closed, one too many, or a part that is missing gives one message with its place. Nothing is explained then, because half an explanation is a wrong one. The same goes for a formula that is over a limit.
@@ -182,6 +182,8 @@ When a function came, for those that aren't in every version. "No" is a program 
 - A lookup says two things more: "the first row where it finds it", and "a number and a text never match, also when they look the same".
 - SUBTOTAL says whether hidden rows count, SUMIF what happens with ranges of another size, and DATEDIF with "MD" that Microsoft warns that it can be wrong.
 - A calculation with a range, such as `A1:A10*2`, says how many answers come back: "In Excel 2021 or newer it fills 10 cells. In Excel 2019 and 2016 it gives one, unless it is entered with Ctrl+Shift+Enter. In Google Sheets it needs ARRAYFORMULA." With Google Sheets chosen: "In Google Sheets it needs ARRAYFORMULA to give all 10 answers."
+- **Google Sheets takes one answer where Excel takes all.** In `=SUM(FILTER(A2:A9,B2:B9>0)*2)` the step says that the calculation needs ARRAYFORMULA around it, and that only the first answer counts without it. The same goes for the answers of SORT, UNIQUE, SEQUENCE and TRANSPOSE. IFERROR and IFNA pass all answers on, and so does IF, but for its condition. SUMIFS with a list between braces only takes the first value there, also with ARRAYFORMULA, and the step says so. For AVERAGEIFS, MINIFS and MAXIFS with a list it says that this can happen.
+- In Google Sheets a typed order of -1 in SORT goes up, and a typed text as the condition of IF gives an error, also one such as "5".
 - Texts and ranges longer than 60 characters are cut in a step, with "..." behind them. The formula always shows all of it.
 - More than 60 steps: the first 60 show, with "Show the other 14 steps".
 - Never "correct", "right" or "safe".
@@ -401,12 +403,22 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your formulas" wi
 - **AC-57 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-58 (allows)** Given only a keyboard, then I can make a formula, copy it, delete it and bring it back.
 - **AC-59 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a formula, then the page does not scroll sideways.
-- **AC-60 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-60 (refuses)** Given the live site, while the date and number fixer, the pivot planner, the workbook checker and the formula converter wait, then their pages, names and words are not in any file of it, and the "Spreadsheets" heading counts only the tools that are open.
 
 ### Sample formulas (step 70.7)
 
 - **AC-61 (allows)** Given no formulas, when I choose "See it with sample formulas", then the tool opens with 14 sample formulas, and every status is there.
 - **AC-62 (refuses)** Given I have formulas of my own, when I change or delete a sample, then my own formulas are unchanged, and "Go to your own formulas" shows them.
+
+### What Google Sheets does differently (step 79.2)
+
+- **AC-64 (edge)** Given `=2^3^2`, then the steps start with `2^3` for Excel, and with `3^2` for Google Sheets.
+- **AC-65 (edge)** Given Google Sheets and a SUMIFS with a list between braces, then its step says that only the first value counts, also with ARRAYFORMULA.
+- **AC-66 (refuses)** Given a formula of Google Sheets, when I copy it as Markdown, then "Version: Microsoft 365" isn't in it. Another version that was chosen for Excel before stays in it, so nothing is lost when it comes back.
+
+### On the live site (step 79.3)
+
+- **AC-63 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ## Known limits
 
