@@ -294,7 +294,7 @@ test('AC-12: with a key in it there is no file, and the key is not repeated', as
   const key = ['AK', 'IA', 'Q3ZK7TWM', '2NB5XH4R'].join('');
   await mine(page, [{ step: 'Count them' }], { tools: `The store, ${key}` });
   await expect(callout(page)).toContainText(
-    'There is a key in "What it can use".',
+    'There is a password or a key in "What it can use".',
   );
   await expect(found(page)).toContainText('While it is here, no file is made.');
   await expect(found(page)).not.toContainText(key);
@@ -390,9 +390,11 @@ test('AC-15: the title is offered as a name, and a wrong one is explained', asyn
   await name.fill('my-claude-report');
   await name.press('Tab');
   await expect(
-    page.getByText('Some agents refuse this name. Choose one without it.'),
+    page.getByRole('alert').filter({
+      hasText: 'Some agents refuse this name. Choose one without it.',
+    }),
   ).toBeVisible();
-  await expect(callout(page)).toContainText('Use small letters');
+  await expect(callout(page)).toContainText('Some agents refuse');
   await expect(files(page)).toContainText('Not yet. First: give it a name.');
 });
 

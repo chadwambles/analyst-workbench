@@ -12,7 +12,7 @@ import { actionsIn } from './undo.js';
 const PARTS = {
   name: {
     label: 'Name',
-    hint: 'Small letters, numbers and hyphens. The folder gets this name too.',
+    hint: 'Small letters, numbers and hyphens. Let it say the work, because some agents see only the name at first. The folder gets this name too.',
     prompt: 'such as weekly-report',
     problem: ({ name }) => nameProblem(name) || null,
     settle: (name) => name.trim(),
@@ -44,7 +44,7 @@ const PARTS = {
   },
   tools: {
     label: 'What it can use',
-    prompt: 'optional, such as The ticket export and the mail program',
+    prompt: 'optional, such as The mail program',
     optional: true,
   },
   outside: {
@@ -66,7 +66,7 @@ const STEPS = {
   undo: { label: 'Can it be undone?', canEmpty: true, waits: true },
   stop: {
     label: 'Stop first',
-    prompt: 'such as Show me the email and wait for my yes',
+    prompt: 'such as Show me, and wait for my yes',
     applies: ({ step, undo }) =>
       undo === 'no' || (undo === '' && actionsIn(step).length > 0),
   },

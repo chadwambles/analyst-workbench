@@ -6,7 +6,7 @@ import { cutText } from '../../lib/cutText.js';
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { findingsIn } from './findings.js';
-import { canBeName } from './limits.js';
+import { canBeName, isName, nameProblem } from './limits.js';
 import { FINDINGS } from './names.js';
 import { shape } from './sheet.js';
 import { asksOf, needsStop, saysOf } from './undo.js';
@@ -121,8 +121,15 @@ export function goToFound(found) {
 
 const ASKS = {
   judgment(item, found) {
-    const row = item.steps.find(({ id }) => id === found.row);
-    const does = saysOf(row.step) || 'says';
+    const { step } = item.steps.find(({ id }) => id === found.row);
+    const words = saysOf(step);
+    // The words can be in what it does already.
+    const does =
+      words === '' ||
+      step.trim().startsWith(found.judgment) ||
+      words.includes(found.judgment)
+        ? 'says'
+        : words;
     return `Step ${numberOf(item, found)} ${does} "${found.judgment}". Say which ones, or when to ask.`;
   },
   when: () =>
@@ -147,14 +154,17 @@ const rules = fromGaps(
       status: STATUS.key,
       when: (item) => keyOf(item) !== undefined,
       ask: (item) =>
-        `There is a key in ${placeOf(item, keyOf(item))}. Anybody who gets these instructions can read it.`,
+        `There is a password or a key in ${placeOf(item, keyOf(item))}. Anybody who gets these instructions can read it.`,
       action: (item) => `Go to ${placeOf(item, keyOf(item))}`,
       goTo: (item) => goToFound(keyOf(item)),
     },
     field(
       'name',
       STATUS.name,
-      'Use small letters, numbers and hyphens, such as weekly-report.',
+      ({ name }) =>
+        nameProblem(name) && isName(name)
+          ? nameProblem(name)
+          : 'Use small letters, numbers and hyphens, such as weekly-report.',
       ({ name }) => !canBeName(name),
     ),
     field(

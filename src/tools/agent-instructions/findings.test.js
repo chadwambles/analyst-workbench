@@ -74,7 +74,7 @@ describe('finding 1: no stop before something that cannot be undone', () => {
       id: 'stop',
       at: 'steps',
       row: 'steps-4',
-      words: 'Step 4 sends an email, and nothing stops it first.',
+      words: 'Step 4 sends an email, and these rules see no stop for it.',
       canKeep: false,
     });
     expect(one.isQuestion).not.toBe(true);
@@ -110,7 +110,7 @@ describe('finding 1: no stop before something that cannot be undone', () => {
 
 describe('finding 2: it does not say when', () => {
   const WORDS =
-    'An agent decides by this text if it opens the skill. Say when, such as: when somebody asks for a weekly report.';
+    'Many agents decide by this text if they open the skill. Say when, such as: when somebody asks for a weekly report.';
   // 10 words, without small ones.
   const TEN =
     'Counts open tickets, groups customers, checks totals, writes weekly summary';
@@ -254,6 +254,8 @@ describe('finding 5: text from others', () => {
 
   test.each([
     'Read the message of the customer',
+    // My inbox has the emails of others in it.
+    'Read my emails of today',
     'Read the web page of the supplier',
     'Read the tickets of this week',
     'Read the reviews of the product',
@@ -263,7 +265,7 @@ describe('finding 5: text from others', () => {
   });
 
   test.each([
-    'Read my emails of today',
+    'Read my notes file of today',
     'Read our file with the prices',
     'Read the template file',
     'Read the file with the style guide',

@@ -3,7 +3,14 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import { findingsOf } from './logic.js';
 import { FINDINGS } from './names.js';
-import { isStop, needsStop, stopFor, suggestStop } from './undo.js';
+import {
+  actionsIn,
+  isStop,
+  needsStop,
+  stopFor,
+  suggestStop,
+  twoThings,
+} from './undo.js';
 
 const WHERE = {
   stops: () => 'under "When to stop and ask"',
@@ -17,6 +24,9 @@ const ANSWERS = [
   { words: 'It changes nothing', value: 'nothing', staysClosed: true },
   { words: 'It was agreed before', value: 'agreed', goTo: 'why' },
 ];
+// One stop shows one thing. It asks, because the stop can show both.
+const askOfTwo = ([one, other]) =>
+  `It has "${one}" and "${other}". Does the stop show you both? If not, make it two steps.`;
 const SUGGESTED = 'Show me what you will do, and wait for my yes.';
 
 function aboutStop(row, item) {
@@ -29,12 +39,26 @@ function aboutStop(row, item) {
   );
   if (!finding) {
     const { by, id } = stopFor(item, row.id) ?? {};
+    if (undo === 'nothing' || undo === 'yes') return [];
+    const two = by !== undefined && twoThings(step);
+    const isHere = by === 'step' || by === 'words';
+    if (two && (isHere || by === 'earlier')) return [say(askOfTwo(two))];
+    if (by === 'earlier' && actionsIn(step).length > 0)
+      return [
+        say(
+          `The stop for this is ${WHERE[by](item, id)}. Does it show you this?`,
+        ),
+      ];
     return undo === 'no' && by in WHERE
       ? [say(`The stop for this is ${WHERE[by](item, id)}.`)]
       : [];
   }
   if (undo === 'agreed')
-    return [say('What exactly was agreed?', { isStrong: true })];
+    return [
+      say('What exactly was agreed? Say what it may do, and with what.', {
+        isStrong: true,
+      }),
+    ];
   const isShort = isFilled(stop) && !isStop(stop);
   const words = suggestStop(step) || SUGGESTED;
   const lines = [
@@ -47,8 +71,10 @@ function aboutStop(row, item) {
     say(`"${words}"`, { answers: [{ words: 'Use this', value: words }] }),
   ];
   // Ten steps don't all need the same four buttons.
-  const isFirst = item.steps.find((one) => needsStop(item, one))?.id === row.id;
-  if (undo === '' && isFirst)
+  const isFirst =
+    item.steps.find((one) => one.undo === '' && needsStop(item, one))?.id ===
+    row.id;
+  if (isFirst)
     lines.push({ ...say('Or say:'), part: 'undo', answers: ANSWERS });
   return lines;
 }

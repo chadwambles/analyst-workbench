@@ -71,18 +71,20 @@ const wordsIn = (text) =>
       (word) => !SMALL.has(word),
     ),
   );
+const SAYS_WHEN = /\b(?:when|if|whenever|asks?|every|each)\b/i;
 function isSameText({ does, when }) {
+  if (SAYS_WHEN.test(when)) return false;
   const [own, other] = [wordsIn(when), wordsIn(does)];
   const same = [...own].filter((word) => other.has(word)).length;
   return own.size > 0 && same / own.size >= 0.8;
 }
 
 const JUDGMENT =
-  /\b(?:use your (?:own )?(?:best )?judge?ment|(?:as|where|when|if) you see fit|(?:if|when|where|as) (?:appropriate|needed|necessary)|handle (?:it|this|them)(?! (?:like|as|by|with)\b))/gi;
+  /\b(?:use your (?:own )?(?:best )?judge?ment|what(?:ever)? (?:seems|looks|feels) (?:right|best|good|fair)|(?:as|where|when|if) you see fit|(?:if|when|where|as) (?:appropriate|needed|necessary)|handle (?:it|this|them)(?! (?:like|as|by|with)\b))/gi;
 const DENIED = /\b(?:don't|don\u2019t|do not|never|not)\s+(?:\w+\s+){0,2}$/i;
 // "if necessary, that is when the disk is full"
 const DEPENDS =
-  /^\s*(?:,|:|\()?\s*(?:that is|i\.e\.|meaning|which means|when|if)\b|^\s*:/i;
+  /^\s*(?:,|:|\()?\s*(?:that is|i\.e\.|meaning|which means|when|if|so)\b|^\s*:/i;
 function judgmentIn(step) {
   for (const { 0: words, index } of step.matchAll(JUDGMENT)) {
     if (DENIED.test(step.slice(0, index))) continue;
@@ -107,15 +109,19 @@ function showsChoice(item, row) {
 }
 
 const CANT_CHECK =
-  /^(?:please )?(?:make sure (?:that )?(?:it|everything|all)(?:['\u2019]s| is| are)?(?: all)? (?:good|right|ok|okay|fine|correct|well|perfect)|(?:check|review|verify) (?:everything|it all|all of it)|do (?:it|this|that|everything|your job) (?:properly|well|right|correctly|carefully|good))[.!\s]*$/i;
+  /^(?:please )?(?:make sure (?:that )?(?:it|everything|all)(?:['\u2019]s| is| are)?(?: all)? (?:good|right|ok|okay|fine|correct|well|perfect)|(?:double[- ]?)?(?:check|review|verify) (?:everything|it all|all of it|your (?:own )?work)|be thorough|do (?:it|this|that|everything|your job) (?:properly|well|right|correctly|carefully|good))[.!\s]*$/i;
 
 const READS =
-  /\b(?:read|open|scan|check|summari[sz]e|go through|look (?:at|through))\b([^.;!?]{0,60}?)\b(e-?mails?|inbox|messages?|web ?(?:pages?|sites?)|tickets?|reviews?|comments?|files?|documents?)\b/i;
+  /\b(?:read|open|scan|check|summari[sz]e|translate|search|go through|look (?:at|through|up))\b([^.;!?]{0,60}?)\b(e-?mails?|mail(?! program)|inbox|messages?|web ?(?:pages?|sites?)|(?<=the )web|internet|tickets?|reviews?|comments?|files?|documents?|pdfs?|attachments?|letters?)\b/i;
+// My own files and notes are mine. The emails in my inbox aren't.
+const FROM_ME = /^(?:files?|documents?|pdfs?|letters?|comments?)$/i;
 const OUR_OWN = /\b(?:templates?|style guide|these instructions)\b/i;
 const THINGS = [
-  [/^(?:e-?mail|inbox)/i, 'emails'],
+  [/^(?:e-?mail|mail|inbox)/i, 'emails'],
   [/^message/i, 'messages'],
-  [/^web/i, 'web pages'],
+  [/^(?:web|internet)/i, 'web pages'],
+  [/^attachment/i, 'attachments'],
+  [/^letter/i, 'letters'],
   [/^ticket/i, 'tickets'],
   [/^review/i, 'reviews'],
   [/^comment/i, 'comments'],
@@ -123,7 +129,9 @@ const THINGS = [
 ];
 function readsFrom(step) {
   const [all, between, thing] = READS.exec(step) ?? [];
-  if (!all || OUR_OWN.test(step) || /\b(?:my|our)\b/i.test(between)) return '';
+  if (!all || OUR_OWN.test(step) || /\b(?:my|our) own\b/i.test(between))
+    return '';
+  if (/\b(?:my|our)\b/i.test(between) && FROM_ME.test(thing)) return '';
   return THINGS.find(([form]) => form.test(thing))[1];
 }
 
@@ -153,7 +161,7 @@ export function findingsIn(item) {
       else if (undo === 'agreed')
         words = `Say what exactly was agreed for step ${index + 1}, under "Why".`;
       else
-        words = `${name} ${saysOf(step) || "can't be undone"}, and nothing stops it first.`;
+        words = `${name} ${saysOf(step) || "can't be undone"}, and these rules see no stop for it.`;
       inStep('stop', words, { isQuestion });
     }
     const judgment = judgmentIn(step);
@@ -180,7 +188,7 @@ export function findingsIn(item) {
       'when',
       'when',
       '',
-      'An agent decides by this text if it opens the skill. Say when, such as: when somebody asks for a weekly report.',
+      'Many agents decide by this text if they open the skill. Say when, such as: when somebody asks for a weekly report.',
       { part: item.when.trim() },
     );
   const places = new Map();

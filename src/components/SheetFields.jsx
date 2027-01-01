@@ -61,7 +61,7 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
     );
     if (!parts[part].offer) return field;
     return (
-      <div key={part}>
+      <div key={part} className={styles.offers}>
         {field}
         {offer && (
           <Button

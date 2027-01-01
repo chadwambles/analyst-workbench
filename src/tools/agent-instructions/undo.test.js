@@ -254,6 +254,8 @@ describe('AC-8: a stop is asked for', () => {
 describe('R8: what is enough under "Stop first"', () => {
   test.each([
     SHOW,
+    'Ask me',
+    '  Ask   me  ',
     'Ask me first',
     'Show me the files, and wait for my yes',
     'Ask the team lead for an OK',
@@ -274,8 +276,7 @@ describe('R8: what is enough under "Stop first"', () => {
     'Be careful',
     'Be careful.',
     'Ask',
-    'Ask me',
-    '  Ask   me  ',
+    'Show it',
   ])('"%s" is no stop', (text) => {
     expect(isStop(text)).toBe(false);
   });

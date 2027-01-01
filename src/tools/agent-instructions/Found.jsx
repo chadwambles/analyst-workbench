@@ -26,9 +26,11 @@ export function OnlyWords() {
 // R9: findings 2 to 8. The first one is under its step and in the bar.
 export default function Found({ item, change, goTo, sayFailed }) {
   const all = findingsOf(item);
-  const isStopMissing = all.some(({ id }) => id === 'stop');
+  const missing = all.filter(({ id }) => id === 'stop').length;
+  // What stops every file comes first.
   const findings = all
     .filter(({ id }) => id !== 'stop')
+    .sort((one, other) => one.canKeep - other.canKeep)
     .map((found) => {
       const { id, at, words, canKeep } = found;
       const place = placeOf(item, found);
@@ -52,8 +54,8 @@ export default function Found({ item, change, goTo, sayFailed }) {
       id={item.id}
       findings={findings}
       whenEmpty={
-        isStopMissing
-          ? 'A step has no stop yet. See "The steps". These rules found nothing else.'
+        missing > 0
+          ? `These rules see no stop yet for ${missing} ${missing === 1 ? 'step' : 'steps'}. See "The steps". They found nothing else.`
           : "These rules found nothing. Try it with something that can't go wrong first."
       }
       note="These are written rules, not AI. Nothing here is sent anywhere."

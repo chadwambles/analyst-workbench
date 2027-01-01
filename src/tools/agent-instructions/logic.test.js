@@ -265,7 +265,7 @@ describe('AC-20: the status and the callout', () => {
     };
     expectStep(item, [
       'Take out the key',
-      'There is a key in step 2. Anybody who gets these instructions can read it.',
+      'There is a password or a key in step 2. Anybody who gets these instructions can read it.',
       'Go to step 2',
     ]);
   });

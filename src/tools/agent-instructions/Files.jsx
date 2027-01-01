@@ -83,7 +83,8 @@ export default function Files({ item, copy, download }) {
             <p>
               For agents that work in a folder, mostly for code. Most of them
               read it at the start of each session, also when the work is about
-              something else, so keep it short. Some read another file first.
+              something else, so keep it short. Some read another file instead,
+              if there is one.
             </p>
             <p>
               Does that folder already have an AGENTS.md? Add this to it, and

@@ -166,26 +166,28 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - **They count as an order to the agent:** at the start of the step, or after "and", "then", "please" or a comma. "The emails that were sent", "cancelled orders", "order by date", "in order to", "merge the two tables", "drop the empty columns", "sign in" and "release notes" are no action.
 - **"Don't"** takes the word out when it is about that word. Not in "don't forget to send", not with before, until or unless, and not when the same step has the action a second time without it. A draft is left out only when nothing is done with it: "write a draft and send it" sends.
 - **A stop** is one of these:
-  - "Stop first" on the step. Fewer than 3 words, or only no, none, n/a or "be careful", is no stop
-  - words in the step itself that ask for a yes about that action
+  - "Stop first" on the step. Fewer than 3 words (but "ask me" is one), only no, none, n/a, "be careful" or "double check it", or words that say to go on, such as "don't ask me", is no stop. When it doesn't say to wait for a yes, the made text adds "Wait for a clear yes."
+  - words in the step itself that ask for a yes about that action. Not when they ask only sometimes, such as "if it is over $500, ask me"
   - an earlier step that asks for a yes, when no other such action stands between them
   - a moment in "When to stop and ask" that holds every time, such as "before you send anything". One with a condition of its own doesn't
   - a line in "What it may never do" such as "never send without my yes"
-- **Words that ask for a yes:** ask, check with, confirm with, show, get approval or permission from, wait for, hold for, until or after, with "me", "us", "the user", a role or a name, and a yes, an OK, approval, permission or a review.
+- **Words that ask for a yes:** ask, check with, confirm with, show, get approval or permission from, wait for, hold for, until or after, with "me", "us", "the user", a role or a name, and a yes, an OK, approval, permission or a review. Also "run it by me", "when I say so", "if I say yes", "on a yes", "show me the draft and wait" and "ask me if you may send it".
 - "Stop first" gets a suggestion that fits: "Show me the email and who gets it, and wait for my yes." It is only used when the visitor chooses "Use this".
 - "Yes, it can be undone" closes it, and asks how, under "Why". "It changes nothing" closes it without a question.
 - **An agent that runs alone** has nobody to ask. "No, and it was agreed before" closes it with what exactly was agreed, under "Why", such as "The report goes to me only". The made text then has: "Only this was agreed: the report goes to me only. For anything else, stop and ask."
+- **Two things in one step,** such as "send the report and delete the old one", with one stop: a quiet line asks if the stop shows both, and says to make two steps. With a stop in an earlier step, it asks if that one shows this.
+- **What was agreed** has to say what: "ok" or "it was agreed" doesn't close it.
 - Always under the steps: "The tool only knows a list of words. Read the other steps yourself: can each one be undone?"
 
 ### R9. What was found
 
 | # | Finding | When | Words |
 | --- | --- | --- | --- |
-| 1 | No stop before something that can't be undone | R8 | "Step 4 sends an email, and nothing stops it first." Before there is an answer, the question of R8 |
-| 2 | It doesn't say when | "When to use it" says the same as "What it does": at least 8 of 10 words are the same, without small words | "An agent decides by this text if it opens the skill. Say when, such as: when somebody asks for a weekly report." |
+| 1 | No stop before something that can't be undone | R8 | "Step 4 sends an email, and these rules see no stop for it." Before there is an answer, the question of R8 |
+| 2 | It doesn't say when | "When to use it" says the same as "What it does": at least 8 of 10 words are the same, without small words, and it has no when, if, every or "asks" | "Many agents decide by this text if they open the skill. Say when, such as: when somebody asks for a weekly report." |
 | 3 | Left to its own judgment | "use your judgment", "as you see fit", "if appropriate", "handle it", "when needed" or "if necessary", in a step that can't be undone and has no stop that shows the choice. Not when it is denied, and not when the step says what it depends on | "Say what to choose, or when to ask." |
 | 4 | A step that nobody can check | The step is only "make sure it's good", "check everything" or "do it properly", nothing follows those words, and "How do you see that it worked?" is empty | "How do you see that it worked?" |
-| 5 | Text from others | "Does it read text from others?" is "No", and a step reads an email, a message, a web page, a ticket, a review or a file. Not with "my", "our", "template", "style guide" or "these instructions" | "Step 1 reads emails. Do others write them? Then choose "Yes"." |
+| 5 | Text from others | "Does it read text from others?" is "No", and a step reads an email, a message, a web page, a ticket, a review or a file. Not with "template", "style guide" or "these instructions", and not with "my" or "our" before files, documents and letters. The emails in my inbox are from others | "Step 1 reads emails. Do others write them? Then choose "Yes"." |
 | 6 | A password or a key | A key in a known form. Or, after "password:", one word of at least 6 characters with a digit or a sign in it. "Password: ask the user" is fine | "Anybody who gets these instructions can read it. Take it out. If you sent or shared it before, replace it too." |
 | 7 | A step asks for what it may never do | The same action and the same thing are in a step and in "What it may never do", and that line has no condition: no without, unless, until, before, outside, other than, except, more than, over or if | "Step 3 deletes files, and it may never do that." |
 | 8 | Very long | The made `SKILL.md` has over 500 lines or over 13,000 characters | "It's long. The standard advises under 500 lines and about 5,000 tokens. Take out what the agent knows already, or move a part to a file of its own by hand." |
@@ -217,9 +219,10 @@ All three have the same parts, in the order of the page. An empty part is left o
 | --- | --- |
 | Copy the instructions | The text without a settings block, for any chat or agent |
 | Download SKILL.md | `[name].zip` with one folder `[name]/` and `SKILL.md` in it, with the settings block "name" and "description" |
-| Download AGENTS.md | One file. Lines under it: "For agents that work in a folder, mostly for code. Most of them read it at the start of each session, also when the work is about something else, so keep it short. Some read another file first." and "Does that folder already have an AGENTS.md? Add this to it, and don't replace it." |
+| Download AGENTS.md | One file. Lines under it: "For agents that work in a folder, mostly for code. Most of them read it at the start of each session, also when the work is about something else, so keep it short. Some read another file instead, if there is one." and "Does that folder already have an AGENTS.md? Add this to it, and don't replace it." |
 
 - A stop is written in the step it belongs to, in front of the action: "4. STOP: Show me the email and who gets it. Wait for a clear yes. A yes is only for what was shown. Then send it." When the stop already says to wait, that isn't added twice. A stop from a list is repeated in the step that it covers.
+- "Don't", "never" and "no" at the start of a line of "What it may never do" go, because the heading there says "Never do this".
 - In `AGENTS.md` and in the copied text, the first line under the title says when: "Follow these steps only when somebody asks for the weekly report, or on Friday." `SKILL.md` has it in its text too.
 - Name and description always stand between double quotes, with quotes and backslashes escaped. So 2026, true and null stay a text, and a colon, a quote or a # does no harm. A test reads each made file back and gets the same parts.
 - While something before "Look at what was found" in R1 is missing, the buttons are off and say what.

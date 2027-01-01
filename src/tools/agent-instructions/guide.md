@@ -10,9 +10,11 @@ Most steps can go wrong without harm. A table is sorted the wrong way, and you s
 
 Some steps go out of the door: an email, a payment, a deleted folder. There is no way back from those. So they need something in front of them:
 
-> Show me the email and who gets it, and wait for my yes.
+"Show me the email and who gets it, and wait for my yes."
 
-That is a stop. It says what you want to see, and that the agent waits. "Be careful" isn't one. An agent is always careful, if you ask it.
+That is a stop. It says what you want to see, and that the agent waits. "Be careful" isn't one. An agent is always careful, if you ask it. "Ask me if it's over 500" is a stop for some cases, and for 499 there is none. Make two steps of that.
+
+One stop shows one thing. Does a step send a report and delete the old one? Make that two steps too.
 
 The tool looks for words such as send, delete, pay and publish, and asks about them. It only knows a list of words. "Let the supplier know" sends something too, and the tool won't see it. Read your other steps once more and ask the same thing of each: can I undo this?
 
@@ -24,7 +26,7 @@ Choose "No, and it was agreed before", and write down exactly what you agreed: "
 
 ## Say when, not only what
 
-An agent with twenty skills reads a line about each, and picks one. If that line only says what yours does, it has to guess.
+Many agents with twenty skills read a line about each, and pick one. If that line only says what yours does, they have to guess. Some see only the name at first, so let the name say the work too: "write-release-notes", and not "release".
 
 Write the words that people really say. "When somebody asks how the week went" works better than "For reporting purposes".
 

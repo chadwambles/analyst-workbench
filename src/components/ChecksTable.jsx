@@ -254,7 +254,7 @@ function Short({ columns, main, check, hidden }) {
     .map((column) => {
       const words = wordsOf(column, check);
       return /^(\d|yes\b|no\b)/i.test(words)
-        ? `${column.label}: ${words}`
+        ? `${column.label.replace(/\?$/, '')}: ${words}`
         : words;
     });
   const next = others.find((column) => isFilled(column, check));
