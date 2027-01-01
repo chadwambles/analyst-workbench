@@ -16,7 +16,7 @@ import { inFormat, isFilled, isReady, isSameText } from './work.js';
 
 export const ROW = 'row';
 export const MISSING = 'missing';
-export const numberName = ({ item }) => `${item} number`;
+export const numberName = ({ item, number = `${item} number` }) => number;
 // The parts that files have.
 export const inFiles = (shapes) =>
   Object.fromEntries(

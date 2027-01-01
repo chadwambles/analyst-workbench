@@ -6,6 +6,8 @@
 //   key, item, items: such as 'lists', 'list', 'lists'
 //   untitled: the title of a new one
 //   column: the name of the title in the CSV
+//   number: the name of the column that keeps two items apart there, when it isn't the item with
+//     "number" behind it
 //   fields: { [part]: shape }, the parts there is one of
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
 //   main: the table that an empty item says it has nothing in. Or the first
