@@ -39,6 +39,7 @@ const SCREENS = [
       '40128733',
     ],
   },
+  { path: '/tools/answer-checker/sample', most: 24 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];
