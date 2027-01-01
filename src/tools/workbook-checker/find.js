@@ -96,11 +96,13 @@ const ORDINARY = new Set([
 const TOTALS = new Set(['SUM', 'AVERAGE', 'COUNT', 'MIN', 'MAX', 'SUBTOTAL']);
 const VOLATILE =
   /(?<![\w.\\])(TODAY|NOW|RAND|RANDBETWEEN|RANDARRAY|OFFSET|INDIRECT|CELL|INFO)\s*\(/gi;
+// A name in ' ' starts at the first ' of a row of them. A formula with thousands would
+// otherwise be read again from each.
 const IN_QUOTES = /"(?:[^"]|"")*"/g;
 const FROM_FILE =
-  /'[^'[\]]*\[([^[\]]+)\](?:[^']|'')*'!|(?<![\w.\])])\[([^[\]]+)\][^\s!'"()[\]+*/,;=<>&^]*!/g;
+  /(?<!')'[^'[\]]*\[([^[\]]+)\](?:[^']|'')*'!|(?<![\w.\])])\[([^[\]]+)\][^\s!'"()[\]+*/,;=<>&^]*!/g;
 const NAME_IN_FILE =
-  /'((?:[^'[\]]|'')+\.xl\w{1,2})'!|(?<![\w.'\]])([\w.]+\.xl\w{1,2})!/gi;
+  /(?<!')'((?:[^'[\]]|'')+\.xl\w{1,2})'!|(?<![\w.'\]])([\w.]+\.xl\w{1,2})!/gi;
 
 function fixedNumbers(tree, formula) {
   const nodes = [...allNodes(tree)];
@@ -139,7 +141,7 @@ function lookInto(formula) {
   const { tree } = readFormula(formula);
   const plain = formula
     .replace(IN_QUOTES, '""')
-    .replace(/'(?:[^']|'')*'!/g, "''!");
+    .replace(/(?<!')'(?:[^']|'')*'!/g, "''!");
   const names = [...plain.matchAll(VOLATILE)].map(([, name]) =>
     name.toUpperCase(),
   );
@@ -270,7 +272,7 @@ const cellsNamed = (formula) =>
   [
     ...formula
       .replace(IN_QUOTES, '""')
-      .replace(/'(?:[^']|'')*'!\S*/g, '')
+      .replace(/(?<!')'(?:[^']|'')*'!\S*/g, '')
       .matchAll(ONE_CELL),
   ].map(([, letters, row]) => readPlace(letters + row));
 // Shipping under the lines of an invoice: the formula would only have empty cells of its

@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { PGlite } from '@electric-sql/pglite';
 
-const OWN = 'aw_formula_test';
+// Test files run side by side, and each makes and drops its own.
+const OWN = `aw_formula_test_${Number(process.env.VITEST_POOL_ID ?? 0)}`;
 // The place of a row, because a database has no order of its own.
 const ORDER = 'aw_row';
 
