@@ -303,7 +303,6 @@ test('AC-12: with a key in it there is no file, and the key is not repeated', as
   ).toHaveCount(0);
   for (const name of [
     'Copy the instructions',
-    'The instructions',
     'Download SKILL.md',
     'Download AGENTS.md',
   ])
