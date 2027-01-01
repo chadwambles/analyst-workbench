@@ -26,6 +26,14 @@ test.each([
   'SUM(CHOOSE(2,A1:A9,B1:B9)*2)',
   'SUM(INDIRECT("A1:A9")*2)',
   'SUM(SUBTOTAL({9,1},A1:A9))',
+  'SUM(ROW(Sales[Price]))',
+  'SUM(COLUMN(Sales[[Price]:[Cost]]))',
+  'SUM(ROW(A1:INDEX(A:A,9)))',
+  'SUM(ROW(A:A))',
+  'SUM(INDEX(A1:C9,2,0)*2)',
+  'SUM(INDEX(A1:C9,2,)*2)',
+  'SUM(OFFSET(A1,0,0,3)*2)',
+  'SUM(A1:INDEX(A:A,9)*2)',
 ])('to Google Sheets, %s gets ARRAYFORMULA', (formula) =>
   expect(made('sheets', `=${formula}`).text).toBe(`=ARRAYFORMULA(${formula})`),
 );
@@ -39,6 +47,16 @@ test.each([
   '=SUM(INDIRECT("A1:A9"))',
   '=SUMPRODUCT(ROW(A1:A9)*B1:B9)',
   '=RANK(A1,A1:A9)',
+  '=COLUMN(Sales[Price])*2',
+  '=COLUMN(B1:B9)*2',
+  '=ROW(A1:C1)*2',
+  '=ROW(2:2)*2',
+  '=ROW(INDIRECT("A"&B1))*2',
+  '=OFFSET(A1,1,1)*2',
+  '=INDEX(A1:A9,3)*2',
+  '=INDEX(A1:A9,B1)*2',
+  '=INDIRECT(B1)*2',
+  '=ROUND(SUM(A1:A9),2)*2',
 ])('to Google Sheets, %s gives one value and stays', (formula) =>
   expect(made('sheets', formula).text).toBe(formula),
 );
@@ -57,6 +75,8 @@ describe('what gives one value there, and more in Excel, is refused', () => {
       'INDEX(B1:B9,MATCH(A1:A3,C1:C9,0))',
     ],
     ['sheets', '=SUM(OFFSET(A1,ROW(1:3),0))', 'OFFSET(A1,ROW(1:3),0)'],
+    ['sheets', '=SUM(INDEX(A1:C9,{1,2},2))', 'INDEX(A1:C9,{1,2},2)'],
+    ['sheets', '=SUM(INDEX(A1:C9,2,{1,2}))', 'INDEX(A1:C9,2,{1,2})'],
   ])('to %s: %s', (to, formula, part) =>
     expect(made(to, formula).refused).toMatchObject({
       part,
@@ -81,6 +101,11 @@ test.each([
   ['=RANK(A1,(A1:A3,C1:C3))', 'A1:A3,C1:C3', 'joins'],
   ['=SORTBY(A1:E1,A2:E2)', 'SORTBY(A1:E1,A2:E2)', 'only sorts the rows'],
   ['=SORTBY(A1:E9,LEN(1:1))', 'SORTBY(A1:E9,LEN(1:1))', 'only sorts the rows'],
+  [
+    '=SORTBY(A2:B9,B2:B9,1,C1:E1,1)',
+    'SORTBY(A2:B9,B2:B9,1,C1:E1,1)',
+    'only sorts the rows',
+  ],
 ])('to Google Sheets, %s is refused', (formula, part, why) => {
   const { refused } = made('sheets', formula);
   expect(refused?.why).toContain(why);
@@ -94,6 +119,16 @@ test('SORTBY with cells next to each other inside its key still sorts rows', () 
     );
 });
 
+test.each([
+  ['=SORTBY(A1:E1,A2:A9)', '=SORT(A1:E1,A2:A9,TRUE)'],
+  ['=SORTBY(A2:B9,Sales[Price])', '=SORT(A2:B9,Sales[Price],TRUE)'],
+  ['=SORTBY(A:B,B:B,-1)', '=SORT(A:B,B:B,FALSE)'],
+  ['=SORTBY(A1:B1,B1:B1)', '=SORT(A1:B1,B1:B1,TRUE)'],
+  ['=SORTBY(A2:B9,B2)', '=SORT(A2:B9,B2,TRUE)'],
+])('to Google Sheets, %s becomes %s', (formula, text) =>
+  expect(made('sheets', formula).text).toBe(text),
+);
+
 describe('empty dates', () => {
   test.each([
     '=SUMPRODUCT((MONTH(A2:A9)=1)*B2:B9)',
@@ -102,6 +137,10 @@ describe('empty dates', () => {
     '=EOMONTH(A1,0)',
     '=WEEKNUM(Sales[Date])',
     '=TEXT(A1,"mmm yyyy")',
+    '=TEXT(A1,"d h:mm")',
+    '=TEXT(A1,"yyyy")',
+    '=TEXT(A1,"mmm")',
+    '=TEXT(A1,B1)',
   ])('%s says that an empty date differs, both ways', (formula) => {
     expect(idsOf('sheets', formula)).toContain('emptydate');
     expect(idsOf('excel', formula)).toContain('emptydate');
@@ -113,6 +152,10 @@ describe('empty dates', () => {
     '=TEXT(A1,"h:mm")',
     '=TEXT(A1,"h:mm:ss AM/PM")',
     '=TEXT(A1,"mm:ss")',
+    '=TEXT(A1,"hh:mm")',
+    '=TEXT(A1,"[hh]:mm")',
+    '=TEXT(A1,"hmm")',
+    '=TEXT(A1,"mmss")',
     '=SUM(A1:A9)',
   ])('%s has none', (formula) =>
     expect(idsOf('sheets', formula)).not.toContain('emptydate'),
@@ -142,6 +185,7 @@ describe('CHAR', () => {
     ['sheets', '=CHAR(10)', '=CHAR(10)'],
     ['sheets', '=CHAR(233)', '=CHAR(233)'],
     ['sheets', '=CHAR(129)', '=CHAR(129)'],
+    ['sheets', '=CHAR(255)', '=CHAR(255)'],
     ['excel', '=CHAR(8364)', '=UNICHAR(8364)'],
     ['excel', '=CHAR(150)', '=UNICHAR(150)'],
     ['excel', '=CHAR(10)', '=CHAR(10)'],
@@ -152,8 +196,9 @@ describe('CHAR', () => {
   });
   test('of a cell it is said', () =>
     expect(idsOf('sheets', '=CHAR(A1)')).toEqual(['signcodes']));
-  test('over 255 is an error in Excel', () =>
-    expect(made('sheets', '=CHAR(300)').refused.why).toContain('255'));
+  test.each([256, 300])('%s is an error in Excel', (code) =>
+    expect(made('sheets', `=CHAR(${code})`).refused.why).toContain('255'),
+  );
 });
 
 describe('an answer that is left empty', () => {
@@ -163,6 +208,9 @@ describe('an answer that is left empty', () => {
     ['sheets', '=IFERROR(A1/B1,)', '=IFERROR(A1/B1,0)'],
     ['sheets', '=IFS(A1>1,,TRUE,1)', '=IFS(A1>1,0,TRUE,1)'],
     ['sheets', '=SWITCH(A1,1,,2,"b",)', '=SWITCH(A1,1,0,2,"b",0)'],
+    ['sheets', '=SWITCH(A1,,1,2)', '=SWITCH(A1,,1,2)'],
+    ['sheets', '=SWITCH(A1,1,2,,3)', '=SWITCH(A1,1,2,,3)'],
+    ['sheets', '=CHOOSE(A1,,2)', '=CHOOSE(A1,0,2)'],
     ['excel', '=IF(A1>1,"a",)', '=IF(A1>1,"a","")'],
     ['excel', '=IF(A1>1,5,)*2', '=IF(A1>1,5,0)*2'],
     ['excel', '=SUM(IF(A1>1,5,),1)', '=SUM(IF(A1>1,5,0),1)'],
@@ -180,6 +228,12 @@ test.each([
   ['=SUMPRODUCT(A1:A9="x")', true],
   ['=SUMPRODUCT((A1:A9="x"),B1:B9)', true],
   ['=SUMPRODUCT(ISNUMBER(A1:A9))', true],
+  ['=SUMPRODUCT(A1:A9<>"x")', true],
+  ['=SUMPRODUCT(A1:A9<5)', true],
+  ['=SUMPRODUCT(A1:A9>5)', true],
+  ['=SUMPRODUCT(A1:A9<=5)', true],
+  ['=SUMPRODUCT(A1:A9>=5)', true],
+  ['=SUMPRODUCT(ROUND(A1:A9,0))', false],
   ['=SUMPRODUCT(--(A1:A9="x"))', false],
   ['=SUMPRODUCT((A1:A9="x")*B1:B9)', false],
 ])('TRUE in %s: said %s, both ways', (formula, isSaid) => {
@@ -195,6 +249,21 @@ test.each([
   ['=LET(x,XLOOKUP(A1,B:B,C:C),x)', true],
   ['=LET(x,XLOOKUP(A1,B:B,C:C),IF(x>1,x,0))', true],
   ['=LET(x,1,y,x,y)', false],
+  ['=LET(X,B1,x)', true],
+  ['=LET(x,B1,1)', false],
+  ['=LET(x,B1,x+1)', false],
+  ['=Sales[Price]', true],
+  ['=IFNA(B1,0)', true],
+  ['=IF(B1,"a","b")', false],
+  ['=CHOOSE(B1,1,2)', false],
+  ['=CHOOSE(1,B1,2)', true],
+  ['=IFS(B1,1,C1,2)', false],
+  ['=IFS(A1>1,B1)', true],
+  ['=SWITCH(A1,B1,1,2)', false],
+  ['=SWITCH(A1,1,B1)', true],
+  ['=SWITCH(A1,1,2,B1)', true],
+  ['=SWITCH(A1,1,2,B1,3)', false],
+  ['=ROUND(B1,0)', false],
   ['=VLOOKUP(A1,B:D,2,FALSE)*2', false],
   ['=SUM(A1:A9)', false],
   ['=IF(B1>1,"a","b")', false],
@@ -233,6 +302,20 @@ describe('two ranges of a table with other rows', () => {
       }
     },
   );
+  test('the name of the table is the same in capitals and with spaces', () =>
+    expect(
+      toTable('postgresql', '=SUM(B2:B9)-SUM(B10:B20)', [
+        ref('B2:B9', 'amount'),
+        { ...ref('B10:B20', 'amount'), table: ' Sales ' },
+      ]).refused?.why,
+    ).toContain('other rows'));
+  test('another table can have other rows', () =>
+    expect(
+      toTable('postgresql', '=SUM(B2:B9)-SUM(D2:D20)', [
+        ref('B2:B9', 'amount'),
+        { ...ref('D2:D20', 'cost'), table: 'costs' },
+      ]).refused?.why ?? '',
+    ).not.toContain('other rows'));
   test('the same rows, or a whole column, are fine', () => {
     for (const second of ['C2:C9', 'C$2:C$9', 'C:C'])
       expect(
