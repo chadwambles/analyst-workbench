@@ -45,7 +45,7 @@ const EACH = new RegExp(`(?<![\\w-])${WORD}(?![\\w-])`, 'gi');
 const FIXED =
   /\b(?:short stor(?:y|ies)|good morning|quick start|best practices?|long read|fun facts?|strong password|clear desk)\b/i;
 const IS_QUESTION =
-  /\?\s*$|^\s*(?:who|what|when|where|why|how|which|is|are|does|do|can|should)\b/i;
+  /\?\s*$|^\s*(?:who|what|when|where|why|how|which|is|are|does|do (?:you|we|i|they|the|these|those|my|our|any|all|people)|can|should)\b/i;
 const EXPLAINS =
   /\b(?:means|such as|for example|for instance|e\.g|i\.e|that is|like|as if|as you would|meaning|so that|no jargon|without jargon)\b/i;
 const IS_ABOUT_STYLE =
@@ -74,7 +74,10 @@ export function vagueIn({ sentences, whole, hasExample }) {
         for (const { 0: word, index } of match[1].matchAll(EACH)) {
           const isSize = sizes.has(word.toLowerCase());
           const end = start + index + word.length;
-          const after = text.slice(end);
+          // "tone" in "a friendly tone" explains nothing.
+          const after = text
+            .slice(end)
+            .replace(/^\s+(?:tone|style|way|manner|voice)\b/i, '');
           const isSaid =
             new RegExp(`\\b${word} means\\b`, 'i').test(whole) ||
             /^[^.]*:\s*\S/.test(after) ||

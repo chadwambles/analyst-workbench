@@ -25,6 +25,8 @@ const LIMIT =
   /\b(?:(at most|no more than|up to|maximum of|max\.?|under|below|fewer than|less than|at least|no fewer than|minimum of|more than|over)\s+)?(\d[\d,]*|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|(?<=\bin )a(?: single)?|a single)\s+(words?|sentences?|characters?|bullets?|paragraphs?|lines?)\b(?:\s+(?:at most|or fewer|or less|max))?/gi;
 const IS_LEAST = /^(?:at least|no fewer|minimum|more than|over)/i;
 const IS_MOST = /^(?:at most|no more|up to|max|under|below|fewer|less)/i;
+// With a "don't" in front, these say the opposite.
+const TURNS = /^(?:more than|over|under|below|fewer|less)/i;
 
 const IS_RULE = /\b(?:must|should|has to|have to|need|needs|you|answers?)\b/i;
 
@@ -74,12 +76,15 @@ export function limitsIn(sentences) {
       // "Start with one sentence that sums it up."
       if (/\b(?:start|begin|open|end|finish|close)s? with\s+$/i.test(before))
         continue;
-      if (isDenied(text, index) && !sign) continue;
+      const isTurned = isDenied(text, index);
+      if (isTurned && !TURNS.test(sign)) continue;
+      const [least, most] = isTurned
+        ? [IS_MOST, IS_LEAST]
+        : [IS_LEAST, IS_MOST];
       found.push({
-        isLeast: IS_LEAST.test(sign),
-        isMost:
-          IS_MOST.test(sign) || /(?:at most|fewer|less|max)$/i.test(words),
-        isBelow: /^(?:under|below|fewer|less)/i.test(sign),
+        isLeast: least.test(sign),
+        isMost: most.test(sign) || /(?:at most|fewer|less|max)$/i.test(words),
+        isBelow: !isTurned && /^(?:under|below|fewer|less)/i.test(sign),
         count:
           COUNTS[number.toLowerCase().replace(/^a single$/, 'one')] ??
           Number(number.replaceAll(',', '')),
@@ -172,7 +177,9 @@ export function clashesIn(sentences) {
     const least = limits.filter(
       (one) => one.isLeast && one.unit === most.unit && one.count > most.count,
     );
-    if (least.length > 0 && !(isShort(most) && least[0].unit === 'word')) {
+    // Those of 50 words and more were added above.
+    const isAdded = isShort(most) && larger.includes(least[0]);
+    if (least.length > 0 && !isAdded) {
       add([most], least);
       break;
     }
@@ -197,7 +204,7 @@ const noList = (sentences) => placesOf(sentences, NO_LIST);
 
 const sentenceCount = (text) =>
   (text.trim().match(/[.!?]+(?=\s|$)/g) ?? []).length +
-  (/[.!?]["')]?\s*$/.test(text) ? 0 : 1);
+  (/[.!?]\s*$/.test(text) ? 0 : 1);
 const SIZES = {
   word: wordCount,
   sentence: sentenceCount,

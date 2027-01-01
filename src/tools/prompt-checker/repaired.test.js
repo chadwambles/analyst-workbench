@@ -1,7 +1,8 @@
 // What the breaker, the beginner and the privacy check of milestone 81 found.
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
-import { addTo, putMarks } from './add.js';
+import { addTo, gapIn, putMarks } from './add.js';
+import { cut } from './cut.js';
 import { findingsIn } from './findings.js';
 import { csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import {
@@ -207,4 +208,71 @@ test.each([
   const start = performance.now();
   findingsIn({ prompt, use: 'again' });
   expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test('each text between lines of dashes that an instruction names is material', () => {
+  const prompt =
+    'Summarize this report.\n---\nSales were fine.\n---\nTranslate this email.\n---\nHello Anna, your order is late.\n---';
+  expect(
+    cut(prompt)
+      .filter(({ kind }) => kind === 'material')
+      .map(({ from, to }) => prompt.slice(from, to).trim()),
+  ).toEqual(['Sales were fine.', 'Hello Anna, your order is late.']);
+});
+
+test('the gap is at its place with the line breaks of Windows', () => {
+  const words = '<report>\n[paste the report here]\n</report>';
+  const prompt = `Sum up.\r\n${words.replaceAll('\n', '\r\n')}`;
+  const { from, to } = gapIn(prompt, words);
+  expect(prompt.slice(from, to)).toBe('[paste the report here]');
+});
+
+describe('what the mutation tests of 81.10 brought to light', () => {
+  const see = (prompt) => findingsIn({ prompt, use: 'again' });
+  const numbers = (prompt) => see(prompt).map(({ nr }) => nr);
+  test.each([
+    [8, 'Use at most 50 words about our shop. Never use more than 60 words.'],
+    [8, 'Do not use more than 100 words. Answer in one sentence.'],
+    [
+      2,
+      'Summarize {{report}} in 3 bullets. Then, make a table of the same results with dates.',
+    ],
+    [
+      2,
+      'Summarize {{report}}. Next, write a friendly email about these bullet points.',
+    ],
+    [
+      4,
+      '<audience>new teachers in Leeds</audience>\nWrite an article about tea in 200 words.',
+    ],
+    [6, 'Translate this text: hello'],
+    [6, 'Is this message too short? "Call me."'],
+    [6, 'The shop was closed today. Summarize the text above.'],
+    [
+      6,
+      'Questions: where is the bus today\nAnswer the attached questions in one line.',
+    ],
+  ])('finding %i stays away from %j', (number, prompt) => {
+    expect(numbers(prompt)).not.toContain(number);
+  });
+  test.each([
+    [8, 'Use at most 20 words. Use at least 30 words.'],
+    [8, "Use at most 50 words. Don't use fewer than 60 words."],
+    [3, 'Reply to {{email}} in a friendly tone.'],
+    [3, 'Do write a friendly reply to {{email}}.'],
+    [6, 'You are an editor of a paper. Summarize the text above.'],
+  ])('finding %i is there in %j', (number, prompt) => {
+    expect(numbers(prompt)).toContain(number);
+  });
+  test('the words to add have a name that fits', () => {
+    const added = (prompt) =>
+      see(prompt)
+        .map(({ add }) => add ?? '')
+        .join('\n');
+    expect(added('Summarize the report BELOW.')).not.toMatch(/below\}\}/i);
+    for (const place of ['[paste here]', '[paste it here]'])
+      expect(added(`Find the dates in the report.\n${place}`)).not.toMatch(
+        /the (?:here|it)\b/,
+      );
+  });
 });

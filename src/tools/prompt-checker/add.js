@@ -82,8 +82,9 @@ export function putMarks(prompt, { from, to: end, material }) {
 
 // The gap to fill in of words that were added and still stand in the prompt, or null.
 export function gapIn(prompt, words) {
-  const at = prompt.indexOf(words.replace(/\r?\n/g, breakOf(prompt)));
-  const gap = /\[(?:say|paste)\b[^\]]*\]/i.exec(words);
+  const added = words.replace(/\r?\n/g, breakOf(prompt));
+  const at = prompt.indexOf(added);
+  const gap = /\[(?:say|paste)\b[^\]]*\]/i.exec(added);
   if (at === -1 || !gap) return null;
   return { from: at + gap.index, to: at + gap.index + gap[0].length };
 }

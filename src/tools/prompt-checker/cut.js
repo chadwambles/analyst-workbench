@@ -94,7 +94,8 @@ const PLACE = new RegExp(PLACES.map(anyCase).join('|'), 'g');
 const placeName = (groups) =>
   wordsOf(groups.find((one) => one !== undefined) ?? '')
     .replace(/^(?:(?:paste|insert|add|put|your|the|my|a|an) +)+/, '')
-    .replace(/ +(?:here|in here|below)$/, '');
+    .replace(/(?:^| +)(?:here|in here|below)$/, '')
+    .replace(/^(?:it|this|that|them)$/, '');
 
 const TAG = /<(\/?)([A-Za-z][\w:-]{0,60})((?:\s[^<>]{0,200})?)>/g;
 // The blocks between a tag and its end, the outer ones only.
@@ -284,7 +285,7 @@ class Cutter {
   lines(from, to) {
     const { prompt } = this;
     const lines = linesOf(prompt, from, to);
-    // Where the next code mark, rule or triple quote is, from the end up.
+    // Where the next code mark or triple quote is, from the end up.
     const nextOf = (pattern) => {
       const next = new Array(lines.length).fill(-1);
       for (let at = lines.length - 1, found = -1; at >= 0; at -= 1) {
@@ -296,7 +297,6 @@ class Cutter {
     const nextFence = nextOf(FENCE);
     const nextTriple = nextOf(TRIPLE);
     const nextTripleEnd = nextOf(/("""|''')\s*$/);
-    const nextRule = nextOf(RULE);
     const hasPair = (at) => hasOutputAfter(lines, at);
 
     // what: what the lines are now. by: what said so, as a label stops at other signs than
@@ -307,7 +307,6 @@ class Cutter {
     let named = '';
     let isNamed = false;
     let isAfterPair = false;
-    let usedRule = false;
     const start = (next, sign) => {
       what = next;
       by = sign;
@@ -374,14 +373,10 @@ class Cutter {
 
       if (RULE.test(text)) {
         this.add(line.from, line.to, MARK);
-        if (by === 'rule' && what.kind !== 'instructions') {
-          stop();
-          usedRule = true;
-        } else if (what.kind === 'example' && isNew) by = 'rule';
-        else if (isTold() && !usedRule && !asksAfter(lines, at)) {
-          const isClosed = nextRule[at] !== -1;
+        if (by === 'rule' && what.kind !== 'instructions') stop();
+        else if (what.kind === 'example' && isNew) by = 'rule';
+        else if (isTold() && !asksAfter(lines, at)) {
           start(plain('material', what.name || named, true), 'rule');
-          if (!isClosed) usedRule = true;
           isNamed = false;
         } else stop();
         continue;
@@ -439,7 +434,11 @@ class Cutter {
         continue;
       }
 
-      const isStart = at === 0 || isEmpty(lines[at - 1]);
+      const isStart =
+        at === 0 ||
+        isEmpty(lines[at - 1]) ||
+        // After a line of dashes that closed a text.
+        (what.kind === 'instructions' && RULE.test(lines[at - 1].text));
       if (isStart && by !== 'rule') {
         const paragraph = paragraphAt(lines, at, prompt);
         const isOver =

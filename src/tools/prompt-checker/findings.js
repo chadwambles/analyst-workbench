@@ -73,6 +73,7 @@ const MAKES =
   /^(?:(?:then|now|next|also|finally|after that)\b[, ]*)?(?:write|draft|create|make|plan|design|translate|summari[sz]e|compose|prepare)\b/i;
 const NEW_THING =
   /^(?:then|now|next|also|finally|after that)\b[, ]*(?:write|draft|create|make|plan|design|prepare) (?:a|an)\b/i;
+const NEXT = /^(?:then|now|next|also|finally|after that)\b[, ]*/i;
 const SAME_THING =
   /\b(?:it|its|them|they|these|this|those|that|above|summary|same|result|answer|points|bullets|each)\b/i;
 const contentWords = (text) => text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
@@ -96,7 +97,11 @@ function otherTask({ sentences, parts, prompt, sure }) {
     .map(({ name }) => name);
   const made = sentences.filter(({ text }) => MAKES.test(text));
   const textOf = ({ text }) =>
-    names.filter((name) => ` ${text.toLowerCase()} `.includes(` the ${name} `));
+    names.filter((name) =>
+      ` ${text.toLowerCase().replace(/[.,;:!?]/g, ' ')} `.includes(
+        ` the ${name} `,
+      ),
+    );
   for (const [at, one] of made.entries()) {
     const own = textOf(one);
     const first = made
@@ -113,7 +118,8 @@ function otherTask({ sentences, parts, prompt, sure }) {
   const end = (block ?? place)?.to;
   for (const { from, to, text } of sentences) {
     if (end === undefined || from < end || !NEW_THING.test(text)) continue;
-    if (SAME_THING.test(text.replace(/,.*$/, ''))) continue;
+    const said = text.replace(NEXT, '').replace(/,.*$/, '');
+    if (SAME_THING.test(said)) continue;
     if (!made.some((one) => one.from < end)) continue;
     const seen = new Set(contentWords(prompt.slice(0, from)));
     const about = contentWords(text.replace(NEW_THING, '').replace(/,.*$/, ''));
@@ -126,14 +132,14 @@ function otherTask({ sentences, parts, prompt, sure }) {
 // Only kinds of text that don't tell who reads them.
 const FOR_READERS =
   /\b(?:write|draft|rewrite)\s+(?:me\s+|us\s+)?(?:(?!(?:to|of|for|about|from|on|with|in|or|as|that|how|why|what|reply|code|query|answer|title|headline|introduction|test)\b)[\w'\u2019-]+\s+){0,4}?(?:text|page|article|summary|announcement|presentation|one-pager|blog post)\b(?!\s+(?:title|message|query|code|field|box))/i;
-const hasNoReader = ({ sentences, whole, parts }) =>
+const hasNoReader = ({ sentences, whole, parts, prompt }) =>
   sentences.some(({ text }) => FOR_READERS.test(text)) &&
   !hasReader(whole) &&
   !parts.some(({ kind, from, to }, at) => {
     if (kind !== 'mark') return false;
     const next = parts[at + 1];
     return (
-      /\b(?:audience|readers?)\b/i.test(whole.slice(from, to)) && Boolean(next)
+      /\b(?:audience|readers?)\b/i.test(prompt.slice(from, to)) && Boolean(next)
     );
   });
 
@@ -167,13 +173,13 @@ function absentIn({ sure, own, prompt, parts, whole }) {
     kind === 'place' ||
     (kind === 'material' && count(prompt.slice(from, to)) > 0);
   const blocks = parts.filter(isBlock);
-  // "Complaints: the bus was late", on one line after it.
-  const isNamed = (noun, to) =>
+  // "Complaints: the bus was late", on one line.
+  const isNamed = (noun) =>
     /^[a-z]+$/.test(noun) &&
     new RegExp(
       `^\\W*(?:the )?${noun}:[ \\t]*\\S+(?:[ \\t]+\\S+){2}`,
       'im',
-    ).test(prompt.slice(to));
+    ).test(prompt);
   // Whether one of them can be the text that is meant, by its name or its side.
   const isGiven = (sign, noun, from) =>
     blocks.some(
@@ -209,7 +215,7 @@ function absentIn({ sure, own, prompt, parts, whole }) {
           : sign !== 'attached' && hasTextAfter(own, to);
       const noun = match[0]
         .split(/\s+/)
-        .filter((word) => word !== sign)
+        .filter((word) => word.toLowerCase() !== sign)
         .at(-1);
       // The text that is being written, in a sentence after the one that asks for it, or
       // "in this report I want to show ...".
@@ -220,7 +226,7 @@ function absentIn({ sure, own, prompt, parts, whole }) {
         ) ||
           firstWriting < lastStop(from));
       if (isGiven(sign, noun.toLowerCase(), from)) continue;
-      if (isNamed(noun.toLowerCase(), to)) continue;
+      if (isNamed(noun.toLowerCase())) continue;
       if (!isThere && !isOwn)
         found.push({ from, to, sign, noun: noun.toLowerCase() });
     }
@@ -235,19 +241,28 @@ function hasTextAfter(own, to) {
     /^[^.!?:]{0,80}[.!?:]\s*(?:["\u201c]([^"\u201d]+)["\u201d]|'(.+)'\s*$)/.exec(
       line,
     );
-  if (quote && count(quote[1] ?? quote[2]) >= 3) return true;
+  if (quote && count(quote[1] ?? quote[2]) >= 1) return true;
   const colon = /^[^.!?]{0,60}:/.exec(line);
+  if (colon && count(line.slice(colon[0].length)) >= 1) return true;
   if (colon && count(rest.slice(colon[0].length)) >= 2) return true;
   return rest
     .slice(line.length)
     .split(/\n+/)
     .some((one) => count(one) >= 1 && !hasOrder(one));
 }
-const hasTextBefore = (own, from) =>
-  own
-    .slice(0, own.lastIndexOf('\n', from) + 1)
-    .split(/\n+/)
-    .some((one) => count(one) >= 3 && !hasOrder(one));
+function hasTextBefore(own, from) {
+  const line = own.lastIndexOf('\n', from) + 1;
+  const isText = (one) => count(one) >= 3 && !hasOrder(one);
+  return (
+    own.slice(0, line).split(/\n+/).some(isText) ||
+    // "The shop was closed today. Summarize the text above."
+    own
+      .slice(line, from)
+      .split(/(?<=[.!?])\s+/)
+      .slice(0, -1)
+      .some((one) => isText(one) && !IS_ROLE.test(one))
+  );
+}
 const hasOrder = (text) =>
   /^\s*(?:use|keep|write|give|answer|don't|do not|make|add|list|put|say|only|no|at most|start|end|please|return|then)\b/i.test(
     text,

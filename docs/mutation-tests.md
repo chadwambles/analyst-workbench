@@ -518,3 +518,20 @@ What is left hasn't been gone through one by one.
 `said.test.js` writes down what every kind of formula becomes, and `said.txt` has what was read and approved. The SQL also runs in PostgreSQL, in the tests, and in MySQL on GitHub. For SQL Server, set `SQLSERVER` to a server of your own.
 
 What is left hasn't been gone through one by one.
+
+## Prompt checker
+
+- cut.js, kindOfName, wordsOf, labelOf and placeName, an empty name, a trim or a fallback: the next step trims or gives the same empty name.
+- cut.js, tagBlocks, capitals and the word for a closing tag: both sides change in the same way.
+- cut.js, lines, the first values of what holds and why, and the names of signs such as "heading": nothing reads them before they are set, or any other word does the same.
+- cut.js, isLikeText and hasOutputAfter, the first line and the 60 lines: an instruction always stands in front, and the 60 only keep it quick.
+- cut.js, isEnglish, the fallback and the 80 characters: the list stays under 5 words, and the rest is only a limit.
+- add.js, lastInstruction: it differs only for an instruction that starts with three code marks.
+- view.js, withoutGaps and sentencesOf: the largest place is the last one, blanking keeps line breaks, and the last add takes the rest.
+- words.js, distance and isAlmostTask: stopping early and the 14 letters only save time, because the longest verb has 12.
+- logic.js, lookIn, withoutOldReasons and withoutOldPrivate: what is remembered only saves time, and an empty list gives the same prompt.
+- pairs.js, limitsIn and clashesIn, the fallback for no sentence before, and places that touch: no two places of these patterns touch or overlap.
+- vague.js, vagueIn, the words for no next sentence: they say nothing about style.
+- findings.js, otherTask, materialName and absentIn, checks that come twice: only material and places have a name, and the sign is always one whole word.
+- findings.js, onlyNotIn, blocksOf and examplesIn, the early returns and the first sort: without them the same list comes out.
+- findings.js, hidePrivate: the other kinds always have a sign or a digit.
