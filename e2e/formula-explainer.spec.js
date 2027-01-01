@@ -617,6 +617,42 @@ test('Copying says how many traps are left out', async ({ page }) => {
   );
 });
 
+// What Google Sheets gives was tried there. See inSheets.test.js.
+const inSheets = (page) =>
+  choice(page, 'For').selectOption({ label: 'Google Sheets' });
+
+test('AC-64: two powers in a row go from the right in Google Sheets', async ({
+  page,
+}) => {
+  await startFormula(page, '=2^3^2');
+  await expect(steps(page).first()).toHaveText('Step 1 2^3');
+  await inSheets(page);
+  await expect(steps(page).first()).toHaveText('Step 1 3^2');
+});
+
+test('AC-65: SUMIFS with a list takes one value in Google Sheets', async ({
+  page,
+}) => {
+  const only =
+    'In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.';
+  await startFormula(page, '=SUM(SUMIFS(C2:C9,A2:A9,{"x","y"}))');
+  await expect(part(page, 'What it does')).not.toContainText(only);
+  await inSheets(page);
+  await expect(part(page, 'What it does')).toContainText(only);
+});
+
+test('AC-66: the text of a Google Sheets formula has no version of Excel', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await startFormula(page, '=SUM(A2:A9)');
+  expect(await copied(page, 'Copy as Markdown')).toContain('Microsoft 365');
+  await inSheets(page);
+  const text = await copied(page, 'Copy as Markdown');
+  expect(text).toContain('**For:** Google Sheets');
+  expect(text).not.toMatch(/Version|Microsoft/);
+});
+
 test.describe('on the live site', () => {
   test.use({ baseURL: LIVE });
   test('AC-60: it has no page for this tool', async ({ page }) => {

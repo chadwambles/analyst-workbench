@@ -152,7 +152,7 @@ const CASES = [
   },
   {
     error: 'na',
-    name: "The value isn't in the first column of the range",
+    name: "The value isn't in the first column or row of the range",
     shown: [LOOKUP, '=HLOOKUP(A2,B1:H3,3,FALSE)'],
     never: ['=XLOOKUP(A2,F2:F9,G2:G9)', '=MATCH(A2,F2:F9,0)'],
   },
@@ -210,6 +210,14 @@ const CASES = [
     only: true,
     shown: ['=FILTER(A2:A9,B2:B9="x")', '=SUM(FILTER(A2:A9,B2:B9>5))'],
     never: [LOOKUP],
+  },
+  {
+    error: 'na',
+    name: 'QUERY found nothing',
+    programs: ['sheets'],
+    only: true,
+    shown: ['=QUERY(A1:B9,"select A")'],
+    never: [LOOKUP, '=FILTER(A2:A9,B2:B9=1)'],
   },
   {
     error: 'na',
@@ -306,6 +314,9 @@ const CASES = [
   {
     error: 'value',
     name: 'It is a real date already',
+    // Google Sheets gives the date back. Tried there on 31 December 2026.
+    programs: ['excel'],
+    only: true,
     shown: ['=DATEVALUE(A2)', '=DATEVALUE(A2)+1'],
     never: ['=DATEVALUE("2027-03-04")', '=A2+1'],
   },
@@ -489,6 +500,12 @@ const CASES = [
   },
   {
     error: 'num',
+    name: 'There are too few numbers for that percentile',
+    shown: ['=PERCENTILE.EXC(A2:A9,0.05)', '=PERCENTILE.EXC(A2:A9,B2)'],
+    never: ['=PERCENTILE.EXC(A2:A9,0)', '=PERCENTILE(A2:A9,0.05)'],
+  },
+  {
+    error: 'num',
     name: "It can't find an answer",
     shown: ['=IRR(A2:A9)', '=XIRR(A2:A9,B2:B9)', '=RATE(A2,B2,C2)'],
     never: ['=SUM(A2:A9)'],
@@ -659,7 +676,7 @@ describe('AC-16: every row of R9', () => {
   test('there is a case for every row of the table, and for no other', () => {
     const keyOf = (error, name) => `${error}: ${name}`;
     const rows = table.map(([error, name]) => keyOf(error, name));
-    expect(rows).toHaveLength(65);
+    expect(rows).toHaveLength(67);
     expect([
       ...new Set(CASES.map(({ error, name }) => keyOf(error, name))),
     ]).toEqual(rows);
@@ -762,7 +779,7 @@ describe('R9: the most likely first', () => {
         'One is a number and the other is text',
         'There is a space too many',
         'The list moved when the formula was copied',
-        "The value isn't in the first column of the range",
+        "The value isn't in the first column or row of the range",
         'The value has a sign with a meaning',
       ],
     ],
@@ -892,7 +909,7 @@ describe('R9: the most likely first', () => {
         'It looks for a near match',
         'One is a number and the other is text',
         'There is a space too many',
-        "The value isn't in the first column of the range",
+        "The value isn't in the first column or row of the range",
       ]);
     },
   );
@@ -911,7 +928,7 @@ describe('R9: the most likely first', () => {
       "The value isn't in the list",
       'One is a number and the other is text',
       'There is a space too many',
-      "The value isn't in the first column of the range",
+      "The value isn't in the first column or row of the range",
       'It looks for a near match',
     ]);
   });

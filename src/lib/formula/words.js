@@ -353,12 +353,19 @@ const forEach = (x, index) =>
   x.inList(index) > 1
     ? ` ${inSheetsOnly(x)} gives ${x.inList(index)} answers, one for each value between the braces.`
     : '';
-// The same for several conditions, from the second part of each pair on.
-function forLists(x, from) {
+// Google Sheets takes only the first value of a list in SUMIFS, also in ARRAYFORMULA. It
+// was tried for SUMIFS alone.
+const onlyFirst = (isTried) =>
+  ` In Google Sheets ${isTried ? '' : 'it can be that '}only the first value between the braces counts, also with ARRAYFORMULA.`;
+// The same for several conditions, from the second part of each pair on. one: whether
+// Google Sheets takes one value of a list: 'yes', 'maybe' or nothing.
+function forLists(x, from, one) {
   const lists = x
     .pairs(from)
     .map(([, condition]) => condition)
     .filter((index) => x.inList(index) > 1);
+  if (one && x.inSheets)
+    return lists.length > 0 ? onlyFirst(one === 'yes') : '';
   // With a whole range as another condition there are more answers than that.
   if (x.pairs(from).some(([, condition]) => x.isMany(condition))) return '';
   if (lists.length < 2) return lists.length === 1 ? forEach(x, lists[0]) : '';
@@ -381,11 +388,11 @@ const onlyTexts = (x, name) =>
   !x.texts().some((text) => /^"(?:true|false)"$/i.test(text))
     ? `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because there is no condition in it, only ${x.count > 1 ? 'texts' : 'a text'}. ${name} takes comparisons, such as A2=${x.p(0)}.`
     : null;
-// IF("abc",1,0). Google Sheets may read "5" as a number, so nothing is said there.
+// IF("abc",1,0). An empty text is FALSE in Google Sheets.
 const noCondition = (x) => {
   const text = x.is(0);
   if (typeof text !== 'string' || /^(?:true|false)$/i.test(text)) return null;
-  if (x.inSheets && !/\p{L}/u.test(text)) return null;
+  if (x.inSheets && text === '') return null;
   return `gives ${x.inSheets ? 'an error' : '#VALUE!'}, because ${x.p(0)} is a text and no condition.`;
 };
 // CEILING(4,-5) and FLOOR(4,-5).
@@ -412,7 +419,7 @@ export const WORDS = {
       ? `adds up the numbers of ${x.p(2)}, only for the rows where ${x.p(0)} ${x.fits(1)}. When the two ranges have another size, it takes as many cells as the first one has, from the first cell of the second one.${forEach(x, 1)}`
       : `adds up the numbers of ${x.p(0)} that fit: where it ${x.fits(1)}.${forEach(x, 1)}`,
   SUMIFS: (x) =>
-    `adds up the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. ${NO_ROWS}${forLists(x, 1)}`,
+    `adds up the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. ${NO_ROWS}${forLists(x, 1, 'yes')}`,
   SUMPRODUCT: (x) =>
     x.count === 1
       ? `adds up ${x.p(0)}. It works out each row by itself first.${notCounted(x)}`
@@ -498,15 +505,15 @@ export const WORDS = {
   AVERAGEIF: (x) =>
     `gives the average of the numbers of ${x.has(2) ? x.p(2) : x.p(0)}, only ${x.has(2) ? `for the rows where ${x.p(0)}` : 'of the cells where the value'} ${x.fits(1)}. It gives #DIV/0! when nothing fits.`,
   AVERAGEIFS: (x) =>
-    `gives the average of the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives #DIV/0! when nothing fits. ${NO_ROWS}${forLists(x, 1)}`,
+    `gives the average of the numbers of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives #DIV/0! when nothing fits. ${NO_ROWS}${forLists(x, 1, 'maybe')}`,
   MIN: (x) =>
     `gives the smallest number of ${all(x)}, or 0 when there is none.${skips(x)}`,
   MAX: (x) =>
     `gives the largest number of ${all(x)}, or 0 when there is none.${skips(x)}`,
   MINIFS: (x) =>
-    `gives the smallest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}`,
+    `gives the smallest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}${x.inSheets ? forLists(x, 1, 'maybe') : ''}`,
   MAXIFS: (x) =>
-    `gives the largest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}`,
+    `gives the largest number of ${x.p(0)}, only for the rows where ${conditions(x, 1)}. It gives 0 when nothing fits. ${NO_ROWS}${x.inSheets ? forLists(x, 1, 'maybe') : ''}`,
   MEDIAN: (x) =>
     `gives the middle number of ${all(x)}: half of the numbers are smaller and half are larger. With an even count, it is the average of the two in the middle.${skips(x)}`,
   LARGE: (x) => largest(x, 'largest'),
@@ -690,7 +697,7 @@ export const WORDS = {
       return `gives the rows of ${x.p(0)} in order of ${and(
         pairs.map(
           ([column, up]) =>
-            `${typeof x.is(column) === 'number' ? `column ${x.is(column)}` : x.p(column)} (${typeof x.is(up) === 'number' && ![0, 1].includes(x.is(up)) ? `${x.p(up)}, where Google Sheets asks for TRUE to go up or FALSE to go down` : (inOrder(x.is(up)) ?? `${x.p(up)} says up or down`)})`,
+            `${typeof x.is(column) === 'number' ? `column ${x.is(column)}` : x.p(column)} (${x.is(up) === -1 ? 'going up, because Google Sheets takes -1 as TRUE, and FALSE goes down' : typeof x.is(up) === 'number' && ![0, 1].includes(x.is(up)) ? `${x.p(up)}, where Google Sheets asks for TRUE to go up or FALSE to go down` : (inOrder(x.is(up)) ?? `${x.p(up)} says up or down`)})`,
         ),
       )}.`;
     }

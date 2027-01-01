@@ -177,7 +177,7 @@ export const count = (number, one) =>
   `${number.toLocaleString('en-US')} ${one}${number === 1 ? '' : 's'}`;
 
 // The numbers of columns and rows that are typed in, with what they count in.
-export function typedPlaces({ calls }, program) {
+export function typedPlaces({ calls }) {
   const found = [];
   const add = (call, part, range, side) => {
     const asked = part && typedValue(part);
@@ -190,10 +190,8 @@ export function typedPlaces({ calls }, program) {
     const [first, second, third] = call.parts;
     if (call.isLoose || !second) continue;
     if (call.name === 'VLOOKUP') add(call, third, second, 'columns');
-    // In Google Sheets that is #VALUE!.
-    else if (call.name === 'HLOOKUP') {
-      if (program === 'excel') add(call, third, second, 'rows');
-    } else {
+    else if (call.name === 'HLOOKUP') add(call, third, second, 'rows');
+    else {
       const isOneRow = sizeOf(first)?.rows === 1 && !third;
       add(call, second, first, isOneRow ? 'columns' : 'rows');
       add(call, third, first, 'columns');

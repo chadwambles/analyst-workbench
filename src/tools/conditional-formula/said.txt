@@ -6397,8 +6397,8 @@ Region of a warehouse,Excel,Give each row a label or a number,,,Warehouse,Text,A
 " 2027-03-04 " > null
 "1900-01-01" > null
 "1900-02-29" > "1900-02-29" isn't a date. Write it as 2027-03-03.
-"1899-12-31" > A sheet has no dates before 1900.
-" 1899-12-31 " > A sheet has no dates before 1900.
+"1899-12-31" > This tool has no dates before 1900.
+" 1899-12-31 " > This tool has no dates before 1900.
 "2027-02-30" > "2027-02-30" isn't a date. Write it as 2027-03-03.
 "2027-13-01" > "2027-13-01" isn't a date. Write it as 2027-03-03.
 "2028-02-29" > null

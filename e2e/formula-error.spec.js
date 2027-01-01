@@ -661,6 +661,29 @@ test('AC-51: on a phone, what Tab reaches is never under the formula', async ({
   }
 });
 
+test('AC-58: ranges of other sizes give #N/A for XLOOKUP in Google Sheets', async ({
+  page,
+}) => {
+  await startError(page, 'na', '=XLOOKUP("x",A2:A9,B2:B8)');
+  await expect(line(page, CAUSES.sizes)).toHaveCount(0);
+  await choice(page, 'For').selectOption({ label: 'Google Sheets' });
+  await expect(line(page, CAUSES.sizes)).toHaveCount(1);
+  await choice(page, 'Error').selectOption('value');
+  await expect(line(page, CAUSES.sizes)).toHaveCount(0);
+  await choice(page, 'For').selectOption({ label: 'Excel' });
+  await expect(line(page, CAUSES.sizes)).toHaveCount(1);
+});
+
+test('AC-59: the percentile that needs 19 numbers says so first', async ({
+  page,
+}) => {
+  await startError(page, 'num', '=PERCENTILE.EXC(A2:A9,0.05)');
+  await expect(lines(page).first()).toContainText(CAUSES['too-few']);
+  await expect(causes(page)).toContainText(
+    'How many numbers are in A2:A9? For 0.05 it needs at least 19.',
+  );
+});
+
 // spreadsheets.spec.js looks through every file of the live site.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });

@@ -83,7 +83,7 @@ export function dateProblem(text) {
   const own = text.trim();
   if (isDate(own)) return null;
   return /^\d{4}-\d{2}-\d{2}$/.test(own) && Number(own.slice(0, 4)) < 1900
-    ? 'A sheet has no dates before 1900.'
+    ? 'This tool has no dates before 1900.'
     : `"${short(own)}" isn't a date. Write it as 2027-03-03.`;
 }
 

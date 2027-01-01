@@ -96,7 +96,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"})
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers. The values between the braces go in pairs: the first with the first, and the second with the second. Other combinations aren't counted.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"})
 @ excel
@@ -106,7 +106,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"})
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 6 answers, one for each combination of the values between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p")
 @ excel
@@ -116,7 +116,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p")
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p") | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers, one for each value between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p") | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMPRODUCT(A2:A9*B2:B9)
 @ excel, sheets
@@ -1405,8 +1405,8 @@
 
 =SORT(A2:C9,2,-1)
 @ sheets
-= Gives the rows of A2:C9 in order of column 2 (-1, where Google Sheets asks for TRUE to go up or FALSE to go down).
-1 SORT(A2:C9,2,-1) | gives the rows of A2:C9 in order of column 2 (-1, where Google Sheets asks for TRUE to go up or FALSE to go down).
+= Gives the rows of A2:C9 in order of column 2 (going up, because Google Sheets takes -1 as TRUE, and FALSE goes down).
+1 SORT(A2:C9,2,-1) | gives the rows of A2:C9 in order of column 2 (going up, because Google Sheets takes -1 as TRUE, and FALSE goes down).
 
 =SORT(A2:C9,B1,C1)
 @ sheets
@@ -2383,10 +2383,16 @@
 2 step 1 ^ 2 | raises the answer of step 1 to the power 2.
 
 =2^3^2
-@ excel, sheets
+@ excel
 = Raises the answer of step 1 to the power 2.
 1 2^3 | raises 2 to the power 3.
 2 step 1 ^ 2 | raises the answer of step 1 to the power 2.
+
+=2^3^2
+@ sheets
+= Raises 2 to the power the answer of step 1.
+1 3^2 | raises 3 to the power 2.
+2 2 ^ step 1 | raises 2 to the power the answer of step 1.
 
 =(-A2)^2
 @ excel, sheets
@@ -3767,8 +3773,8 @@
 
 =IF("5",1,0)
 @ sheets
-= Gives 1 when "5" is TRUE or a number other than 0, and otherwise 0.
-1 IF("5",1,0) | when "5" is TRUE or a number other than 0, gives 1. Otherwise it gives 0.
+= Gives an error, because "5" is a text and no condition.
+1 IF("5",1,0) | gives an error, because "5" is a text and no condition.
 
 =IF("",1,0)
 @ excel
@@ -4048,7 +4054,7 @@
 =SUM(SUMIFS(C2:C9,A2:A9,{"x","y"}))
 @ sheets
 = Adds up the answer of step 1.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"}. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers, one for each value between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"}. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 2 SUM(step 1) | adds up the answer of step 1. Texts and empty cells in a range are skipped.
 
 =SUMPRODUCT(SUMIFS(C2:C9,A2:A9,E2:E4))

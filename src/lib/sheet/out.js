@@ -238,7 +238,9 @@ export function toMarkdown(given, saved) {
   const item = forFiles(sheet, saved);
   const all = Object.entries(sheet.fields);
   const [code] = all.find(([, { isCode }]) => isCode) ?? [];
-  const lines = Object.fromEntries(all.filter(([, one]) => !one.isCode));
+  const lines = Object.fromEntries(
+    all.filter(([, { isCode, isIn }]) => !isCode && (isIn?.(item) ?? true)),
+  );
   const steps = sheet.worked?.steps?.(saved) ?? [];
   const fields = [
     // A "#" behind the name of a line starts no heading, as in the error #N/A.

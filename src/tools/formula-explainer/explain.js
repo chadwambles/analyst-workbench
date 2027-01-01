@@ -124,6 +124,11 @@ const NEEDS_ARRAY = {
     ' The calculation with whole ranges in it needs ARRAYFORMULA around it in Google Sheets. Without that it can take one cell of each range, or give an error.',
 };
 
+// Google Sheets works with one answer of these, where Excel takes all of them.
+const FILLS = /^(?:FILTER|SORT|UNIQUE|SEQUENCE|TRANSPOSE)$/;
+const ONE_ANSWER = (name) =>
+  ` The calculation with the answers of ${name} in it needs ARRAYFORMULA around it in Google Sheets. Without that, only the first answer counts.`;
+
 const isMinus = (node) => node.type === 'before' && node.sign === '-';
 
 // Steps with a number of their own. parent: what it is in.
@@ -634,6 +639,38 @@ function needsArray(node, sizes, parents, program) {
   return true;
 }
 
+// The function that gives many answers here, or undefined. IFERROR(FILTER(...),"") gives
+// all of them, and IF gives all of its two answers.
+function giverIn(part) {
+  const node = bare(part);
+  if (node.type !== 'call' || node.isOwn) return undefined;
+  if (FILLS.test(node.name)) return node.name;
+  if (!/^IF(?:ERROR|NA)?$/.test(node.name)) return undefined;
+  const answers = node.name === 'IF' ? node.parts.slice(1) : node.parts;
+  return answers.map(giverIn).find(Boolean);
+}
+
+// The function that gives many answers to a calculation which takes one of them, or
+// undefined. For Google Sheets.
+function takesOneOf(node, parents) {
+  const isTaking =
+    (isEachCall(node) && !/^IF(?:ERROR|NA)$/.test(node.name)) ||
+    isMinus(node) ||
+    node.type === 'percent' ||
+    (node.type === 'sign' && !RANGES.includes(node.sign));
+  if (!isTaking) return undefined;
+  // Of IF, only the condition takes one.
+  const taken = node.name === 'IF' ? node.parts.slice(0, 1) : inside(node);
+  const giver = taken.map(giverIn).find(Boolean);
+  if (!giver) return undefined;
+  for (let one = parents.get(node); one; one = parents.get(one)) {
+    if (one.type === 'array') return undefined;
+    if (one.type === 'call' && !one.isOwn && ARRAYS.sheets.test(one.name))
+      return undefined;
+  }
+  return giver;
+}
+
 function explainOnce(text, { program = 'excel', version = '365' } = {}) {
   const { problem, tree, note, decimalComma } = readFormula(text, { program });
   if (problem)
@@ -758,6 +795,10 @@ function explainOnce(text, { program = 'excel', version = '365' } = {}) {
       nodes.some((node) => needsArray(node, sizes, parents, program))
     )
       last.says += NEEDS_ARRAY[program];
+    else if (program === 'sheets') {
+      const name = nodes.map((node) => takesOneOf(node, parents)).find(Boolean);
+      if (name) last.says += ONE_ANSWER(name);
+    }
   }
   for (const step of steps) step.says = unhide(step.says);
   return { problem: null, note, sentence, steps, unknown };

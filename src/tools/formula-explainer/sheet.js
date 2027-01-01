@@ -20,6 +20,9 @@ export const shape = {
     },
     version: {
       name: 'version',
+      // Google Sheets has no versions. One that was chosen before stays in, so a text comes
+      // back with nothing lost.
+      isIn: ({ program, version }) => program !== 'sheets' || version !== '365',
       choices: {
         365: 'Microsoft 365',
         2024: 'Excel 2024',
