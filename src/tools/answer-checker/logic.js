@@ -1,0 +1,532 @@
+// The rules from specs/answer-checker.md. split.js cuts an answer in claims, and sums.js
+// looks at the numbers in one. src/lib/sheet/ holds, saves, exports and imports the answers.
+import { NOTHING, onOneLine } from '../../lib/foundText.js';
+import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
+import { isFilled, newRow } from '../../lib/sheet/work.js';
+import {
+  allClaims,
+  firstWords,
+  hasQuote,
+  isSaidBy,
+  sentencesIn,
+  whyOf,
+} from './split.js';
+import { wrongSum } from './sums.js';
+
+export const STATUS = {
+  empty: 'Paste an answer',
+  find: 'Find the claims',
+  words: 'Write every claim',
+  matters: "Say what happens if it's wrong",
+  check: 'Check what matters',
+  look: 'Look at what was found',
+  out: "Take out what is wrong or can't be found",
+  ready: 'Looked through',
+};
+export const MOST_CHARACTERS = 20000;
+
+const shape = {
+  key: 'answers',
+  item: 'answer',
+  items: 'answers',
+  untitled: 'Untitled answer',
+  ready: STATUS.ready,
+  column: 'answer',
+  example: 'History of our product',
+  fields: {
+    text: { name: 'text', limit: MOST_CHARACTERS, isCode: true, marks: 4 },
+  },
+  tables: {
+    claims: {
+      item: 'claim',
+      items: 'claims',
+      limit: 200,
+      parts: {
+        claim: { name: 'claim', limit: 1000, isNeeded: true },
+        matters: {
+          name: "if it's wrong",
+          choices: {
+            little: 'Little happens',
+            work: 'Somebody has to do work again',
+            harm: 'It can harm somebody, or cost money or trust',
+          },
+          start: '',
+        },
+        how: {
+          name: 'how you checked it',
+          choices: {
+            source: 'I opened the source it names',
+            other: 'I looked it up somewhere else',
+            count: 'I counted it again',
+            person: 'I asked somebody who knows',
+            tried: 'I tried it myself',
+            link: 'I only saw that the link works',
+            ai: 'I asked an AI',
+          },
+          start: '',
+        },
+        where: { name: 'where you found it', limit: 300 },
+        quote: {
+          name: 'word for word',
+          column: 'compared word for word',
+          choices: { yes: 'Yes' },
+          also: { No: '', 'Not yet': '' },
+          start: '',
+        },
+        result: {
+          name: 'result',
+          choices: {
+            right: 'Right',
+            wrong: 'Wrong',
+            unknown: "Can't be found",
+          },
+          start: '',
+        },
+        done: {
+          name: 'what you did with it',
+          choices: {
+            out: 'Took it out',
+            corrected: 'Corrected it',
+            left: 'Left it in',
+          },
+          start: '',
+        },
+        keep: { name: "why it's fine", limit: 200 },
+      },
+    },
+  },
+};
+const { parts: PARTS } = shape.tables.claims;
+const wordsOf = (part, value) => PARTS[part].choices[value] ?? '';
+
+// R10. An AI, a link that opens or an empty check is no check.
+const REAL_CHECKS = ['source', 'other', 'count', 'person', 'tried'];
+export const isChecked = ({ how, result }) =>
+  ['right', 'wrong'].includes(result) && REAL_CHECKS.includes(how);
+const isSerious = ({ matters }) => ['work', 'harm'].includes(matters);
+
+// R11
+const ONLY_AI =
+  /^(?:(?:an?|the|my|our|another|asked) )*(?:ai|a\.i\.|chat ?bot|ai (?:assistant|chat|chat ?bot|tool|model)|chat ?gpt|copilot|gemini)[.!]*$/i;
+const isByAi = ({ how, where }) =>
+  how === 'ai' || ONLY_AI.test(onOneLine(where));
+// A quote with somebody who says it, in the same sentence.
+const isQuoted = (claim) =>
+  hasQuote(claim) &&
+  sentencesIn(claim).some(({ text }) => hasQuote(text) && isSaidBy(text));
+
+// name: in the list. part: the field that answers it. ask: in the bottom bar.
+export const FINDINGS = {
+  1: {
+    name: "The source wasn't opened",
+    part: 'how',
+    words: (number) =>
+      `Claim ${number} names a source, and you haven't said that you opened it. A source can exist and say something else, or not exist.`,
+    ask: (number) => `Claim ${number} names a source. Did you open it?`,
+  },
+  2: {
+    name: 'Checked by asking an AI',
+    part: 'how',
+    words: (number) =>
+      `Claim ${number} was checked by asking an AI. It can repeat the same mistake. If the two answers differ, that is a reason to look it up. Did the AI give you a page, and did you read it? Then choose that.`,
+    ask: (number) =>
+      `Claim ${number} was checked by asking an AI again. That can repeat the same mistake.`,
+  },
+  3: {
+    name: 'The link was only looked at',
+    part: 'how',
+    words: () =>
+      'The link works. Did you read on the page what the claim says?',
+    ask: (number) =>
+      `The link in claim ${number} works. Did you read on the page what the claim says?`,
+  },
+  4: {
+    name: "A quote that isn't compared",
+    part: 'quote',
+    words: () =>
+      "Compare the quote word for word. Small changes are easy to miss. A translated quote can't be compared like that: say so in the reason.",
+    ask: (number) =>
+      `Claim ${number} has a quote. Did you compare it word for word?`,
+  },
+  5: {
+    name: 'Look at this sum',
+    part: 'keep',
+    ask: (number) => `Look at the numbers in claim ${number}. Do they add up?`,
+  },
+  6: {
+    ask: (number, part) =>
+      part === 'how'
+        ? `Claim ${number} has a result. How did you check it?`
+        : `Where did you find claim ${number}? Then somebody else can look there too.`,
+  },
+};
+const NO_HOW = {
+  name: "It doesn't say how",
+  part: 'how',
+  words: 'How did you check it?',
+};
+const NO_WHERE = {
+  name: "It doesn't say where",
+  part: 'where',
+  words: 'Where did you find it? Then somebody else can look there too.',
+};
+
+// The list and the page ask for the same ones many times at each key.
+const MOST_KNOWN = 2000;
+function remember(work) {
+  const known = new Map();
+  return (text) => {
+    if (!known.has(text)) {
+      if (known.size >= MOST_KNOWN) known.delete(known.keys().next().value);
+      known.set(text, work(text));
+    }
+    return known.get(text);
+  };
+}
+export const whyItCameUp = remember(whyOf);
+const sumIn = remember(wrongSum);
+const quotedIn = remember(isQuoted);
+
+function findingsAt(claim, number) {
+  const { how, result, where } = claim;
+  const found = [];
+  const add = (nr, more = {}) =>
+    found.push({
+      nr,
+      ...FINDINGS[nr],
+      words: FINDINGS[nr].words?.(number),
+      ...more,
+    });
+  const names = whyItCameUp(claim.claim);
+  const isRight = result === 'right';
+  if (isByAi(claim)) add(2);
+  else if (how === 'link') add(3);
+  else if (
+    isRight &&
+    ['count', ''].includes(how) &&
+    (names.includes('source') || names.includes('link'))
+  )
+    add(1);
+  if (isRight && claim.quote === '' && quotedIn(claim.claim)) add(4);
+  const sum = sumIn(claim.claim);
+  if (sum) add(5, { words: sum.words });
+  if (['right', 'wrong'].includes(result) && isSerious(claim)) {
+    if (how === '') add(6, NO_HOW);
+    else if (!isFilled(where) && !['count', 'tried'].includes(how))
+      add(6, NO_WHERE);
+  }
+  // A reason is no check, for what can harm somebody.
+  return found.map((one) => ({
+    ...one,
+    row: claim.id,
+    number,
+    isKept: isFilled(claim.keep) && !(one.nr === 2 && claim.matters === 'harm'),
+  }));
+}
+export const findingsOf = ({ claims }) =>
+  claims.flatMap((claim, index) => findingsAt(claim, index + 1));
+const openOf = (claim, number) =>
+  findingsAt(claim, number).filter(({ isKept }) => !isKept);
+
+// Whether it still has to be said what was done with a claim that is wrong, or that matters
+// and can't be found.
+export const needsDone = (claim) =>
+  claim.result === 'wrong' || (claim.result === 'unknown' && isSerious(claim));
+const isOpenDone = (claim) =>
+  needsDone(claim) &&
+  (claim.done === '' || (claim.done === 'left' && !isFilled(claim.keep)));
+
+// R1 and R3
+const claimGap = (status, when, ask, part) => ({
+  status,
+  table: 'claims',
+  when,
+  ask,
+  part,
+});
+const rules = fromGaps(
+  [
+    {
+      status: STATUS.empty,
+      when: ({ text, claims }) => !isFilled(text) && claims.length === 0,
+      ask: 'Paste what the AI wrote.',
+      action: 'Go to "The answer"',
+      goTo: { part: 'text' },
+    },
+    {
+      status: STATUS.find,
+      when: ({ claims }) => claims.length === 0,
+      ask: 'Which sentences say something that can be wrong?',
+      action: 'Find the claims',
+      goTo: { find: true },
+    },
+    claimGap(
+      STATUS.words,
+      ({ claim }) => !isFilled(claim),
+      (_, number) => `Claim ${number} is empty. What does the answer say?`,
+      'claim',
+    ),
+    claimGap(
+      STATUS.matters,
+      ({ matters }) => matters === '',
+      (_, number) => `What happens if claim ${number} is wrong?`,
+      'matters',
+    ),
+    claimGap(
+      STATUS.check,
+      (claim) => isSerious(claim) && claim.result === '',
+      (_, number) =>
+        `Claim ${number} matters, and has no result. Where can you look it up?`,
+      'how',
+    ),
+    claimGap(
+      STATUS.look,
+      (claim) => openOf(claim, 1).length > 0,
+      (claim, number) => {
+        const [{ ask, part }] = openOf(claim, number);
+        return ask(number, part);
+      },
+      (claim, number) => openOf(claim, number)[0].part,
+    ),
+    claimGap(
+      STATUS.out,
+      isOpenDone,
+      ({ result }, number) =>
+        result === 'wrong'
+          ? `You found claim ${number} wrong. Take it out of your text, or correct it, and say so here.`
+          : `You couldn't find claim ${number} anywhere. Take it out, or say in your text that it isn't confirmed.`,
+      ({ done }) => (done === 'left' ? 'keep' : 'done'),
+    ),
+  ],
+  { rowNames: { claims: 'claim' }, ready: STATUS.ready },
+);
+export const { nextStep } = rules;
+
+// R4
+export const counts = ({ claims }) => [
+  countOf('claims', claims.length, 'claim'),
+  countOf('checked', claims.filter(isChecked).length, 'checked', 'checked'),
+  countOf(
+    'open',
+    claims.filter((claim) => isSerious(claim) && claim.result === '').length,
+    'that matters to check',
+    'that matter to check',
+  ),
+];
+
+// R8. What a claim says already: itself, its own sentences, and the sentences of the answer
+// that were joined in it.
+const plain = (text) => text.replace(/\s+/g, ' ').trim();
+function saidIn(claim, sentences) {
+  const said = [
+    plain(claim),
+    ...allClaims(claim).map(({ text }) => plain(text)),
+  ];
+  const joined = [];
+  for (let rest = plain(claim); rest !== '';) {
+    const next = sentences.find(
+      (one) => rest === one || rest.startsWith(`${one} `),
+    );
+    if (!next) return said;
+    joined.push(next);
+    rest = rest.slice(next.length).trim();
+  }
+  return [...said, ...joined];
+}
+// { item, added: the ids of the new claims, more, moreFrom: what there was no room for }
+export function addClaims(item, newId) {
+  const sentences = [
+    ...new Set(allClaims(item.text).map(({ text }) => plain(text))),
+  ];
+  // The longest first, so that the start of another one isn't taken for it.
+  const byLength = [...sentences].sort((a, b) => b.length - a.length);
+  const have = new Set(
+    item.claims.flatMap(({ claim }) => saidIn(claim, byLength)),
+  );
+  const missing = sentences.filter((text) => !have.has(text));
+  const room = Math.max(0, shape.tables.claims.limit - item.claims.length);
+  const rows = missing
+    .slice(0, room)
+    .map((claim) => newRow(shape, 'claims', newId(), { claim }));
+  const left = missing.slice(room);
+  return {
+    item:
+      rows.length > 0 ? { ...item, claims: [...item.claims, ...rows] } : item,
+    added: rows.map(({ id }) => id),
+    more: left.length,
+    moreFrom: left.length > 0 ? firstWords(left[0]) : '',
+  };
+}
+export const findClaims = (item, newId) => addClaims(item, newId).item;
+
+// R9
+export const AGAIN = "Check this again. Part of it wasn't checked.";
+export const TOO_LONG = "Together they're too long for one claim.";
+const ORDER = ['', 'little', 'work', 'harm'];
+const both = (one, other, between) =>
+  one.trim() === other.trim()
+    ? one
+    : [one, other].filter(isFilled).join(between);
+export function joinWithNext(item, claimId) {
+  const at = item.claims.findIndex(({ id }) => id === claimId);
+  const [first, next] = item.claims.slice(at, at + 2);
+  if (at === -1 || !next) return { item, says: '' };
+  const claim = [first.claim, next.claim].filter(isFilled).join(' ');
+  const where = both(first.where, next.where, '; ');
+  if (claim.length > PARTS.claim.limit || where.length > PARTS.where.limit)
+    return { item, says: TOO_LONG };
+  const isSame = first.result === next.result && first.how === next.how;
+  const joined = {
+    ...first,
+    claim,
+    where,
+    matters:
+      ORDER[
+        Math.max(ORDER.indexOf(first.matters), ORDER.indexOf(next.matters))
+      ],
+    how: first.how === next.how ? first.how : '',
+    result: isSame ? first.result : '',
+    done: isSame && first.done === next.done ? first.done : '',
+    // Each part with a quote has to be compared.
+    quote: [first, next].every(
+      (one) => one.quote === 'yes' || !hasQuote(one.claim),
+    )
+      ? first.quote || next.quote
+      : '',
+    keep: '',
+  };
+  return {
+    item: {
+      ...item,
+      claims: item.claims.flatMap((one) => {
+        if (one === next) return [];
+        return [one === first ? joined : one];
+      }),
+    },
+    says: isSame ? '' : AGAIN,
+  };
+}
+// The reason was for the old words.
+export const withoutReason = (was, row) =>
+  was.claim === row.claim ? row : { ...row, keep: '' };
+export const changeClaim = (item, claimId, claim) => ({
+  ...item,
+  claims: item.claims.map((row) =>
+    row.id === claimId ? withoutReason(row, { ...row, claim }) : row,
+  ),
+});
+
+// R13
+const RESULTS = {
+  right: 'You found this right',
+  wrong: 'You found this wrong',
+  unknown: "Can't be found",
+};
+const line = (name, value) => isFilled(value) && `${name}: ${onOneLine(value)}`;
+export function copyChecked(item) {
+  const { claims, title } = item;
+  if (claims.length === 0) return '';
+  const blocks = claims.map((claim, index) => {
+    const { how, where, result, quote, done, keep } = claim;
+    return [
+      `• ${onOneLine(claim.claim) || 'Empty claim'}`,
+      RESULTS[result] ?? 'Not checked',
+      line("If it's wrong", wordsOf('matters', claim.matters)),
+      line('How', wordsOf('how', how)),
+      line('Where', where),
+      quote === 'yes' && 'Compared word for word',
+      ...findingsAt(claim, index + 1).map(({ words }) => line('Found', words)),
+      line('What you did with it', wordsOf('done', done)),
+      line("Why it's fine", keep),
+    ]
+      .filter(Boolean)
+      .join('\n');
+  });
+  return `${[
+    `What was checked in "${onOneLine(title)}"`,
+    ...blocks,
+    'These are written rules, not AI.',
+  ].join('\n\n')}\n`;
+}
+// What R13 says above the button, as foundText.js has it for the other tools.
+export const checkedCopy = (item) =>
+  item.claims.length === 0
+    ? NOTHING
+    : {
+        text: copyChecked(item),
+        line: 'The copy has every claim, with its result and where you found it.',
+      };
+
+const DONE = [
+  ['out', 'was taken out', 'were taken out'],
+  ['corrected', 'was corrected', 'were corrected'],
+  ['left', 'is still in the text', 'are still in the text'],
+];
+// ", which was corrected", or ": 1 was corrected and 1 is still in the text".
+function whatWasDone(claims) {
+  const kinds = DONE.map(([done, one, many]) => ({
+    count: claims.filter((claim) => claim.done === done).length,
+    one,
+    many,
+  })).filter(({ count }) => count > 0);
+  if (kinds.length === 0) return '';
+  const say = ({ count, one, many }) => (count === 1 ? one : many);
+  if (kinds.length === 1 && kinds[0].count === claims.length)
+    return `, which ${say(kinds[0])}`;
+  const all = kinds.map((kind) => `${kind.count} ${say(kind)}`);
+  const last = all.pop();
+  return ` (${all.length > 0 ? `${all.join(', ')} and ${last}` : last})`;
+}
+export function copyNote({ claims }) {
+  if (claims.length === 0) return '';
+  const checked = claims.filter(isChecked);
+  const right = checked.filter(({ result }) => result === 'right');
+  const wrong = checked.filter(({ result }) => result === 'wrong');
+  const unknown = claims.filter(({ result }) => result === 'unknown');
+  const rest = claims.filter(
+    (claim) => !checked.includes(claim) && !unknown.includes(claim),
+  );
+  const noCheck = rest.filter(({ how }) => ['ai', 'link'].includes(how)).length;
+  const open = rest.length - noCheck;
+  const found = [
+    right.length > 0 && `${right.length} right`,
+    wrong.length > 0 && `${wrong.length} wrong${whatWasDone(wrong)}`,
+  ].filter(Boolean);
+  const all = claims.length;
+  return [
+    `An AI wrote parts of this. We looked at ${all} ${all === 1 ? 'statement' : 'statements'} in it.`,
+    checked.length > 0
+      ? `We checked ${checked.length}: we found ${found.join(', and ')}.`
+      : 'We checked none.',
+    unknown.length > 0 &&
+      `${unknown.length} couldn't be found${whatWasDone(unknown)}.`,
+    noCheck > 0 &&
+      `${noCheck} ${noCheck === 1 ? 'was' : 'were'} only put to an AI or had a link that opens, which is no check.`,
+    open > 0 && `${open} ${open === 1 ? "wasn't" : "weren't"} checked.`,
+    "Other sentences weren't looked at.",
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+export const sheet = {
+  ...shape,
+  status: rules.status,
+  nothing: {
+    words: 'No answer yet.',
+    when: ({ text, claims }) => !isFilled(text) && claims.length === 0,
+  },
+  // Not in Markdown. The reader works it out again.
+  csv: {
+    worked: {
+      rows: {
+        claims: {
+          found: (_, claim) =>
+            openOf(claim, 1)
+              .map(({ name }) => name)
+              .join('; '),
+        },
+      },
+    },
+  },
+};
