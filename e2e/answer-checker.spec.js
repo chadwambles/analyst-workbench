@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { sheet, STATUS } from '../src/tools/answer-checker/logic.js';
 import {
   callout,
@@ -394,6 +395,52 @@ test('the same words again bring back what was said about them', async ({
   await expect(why).toHaveValue('5 left early');
 });
 
+test('Escape in a claim never takes what was filled in since', async ({
+  page,
+}) => {
+  await mine(page, [one('It opened in 2014.')]);
+  await openRow(page, 1);
+  const words = claims(page).first();
+  await words.press('Escape');
+  await openRow(page, 1);
+  await choice(page, 'How you checked it, claim 1').selectOption(
+    'I opened the source it names',
+  );
+  await field(page, 'Where you found it, claim 1').fill('Page 12');
+  await choice(page, 'Result, claim 1').selectOption('Right');
+  await words.press('End');
+  await words.press('x');
+  await words.press('Backspace');
+  await words.press('Escape');
+  await openRow(page, 1);
+  await expect(field(page, 'Where you found it, claim 1')).toHaveValue(
+    'Page 12',
+  );
+  await expect(choice(page, 'Result, claim 1')).toHaveValue('right');
+});
+
+test('a join forgets what was said about one of the two', async ({ page }) => {
+  const sure = { how: 'other', where: 'a' };
+  await mine(page, [
+    one('It opened in 2014.', { ...sure, result: 'right' }),
+    one('It closed in 2016.', { ...sure, result: 'wrong', done: 'out' }),
+  ]);
+  for (const number of [1, 2]) {
+    await openRow(page, number);
+    await claims(page)
+      .nth(number - 1)
+      .fill(`It had ${number} doors.`);
+    await claims(page)
+      .nth(number - 1)
+      .press('Tab');
+  }
+  await openRow(page, 1);
+  await page.getByRole('button', { name: /^Join with the next/ }).click();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByText('You changed this after')).toHaveCount(0);
+  await expectCounts(page, ['1 claim', '0 checked', '0 that matter to check']);
+});
+
 test('Ctrl+Z takes a join back', async ({ page }) => {
   await mine(page, [
     one('It opened in 2014.'),
@@ -575,7 +622,6 @@ test('an import with results asks who checked them, before it adds anything', as
   await expect(add).toBeDisabled();
   await press(page, 'Empty the results');
   await add.click();
-  // AC-44: nobody checked these claims here.
   await expect(tool.entries(page).first()).toContainText(STATUS.check);
   await openRow(page, 1);
   await expect(field(page, 'Where you found it, claim 1')).toHaveValue(
@@ -589,6 +635,23 @@ test('AC-43: none of my work is in the skill', ({ page }) =>
   check.noWorkInSkill(page));
 test('AC-44: the example in the skill imports', ({ page }) =>
   check.skillExample(page));
+test('AC-44: nobody here checked the claims of the example', async ({
+  page,
+}) => {
+  const skill = readFileSync(
+    new URL('../src/tools/answer-checker/SKILL.md', import.meta.url),
+    'utf8',
+  );
+  await page.goto(tool.path);
+  await tool.openImport(page);
+  await field(page, 'Or paste text').fill(
+    /^(`{5,})\n([\s\S]*?)\n\1$/m.exec(skill)[2],
+  );
+  await press(page, 'Preview the text');
+  await press(page, 'Empty the results');
+  await page.getByRole('button', { name: 'Add 1 answer', exact: true }).click();
+  await expect(tool.entries(page).first()).toContainText(STATUS.check);
+});
 test('AC-45: the skill says what the tool does', ({ page }) =>
   check.skillRules(page));
 test('AC-46: when copying is blocked, the text is selected', ({ page }) =>

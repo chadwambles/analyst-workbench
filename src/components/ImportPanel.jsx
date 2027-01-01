@@ -143,6 +143,8 @@ export default function ImportPanel({
               {pasteHint}
             </p>
             <textarea
+              // It can be private, and a browser can send what it checks away.
+              spellCheck={false}
               id={pasteId}
               aria-describedby={hintId}
               className={styles.text}

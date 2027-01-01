@@ -102,11 +102,29 @@ const wordsOf = (part, value) => PARTS[part].choices[value] ?? '';
 const isSerious = ({ matters }) => ['work', 'harm'].includes(matters);
 
 // R11
-const ONLY_AI =
-  /^(?:(?:an?|the|my|our|another|asked|and|or) |[,;/&+] ?|(?:ai (?:assistant|chat|chat ?bot|tool|model)|ai|a\.i\.|chat ?bot|chat ?gpt|copilot|gemini)(?![\p{L}\p{N}]) ?)+[.!]*$/iu;
-const isByAi = ({ how, where }) =>
-  how === 'ai' ||
-  (ONLY_AI.test(onOneLine(where)) && /\p{L}{2}|\./u.test(where));
+const AN_AI =
+  /^(?:ai|a\.i|chatbot|bot|chatgpt|copilot|gemini|assistant|chat|tool|model|gpt)$/;
+const BESIDE_IT = /^(?:an?|the|my|our|another|asked|and|or)$/;
+// "ChatGPT", "asked an AI" or "AI, chatbot", and nothing more.
+function isOnlyAi(where) {
+  const words = onOneLine(where)
+    .toLowerCase()
+    .split(/[\s,;/&+]+/)
+    .map((word) => word.replace(/[.!]+$/, ''));
+  const rest = words.filter((word) => word !== '' && !BESIDE_IT.test(word));
+  return (
+    rest.length > 0 &&
+    rest.every((word) => AN_AI.test(word)) &&
+    // "The model" or "the chat" can be anything.
+    rest.some(
+      (word) =>
+        /^(?:ai|a\.i|chatbot|chatgpt|copilot|gemini)$/.test(word) ||
+        rest.join(' ').includes('chat bot') ||
+        rest.join(' ').includes('chat gpt'),
+    )
+  );
+}
+const isByAi = ({ how, where }) => how === 'ai' || isOnlyAi(where);
 // R10. An AI, a link that opens or an empty check is no check.
 const REAL_CHECKS = ['source', 'other', 'count', 'person', 'tried'];
 export const isChecked = (claim) =>
@@ -435,16 +453,40 @@ export function joinWithNext(item, claimId) {
   };
 }
 // R9. What was said about the old words is emptied, so a claim that nobody looked at again
-// never counts as checked, also after a refresh or in an export. was: the claim as it was
-// before its words changed, whose answers come back with its words.
-export function settleClaim(row, was) {
-  if (row.claim === was.claim) return was;
-  return { ...row, result: '', quote: '', done: '', keep: '' };
+// never counts as checked, also after a refresh or in an export.
+const saidAbout = ({ result, quote, done, keep }) => ({
+  result,
+  quote,
+  done,
+  keep,
+});
+const NOTHING_SAID = { result: '', quote: '', done: '', keep: '' };
+const saysNothing = (claim) =>
+  Object.values(saidAbout(claim)).every((one) => one === '');
+// What was said about a claim before its words changed: { words, now, said }. now: the words
+// it has since. Without it, nothing was said, or something else has changed it since, such as
+// another tab.
+export const saidBefore = (claim, was) =>
+  was && was.now === claim.claim && saysNothing(claim) ? was : undefined;
+// The claim with other words, and what to remember. The same words bring back what was said.
+export function withWords(claim, words, was) {
+  if (words === claim.claim) return { claim, was: saidBefore(claim, was) };
+  const old =
+    saidBefore(claim, was) ??
+    (saysNothing(claim)
+      ? undefined
+      : { words: claim.claim, said: saidAbout(claim) });
+  if (old?.words === words)
+    return { claim: { ...claim, claim: words, ...old.said }, was: undefined };
+  return {
+    claim: { ...claim, claim: words, ...NOTHING_SAID },
+    was: old && { ...old, now: words },
+  };
 }
-export const changeClaim = (item, claimId, claim, was) => ({
+export const changeClaim = (item, claimId, words, was) => ({
   ...item,
   claims: item.claims.map((row) =>
-    row.id === claimId ? settleClaim({ ...row, claim }, was ?? row) : row,
+    row.id === claimId ? withWords(row, words, was).claim : row,
   ),
 });
 
@@ -541,7 +583,8 @@ export function copyNote({ claims }) {
   ).length;
   const found = [
     right.length > 0 && `${right.length} right`,
-    wrong.length > 0 && `${wrong.length} wrong${whatWasDone(wrong)}`,
+    wrong.length > 0 &&
+      `${wrong.length} wrong${whatWasDone(wrong) || " (we haven't said what we did)"}`,
   ].filter(Boolean);
   const all = claims.length;
   return [

@@ -4,13 +4,15 @@ import Answer from './Answer.jsx';
 import { Found, LeftOut, ToCopy } from './Found.jsx';
 import { importAsks, linesFor } from './lines.js';
 import {
+  changeClaim,
   counts,
   findingsOf,
   joinWithNext,
   needsDone,
   nextStep,
-  settleClaim,
+  saidBefore,
   sheet,
+  withWords,
 } from './logic.js';
 import skill from './SKILL.md?raw';
 import { hasQuote } from './split.js';
@@ -82,10 +84,11 @@ const VIEW = {
 };
 
 export default function AnswerChecker(props) {
-  // The claims whose words changed, as they were before that: { [id]: claim }. Only until a
-  // refresh. What was said about the old words is gone from the work itself.
+  // What was said about claims before their words changed: { [id]: was }, see withWords.
+  // Only until a refresh. It is gone from the work itself.
   const [before, setBefore] = useState({});
-  const forget = (id) => setBefore((all) => ({ ...all, [id]: undefined }));
+  const remember = (id, was) => setBefore((all) => ({ ...all, [id]: was }));
+  const forget = (id) => remember(id, undefined);
   const claims = {
     table: 'claims',
     heading: 'The claims',
@@ -96,27 +99,23 @@ export default function AnswerChecker(props) {
     ],
     pasteHint: 'One claim on each line.',
     columns: COLUMNS,
-    question: (claim, item) => linesFor(claim, item, before[claim.id]),
+    question: (claim, item) =>
+      linesFor(claim, item, saidBefore(claim, before[claim.id])),
     onChanged(item, id, part, value) {
       const row = item.claims.find((one) => one.id === id);
-      if (part === 'claim') {
-        if (!before[id]) setBefore((all) => ({ ...all, [id]: row }));
-        else if (before[id].claim === value) forget(id);
-      } else if (row.claim !== before[id]?.claim) {
-        // Anything else that they say is about the new words.
-        if (['result', 'how', 'keep', 'quote'].includes(part)) forget(id);
-      }
+      if (part === 'claim') remember(id, withWords(row, value, before[id]).was);
+      // Checked in another way: that is about the new words.
+      else if (part === 'how') forget(id);
     },
-    settle(after, item, id, part) {
-      if (part !== 'claim') return after;
-      const was = before[id] ?? item.claims.find((one) => one.id === id);
-      return {
-        ...after,
-        claims: after.claims.map((row) =>
-          row.id === id ? settleClaim(row, was) : row,
-        ),
-      };
-    },
+    settle: (after, item, id, part) =>
+      part === 'claim'
+        ? changeClaim(
+            item,
+            id,
+            after.claims.find((one) => one.id === id).claim,
+            before[id],
+          )
+        : after,
     onAct: forget,
     rowActions: [
       {
@@ -124,6 +123,8 @@ export default function AnswerChecker(props) {
         isShown: (_, index, { claims: all }) => index < all.length - 1,
         run(own, id) {
           const { item, says, problem } = joinWithNext(own, id);
+          // What was said was about one of the two.
+          if (!problem) forget(id);
           return {
             item,
             problem,

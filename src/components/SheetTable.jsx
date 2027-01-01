@@ -174,6 +174,9 @@ export default function SheetTable({
           hint={view.pasteHint}
           text={pasted}
           takeFocus={opened}
+          isPrivate={columnsFor(sheet, item, table, view).some(
+            (column) => column.isPrivate,
+          )}
           onChange={onPaste}
           onAdd={(text) => {
             const problem = onAddSeveral(text);

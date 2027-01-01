@@ -920,12 +920,12 @@ Split an answer into claims, and keep track of which ones you checked, and where
 
 | # | Step | Done when |
 |---|---|---|
-| 83.1 | Sentences and claims, tests first, by `spec-tester` | Every kind of claim has sentences that come up and sentences that don't. No letter of the answer is lost |
-| 83.2 | The six findings, with sums that don't add up, tests first, by `spec-tester` | Each has three claims that it flags and three that it leaves alone |
-| 83.3 | Adding, joining, changing and removing claims, with Undo | Finding the claims again changes no claim that is there. Joining never calls an unchecked claim right |
-| 83.4 | The list of what was checked, and the note for under a report | The numbers in the note add up to all claims, for random answers |
-| 83.5 | The screen, on the shared engine, after `ui-designer` designed it: the claims with their checks, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 83.6 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 83.1 ✅ | Sentences and claims, tests first, by `spec-tester` | Every kind of claim has sentences that come up and sentences that don't. No letter of the answer is lost |
+| 83.2 ✅ | The six findings, with sums that don't add up, tests first, by `spec-tester` | Each has three claims that it flags and three that it leaves alone |
+| 83.3 ✅ | Adding, joining, changing and removing claims, with Undo | Finding the claims again changes no claim that is there. Joining never calls an unchecked claim right |
+| 83.4 ✅ | The list of what was checked, and the note for under a report | The numbers in the note add up to all claims, for random answers |
+| 83.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the claims with their checks, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 83.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 83.7 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 84: Agent instructions writer

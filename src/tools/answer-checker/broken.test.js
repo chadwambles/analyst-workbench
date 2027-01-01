@@ -4,13 +4,14 @@ import { fromText } from '../../lib/sheet/in.js';
 import { toMarkdown } from '../../lib/sheet/out.js';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import {
-  changeClaim,
+  copyNote,
   isChecked,
   joinWithNext,
-  settleClaim,
+  saidBefore,
   sheet,
   TOO_LONG,
   WHERE_TOO_LONG,
+  withWords,
 } from './logic.js';
 import { allClaims } from './split.js';
 import { wrongSum } from './sums.js';
@@ -28,13 +29,60 @@ const SURE = {
   result: 'right',
 };
 
-test('the same words bring back what was said about them', () => {
-  const was = answerOf([{ ...SURE, keep: 'Old' }]);
-  const changed = changeClaim(was, 'c1', 'It opened in 2014.x');
-  expect(changed.claims[0]).toMatchObject({ result: '', keep: '' });
-  const back = changeClaim(changed, 'c1', SURE.claim, was.claims[0]);
-  expect(back.claims[0]).toEqual(was.claims[0]);
-  expect(settleClaim(changed.claims[0], was.claims[0]).result).toBe('');
+test('the same words bring back what was said about them, and nothing else', () => {
+  const [claim] = answerOf([{ ...SURE, keep: 'Old' }]).claims;
+  const typed = withWords(claim, `${SURE.claim}x`);
+  expect(typed.claim).toMatchObject({ result: '', keep: '' });
+  const more = { ...typed.claim, where: 'Page 9', matters: 'harm' };
+  const back = withWords(more, SURE.claim, typed.was);
+  expect(back.claim).toEqual({ ...claim, where: 'Page 9', matters: 'harm' });
+  expect(back.was).toBeUndefined();
+});
+
+test('the same words typed in place of the same words change nothing', () => {
+  const [claim] = answerOf([SURE]).claims;
+  expect(withWords(claim, SURE.claim)).toEqual({ claim, was: undefined });
+});
+
+test('words that changed twice still know the first ones', () => {
+  const [claim] = answerOf([SURE]).claims;
+  const one = withWords(claim, 'It opened in 19');
+  const two = withWords(one.claim, 'It opened in 1999.', one.was);
+  expect(saidBefore(two.claim, two.was).said.result).toBe('right');
+  expect(withWords(two.claim, SURE.claim, two.was).claim).toEqual(claim);
+});
+
+test('what was said is not brought back over something newer', () => {
+  const [claim] = answerOf([SURE]).claims;
+  const typed = withWords(claim, 'It opened in 1999.');
+  // Another tab, or a backup.
+  for (const newer of [
+    { ...claim, result: 'wrong' },
+    { ...typed.claim, result: 'wrong' },
+  ]) {
+    expect(saidBefore(newer, typed.was)).toBeUndefined();
+    const other = withWords(newer, 'Else.', typed.was);
+    expect(withWords(other.claim, newer.claim, other.was).claim).toEqual(newer);
+  }
+});
+
+test('nothing said is nothing to ask about', () => {
+  const [claim] = answerOf([{ claim: 'It opened in 2014.' }]).claims;
+  expect(withWords(claim, 'Else.').was).toBeUndefined();
+});
+
+test('a long list of AIs takes no time', () => {
+  const where = `${'ai chatbot '.repeat(26)}x`;
+  const start = performance.now();
+  expect(isChecked({ ...SURE, where })).toBe(true);
+  expect(performance.now() - start).toBeLessThan(200);
+});
+
+test('wrong claims without a decision are named in the note', () => {
+  const wrong = { ...SURE, result: 'wrong' };
+  expect(copyNote(answerOf([wrong, wrong]))).toContain(
+    "2 wrong (we haven't said what we did)",
+  );
 });
 
 test('an answer with an empty claim comes back from its own export', () => {

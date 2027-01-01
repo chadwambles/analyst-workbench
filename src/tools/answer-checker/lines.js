@@ -14,7 +14,7 @@ const DONE = [
 
 const CALLED = { right: 'Right', wrong: 'Wrong', unknown: "Can't be found" };
 
-// was: the claim before its words changed, when it was checked then.
+// was: what was said about it before its words changed, see saidBefore.
 export function linesFor(claim, item, was) {
   const lines = [];
   const add = (part, ask, more) =>
@@ -22,14 +22,15 @@ export function linesFor(claim, item, was) {
   if (!isFilled(claim.claim)) return lines;
   const why = sayWhy(whyItCameUp(claim.claim), strongWordIn(claim.claim));
   if (why) add('claim', why);
-  if (was?.result && claim.result === '')
+  const result = was?.said.result;
+  if (result)
     add(
       'result',
-      `You changed this after checking it. You called it "${CALLED[was.result]}". Is that still so?`,
+      `You changed this after checking it. You called it "${CALLED[result]}". Is that still so?`,
       {
         isStrong: true,
         answers: [
-          { words: 'Yes', value: was.result, staysClosed: true },
+          { words: 'Yes', value: result, staysClosed: true },
           { words: 'No', act: 'forget', staysClosed: true },
         ],
       },
