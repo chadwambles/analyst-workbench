@@ -201,6 +201,13 @@ test('AC-60: the samples show every status', ({ page }) => check.samples(page));
 test('AC-61: samples and own lists stay apart', ({ page }) =>
   check.ownApart(page));
 
+// That test makes the answers and compares them. Here it only can't be changed unseen.
+test('AC-6: the masker has the fingerprint from before its rules moved', () => {
+  expect(readFileSync('src/tools/csv-masker/same.test.js', 'utf8')).toContain(
+    'ced988dda33c4b755361d4374ceb23ff29d0a840dcf1624fbc132cf4d1c1fa36',
+  );
+});
+
 test('AC-7, AC-8, AC-9: what has a form is replaced, and what looks private waits', async ({
   page,
 }) => {
