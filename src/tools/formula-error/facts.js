@@ -148,9 +148,11 @@ export function sizeOf(node) {
     columns: kind === 'rows' ? SHEET.columns : from('column', SHEET.columns),
   };
 }
-// Which side of A2:A or B2:2 has no end, or null.
+// Which side of A2:A, A:A or B2:2 goes on to the end of the sheet, or null.
 export const openSide = (node) => {
   const { kind, end } = bare(node);
+  if (kind === 'columns') return 'rows';
+  if (kind === 'rows') return 'columns';
   return kind !== 'open' ? null : end.row === null ? 'rows' : 'columns';
 };
 export const isWhole = (node) => ['columns', 'rows'].includes(bare(node).kind);

@@ -208,8 +208,6 @@ const isCell = (node) =>
 // isAny: also about a calculation, such as SUM(B2:B9)=0.
 function valuesOf(node, same, isAny = false) {
   const one = bare(node);
-  // IF(B2,...) asks whether B2 isn't 0.
-  if (isAny && isCell(one)) return { cell: same.get(one), takes: { but: 0 } };
   if (!isCompare(one)) return null;
   const [left, right] = [bare(one.left), bare(one.right)];
   const isTurned = isAny ? typeof typedValue(left) === 'number' : isCell(right);
@@ -271,13 +269,22 @@ const ALWAYS = { always: true };
 // one thing.
 function factsOf(condition, isTrue, same) {
   const facts = [];
-  const left = [[bare(condition), isTrue]];
+  // isIn: whether it is a part of AND or OR, which skip an empty cell.
+  const left = [[bare(condition), isTrue, false]];
   while (left.length > 0) {
-    const [one, isSo] = left.pop();
+    const [one, isSo, isIn] = left.pop();
     if (isCall(one, isSo ? 'AND' : 'OR'))
-      left.push(...one.parts.map((part) => [bare(part), isSo]));
+      left.push(...one.parts.map((part) => [bare(part), isSo, true]));
     else if (isCall(one, 'NOT') && one.parts.length === 1)
-      left.push([bare(one.parts[0]), !isSo]);
+      left.push([bare(one.parts[0]), !isSo, false]);
+    // IF(B2,...) asks whether B2 isn't 0. FALSE counts as 0 there, and not in B2=0.
+    else if (isCell(one) && !isIn)
+      facts.push({
+        cell: same.get(one),
+        takes: { but: 0 },
+        isTrue: isSo,
+        isBare: true,
+      });
     else if (one.type === 'yesno' && one.value && !isSo) facts.push(ALWAYS);
     else {
       const values = valuesOf(one, same, true);
@@ -292,7 +299,9 @@ function whyNeverTrue(condition, facts, same) {
   if (facts.includes(ALWAYS)) return 'taken';
   const own = valuesOf(condition, same);
   if (!own) return null;
-  const known = facts.filter(({ cell }) => cell === own.cell);
+  const known = facts.filter(
+    ({ cell, isBare }) => cell === own.cell && !isBare,
+  );
   if (known.some((one) => !one.isTrue && isWithin(own.takes, one.takes)))
     return 'taken';
   return known.some((one) => one.isTrue && areApart(own.takes, one.takes))
@@ -314,6 +323,8 @@ function testedIn(condition, isTrue, same) {
   const facts = factsOf(condition, isTrue, same);
   const words = insideOut(condition).map((one) => same.get(one));
   const open = new Set();
+  // The parts of AND and OR.
+  const asked = new Set();
   const left = [bare(condition)];
   while (left.length > 0) {
     const one = left.pop();
@@ -329,10 +340,14 @@ function testedIn(condition, isTrue, same) {
       if (cells[0] != null && cells.every((cell) => cell === cells[0]))
         continue;
       left.push(...one.parts.map(bare));
+      for (const part of one.parts) asked.add(bare(part));
     }
     if (isCall(one, 'NOT')) left.push(...one.parts.map(bare));
-    const own = valuesOf(one, same, true);
-    if (own && !isNeverZero(own.cell, facts)) open.add(own.cell);
+    const cell =
+      isCell(one) && !asked.has(one)
+        ? same.get(one)
+        : valuesOf(one, same, true)?.cell;
+    if (cell !== undefined && !isNeverZero(cell, facts)) open.add(cell);
   }
   return words.filter((word) => !open.has(word));
 }

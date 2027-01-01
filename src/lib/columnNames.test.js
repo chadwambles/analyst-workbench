@@ -39,6 +39,10 @@ describe('a first row with something of a person or an order in it', () => {
     '4th of March 1981',
     'GB00 TEST 1234 5678',
     '12 Tangerine Walrus Lane',
+    'Anna 06 12 34 56 78',
+    'call 612 345 678',
+    'born 04/03/1981',
+    'Anna 1981-03-04',
   ])('%s is no heading', (text) => {
     expect(asks('Name', text)).toBe(true);
   });
@@ -68,6 +72,7 @@ describe('a first row with something of a person or an order in it', () => {
     '2026Q1',
     'Jan2026',
     '31-60 days',
+    '121-180 days',
     'Age 18-24',
     'Decile 10 top 50',
     'Q1 2027',

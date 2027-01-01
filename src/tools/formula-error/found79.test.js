@@ -46,6 +46,9 @@ describe('AC-11, AC-14: A2:A goes on to the end of the sheet', () => {
     expect(words('=FILTER(A2:A,B3:B>1)')).toContain(
       'A2:A goes on to the last row of the sheet and B3:B goes on to the last row of the sheet.',
     );
+    expect(words('=FILTER(A:A,B2:B>1)')).toContain(
+      'A:A goes on to the last row of the sheet and B2:B goes on',
+    );
     expect(words('=FILTER(A2:A,B2:B>1)')).toBeUndefined();
   });
 });

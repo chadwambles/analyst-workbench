@@ -212,7 +212,7 @@ The causes for each error, the most likely first. A cause shows only when the fo
 | As text | The sheet shows formulas | Always | Do all cells show their formulas? | Press Ctrl+` once, or choose Show Formulas in the menu Formulas. In Google Sheets it is View, Show, Formulas |
 
 - **It comes from a cell it uses.** That is a cause for every error that can pass on: #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #NUM!, #NULL! and #CALC!. It comes second, after the first cause of that error, and only when the formula has a cell whose error passes on. That isn't one in COUNT, ROW or ISERROR, or in the range of a condition. It checks: "Does one of these cells show the same error?", and names the cells.
-- `A2:A` goes on to the last row of the sheet, and `B2:2` to the last column. A number of rows is never named for it: "A2:A goes on to the last row of the sheet".
+- `A2:A` and `A:A` go on to the last row of the sheet, and `B2:2` to the last column. A number of rows is never named for it: "A2:A goes on to the last row of the sheet".
 - For #SPILL! the whole column comes first when the formula has one. A formula that gives one answer has no causes there, also not those that are "Always".
 - For a formula that shows as text, the sign in front of = comes first when the pasted formula has it.
 - For #NAME? the order is: curly quotes, the colon, a misspelled function, newer versions, a text without quotes, a named range, the name of a sheet, an add-in.

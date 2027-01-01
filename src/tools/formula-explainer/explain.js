@@ -87,9 +87,36 @@ const MAKES_ONE =
   /^(?:AND|OR|XOR|SUM|SUMPRODUCT|COUNT|COUNTA|AVERAGE|MEDIAN|MIN|MAX|PRODUCT)$/;
 // The name of what makes one value of the ranges in a part, null when it is one value
 // without that, and undefined when it can be more than one.
+// The parts of these that ask something. With one value there, they give one answer.
+const ASKS = {
+  MATCH: [0],
+  XMATCH: [0],
+  VLOOKUP: [0, 2],
+  HLOOKUP: [0, 2],
+  COUNTIF: [1],
+  SUMIF: [1],
+  AVERAGEIF: [1],
+  LARGE: [1],
+  SMALL: [1],
+};
+// Whether it gives an answer for each row: it is calculated for each, or it looks up each.
+function isForEach(node, info) {
+  const one = bare(node);
+  if (info(one).isEach || isRange(one)) return true;
+  if (['before', 'percent'].includes(one.type)) return isForEach(one.of, info);
+  if (one.type === 'sign')
+    return [one.left, one.right].some((side) => isForEach(side, info));
+  if (one.type !== 'call' || one.isOwn) return false;
+  const asks = { ...ASKS, LOOKUP: [0], XLOOKUP: [0] }[one.name];
+  if (asks)
+    return asks.some(
+      (at) =>
+        one.parts[at] && oneValueOf(one.parts[at], info, true) === undefined,
+    );
+  return isEachCall(one) && one.parts.some((part) => isForEach(part, info));
+}
 // isAlways: also SUM(FILTER(...)), where the range isn't right in it.
-const MAKES_TEXT =
-  /^(?:TEXTJOIN|CONCAT|JOIN|COUNTUNIQUE|COUNTBLANK|ROWS|COLUMNS)$/;
+const MAKES_TEXT = /^(?:TEXTJOIN|JOIN|COUNTUNIQUE|COUNTBLANK|ROWS|COLUMNS)$/;
 function oneValueOf(node, info, isAlways = false) {
   const one = bare(node);
   if (typedValue(one) !== undefined || one.kind === 'cell') return null;
@@ -100,7 +127,17 @@ function oneValueOf(node, info, isAlways = false) {
     );
     return sides.includes(undefined) ? undefined : (sides[0] ?? sides[1]);
   }
+  if (isAlways && ['before', 'percent'].includes(one.type))
+    return oneValueOf(one.of, info, isAlways);
   if (one.type !== 'call' || one.isOwn) return undefined;
+  if (isAlways && one.name in ASKS)
+    return ASKS[one.name].every(
+      (at) =>
+        !one.parts[at] ||
+        oneValueOf(one.parts[at], info, isAlways) !== undefined,
+    )
+      ? one.name
+      : undefined;
   const hasMany = (part) => info(part).isEach || isRange(part);
   if (isAlways && (MAKES_ONE.test(one.name) || MAKES_TEXT.test(one.name)))
     return one.name;
@@ -135,9 +172,6 @@ const NEEDS_ARRAY = {
 
 // Google Sheets works with one answer of these, where Excel takes all of them.
 const FILLS = /^(?:FILTER|SORT|UNIQUE|SEQUENCE|TRANSPOSE)$/;
-// How many answers these give doesn't follow from the rows of a range.
-const OWN_COUNT =
-  /^(?:SUMIFS|AVERAGEIFS|MAXIFS|MINIFS|INDEX|FILTER|SORT|SORTN|UNIQUE|SEQUENCE|TRANSPOSE|QUERY|IMPORTRANGE|SPLIT|TEXTSPLIT)$/;
 const ONE_ANSWER = (name) =>
   ` The calculation with the answers of ${name} in it needs ARRAYFORMULA around it in Google Sheets. Without that, only the first answer counts.`;
 
@@ -512,12 +546,7 @@ function factsOf(node, info, program) {
     isMany: (index) => info(parts[index]).isEach || isRange(parts[index]),
     // What makes one value of the whole ranges in it, such as "AND".
     isOne: (index) => oneValueOf(parts[index], info) || undefined,
-    isUnsure: (index) =>
-      !info(parts[index]).isEach &&
-      insideOut(parts[index]).some(
-        ({ type, name, isOwn }) =>
-          type === 'call' && !isOwn && OWN_COUNT.test(name),
-      ),
+    isUnsure: (index) => !isForEach(parts[index], info),
     isSingle: (index) => oneValueOf(parts[index], info, true) || undefined,
     // Whether the values between braces are in one row, in one column, or in both.
     wayOf: (index) => {

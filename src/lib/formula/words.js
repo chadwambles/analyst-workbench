@@ -21,8 +21,7 @@
 // - x.isMany(1) whether it is a whole range, or a calculation with one
 // - x.each(1)   what kind of calculation with a whole range it is, or null
 // - x.cellsOf(1) the cells that such a calculation takes as they are
-// - x.isUnsure(1) whether it has SUMIFS, FILTER or another one that decides by itself how
-//                 many answers there are
+// - x.isUnsure(1) whether nothing shows that it gives an answer for each row
 // - x.isSingle(1)  the same, also for what isn't about a range that is written out
 // - x.isOne(1)  what makes one value of the ranges in it, such as "AND"
 // - x.wayOf(1)  whether a list between braces is a row, a column, or both
