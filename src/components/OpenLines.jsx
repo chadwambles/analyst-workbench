@@ -31,7 +31,7 @@ function useOpen(keys) {
 
 // A list of lines that each open to show more. name: what the list is called. items: what
 // they are, for the button that shows the rest: 'findings'. lines: [{ key, name, words, end,
-// isPicked, isAlways, body }]. words: a piece of the visitor's text. end: a word at the end
+// isPicked, isAlways, body }]. body can be a function, for what takes time to make. words: a piece of the visitor's text. end: a word at the end
 // of the line. isPicked: its words are marked in the text. isAlways: never behind "Show the
 // other". key is also its data-place.
 export default function OpenLines({ name, items, lines }) {
@@ -71,7 +71,7 @@ export default function OpenLines({ name, items, lines }) {
                   {end && <span className={styles.end}>{end}</span>}
                 </button>
                 <div id={bodyId} className={styles.body} hidden={!isOpen}>
-                  {isOpen && body}
+                  {isOpen && (typeof body === 'function' ? body() : body)}
                 </div>
               </li>
             );

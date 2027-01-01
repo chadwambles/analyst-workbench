@@ -9,6 +9,7 @@ import {
   setReason,
   sheet,
   wasFound,
+  withoutOldPrivate,
   withoutOldReasons,
 } from './logic.js';
 
@@ -34,14 +35,26 @@ describe('the words of a reason go when they are taken out of the prompt', () =>
 
   test('from the prompt that is saved', () => {
     expect(before.keeps).toHaveLength(1);
-    expect(withoutOldReasons(before)).toBe(before);
-    expect(JSON.stringify(withoutOldReasons(after))).not.toContain('Kestrel');
+    expect(withoutOldPrivate(before)).toBe(before);
+    expect(JSON.stringify(withoutOldPrivate(after))).not.toContain('Kestrel');
   });
   test('from the Markdown and the CSV', () => {
     expect(toMarkdown(sheet, before)).toContain('Kestrel');
     expect(toMarkdown(sheet, after)).not.toContain('Kestrel');
     const rows = csvRows(sheet, { prompts: [after], selectedId: null });
     expect(JSON.stringify(rows)).not.toContain('Kestrel');
+  });
+  test('from an import, before its preview', () => {
+    expect(sheet.settle(before)).toBe(before);
+    expect(sheet.settle(after).keeps).toEqual([]);
+  });
+  test('another reason waits for its words to come back', () => {
+    const prompt = 'Write an engaging text about shifts.\nAnswer in 50 words.';
+    const item = keep(itemOf({ prompt }), 'vague', 'we know');
+    const empty = withoutOldPrivate({ ...item, prompt: '' });
+    expect(empty.keeps).toHaveLength(1);
+    expect(toMarkdown(sheet, empty)).toContain('we know');
+    expect(findingsOf({ ...empty, prompt })[0].isKept).toBe(true);
   });
   test('and another answer to what it is for drops none', () => {
     const item = keep(
@@ -90,6 +103,30 @@ describe('the copy has nothing private, however it is written', () => {
     expect(text).toContain('What was found in "(a password) reset"');
   });
 
+  test.each([
+    ['password: Kestrel!88.', 'Kestrel!88'],
+    ['password: Kestrel!88, thanks', 'Kestrel!88'],
+    ['(password: Kestrel!88)', 'Kestrel!88'],
+    ['password: $ummer2026!', '$ummer2026'],
+    ['password: [harbor-42', '[harbor-42'],
+  ])('%s, in a reason and a title', (words, secret) => {
+    const prompt = `Write a friendly reply. ${words}`;
+    const item = keep(itemOf({ prompt }), 'vague', `${secret} is a test`);
+    const { text } = wasFound({ ...item, title: `${secret} reset` });
+    expect(text).not.toContain(secret);
+    expect(idsOf(prompt)).toContain('private');
+  });
+  test.each([
+    '${PASSWORD}',
+    '{{password}}',
+    '<your password>',
+    '[password]',
+    '%PASSWORD%',
+    '$password',
+  ])('password: %s is a place for one', (words) => {
+    expect(idsOf(`Write a reply. password: ${words}`)).not.toContain('private');
+  });
+
   test('a word such as "required" is no password', () => {
     const prompt = 'Write a friendly reply. The password is required.';
     const { text } = wasFound({
@@ -134,21 +171,17 @@ describe("words are never added where they don't belong", () => {
 });
 
 describe('what a beginner ran into', () => {
-  test("in detail, but in one sentence, don't go together", () => {
-    const prompt =
-      'Summarize the complaints in detail but keep it to one sentence per complaint.\n<complaints>\nLate bus\n</complaints>';
-    const clash = findingsIn({ prompt, use: 'again' }).find(
-      ({ id }) => id === 'clash',
-    );
-    expect([clash.words, clash.other.words]).toEqual([
-      'in detail',
-      'one sentence',
-    ]);
-  });
   test.each([
     'Explain in detail, but start with one sentence that sums it up.',
     'Explain the plan in detail. Keep the title to one sentence.',
-  ])('but these do: %s', (prompt) => {
+    'Explain the plan in detail, but keep the intro to one sentence.',
+    "Don't explain in detail, but use one sentence.",
+    // R10: a part of the answer is never one of a pair.
+    'Summarize the complaints in detail but keep it to one sentence per complaint.',
+    'Answer {{question}}. Use only the report. Do not add anything from your own knowledge.',
+    'Answer {{question}} in one sentence. Do not describe the background in detail.',
+    "Write a formal reply to {{email}}. Don't make it sound casual.",
+  ])('these go together: %s', (prompt) => {
     expect(idsOf(prompt)).not.toContain('clash');
   });
   test('a text after its name and a colon is there', () => {
@@ -163,4 +196,15 @@ describe('what a beginner ran into', () => {
       ),
     ).toContain('absent');
   });
+});
+
+test.each([
+  'write this report ',
+  'write a text. this report ',
+  "don't add the report below ",
+])('AC-6: 20,000 characters of %j are quick', (piece) => {
+  const prompt = piece.repeat(2000).slice(0, 20000);
+  const start = performance.now();
+  findingsIn({ prompt, use: 'again' });
+  expect(performance.now() - start).toBeLessThan(1000);
 });

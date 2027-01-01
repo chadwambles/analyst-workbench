@@ -43,9 +43,10 @@ const isWholeAnswer = (sentences, piece) =>
     ).test(text),
   );
 const isDenied = (text, at) =>
-  /\b(?:don't|don\u2019t|do not|never|no|not|without|avoid|instead of)\s+(?:\w+\s+){0,2}$/i.test(
-    text.slice(Math.max(0, at - 32), at),
-  );
+  DENIED.test(text.slice(Math.max(0, at - 160), at));
+// "No" is about the next words, and "do not" about all of its part of the sentence.
+const DENIED =
+  /\b(?:no|not|instead of)\s+(?:\w+\s+){0,2}$|\b(?:don't|don\u2019t|do not|never|without|avoid)\b(?:(?!\b(?:but|and|then)\b)[^,;:.])*$/i;
 
 const IS_NUMBER = /^\W*\d{1,2}[.)]$/;
 const STEP =
@@ -106,8 +107,6 @@ function placesOf(sentences, pattern, { isInAnyCase = false, skip } = {}) {
 
 const DETAIL =
   /\bin (?:great |full |more )?detail\b|\b(?:comprehensive|thorough|extensive|exhaustive)\b(?=[^.]*\b(?:answer|reply|update|summary|report|text|explanation|overview)\b)|(?<=\b(?:answer|reply|update|summary|report|text|explanation|overview)\b[^.]{0,40})\b(?:comprehensive|thorough|extensive|exhaustive)\b/gi;
-const DETAIL_BUT_SHORT =
-  /\b(in (?:great |full |more )?detail)\b[^.]{0,20}\bbut (?:keep|use|write|limit) [^.]{0,16}\b((?:one|a single|1) sentence)\b/i;
 const HOW_TO_READ =
   /^\W*(?:read|think|check|look|study|go through|consider|analy[sz]e)\b/i;
 const ONLY_FORM =
@@ -177,17 +176,6 @@ export function clashesIn(sentences) {
       add([most], least);
       break;
     }
-  }
-  // In one sentence: "in detail, but keep it to one sentence per point".
-  for (const { text, from } of sentences) {
-    const both = DETAIL_BUT_SHORT.exec(text);
-    if (!both || found.length > 0) continue;
-    const at = from + both.index;
-    const end = at + both[0].length;
-    add(
-      [{ from: at, to: at + both[1].length }],
-      [{ from: end - both[2].length, to: end }],
-    );
   }
   const more = placesOf(sentences, AND_MORE, {
     skip: IN_A_FIELD,

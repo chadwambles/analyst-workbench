@@ -16,10 +16,12 @@ import { addTo, gapIn, putMarks } from './add.js';
 import { isEnglish } from './cut.js';
 import { isShortRequest } from './findings.js';
 import {
+  findingsOf,
   isFullOfReasons,
   setReason,
   sheet,
   wasFound,
+  withoutOldPrivate,
   withoutOldReasons,
 } from './logic.js';
 import styles from './PromptChecker.module.css';
@@ -111,7 +113,7 @@ export default function Found({
       ? `${message} Your text goes in the place of ${named} each time.`
       : message;
     flushSync(() =>
-      changeAll((own) => withoutOldReasons({ ...own, prompt }), said, place),
+      changeAll((own) => withoutOldPrivate({ ...own, prompt }), said, place),
     );
     const gap = added && gapIn(prompt, added);
     if (!gap) return goNext(index);
@@ -169,7 +171,11 @@ export default function Found({
               onClick={() =>
                 handlePrompt(
                   index,
-                  putMarks(item.prompt, found),
+                  // Its place can be from before the last key.
+                  putMarks(
+                    item.prompt,
+                    findingsOf(item).find((one) => one.key === key) ?? found,
+                  ),
                   '',
                   'Marks added.',
                   key,
@@ -253,7 +259,7 @@ export default function Found({
                 words: wordsOf(found),
                 isPicked: mark.id === found.key,
                 isAlways: found.id === 'private',
-                body: bodyOf(found, index),
+                body: () => bodyOf(found, index),
               }))}
             />
           </div>

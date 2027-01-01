@@ -297,7 +297,7 @@ class Cutter {
     const nextTriple = nextOf(TRIPLE);
     const nextTripleEnd = nextOf(/("""|''')\s*$/);
     const nextRule = nextOf(RULE);
-    const hasPair = (at) => hasOutputAfter(lines, at, prompt);
+    const hasPair = (at) => hasOutputAfter(lines, at);
 
     // what: what the lines are now. by: what said so, as a label stops at other signs than
     // a heading. isNew: nothing of it came yet.

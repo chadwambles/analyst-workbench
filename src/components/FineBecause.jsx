@@ -91,6 +91,8 @@ export default function FineBecause({
       onBlur={handleBlur}
       onKeyDownCapture={(event) => {
         if (event.nativeEvent.isComposing) return;
+        // Enter on the ready reason presses it.
+        if (event.key === 'Enter' && event.target.closest('button')) return;
         if (event.key === 'Enter') {
           event.preventDefault();
           event.stopPropagation();

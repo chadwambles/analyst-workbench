@@ -89,7 +89,7 @@ export function namesText(text) {
     return null;
   const named =
     new RegExp(
-      `\\b(?:this|these|the following|following)\\s+(?:[\\w'-]+\\s+){0,2}?(${TEXT})\\b`,
+      `\\b(?:this|these|the\\s+following|following)\\s+(?:[\\w'-]+\\s+){0,2}?(${TEXT})\\b`,
       'i',
     ).exec(text) ??
     new RegExp(
@@ -154,7 +154,7 @@ export const MENTIONS = [
     `\\b(?:(?:the|this|my|our|an?)\\s+)?(attached)\\s+(?:[\\w'-]+\\s+){0,2}?${MORE}\\b`,
     'gi',
   ),
-  // the following text
+  // "following text"
   new RegExp(
     `\\b(?:the\\s+)?(following)\\s+(?:[\\w'-]+\\s+){0,2}?${MORE}\\b`,
     'gi',

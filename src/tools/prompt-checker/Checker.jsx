@@ -10,7 +10,7 @@ import { useFormulaMark } from '../../lib/useFormulaMark.js';
 import { useRest } from '../../lib/useRest.js';
 import { cut } from './cut.js';
 import Found from './Found.jsx';
-import { findingsOf, sheet, withoutOldReasons } from './logic.js';
+import { findingsOf, sheet, withoutOldPrivate } from './logic.js';
 import styles from './PromptChecker.module.css';
 
 const USES = {
@@ -108,10 +108,10 @@ export default function Checker({
           .filter(Boolean)
           .map(({ from, to }) => ({ from, to, isQuiet: true })),
       ];
-  // Words that were taken out go from the reasons too, as soon as the typing is over. What a
+  // What is private and was taken out goes from the reasons too, as soon as the typing is over. What a
   // closed page left goes when the prompt is opened again.
   const forget = () => {
-    if (withoutOldReasons(item) !== item) change(withoutOldReasons);
+    if (withoutOldPrivate(item) !== item) change(withoutOldPrivate);
   };
   const forgetFirst = useEffectEvent(forget);
   useEffect(() => forgetFirst(), [item.id]);

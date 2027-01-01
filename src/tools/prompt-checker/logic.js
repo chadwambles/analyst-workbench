@@ -78,9 +78,8 @@ export function setReason(item, found, why) {
 export const isFullOfReasons = ({ keeps }) =>
   keeps.length >= shape.tables.keeps.limit;
 
-// Without the reasons for what isn't in the prompt any more. They have its words, and who
-// takes something private out expects it to be gone. Another answer to "What is it for?"
-// drops none: "again" looks for all there is.
+// Without the reasons for what isn't in the prompt any more. Another answer to "What is it
+// for?" drops none: "again" looks for all there is.
 export const withoutOldReasons = (item) => {
   if (item.keeps.length === 0) return item;
   const used = findingsOf({ ...item, use: 'again' }).map((found) =>
@@ -89,6 +88,23 @@ export const withoutOldReasons = (item) => {
   const keeps = item.keeps.filter((one) => used.includes(one));
   return keeps.length === item.keeps.length ? item : { ...item, keeps };
 };
+
+// Without the old reasons that can have something private in them. The others stay, because
+// the words can come back: cut, and pasted again.
+export function withoutOldPrivate(item) {
+  const kept = withoutOldReasons(item).keeps;
+  const keeps = item.keeps.filter(
+    (one) =>
+      kept.includes(one) ||
+      !(
+        ['private', 'unmarked'].includes(one.finding) ||
+        [one.part, one.why].some(
+          (text) => hidePrivate(text, '') !== onOneLine(text),
+        )
+      ),
+  );
+  return keeps.length === item.keeps.length ? item : { ...item, keeps };
+}
 
 const openOf = (item) => findingsOf(item).filter(({ isKept }) => !isKept);
 // R1 and R3.
@@ -190,7 +206,9 @@ export function wasFound(item) {
 export const sheet = {
   ...shape,
   status: rules.status,
-  forFiles: withoutOldReasons,
+  forFiles: withoutOldPrivate,
+  // Before the preview, so nothing goes unseen after it.
+  settle: withoutOldPrivate,
   nothing: {
     words: 'No prompt yet.',
     when: ({ use, prompt }) => use === '' && !isFilled(prompt),

@@ -453,6 +453,18 @@ test('a text from earlier in the chat has a ready reason', async ({ page }) => {
   await expectCounts(page, [/characters/, '0 to look at', '1 kept']);
 });
 
+test('AC-53: Enter chooses the ready reason', async ({ page }) => {
+  await start(page, 'Summarize the report above in 5 bullets for the board.');
+  await named(page, new RegExp(`^${FINE}`)).click();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'It was sent earlier in the chat' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expectCounts(page, [/characters/, '0 to look at', '1 kept']);
+});
+
 test('AC-22, AC-23: the copy has the findings and reasons, and nothing private', async ({
   page,
 }) => {
@@ -519,6 +531,8 @@ test('a text that is too long leaves the focus and the cursor', async ({
   await expect(page.getByRole('alert')).toContainText("That's too long.");
   await expect(box(page)).toBeFocused();
   await expect(box(page)).toHaveValue(LETTER);
+  await page.keyboard.insertText('X');
+  await expect(box(page)).toHaveValue(/^.{0,40}X/);
 });
 
 test('words that are taken out are gone from what is saved', async ({

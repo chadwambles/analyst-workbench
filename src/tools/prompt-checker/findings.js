@@ -138,7 +138,7 @@ const hasNoReader = ({ sentences, whole, parts }) =>
   });
 
 const FORM_FOLLOWS =
-  /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the following|them)|(?:find|extract) the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
+  /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the\s+following|them)|(?:find|extract) the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
 const FIXED_ANSWER =
   /\b(?:and nothing else|nothing but|(?:answer|reply|respond) with (?:only )?the (?:name|number|word|date|team|group|title))\b/i;
 const YES_OR_NO =
@@ -183,6 +183,19 @@ function absentIn({ sure, own, prompt, parts, whole }) {
         (/^(?:below|following)$/.test(sign) && part.to > from) ||
         /^(?:this|attached)$/.test(sign),
     );
+  const writing = /\b(?:write|draft|create|make|compose)\b/i.exec(sure);
+  const firstWriting = writing ? writing.index : Infinity;
+  const stops = [...sure.matchAll(/[.!?\n]/g)].map(({ index }) => index);
+  // Where the sentence before this place ends, or -1.
+  const lastStop = (at) => {
+    let low = 0;
+    for (let high = stops.length; low < high;) {
+      const middle = (low + high) >> 1;
+      if (stops[middle] < at) low = middle + 1;
+      else high = middle;
+    }
+    return stops[low - 1] ?? -1;
+  };
   const found = [];
   for (const pattern of MENTIONS)
     for (const match of sure.matchAll(pattern)) {
@@ -203,11 +216,9 @@ function absentIn({ sure, own, prompt, parts, whole }) {
       const isOwn =
         sign === 'this' &&
         (/^,?\s+(?:i|we)\s+(?:want|need|have to|would like|will|plan)\b/i.test(
-          sure.slice(to),
+          sure.slice(to, to + 80),
         ) ||
-          /\b(?:write|draft|create|make|compose)\b[^]*[.!?\n][^.!?\n]*$/i.test(
-            sure.slice(0, from),
-          ));
+          firstWriting < lastStop(from));
       if (isGiven(sign, noun.toLowerCase(), from)) continue;
       if (isNamed(noun.toLowerCase(), to)) continue;
       if (!isThere && !isOwn)
@@ -392,12 +403,16 @@ const FORMS = ['email', 'card', 'iban', 'key', 'password'];
 const PUBLIC_ADDRESS =
   /^(?:info|support|sales|help|contact|press|no-?reply|service|service-?desk|help-?desk)\b|@(?:[\w.-]+\.)?example(?:\.(?:com|org|net))?$/i;
 // "password: string," and "password: process.env.DB" are code.
+// A place for one: ${PASSWORD}, {{password}}, [your, <password>, %PASSWORD%, $password.
+const IS_PLACE =
+  /^(?:\$?\{.*\}|<.*>|\[.*\]|[[{<]+[\p{L}_-]*|%\w+%|\$[\p{L}_]+)$/u;
 const isSecret = (value) => {
   const words = value.replace(/[,;)]+$/, '');
   return (
     words.length >= 6 &&
     /[^\p{L}]/u.test(words) &&
-    !/^[[{<$%]|^(?:process|env|os|config|import)\.|\s/.test(words)
+    !IS_PLACE.test(words) &&
+    !/^(?:process|env|os|config|import)\.|\s/.test(words)
   );
 };
 const privateIn = (prompt) =>
@@ -421,10 +436,16 @@ export function hidePrivate(text, prompt) {
   const line = onOneLine(text);
   const own = [prompt, onOneLine(prompt)].flatMap((whole) =>
     findForms(whole, FORMS)
-      .map(({ kind, from, to }) => ({ kind, words: whole.slice(from, to) }))
+      .map(({ kind, from, to }) => ({
+        kind,
+        // A sign at its end can be the end of the sentence.
+        words: whole.slice(from, to).replace(/[.,;:!?)\]]+$/, ''),
+      }))
       .filter(
         ({ kind, words }) =>
-          words.length >= 4 && (kind !== 'password' || isSecret(words)),
+          words.length >= 4 &&
+          // "The password is required."
+          (kind !== 'password' || /[^\p{L}]/u.test(words)),
       ),
   );
   const places = [

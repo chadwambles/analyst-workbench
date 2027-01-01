@@ -57,9 +57,10 @@ export default function FormulaBox({
   const cursor = useRef(null);
   useLayoutEffect(() => {
     if (known.round === 0 || !cursor.current) return;
+    const own = cursor.current;
     const field = boxRef.current.querySelector('textarea');
     field.focus({ preventScroll: true });
-    field.setSelectionRange(...cursor.current);
+    field.setSelectionRange(...own);
   }, [known.round]);
   const keepCursor = ({ target }) => {
     cursor.current = [target.selectionStart, target.selectionEnd];
