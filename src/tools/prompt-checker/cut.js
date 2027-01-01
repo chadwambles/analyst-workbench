@@ -325,6 +325,12 @@ class Cutter {
       const line = lines[at];
       const { text } = line;
 
+      if (isEmpty(line)) {
+        if (by === 'quotes' && !isNew) stop();
+        this.add(line.from, line.to, what);
+        continue;
+      }
+
       if (FENCE.test(text) && nextFence[at] !== -1) {
         const end = nextFence[at];
         const isInside = what.kind !== 'instructions' && !isNew;
@@ -434,8 +440,7 @@ class Cutter {
       }
 
       const isStart = at === 0 || isEmpty(lines[at - 1]);
-      const isParagraph = isStart && !isEmpty(line);
-      if (isParagraph && by !== 'rule') {
+      if (isStart && by !== 'rule') {
         const paragraph = paragraphAt(lines, at, prompt);
         const isOver =
           (by === 'label' || by === 'told') &&
@@ -460,12 +465,11 @@ class Cutter {
             named = name || named;
           } else isNamed = false;
         }
-      } else if (isEmpty(line) && by === 'quotes' && !isNew) stop();
-      else if (what.kind === 'instructions' && isEmailTop(lines, at))
+      } else if (what.kind === 'instructions' && isEmailTop(lines, at))
         start(plain('material', 'email'), 'told');
 
       this.addWithPlaces(line.from, line.to, what);
-      if (!isEmpty(line)) isNew = false;
+      isNew = false;
     }
   }
 }
