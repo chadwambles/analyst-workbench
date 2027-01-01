@@ -95,11 +95,15 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     await press(page, /^More for this /);
     expect(await problemsOn(page), 'a menu').toEqual([]);
     await press(page, /^Delete [a-z ]+$/);
-    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Undo', exact: true }),
+    ).toBeVisible();
     // It stays for as long as something in it has the focus.
-    await page.getByRole('button', { name: 'Undo' }).focus();
+    await page.getByRole('button', { name: 'Undo', exact: true }).focus();
     expect(await problemsOn(page), 'the message').toEqual([]);
-    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Undo', exact: true }),
+    ).toBeVisible();
   });
 }
 

@@ -850,8 +850,8 @@ Approved on 31 December 2026, and started when the product owner's three checks 
 | 79.2 ✅ | What the checks found in these four tools, and the gaps that were known: PERCENTILE.EXC, MODE.MULT, the title for HLOOKUP, and the version in the text of a Google Sheets formula | Each repair has a test that failed first |
 | 79.3 ✅ | Open the four: group, search words, page titles, guides, templates, sitemap and counts | A live build has all their pages, and says that 59 tools are ready |
 | 79.4 ✅ | Keep the other four out of the live site, and the sentence about the date and number fixer too | A test finds nothing of them in any live file |
-| 79.5 | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass on GitHub, and the product owner approves the pictures |
-| 79.6 | The closing checks on the live build, `STATUS.md`, `README.md` and the full run | `npm run milestone` passes |
+| 79.5 ✅ | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass on GitHub, and the product owner approves the pictures |
+| 79.6 ✅ | The closing checks on the live build, `STATUS.md`, `README.md` and the full run | `npm run milestone` passes |
 
 ## Decisions already made
 

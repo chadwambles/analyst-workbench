@@ -973,3 +973,20 @@ test('"Copy" right after typing gives the formula of what was typed', async ({
   await formula(page).getByRole('button', { name: /^Copy/ }).first().click();
   expect(await page.evaluate(() => window.copied)).toContain('"not there"');
 });
+
+test('a box ticked right after typing stays ticked', async ({ page }) => {
+  await startPrices(page);
+  await page.waitForTimeout(700);
+  const none = field(page, 'When nothing is found, show');
+  const semicolon = page.getByRole('checkbox', { name: 'My sheet uses ;' });
+  await none.fill('not there');
+  await semicolon.click();
+  await expect(semicolon).toBeChecked();
+  // The words next to it work too, and the space bar.
+  await none.fill('not here');
+  await page.getByText('My sheet uses ;', { exact: true }).click();
+  await expect(semicolon).not.toBeChecked();
+  await none.fill('nowhere');
+  await semicolon.press('Space');
+  await expect(semicolon).toBeChecked();
+});
