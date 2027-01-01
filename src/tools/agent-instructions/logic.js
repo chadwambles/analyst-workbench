@@ -1,0 +1,232 @@
+// The rules from specs/agent-instructions.md. sheet.js says what a set holds, undo.js knows
+// what can't be undone, findings.js what else is found, limits.js the standard, and make.js
+// writes the three forms. src/lib/sheet/ holds, saves, exports and imports the sets.
+import { newId } from '../../lib/ids.js';
+import { cutText } from '../../lib/cutText.js';
+import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
+import { isFilled, newRow } from '../../lib/sheet/work.js';
+import { findingsIn } from './findings.js';
+import { canBeName } from './limits.js';
+import { FINDINGS } from './names.js';
+import { shape } from './sheet.js';
+import { needsStop, saysOf } from './undo.js';
+
+export const STATUS = {
+  key: 'Take out the key',
+  name: 'Give it a name',
+  does: 'Say what it does',
+  when: 'Say when to use it',
+  steps: 'Write the steps',
+  stop: 'Add a stop',
+  outside: 'Say if it reads text from others',
+  result: 'Say what the result looks like',
+  look: 'Look at what was found',
+  ready: 'Ready to try',
+};
+// With these, the files can be made.
+export const MADE_WITH = [STATUS.look, STATUS.ready];
+
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+// The words that a finding is about, as a reason has them. A reason for a key never does:
+// it says where.
+const partOf = ({ id, part, at, row }, item) => {
+  if (id !== 'key') return cutText(oneLine(part), 200);
+  const index = row === '' ? -1 : item[at].findIndex((one) => one.id === row);
+  return index === -1 ? at : `${shape.tables[at].item} ${index + 1}`;
+};
+const reasonFor = (item, found) =>
+  item.keeps.find(
+    ({ finding, part }) =>
+      finding === found.id && oneLine(part) === partOf(found, item),
+  );
+
+// The page asks for the same ones many times at each key.
+const known = new WeakMap();
+// Every finding, with its reason and whether that closes it.
+export function findingsOf(item) {
+  if (!known.has(item))
+    known.set(
+      item,
+      findingsIn(item).map((found) => {
+        const reason = reasonFor(item, found)?.why ?? '';
+        return { ...found, reason, isKept: found.canKeep && isFilled(reason) };
+      }),
+    );
+  return known.get(item);
+}
+export const isFullOfReasons = ({ keeps }) =>
+  keeps.length >= shape.tables.keeps.limit;
+// The item with another reason for a finding. An empty one goes. In a full list the item
+// stays the same.
+export function setReason(item, found, why) {
+  const own = reasonFor(item, found);
+  const { keeps } = item;
+  if (why === '') return { ...item, keeps: keeps.filter((one) => one !== own) };
+  if (own)
+    return {
+      ...item,
+      keeps: keeps.map((one) => (one === own ? { ...one, why } : one)),
+    };
+  if (isFullOfReasons(item)) return item;
+  const parts = { finding: found.id, part: partOf(found, item), why };
+  return { ...item, keeps: [...keeps, newRow(shape, 'keeps', newId(), parts)] };
+}
+
+const openOf = (item) => findingsOf(item).filter(({ isKept }) => !isKept);
+const keyOf = (item) => openOf(item).find(({ id }) => id === 'key');
+const lookAt = (item) =>
+  openOf(item).filter(({ id }) => id !== 'key' && id !== 'stop');
+const numberOf = (item, { at, row }) =>
+  item[at].findIndex(({ id }) => id === row) + 1;
+
+const PLACES = {
+  title: 'the title',
+  name: '"Name"',
+  does: '"What it does"',
+  when: '"When to use it"',
+  whenNot: '"When not to use it"',
+  needs: '"What it needs"',
+  tools: '"What it can use"',
+  result: '"What the result looks like"',
+  example: '"One example"',
+};
+// "step 2", or a field between quotes.
+export const placeOf = (item, found) =>
+  found.row === ''
+    ? (PLACES[found.at] ?? 'your files')
+    : `${shape.tables[found.at].item} ${numberOf(item, found)}`;
+const FIRST_PART = { steps: 'step', nevers: 'never', stops: 'when' };
+export function goToFound(found) {
+  const { id, at, row } = found;
+  if (row === '') return at === '' ? { part: 'result' } : { part: at };
+  if (at === 'keeps') return { press: 'found' };
+  return { row, part: id === 'check' ? 'check' : FIRST_PART[at] };
+}
+
+const ASKS = {
+  judgment(item, found) {
+    const row = item.steps.find(({ id }) => id === found.row);
+    const does = saysOf(row.step) || 'says';
+    return `Step ${numberOf(item, found)} ${does} "${found.judgment}". Say which ones, or when to ask.`;
+  },
+  when: () =>
+    '"When to use it" says the same as "What it does". When should the agent use it?',
+  check: (item, found) =>
+    `How do you see that step ${numberOf(item, found)} worked?`,
+  long: () => 'The made file is very long. What does the agent know already?',
+};
+const askFor = (item, found) => ASKS[found.id]?.(item, found) ?? found.words;
+
+// R1 and R3
+const field = (part, status, ask, when = (item) => !isFilled(item[part])) => ({
+  status,
+  when,
+  ask,
+  action: `Go to ${PLACES[part]}`,
+  goTo: { part },
+});
+const rules = fromGaps(
+  [
+    {
+      status: STATUS.key,
+      when: (item) => keyOf(item) !== undefined,
+      ask: (item) =>
+        `There is a key in ${placeOf(item, keyOf(item))}. Anybody who gets these instructions can read it.`,
+      action: (item) => `Go to ${placeOf(item, keyOf(item))}`,
+      goTo: (item) => goToFound(keyOf(item)),
+    },
+    field(
+      'name',
+      STATUS.name,
+      'Use small letters, numbers and hyphens, such as weekly-report.',
+      ({ name }) => !canBeName(name),
+    ),
+    field(
+      'does',
+      STATUS.does,
+      'What does the agent do, in one or two sentences?',
+    ),
+    field(
+      'when',
+      STATUS.when,
+      'When should the agent use this? Name the words that people say when they want it.',
+    ),
+    {
+      status: STATUS.steps,
+      when: ({ steps }) => steps.length === 0,
+      ask: 'What does the agent do first?',
+      action: 'Add a step',
+      goTo: { add: 'steps' },
+    },
+    {
+      status: STATUS.steps,
+      table: 'steps',
+      when: ({ step }) => !isFilled(step),
+      ask: (_, number) => `Step ${number} is empty. What does the agent do?`,
+      part: 'step',
+    },
+    {
+      status: STATUS.stop,
+      table: 'steps',
+      when: (row, _, __, item) => needsStop(item, row),
+      ask: (row, number) => {
+        if (row.undo === 'agreed')
+          return `What exactly was agreed for step ${number}?`;
+        const does = saysOf(row.step, true);
+        return does
+          ? `Step ${number} ${does}, and that can't be undone. What should the agent show you before it does that?`
+          : `Step ${number} can't be undone. What should the agent show you before it does that?`;
+      },
+      part: ({ undo }) => (undo === 'agreed' ? 'why' : 'stop'),
+    },
+    {
+      status: STATUS.outside,
+      when: ({ outside }) => outside === '',
+      ask: 'Does it read emails, web pages or files from others? They can hold text that looks like an instruction.',
+      action: 'Go to that question',
+      goTo: { part: 'outside' },
+    },
+    field('result', STATUS.result, 'How do you see that it is done?'),
+    {
+      status: STATUS.look,
+      when: (item) => lookAt(item).length > 0,
+      ask: (item) => askFor(item, lookAt(item)[0]),
+      action: (item) => `Go to ${placeOf(item, lookAt(item)[0])}`,
+      goTo: (item) => goToFound(lookAt(item)[0]),
+    },
+  ],
+  { rowNames: { steps: 'step' }, ready: STATUS.ready },
+);
+export const { nextStep } = rules;
+
+// R4
+export const counts = (item) => [
+  countOf('steps', item.steps.length, 'step'),
+  countOf(
+    'undo',
+    item.steps.filter(({ undo }) => ['no', 'agreed'].includes(undo)).length,
+    "marked as can't be undone",
+    "marked as can't be undone",
+  ),
+  countOf('look', openOf(item).length, 'to look at', 'to look at'),
+];
+
+const hasNothing = (item) =>
+  ['steps', 'nevers', 'stops', 'keeps'].every(
+    (table) => item[table].length === 0,
+  ) && Object.keys(shape.fields).every((part) => !isFilled(item[part]));
+export const sheet = {
+  ...shape,
+  status: rules.status,
+  nothing: { words: 'Nothing here yet.', when: hasNothing },
+  csv: {
+    worked: {
+      fields: {
+        found: (item) =>
+          [...new Set(openOf(item).map(({ id }) => FINDINGS[id].name))].join(
+            '; ',
+          ),
+      },
+    },
+  },
+};

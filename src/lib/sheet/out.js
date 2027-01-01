@@ -11,6 +11,8 @@
 //     has a colon in it
 // }
 // Import knows these names and skips them.
+// A sheet with rowKind: 'row kind' says in a column of that name which table a row is of,
+// and its column "row" has only the number. Without it, "row" says both: "step 1".
 import { toMarkdownText } from '../export.js';
 import { inFormat, isFilled, isReady, isSameText } from './work.js';
 
@@ -68,6 +70,7 @@ export function csvColumns(given) {
   const shapes = [
     { name: sheet.column },
     ...fields.filter(({ isLast }) => !isLast),
+    ...(sheet.rowKind ? [{ name: sheet.rowKind, isOurs: true }] : []),
     ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
     ...tables(sheet).flatMap(([, { parts }]) => Object.values(inFiles(parts))),
     ...fields.filter(({ isLast }) => isLast),
@@ -126,9 +129,10 @@ const rowsFor = (sheet, data) =>
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
       item[table].map((row, place) => ({
         ...shared,
+        ...(sheet.rowKind && { [sheet.rowKind]: one }),
         ...(!sheet.hasNoRow && {
           [ROW]:
-            tables(sheet).length > 1 || sheet.saysRow
+            !sheet.rowKind && (tables(sheet).length > 1 || sheet.saysRow)
               ? `${one} ${place + 1}`
               : place + 1,
         }),
@@ -267,23 +271,27 @@ export function toMarkdown(given, saved, leftOut = '') {
     .map((step, index) => `${index + 1}. ${stepText(step)}`)
     .join('\n');
   const isUnder = sheet.worked?.isUnder;
+  const codeBlock =
+    code &&
+    isFilled(item[code]) &&
+    codeText(
+      {
+        // A line that looks like a heading could make import see another item.
+        language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
+        toText: (text) => text,
+        marks: sheet.fields[code].marks,
+      },
+      item[code],
+    );
+  const isCodeUnder = code && sheet.fields[code].isUnder;
   const blocks = [
     `## ${keepSpaces(item.title)}`,
     fields.join('\n'),
-    code &&
-      isFilled(item[code]) &&
-      codeText(
-        {
-          // A line that looks like a heading could make import see another item.
-          language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
-          toText: (text) => text,
-          marks: sheet.fields[code].marks,
-        },
-        item[code],
-      ),
+    !isCodeUnder && codeBlock,
     !isUnder && list,
     ...filled.map((table) => tableText(sheet, item, table)),
     isUnder && list,
+    isCodeUnder && codeBlock,
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&

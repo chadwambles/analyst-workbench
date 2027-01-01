@@ -314,8 +314,11 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
 // Which table a row of the CSV belongs to: { table }, { problem }, or {} for an
 // item without rows.
 function tableOfRow(sheet, values) {
-  const said = lower(values[ROW] ?? '').replace(/\s*\d*$/, '');
   const all = tablesOf(sheet);
+  // Without a word in the column for the kind, "row" can still say it: "step 1".
+  const isInKind = isFilled(values[sheet.rowKind] ?? '');
+  const column = isInKind ? sheet.rowKind : ROW;
+  const said = lower(values[column] ?? '').replace(/\s*\d*$/, '');
   const byName = all.find(([, { item }]) => item === said);
   if (byName) return { table: byName[0] };
   const filled = all.flatMap(([, { parts }]) =>
@@ -325,7 +328,7 @@ function tableOfRow(sheet, values) {
   );
   if (said) {
     return {
-      problem: `${quote(values[ROW])} is not known for "${toLabel(ROW)}". It can be ${listWords(all.map(([, { item }]) => `${item} 1`))}.`,
+      problem: `${quote(values[column])} is not known for "${toLabel(column)}". It can be ${listWords(all.map(([, { item }]) => (isInKind ? item : `${item} 1`)))}.`,
     };
   }
   if (all.length === 1) {
@@ -344,7 +347,9 @@ function tableOfRow(sheet, values) {
   return fit
     ? { table: fit[0] }
     : {
-        problem: `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
+        problem: sheet.rowKind
+          ? `Say in "${toLabel(sheet.rowKind)}" what it is, such as "${all[0][1].item}".`
+          : `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
       };
 }
 
