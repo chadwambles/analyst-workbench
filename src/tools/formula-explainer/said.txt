@@ -2828,7 +2828,7 @@
 =IF(B2,A2/B2,0)
 @ excel, sheets
 = Gives the answer of step 1 when B2 is TRUE or a number other than 0, and otherwise 0.
-1 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
+1 A2/B2 | divides A2 by B2. B2 isn't 0 or empty here, because of the condition around it.
 2 IF(B2, step 1, 0) | when B2 is TRUE or a number other than 0, gives the answer of step 1. Otherwise it gives 0.
 
 =IF(ISNUMBER(B2),A2/B2,0)
@@ -2886,7 +2886,7 @@
 = Gives the answer of step 3 when the answer of step 2 is TRUE, and otherwise 0.
 1 B2=0 | gives TRUE when B2 is 0, and otherwise FALSE.
 2 NOT(step 1) | turns it around: gives FALSE when B2 is 0 (step 1), and otherwise TRUE.
-3 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
+3 A2/B2 | divides A2 by B2. B2 isn't 0 or empty here, because of the condition around it.
 4 IF(step 2, step 3, 0) | when the answer of step 2 is TRUE, gives the answer of step 3. Otherwise it gives 0.
 
 =IFERROR(A2/B2,0)+C2/D2

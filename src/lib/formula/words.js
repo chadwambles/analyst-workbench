@@ -21,6 +21,9 @@
 // - x.isMany(1) whether it is a whole range, or a calculation with one
 // - x.each(1)   what kind of calculation with a whole range it is, or null
 // - x.cellsOf(1) the cells that such a calculation takes as they are
+// - x.isUnsure(1) whether it has SUMIFS, FILTER or another one that decides by itself how
+//                 many answers there are
+// - x.isSingle(1)  the same, also for what isn't about a range that is written out
 // - x.isOne(1)  what makes one value of the ranges in it, such as "AND"
 // - x.wayOf(1)  whether a list between braces is a row, a column, or both
 const and = (all) =>
@@ -866,9 +869,11 @@ export const WORDS = {
   NA: () => 'gives the error #N/A, for "not available".',
 
   ARRAYFORMULA: (x) =>
-    x.isOne(0)
-      ? `works out ${x.p(0)} for whole ranges. The answer is one value, and not one for each row, because of ${x.isOne(0)}.`
-      : `works out ${x.p(0)} for each row, and fills a cell for each answer.`,
+    x.isSingle(0)
+      ? `works out ${x.p(0)} for whole ranges. The answer is one value, and not one for each row, because of ${x.isSingle(0)}.`
+      : !x.isUnsure(0)
+        ? `works out ${x.p(0)} for each row, and fills a cell for each answer.`
+        : `works out ${x.p(0)} for whole ranges. When that gives more than one answer, it fills a cell for each.`,
   QUERY: (x) =>
     `runs a question on ${x.p(0)}, in Google's own query language. The question is: ${x.p(1)}. ${x.has(2) && x.is(2) !== -1 ? (typeof x.is(2) === 'number' ? (x.is(2) === 0 ? 'The 0 says that there is no row with headings.' : `The ${x.is(2)} says that the first ${x.is(2) === 1 ? 'row holds' : `${x.is(2)} rows hold`} headings.`) : `${x.p(2)} says how many rows hold headings.`) : `Google Sheets guesses which rows hold headings, because the last part is ${x.has(2) ? '-1' : 'left out'}.`}`,
   IMPORTRANGE: (x) =>

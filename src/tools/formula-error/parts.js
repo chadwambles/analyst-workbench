@@ -4,7 +4,14 @@ import { inside } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
 import { cutText } from '../../lib/cutText.js';
 import { oneLine } from '../../lib/sheet/in.js';
-import { cellOf, factsOf, isWhole, sizeOf, withoutTexts } from './facts.js';
+import {
+  cellOf,
+  factsOf,
+  isWhole,
+  openSide,
+  sizeOf,
+  withoutTexts,
+} from './facts.js';
 
 export const MOST = 3;
 export const LONG = 60;
@@ -169,6 +176,9 @@ export const sizesOf = (nodes, say, withColumns) => {
   if (known3.length < 2) return '';
   const told = known3.map((node) => {
     const { rows, columns } = sizeOf(node);
+    const open = openSide(node);
+    if (open)
+      return `${say(node)} goes on to the last ${open.slice(0, -1)} of the sheet`;
     return `${say(node)} has ${count(rows, 'row')}${columns > 1 || withColumns ? ` and ${count(columns, 'column')}` : ''}`;
   });
   return ` ${told[0][0].toUpperCase()}${and(told).slice(1)}.`;

@@ -94,3 +94,22 @@ test.describe('the live site', () => {
     }
   });
 });
+
+test('a long formula in a guide does not make the page wider than a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const tool of [
+    'formula-explainer',
+    'formula-error',
+    'lookup-builder',
+    'conditional-formula',
+  ]) {
+    await page.goto(`/tools/${tool}/guide`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const wider = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(wider, tool).toBeLessThanOrEqual(0);
+  }
+});

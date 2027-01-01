@@ -87,21 +87,30 @@ const MAKES_ONE =
   /^(?:AND|OR|XOR|SUM|SUMPRODUCT|COUNT|COUNTA|AVERAGE|MEDIAN|MIN|MAX|PRODUCT)$/;
 // The name of what makes one value of the ranges in a part, null when it is one value
 // without that, and undefined when it can be more than one.
-function oneValueOf(node, info) {
+// isAlways: also SUM(FILTER(...)), where the range isn't right in it.
+const MAKES_TEXT =
+  /^(?:TEXTJOIN|CONCAT|JOIN|COUNTUNIQUE|COUNTBLANK|ROWS|COLUMNS)$/;
+function oneValueOf(node, info, isAlways = false) {
   const one = bare(node);
   if (typedValue(one) !== undefined || one.kind === 'cell') return null;
   if (info(one).isEach) return undefined;
   if (one.type === 'sign' && !RANGES.includes(one.sign)) {
-    const sides = [one.left, one.right].map((side) => oneValueOf(side, info));
+    const sides = [one.left, one.right].map((side) =>
+      oneValueOf(side, info, isAlways),
+    );
     return sides.includes(undefined) ? undefined : (sides[0] ?? sides[1]);
   }
   if (one.type !== 'call' || one.isOwn) return undefined;
   const hasMany = (part) => info(part).isEach || isRange(part);
+  if (isAlways && (MAKES_ONE.test(one.name) || MAKES_TEXT.test(one.name)))
+    return one.name;
   if (MAKES_ONE.test(one.name) && one.parts.some(hasMany)) return one.name;
   if (one.name === 'LOOKUP')
-    return oneValueOf(one.parts[0], info) === undefined ? undefined : one.name;
+    return oneValueOf(one.parts[0], info, isAlways) === undefined
+      ? undefined
+      : one.name;
   if (!isEachCall(one)) return undefined;
-  const parts = one.parts.map((part) => oneValueOf(part, info));
+  const parts = one.parts.map((part) => oneValueOf(part, info, isAlways));
   return parts.includes(undefined) ? undefined : (parts.find(Boolean) ?? null);
 }
 
@@ -126,6 +135,9 @@ const NEEDS_ARRAY = {
 
 // Google Sheets works with one answer of these, where Excel takes all of them.
 const FILLS = /^(?:FILTER|SORT|UNIQUE|SEQUENCE|TRANSPOSE)$/;
+// How many answers these give doesn't follow from the rows of a range.
+const OWN_COUNT =
+  /^(?:SUMIFS|AVERAGEIFS|MAXIFS|MINIFS|INDEX|FILTER|SORT|SORTN|UNIQUE|SEQUENCE|TRANSPOSE|QUERY|IMPORTRANGE|SPLIT|TEXTSPLIT)$/;
 const ONE_ANSWER = (name) =>
   ` The calculation with the answers of ${name} in it needs ARRAYFORMULA around it in Google Sheets. Without that, only the first answer counts.`;
 
@@ -500,6 +512,13 @@ function factsOf(node, info, program) {
     isMany: (index) => info(parts[index]).isEach || isRange(parts[index]),
     // What makes one value of the whole ranges in it, such as "AND".
     isOne: (index) => oneValueOf(parts[index], info) || undefined,
+    isUnsure: (index) =>
+      !info(parts[index]).isEach &&
+      insideOut(parts[index]).some(
+        ({ type, name, isOwn }) =>
+          type === 'call' && !isOwn && OWN_COUNT.test(name),
+      ),
+    isSingle: (index) => oneValueOf(parts[index], info, true) || undefined,
     // Whether the values between braces are in one row, in one column, or in both.
     wayOf: (index) => {
       const { rows } = bare(parts[index]);

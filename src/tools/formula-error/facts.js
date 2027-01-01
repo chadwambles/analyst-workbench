@@ -141,18 +141,25 @@ export function sizeOf(node) {
   const one = node && bare(node);
   if (one?.type !== 'ref' || one.kind === 'spill') return null;
   const { kind, start, end } = one;
+  // A2:A has no last row, so it goes on to the end of the sheet.
+  const from = (side, most) => Math.abs((end[side] ?? most) - start[side]) + 1;
   return {
-    rows: kind === 'columns' ? SHEET.rows : Math.abs(end.row - start.row) + 1,
-    columns:
-      kind === 'rows' ? SHEET.columns : Math.abs(end.column - start.column) + 1,
+    rows: kind === 'columns' ? SHEET.rows : from('row', SHEET.rows),
+    columns: kind === 'rows' ? SHEET.columns : from('column', SHEET.columns),
   };
 }
+// Which side of A2:A or B2:2 has no end, or null.
+export const openSide = (node) => {
+  const { kind, end } = bare(node);
+  return kind !== 'open' ? null : end.row === null ? 'rows' : 'columns';
+};
 export const isWhole = (node) => ['columns', 'rows'].includes(bare(node).kind);
 
 // Whether a cell, { column, row }, is in a range.
 export function holds({ kind, start, end }, { column, row }) {
   const isWithin = (one, two, value) =>
-    Math.min(one, two) <= value && value <= Math.max(one, two);
+    Math.min(one, two ?? Infinity) <= value &&
+    value <= Math.max(one, two ?? Infinity);
   return (
     (kind === 'rows' || isWithin(start.column, end.column, column)) &&
     (kind === 'columns' || isWithin(start.row, end.row, row))

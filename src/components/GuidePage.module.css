@@ -1,4 +1,6 @@
 .guide {
+  /* A long formula breaks, and doesn't make the page wider. */
+  overflow-wrap: anywhere;
   display: grid;
   gap: var(--space-3);
   max-width: 60ch;

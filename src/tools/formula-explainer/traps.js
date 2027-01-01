@@ -208,6 +208,8 @@ const isCell = (node) =>
 // isAny: also about a calculation, such as SUM(B2:B9)=0.
 function valuesOf(node, same, isAny = false) {
   const one = bare(node);
+  // IF(B2,...) asks whether B2 isn't 0.
+  if (isAny && isCell(one)) return { cell: same.get(one), takes: { but: 0 } };
   if (!isCompare(one)) return null;
   const [left, right] = [bare(one.left), bare(one.right)];
   const isTurned = isAny ? typeof typedValue(left) === 'number' : isCell(right);
@@ -269,14 +271,17 @@ const ALWAYS = { always: true };
 // one thing.
 function factsOf(condition, isTrue, same) {
   const facts = [];
-  const left = [bare(condition)];
+  const left = [[bare(condition), isTrue]];
   while (left.length > 0) {
-    const one = left.pop();
-    if (isCall(one, isTrue ? 'AND' : 'OR')) left.push(...one.parts.map(bare));
-    else if (one.type === 'yesno' && one.value && !isTrue) facts.push(ALWAYS);
+    const [one, isSo] = left.pop();
+    if (isCall(one, isSo ? 'AND' : 'OR'))
+      left.push(...one.parts.map((part) => [bare(part), isSo]));
+    else if (isCall(one, 'NOT') && one.parts.length === 1)
+      left.push([bare(one.parts[0]), !isSo]);
+    else if (one.type === 'yesno' && one.value && !isSo) facts.push(ALWAYS);
     else {
       const values = valuesOf(one, same, true);
-      if (values) facts.push({ ...values, isTrue });
+      if (values) facts.push({ ...values, isTrue: isSo });
     }
   }
   return facts;
@@ -325,6 +330,7 @@ function testedIn(condition, isTrue, same) {
         continue;
       left.push(...one.parts.map(bare));
     }
+    if (isCall(one, 'NOT')) left.push(...one.parts.map(bare));
     const own = valuesOf(one, same, true);
     if (own && !isNeverZero(own.cell, facts)) open.add(own.cell);
   }
