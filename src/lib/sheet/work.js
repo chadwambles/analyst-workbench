@@ -26,6 +26,8 @@
 //     different in a CSV, or in Markdown. Each takes the place of the same ones here.
 //     In text, header(cells, rows) finds the parts of a table by its headings: { table,
 //     places }, { problem }, or nothing when it is one to find by the names
+//   savedOf(item): the item as it may be saved and exported, when a part of it stays in
+//     the memory of the page. withUnsaved(item, was): a saved one with that part as it was
 //   about(item): what the preview of an import says about it, or nothing
 //   saysRow: the CSV says "line 1", also when there is one table
 //   hasNoRow: the CSV has no column for the number of a row
@@ -93,6 +95,22 @@ export const inFormat = (sheet, format) => ({
   ...sheet,
   ...sheet[format],
   [format]: undefined,
+});
+
+// What may be saved and exported of everything, and back to how it was on the page. Only
+// for a sheet with savedOf and withUnsaved.
+export const savedData = (sheet, data) =>
+  sheet.savedOf
+    ? { ...data, [sheet.key]: data[sheet.key].map(sheet.savedOf) }
+    : data;
+export const withUnsaved = ({ key, withUnsaved: fill }, data, was) => ({
+  ...data,
+  [key]: data[key].map((item) =>
+    fill(
+      item,
+      was[key].find(({ id }) => id === item.id),
+    ),
+  ),
 });
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });

@@ -1,0 +1,107 @@
+{
+  "lists": [
+    {
+      "id": "harbor",
+      "title": "Harbor project",
+      "keep": "yes",
+      "words": [
+        {
+          "id": "harbor-w1",
+          "word": "Blue Harbor",
+          "kind": "project"
+        },
+        {
+          "id": "harbor-w2",
+          "word": "Northwind Traders",
+          "kind": "company"
+        },
+        {
+          "id": "harbor-w3",
+          "word": "Quay 7",
+          "kind": "place"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "support",
+      "title": "Customer support",
+      "keep": "yes",
+      "words": [
+        {
+          "id": "support-w1",
+          "word": "Brightfen",
+          "kind": "company"
+        },
+        {
+          "id": "support-w2",
+          "word": "Maplecart",
+          "kind": "company"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "board",
+      "title": "Board reports",
+      "keep": "yes",
+      "words": [
+        {
+          "id": "board-w1",
+          "word": "Project Kestrel",
+          "kind": "project"
+        },
+        {
+          "id": "board-w2",
+          "word": "",
+          "kind": "other"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "hiring",
+      "title": "Hiring",
+      "keep": "yes",
+      "words": [
+        {
+          "id": "hiring-w1",
+          "word": "Oldbrook office",
+          "kind": "place"
+        },
+        {
+          "id": "hiring-w2",
+          "word": "Team Lantern",
+          "kind": "other"
+        },
+        {
+          "id": "hiring-w3",
+          "word": "oldbrook Office",
+          "kind": "place"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "errors",
+      "title": "Errors and logs",
+      "keep": "yes",
+      "words": [
+        {
+          "id": "errors-w1",
+          "word": "brightfen-prod",
+          "kind": "other"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "neighbors",
+      "title": "Street committee",
+      "keep": "",
+      "words": [],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "harbor"
+}

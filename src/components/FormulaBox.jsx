@@ -1,13 +1,19 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './FormulaBox.module.css';
 
+const kindOf = ({ isQuiet, isOpen, isLeft }) => {
+  if (isOpen) return 'open';
+  if (isLeft) return 'left';
+  return isQuiet ? 'quiet' : 'mark';
+};
+
 // The text in pieces, with a kind for each that is marked: [{ text, kind, isFirst }].
 function piecesOf(text, marks, wrong) {
   const places = [
     ...(wrong ? [{ ...wrong, kind: 'wrong' }] : []),
     ...marks
-      .map((mark) => ({ ...mark, kind: mark.isQuiet ? 'quiet' : 'mark' }))
-      .toSorted((a, b) => (a.kind === 'quiet') - (b.kind === 'quiet')),
+      .map((mark) => ({ ...mark, kind: kindOf(mark) }))
+      .toSorted((a, b) => (a.kind !== 'mark') - (b.kind !== 'mark')),
   ];
   const cuts = [
     ...new Set([
@@ -26,7 +32,8 @@ function piecesOf(text, marks, wrong) {
 // A field for a formula that can mark parts of it. A textarea can't mark its own text, so
 // the same text lies behind it, unseen, with the marks. That copy also gives the field
 // its height, and the box around both scrolls.
-// marks: [{ from, to, isQuiet }]. isQuiet: only a thin line under it. wrong: { from, to, words }, the place of a problem. show:
+// marks: [{ from, to, isQuiet }]. isQuiet: only a thin line under it. isOpen: a thicker
+// one, for what waits for a choice. isLeft: a dotted one. wrong: { from, to, words }, the place of a problem. show:
 // { at }, a character to bring into view in the box. A new object each time.
 // isText: for text and not a formula, in a box that shows more lines. The browser is asked
 // not to check, translate or improve it, because that can send it away.
@@ -106,7 +113,9 @@ export default function FormulaBox({
               key={from}
               data-from={from}
               data-mark={kind === 'mark' ? '' : undefined}
-              data-quiet={kind === 'quiet' ? '' : undefined}
+              data-quiet={
+                ['quiet', 'open', 'left'].includes(kind) ? kind : undefined
+              }
               className={kind && styles[kind]}
             >
               {text}

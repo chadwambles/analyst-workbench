@@ -1,0 +1,165 @@
+/* The page lies in the site as if this weren't there. */
+.all {
+  display: contents;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--press);
+}
+
+.head > button {
+  margin-right: -10px;
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
+}
+
+.small,
+.problem {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Always as tall, so nothing under it moves. */
+.atCursor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--press);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.atCursor > div {
+  margin-left: -10px;
+}
+
+.found,
+.group,
+.lines,
+.add,
+.keep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.found:focus {
+  outline: 0;
+}
+
+.found > section:first-child {
+  margin-top: 0;
+}
+
+.group {
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.lines,
+.keep {
+  gap: var(--space-2);
+  max-width: var(--read);
+}
+
+.sub {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body-line);
+}
+
+.sub span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-left: -10px;
+}
+
+.buttons button svg {
+  margin-right: var(--space-1);
+}
+
+.add {
+  align-items: flex-start;
+  margin-top: var(--space-2);
+}
+
+.add > button,
+.add > div:not(:first-child) {
+  margin-left: -10px;
+}
+
+.add > div:first-child {
+  width: 100%;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--press);
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.unsure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unsure > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: var(--press);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.value {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

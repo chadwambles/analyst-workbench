@@ -17,6 +17,7 @@ export const tools = [
     description:
       'Put made-up words in place of private things before a text goes to an AI',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'answer-checker',

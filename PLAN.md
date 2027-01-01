@@ -909,8 +909,8 @@ Find private things in a text and put a made-up word in their place. Later, put 
 | 82.3 ✅ | The forms and the suggestions, tests first, by `spec-tester` | Each form has five ways of writing that are found, and what looks like it is left alone. Each form of a key has its address and day |
 | 82.4 ✅ | Choosing, one person with several names, the made-up words and the copy | Everything that is not replaced is letter for letter the same, for random texts |
 | 82.5 ✅ | Putting them back | A text that comes back unchanged gives the first text again, for random texts, apart from what the spec names. A word that was given never gets another value. What was changed is listed |
-| 82.6 | The screen, on the shared engine, after `ui-designer` designed it: the text with its matches, the copy, and the answer with the real values. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 82.7 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 82.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the text with its matches, the copy, and the answer with the real values. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 82.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 82.8 | Open the closed half of the questions | No email address, key, card or account number in a listed form is missed without a word. The number of names found and missed, at the first opening, is in the report and on the page |
 | 82.9 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 

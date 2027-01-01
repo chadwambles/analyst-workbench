@@ -55,7 +55,7 @@ function whyOf({ kind, isSure }, words) {
     : 'It is short for a key.';
 }
 
-const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const LETTER = '[\\p{L}\\p{N}\\p{M}]';
 // As whole words, in any letter case. Spaces in it can be any.
 export const wholeWord = (word) =>

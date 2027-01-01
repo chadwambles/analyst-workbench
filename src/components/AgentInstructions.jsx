@@ -13,12 +13,16 @@ import Notice from './Notice.jsx';
 // skill: the text of the tool's SKILL.md. Both buttons use it.
 // task: what the tool does, such as "write stories".
 // item: what the agent will be asked for, such as "a story".
+// before: a line above the buttons. useOnce: the line under the first one, when that isn't
+// for any AI.
 // guide: the address of the tool's guide, which says how to add a skill.
 // onCopied: called when the text is on the clipboard.
 export default function AgentInstructions({
   skill,
   task,
   item,
+  before,
+  useOnce = 'Use it once. Paste it into any AI chat.',
   guide,
   onCopied,
 }) {
@@ -57,6 +61,7 @@ export default function AgentInstructions({
       </summary>
       <div className={styles.body}>
         <p>Teach your own AI agent to {task} the way this tool does.</p>
+        {before && <p>{before}</p>}
         <div className={styles.choices}>
           <div className={styles.choice}>
             <Button
@@ -67,7 +72,7 @@ export default function AgentInstructions({
               Copy instructions
             </Button>
             <p id={copyId} className={styles.hint}>
-              Use it once. Paste it into any AI chat.
+              {useOnce}
             </p>
           </div>
           <div className={styles.choice}>

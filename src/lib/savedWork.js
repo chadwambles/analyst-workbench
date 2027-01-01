@@ -25,14 +25,26 @@ export const isAllSaved = () => wasSaved && saveAll();
 // isSame(a, b): whether two versions hold the same work.
 // complete(data): saved work with what the tool has added to it since.
 //
+// toSave(data): the work as it may leave the page, when a part of it stays there.
+// withUnsaved(data, was): saved work with those parts as they were on this page. They live
+// in its memory, also while another page of the site shows, and go with a refresh.
+//
 // The state is { data, problem }. problem is null or { reason, text }:
 // full, blocked, failed: the last save did not work.
 // damaged: the saved work cannot be read. text holds it as it was saved.
 // changed: another tab saved different work.
 // After damaged and changed, nothing is saved until the visitor chooses.
+const onPage = new Map();
 export function createSavedWork(
   toolId,
-  { empty, isValid, isSame, complete = (data) => data },
+  {
+    empty,
+    isValid,
+    isSame,
+    complete = (data) => data,
+    toSave = (data) => data,
+    withUnsaved,
+  },
 ) {
   const listeners = new Set();
   let timer = null;
@@ -50,8 +62,10 @@ export function createSavedWork(
   const first = read();
   // The saved work as this tab last saw it.
   let seen = first.status === 'ok' ? first.data : empty;
+  const filled = (data, was = onPage.get(toolId)) =>
+    withUnsaved && was ? withUnsaved(data, was) : data;
   let state = {
-    data: seen,
+    data: filled(seen),
     problem:
       first.status === 'damaged'
         ? { reason: 'damaged', text: first.text }
@@ -66,6 +80,7 @@ export function createSavedWork(
 
   function setState(changes) {
     state = { ...state, ...changes };
+    if (withUnsaved) onPage.set(toolId, state.data);
     listeners.forEach((listener) => listener());
   }
 
@@ -79,9 +94,10 @@ export function createSavedWork(
 
   function write(options) {
     stopTimer();
-    const { status } = save(toolId, state.data, options);
+    const data = toSave(state.data);
+    const { status } = save(toolId, data, options);
     if (status !== 'ok') return setState({ problem: { reason: status } });
-    seen = state.data;
+    seen = data;
     setUnsaved(false);
     if (state.problem) setState({ problem: null });
   }
@@ -97,7 +113,7 @@ export function createSavedWork(
     if (
       stored.status === 'ok' &&
       !isSame(stored.data, seen) &&
-      !isSame(stored.data, state.data)
+      !isSame(stored.data, toSave(state.data))
     ) {
       return setState({ problem: { reason: 'changed' } });
     }
@@ -113,7 +129,7 @@ export function createSavedWork(
     if (stored.status !== 'ok') return;
     // Nobody saved. What differs was changed here, and is about to be saved.
     if (!isWaiting() && isSame(stored.data, seen)) return;
-    if (!isSame(stored.data, state.data)) {
+    if (!isSame(stored.data, toSave(state.data))) {
       return setState({ problem: { reason: 'changed' } });
     }
     seen = stored.data;
@@ -174,7 +190,7 @@ export function createSavedWork(
       stopTimer();
       seen = stored.status === 'ok' ? stored.data : empty;
       setUnsaved(false);
-      setState({ data: seen, problem: null });
+      setState({ data: filled(seen, state.data), problem: null });
     },
   };
 }

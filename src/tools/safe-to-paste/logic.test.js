@@ -417,3 +417,12 @@ describe('R16: import', () => {
     expect(value).toBeUndefined();
   });
 });
+
+test('a list without words from a file is a whole list, that keeps nothing', () => {
+  expect(sheet.settle({ title: 'One', words: [] })).toEqual({
+    title: 'One',
+    words: [],
+    keep: '',
+  });
+  expect(sheet.settle({ words: [], keep: 'yes' }).keep).toBe('yes');
+});

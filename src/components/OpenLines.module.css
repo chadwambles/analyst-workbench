@@ -109,6 +109,30 @@
   color: var(--ink);
 }
 
+.values .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.values .open .name {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.values .words {
+  flex: 0 0 168px;
+}
+
+.values .end {
+  width: 112px;
+}
+
+/* As wide as if there were a word at the end. */
+.values .words:last-child {
+  margin-right: calc(112px + var(--space-2));
+}
+
 /* Name and words under each other. */
 @container (max-width: 560px) {
   .line {
@@ -123,5 +147,13 @@
 
   .same + .words {
     grid-row: 1;
+  }
+
+  .values .words:last-child {
+    margin-right: 0;
+  }
+
+  .values .end {
+    width: auto;
   }
 }

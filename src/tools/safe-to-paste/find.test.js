@@ -323,3 +323,20 @@ test('matches are in order and never overlap', () => {
     expect(from).toBeGreaterThanOrEqual(index ? found[index - 1].to : 0);
   });
 });
+
+test.each([
+  'Jean-Luc Moreau',
+  '- **Bold:** #1 `code` | x',
+  '.*+?^${}()|[]\\/-=!<>:,&#~@%"\'',
+  '--',
+  '[a-z]',
+  '\\p{L}',
+  '😀-😀',
+])('AC-10: a word with signs in it, %s, is found as it is', (word) => {
+  const text = `Ask ${word} about it.`;
+  const [found, ...more] = findAll(text, [{ word, kind: 'other' }]).filter(
+    ({ kind }) => kind === 'own',
+  );
+  expect(more).toEqual([]);
+  expect(text.slice(found.from, found.to)).toBe(word);
+});

@@ -895,6 +895,11 @@ test.each([
     'One-time question,Used again',
   ],
   [
+    'safe-to-paste',
+    ['list', 'word', 'kind'],
+    'Person,Company,Project,Place,Other',
+  ],
+  [
     'workbook-checker',
     [
       'name',

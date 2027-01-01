@@ -78,10 +78,20 @@
   text-underline-offset: 3px;
 }
 
-.quiet {
+.quiet,
+.open,
+.left {
   text-decoration: underline 1px var(--field-line);
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
+}
+
+.open {
+  text-decoration-thickness: 2px;
+}
+
+.left {
+  text-decoration-style: dotted;
 }
 
 .wrong {

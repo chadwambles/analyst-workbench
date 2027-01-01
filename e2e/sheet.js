@@ -36,6 +36,8 @@ import { expect, test } from './test.js';
 //   main: the field that is typed in, for a tool where that is no table. The rows of a
 //     test are its text then, and table and label are left out
 //   more: parts that every item of a test has, for a field that only shows with them
+//   readsPrivate: its agent is there to read the private text, and says so
+//   startsReady: a new item has nothing missing, so no callout
 //   filled: a value for the column that a file has to have, when =1 isn't one
 // }
 
@@ -61,7 +63,10 @@ export const choice = (page, name) =>
   page.getByRole('combobox', { name, exact: true });
 export const alert = (page) => page.getByRole('alert');
 export const status = (page) =>
-  page.getByRole('status').filter({ hasNotText: 'can be added.' });
+  page
+    .getByRole('status')
+    .and(page.locator('[data-over-page]'))
+    .filter({ hasNotText: 'can be added.' });
 export const undo = (page) =>
   page.getByRole('button', { name: 'Undo', exact: true });
 export const callout = (page) =>
@@ -329,7 +334,8 @@ export function toolFor(sheet, t) {
           ? page.getByRole('region', { name: 'Editor' })
           : title(page),
       ).toBeFocused();
-      await expect(callout(page)).toBeVisible();
+      if (t.startsReady) await expect(callout(page)).toHaveCount(0);
+      else await expect(callout(page)).toBeVisible();
       if (!isPhone(page)) {
         await page.keyboard.type('Typed over');
         await expect(title(page)).toHaveValue('Typed over');
@@ -822,12 +828,12 @@ export function toolFor(sheet, t) {
       await page
         .context()
         .grantPermissions(['clipboard-read', 'clipboard-write']);
-      await start(page, [{ title: 'My secret', rows: ['secret words'] }]);
+      await start(page, [{ title: 'My quokka', rows: ['quokka words'] }]);
       await openAgent(page);
       const words = await copied(page, 'Copy instructions');
       const { text } = await download(page, 'Download skill');
       expect(words.length).toBeGreaterThan(500);
-      expect(words + text).not.toContain('secret');
+      expect(words + text).not.toContain('quokka');
     },
 
     async skillExample(page) {
@@ -851,7 +857,9 @@ export function toolFor(sheet, t) {
       const words = await agentText(page).inputValue();
       const all = [
         ...t.mustSay,
-        'Ask me to take out names and private details first',
+        ...(t.readsPrivate
+          ? []
+          : ['Ask me to take out names and private details first']),
       ];
       for (const rule of all) expect(words).toContain(rule);
     },

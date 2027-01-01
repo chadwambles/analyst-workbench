@@ -26,11 +26,24 @@ const SCREENS = [
   { path: '/tools/workbook-checker/sample', most: 25 },
   { path: '/tools/formula-converter/sample', most: 22 },
   { path: '/tools/prompt-checker/sample', most: 22 },
+  // What was found in the text is the visitor's too, and the sample file doesn't have it.
+  {
+    path: '/tools/safe-to-paste/sample',
+    most: 27,
+    own: [
+      'Maria Lopez',
+      'Lopez',
+      'Tomas Reed',
+      'tomas.reed@brightfen.net',
+      '+44 20 7946 0958',
+      '40128733',
+    ],
+  },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];
 
-for (const { path, most } of SCREENS) {
+for (const { path, most, own = [] } of SCREENS) {
   test(`${path} stays calm`, async ({ page, browserName, isMobile }) => {
     const { width } = page.viewportSize();
     test.skip(
@@ -39,7 +52,7 @@ for (const { path, most } of SCREENS) {
     );
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
-    const counts = await countScreen(page, await wordsFor(path));
+    const counts = await countScreen(page, [...(await wordsFor(path)), ...own]);
     expect(counts.filledButtons).toBeLessThanOrEqual(1);
     expect(counts.colors).toBeLessThanOrEqual(4);
     expect(counts.styles).toBeLessThanOrEqual(5);

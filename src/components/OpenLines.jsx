@@ -7,8 +7,10 @@ const SHOWN = 30;
 
 // Which lines are open. The first one is, at the start and when the last open one is gone,
 // so there is always something to read. One that the visitor closes stays closed.
-function useOpen(keys) {
-  const [open, setOpen] = useState(() => new Set(keys.slice(0, 1)));
+function useOpen(keys, startsClosed) {
+  const [open, setOpen] = useState(
+    () => new Set(startsClosed ? [] : keys.slice(0, 1)),
+  );
   const [seen, setSeen] = useState(keys);
   if (keys.join('\n') !== seen.join('\n')) {
     setSeen(keys);
@@ -16,7 +18,7 @@ function useOpen(keys) {
     const isGone =
       seen.length === 0 || (wasOpen !== -1 && !keys.includes(seen[wasOpen]));
     const left = new Set([...open].filter((key) => keys.includes(key)));
-    if (left.size === 0 && isGone && keys.length > 0)
+    if (!startsClosed && left.size === 0 && isGone && keys.length > 0)
       left.add(keys[Math.min(Math.max(wasOpen, 0), keys.length - 1)]);
     setOpen(left);
   }
@@ -33,9 +35,20 @@ function useOpen(keys) {
 // they are, for the button that shows the rest: 'findings'. lines: [{ key, name, words, end,
 // isPicked, isAlways, body }]. body can be a function, for what takes time to make. words: a piece of the visitor's text. end: a word at the end
 // of the line. isPicked: its words are marked in the text. isAlways: never behind "Show the
-// other". key is also its data-place.
-export default function OpenLines({ name, items, lines }) {
-  const [open, toggle] = useOpen(lines.map(({ key }) => key));
+// other". key is also its data-place. isValues: name is a piece of the visitor's text, on
+// one line while it is closed, and the browser is asked not to translate it. Then the words
+// have a column of their own. startsClosed: none is open until somebody opens it.
+export default function OpenLines({
+  name,
+  items,
+  lines,
+  isValues = false,
+  startsClosed = false,
+}) {
+  const [open, toggle] = useOpen(
+    lines.map(({ key }) => key),
+    startsClosed,
+  );
   const [isAll, setIsAll] = useState(false);
   const listId = useId();
   const shown = isAll
@@ -44,11 +57,17 @@ export default function OpenLines({ name, items, lines }) {
   const more = lines.length - shown.length;
   return (
     <>
-      <ul id={listId} className={styles.list} aria-label={name}>
+      <ul
+        id={listId}
+        className={`${styles.list} ${isValues ? styles.values : ''}`}
+        aria-label={name}
+        translate={isValues ? 'no' : undefined}
+      >
         {shown.map(
           ({ key, name: title, words, end, isPicked, body }, index) => {
             const isOpen = open.has(key);
-            const isSame = index > 0 && shown[index - 1].name === title;
+            const isSame =
+              !isValues && index > 0 && shown[index - 1].name === title;
             const bodyId = `${listId}-${index}`;
             return (
               <li key={key} data-whole>

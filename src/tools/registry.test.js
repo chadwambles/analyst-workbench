@@ -32,6 +32,7 @@ test('every tool is listed, in its place, and available', () => {
   expect(inPreviews.map(({ id }) => id)).toEqual([
     'csv-masker',
     'prompt-checker',
+    'safe-to-paste',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',

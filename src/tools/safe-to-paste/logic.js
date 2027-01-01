@@ -99,6 +99,9 @@ export const sheet = {
     when: ({ words }) => words.length === 0,
   },
   // A list that forgets its words at once would be no import.
-  settle: (item) => (item.words.length > 0 ? { ...item, keep: 'yes' } : item),
+  settle: (item) => ({
+    ...item,
+    keep: item.words.length > 0 ? 'yes' : (item.keep ?? ''),
+  }),
   csv: { fields: {} },
 };

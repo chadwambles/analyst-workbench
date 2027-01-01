@@ -87,6 +87,7 @@ const countWords = ({ item, items }, number) =>
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
 //   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
+//   downloadNote(items): the same for a file with all of them
 //   parts: { [part]: ... }, see SheetFields
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
@@ -133,6 +134,10 @@ export default function SheetTool({
     isValid: (saved) => sheets.isSavedWork(sheet, saved),
     isSame: (a, b) => sheets.isSameWork(sheet, a, b),
     complete: (saved) => sheets.withNewParts(sheet, saved),
+    ...(sheet.savedOf && {
+      toSave: (own) => sheets.savedData(sheet, own),
+      withUnsaved: (saved, was) => sheets.withUnsaved(sheet, saved, was),
+    }),
   });
   const { data } = work;
   const all = data[key];
@@ -499,6 +504,8 @@ export default function SheetTool({
     const { status } = downloadFile(name, content, type);
     if (status !== 'ok') return sayFailed('The download could not be started.');
     setAsk(null);
+    const note = view.downloadNote?.(all);
+    if (note) setDone({ id: newId(), message: note });
   }
 
   function handleBackupFile({ status, text }) {
@@ -628,6 +635,8 @@ export default function SheetTool({
       skill={view.skill.text}
       task={view.skill.task}
       item={view.skill.item}
+      before={view.skill.before}
+      useOnce={view.skill.useOnce}
       guide={guide}
       onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
     />
@@ -851,7 +860,7 @@ export default function SheetTool({
                   withTelling('Download backup', view.tells?.all(all), () =>
                     handleDownload(
                       backupName(sheet, new Date()),
-                      toBackup(data),
+                      toBackup(sheets.savedData(sheet, data)),
                       'application/json',
                     ),
                   ),
@@ -894,7 +903,7 @@ export default function SheetTool({
                           view.tells?.item(item),
                           () =>
                             handleCopy(
-                              toMarkdown(sheet, item),
+                              toMarkdown(sheet, sheet.savedOf?.(item) ?? item),
                               one,
                               view.copiedNote?.(item),
                             ),
@@ -915,7 +924,10 @@ export default function SheetTool({
                         withTelling('Download CSV', view.tells?.all(all), () =>
                           handleDownload(
                             view.csvName,
-                            toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                            toCsv(
+                              csvColumns(sheet),
+                              csvRows(sheet, sheets.savedData(sheet, data)),
+                            ),
                             'text/csv;charset=utf-8',
                           ),
                         ),

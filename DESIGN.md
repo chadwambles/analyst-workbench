@@ -302,9 +302,9 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
 | `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
 | `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
-| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it. For a text and not a formula it has the body font, grows from 10 to 24 lines, or from 4 to 8 with less than 900px of room, and asks the browser not to check or translate it. A quiet mark is only a 1px `--field-line` underline |
+| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it. For a text and not a formula it has the body font, grows from 10 to 24 lines, or from 4 to 8 with less than 900px of room, and asks the browser not to check or translate it. A quiet mark is only a 1px `--field-line` underline, 2px for what waits for a choice, and dotted for what was left as it is |
 | `TwoSides` | The visitor's own text at the left and what was found in it at the right, 9 to 11 with 32px between. The left side stays in view. With less than 900px of room it is one column, and only the box with the text stays on top |
-| `OpenLines` | What was found, a line for each: an arrow, the name in 14px and the words it is about in 13px `--ink-3`, cut to one line. A press opens it, and doesn't close another. The first is open, and when the last open one is solved the next one opens. A name that is the same as the one above isn't repeated. The one whose words are marked is on `--pick`. From 31 on a button shows the rest, but never hides something private |
+| `OpenLines` | What was found, a line for each: an arrow, the name in 14px and the words it is about in 13px `--ink-3`, cut to one line. A press opens it, and doesn't close another. The first is open, and when the last open one is solved the next one opens. A name that is the same as the one above isn't repeated. The one whose words are marked is on `--pick`. From 31 on a button shows the rest, but never hides something private. For values out of the text, the kind is a 168px column and the word in its place 112px, and the list can start with every line closed |
 | `FineBecause` | The plain button "That's fine, because" that turns into the field for the reason, in its own place. Enter keeps it, Escape puts back what was there |
 | `FormulaPart` | A step of a formula: its number, 13px `--ink-3` in a 24px column, and its code, 13px, with a 1px `--field-line` underline. A press marks it in the `FormulaBox`, with the same mark on both. `useFormulaMark` keeps one marked at a time, and says so to a screen reader |
 
@@ -359,7 +359,7 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | `Toast` | A bar in the middle of the page, 16px above the `NextBar`: `--ink`, text `--ink-on-accent`, `--radius-panel`, its button underlined. It goes away after 8 seconds, and waits while the pointer or focus is on it. "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing |
 | `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading |
 | `RestorePanel` | New. Looks and takes the focus as the preview of the `ImportPanel`. The heading "Restore from a backup". "12 things can be added. 3 are here already." In 13px `--ink-3`: "This backup is from March 14, 2027. Nothing you have is changed or replaced." Then "Add 12 things", filled, "Choose another file" and "Cancel". Then "Cannot be added", with the reason in `--warn-ink`, and "Can be added", a line for each tool: "5 will be added, 2 are here already", and under it, when it is so, "2 of these are here in another version. You will have both." Pinned tools are the last line of each, and the ones that don't fit are named. A tool where nothing is new is under a third heading, "Here already": "2 are here already". See the words below |
-| `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls |
+| `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls. A tool can have a line above the buttons, for who reads what |
 
 What the `RestorePanel` says in other cases:
 
@@ -745,6 +745,21 @@ Two sides, as in `TwoSides`. Findings have no orange, because a list full of it 
 
 - While somebody types, the marks go and the findings wait until the typing rests. A change by a button shows at once.
 - After words with a gap are added, the gap is selected, so typing takes its place. Without a gap, the next finding opens and has the focus.
+
+## Safe to paste
+
+Two sides, as in `TwoSides`, and under them "The text to copy" and "Put them back" over the full width. No orange: what waits for a choice is normal work.
+
+| Part | Look |
+|---|---|
+| "Your text" | A 16px heading with "Clear everything" at its end, 13px `--ink-3` that it is never saved, and the box. Marked words get "Hide this too" under the box |
+| "What was found" | Two `OpenLines` of values: "To choose", with its first line open, and "Replaced and left", all closed. In an open line: "Replace", "Leave it", "Same as" and "Show it", as plain buttons. Two buttons answer all that is open |
+| "The text to copy" | "Copy the text" is there, and off, until everything has a choice. Then the text in a `CodeBox` in the body font, what was replaced in one line, and always the line to read it yourself |
+| "Put them back" | Folded until the text was copied. The answer at the left, and the real values at the right, with a line for each word that couldn't be put back |
+| "Words of your own" | A `SheetTable` and the checkbox "Keep these words on this device" |
+
+- After a choice the next open line has the focus, and after the last one "The text to copy".
+- The whole tool asks the browser not to translate it.
 
 ## The SQL translator
 
