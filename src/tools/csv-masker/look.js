@@ -1,58 +1,24 @@
 // R9 in specs/csv-masker.md: what a column looks like. It never says what is in it.
+import {
+  EMAIL,
+  hasPhone,
+  IBAN,
+  IP,
+  isCard,
+  isDate,
+  SOCIAL,
+  STREET,
+} from '../../lib/private/cells.js';
+import { FIRST_NAMES } from '../../lib/private/firstNames.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { readValue } from '../../lib/readValue.js';
 
-// Only from the start of a word, because a long cell would take seconds otherwise.
-const EMAIL =
-  /(?<![^\s@<>"',;:()])[^\s@<>"',;:()]+@[^\s@<>"',;:()]+\.[^\s@<>"',;:()]{2,}/;
-export const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
-const IP =
-  /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
-// Also with an extension stuck to it: 212-555-0142x204.
-const PHONE =
-  /(?<![\p{L}\d])(?:\+|\(\+?)?\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){8,14}(?=[xX]\.?\s?\d|[eE][xX][tT]\.?\s?\d|[^\p{L}\d]|$)/gu;
-// "GB29 NWBK 6016 1331 9268 19".
-const IBAN =
-  /(?<![A-Z\d])[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?(?![A-Z\d])/g;
-const STREET =
-  /^\d+[a-z]?,? .*\b(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|ter|terrace|cir|circle)\b/i;
-
-// The check digit that all cards have.
-export function isCard(text) {
-  const digits = text.replace(/[ -]/g, '');
-  if (!/^\d{13,19}$/.test(digits)) return false;
-  let sum = 0;
-  for (const [index, digit] of [...digits].reverse().entries()) {
-    const value = Number(digit) * (index % 2 === 0 ? 1 : 2);
-    sum += value > 9 ? value - 9 : value;
-  }
-  return sum % 10 === 0;
-}
+// search.js reads these here.
+export { hasPhone, isCard, SOCIAL };
 
 // Also with its expiry date: "4539 8637 5352 0553 12/28".
 const isCardCell = (text) =>
   isCard(text.replace(/\s+(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i, ''));
-
-const isDate = (text) => readValue(text).kind === 'date';
-
-export const hasPhone = (text) =>
-  (text.replace(IBAN, ' ').match(PHONE) ?? []).some((found) => {
-    const number = found.trim();
-    return (
-      /[^\d]/.test(number) &&
-      !isDate(number) &&
-      !SOCIAL.test(number) &&
-      !IP.test(number) &&
-      !isCard(number) &&
-      // 1234567.8901 is a number.
-      !/^\d+\.\d+$/.test(number) &&
-      // 2027-05-03 10:15 is a date, and so is 5/3/2027 10:15.
-      !/^\d{4}-\d{1,2}-\d{1,2}\b/.test(number) &&
-      !/^(?:\d{4}([/.])\d{1,2}\1\d{1,2}|\d{1,2}([/.])\d{1,2}\2\d{4})\s\d{1,2}$/.test(
-        number,
-      )
-    );
-  });
 
 // "From" and "To" in a call log. The words say nothing by themselves, so the cells
 // decide.
@@ -146,11 +112,6 @@ const THING = hasWord(
   'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score | contact method | premium(?= $)',
 );
 
-const FIRST_NAMES = new Set(
-  `aaron abdul abigail adam adrian aisha alan albert alejandro alex alexander alexandra alexis ali alice alicia alison allison amanda amber amina amir amy ana andrea andreas andrew andy angel angela anita ann anna anne annie anthony antonio anya ashley barbara beatriz ben benjamin beth betty bill bob brandon brenda brian bruce bruno bryan camila carl carla carlos carmen carol caroline catherine cecilia chad charles charlotte cheryl chris christian christina christine christopher claire clara claudia cynthia dan daniel daniela danielle david dawn deborah debra denise dennis diana diane diego dmitri donald donna dorothy douglas dylan edward eduardo elena eli elias elizabeth ella ellen emily emma eric erica erik erin ethan eva evelyn fatima felix fernando fiona frances francesca francisco frank gabriel gabriela gary george gerald gloria grace greg gregory hana hannah harold harry hassan heather helen henry hugo ian ibrahim ines ingrid irene isaac isabel isabella ivan jack jackie jacob jacqueline james jamie jan jane janet janice jason javier jean jeff jeffrey jennifer jeremy jerry jesse jessica jesus jim joan joe joel johan john johnny jon jonas jonathan jordan jorge jose joseph joshua juan juana judith judy julia julian julie jun justin karen karin karl kate katherine kathleen kathryn katie keith kelly ken kenneth kevin kim kimberly kofi kumar kyle lars laura lauren laurie leah lee leila lena leo leon leonardo leslie liam lily linda lisa logan lorenzo louis louise lucas lucia lucy luis luka luke lydia madison magnus mai manuel marco marcus margaret maria marie marilyn mario marion mark marta martha martin mary mateo matt matthew maya megan mehmet mei melanie melissa mia michael michelle miguel mike mohamed mohammed monica muhammad nadia nancy naomi natalia natalie nathan nicholas nicole nina noah nora oliver olivia omar oscar pablo pamela patricia patrick paul paula pedro peter philip pierre priya rachel rahul raj ralph ramon raymond rebecca ricardo richard rita robert roberto robin rodrigo roger ronald rosa rose roy ruben russell ruth ryan sam samantha samir samuel sandra sara sarah scott sean sergio shannon sharon shirley sofia sonia sophia sophie stella stephanie stephen steve steven stuart susan sven sylvia tamara tanya tara ted teresa terry theresa thomas tim timothy tina todd tom tomas tony tracy tyler valentina valerie vanessa vera veronica victor victoria vincent virginia walter wayne wei wendy william yan yasmin yusuf yuki zachary zara zoe`.split(
-    /\s+/,
-  ),
-);
 // Also as "Lopez, Maria" and "Dr. Maria Lopez".
 function startsWithName(text) {
   const words = text
