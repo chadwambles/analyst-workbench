@@ -2,9 +2,41 @@
 // use a preview, which can have more. See scripts/variants.js.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { GUIDES, NAMES } from './names.js';
+import { expect } from './test.js';
 
 export const PREVIEW = 'http://localhost:5199';
 export const LIVE = 'http://localhost:5198';
+
+// What only a tool that opened has: pages that answer, its guide and template in the
+// lists, and a need that finds it. The rest is in "check" of sheet.js.
+export async function expectOpen(page, { id, name, need }) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const main = page.getByRole('main');
+  for (const path of ['', '/guide', '/sample']) {
+    const answer = await page.goto(`/tools/${id}${path}`);
+    expect(answer.status(), path).toBe(200);
+    await expect(main.getByRole('heading').first()).toBeVisible();
+  }
+  await page.goto(`/tools/${id}/guide`);
+  const title = await main.getByRole('heading', { level: 1 }).textContent();
+  expect(GUIDES[NAMES.indexOf(name)]).toContain(title);
+  for (const path of ['/guides', '/templates']) {
+    await page.goto(path);
+    await expect(main).toContainText(`or the ${name.toLowerCase()}.`);
+  }
+  await page.goto('/');
+  await main
+    .getByRole('textbox', { name: 'What do you need to do?' })
+    .fill(need);
+  await expect(
+    main
+      .getByRole('list', { name: 'Matching tools' })
+      .getByRole('link', { name }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+}
 
 export const filesIn = (folder) =>
   readdirSync(folder, { recursive: true, withFileTypes: true })

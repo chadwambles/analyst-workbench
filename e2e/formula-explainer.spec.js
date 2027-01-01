@@ -11,7 +11,7 @@ import {
   press,
   toolFor,
 } from './sheet.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/formula-explainer.md has a test here or in the tool's own
@@ -653,10 +653,39 @@ test('AC-66: the text of a Google Sheets formula has no version of Excel', async
   expect(text).not.toMatch(/Version|Microsoft/);
 });
 
-test.describe('on the live site', () => {
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
+test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-60: it has no page for this tool', async ({ page }) => {
-    const answer = await page.goto('/tools/formula-explainer');
-    expect(answer.status()).toBe(404);
+  test('AC-63: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'formula-explainer',
+      name: 'Formula explainer',
+      need: 'understand a formula',
+    }));
+  // spreadsheets.spec.js looks for them in every file.
+  test('AC-60: a need that only a tool that waits meets finds none of them', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const need = page.getByRole('textbox', { name: 'What do you need to do?' });
+    for (const words of ['pivot table', 'excel to sql', 'text to number']) {
+      await need.fill(words);
+      await expect(page.getByRole('main')).not.toContainText(
+        /pivot planner|workbook checker|formula converter|number fixer/i,
+      );
+    }
   });
+  test('AC-63: the samples open', ({ page }) => check.samples(page));
+  test('AC-63: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-63: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-63: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-63: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-63: everything works with only a keyboard', ({ page }) =>
+    check.keyboard(page));
+  test('AC-63: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });

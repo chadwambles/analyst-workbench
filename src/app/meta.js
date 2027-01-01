@@ -1012,6 +1012,78 @@ export const pageMeta = [
       'Try the data lineage map with 20 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/formula-explainer',
+    title: titled('Formula explainer'),
+    description:
+      'Paste a formula from Excel or Google Sheets and read in plain words what it does, step by step, and which traps are in it. No account.',
+  },
+  {
+    path: '/tools/formula-explainer/guide',
+    title: titled('The formula nobody dares to touch'),
+    description:
+      'A three-minute read on taking over a formula you did not write: where to start, and how to find the trap in it.',
+  },
+  {
+    path: '/tools/formula-explainer/sample',
+    title: titled('Formula explainer with sample formulas'),
+    description:
+      'Try the formula explainer with 14 sample formulas already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/formula-error',
+    title: titled('Formula error helper'),
+    description:
+      'Choose the error you see, such as #N/A or #VALUE!, paste the formula, and get what to check first. It never hides the error. No account.',
+  },
+  {
+    path: '/tools/formula-error/guide',
+    title: titled("The cell isn't being rude"),
+    description:
+      'A three-minute read on what #N/A, #REF! and #VALUE! try to tell you, and why to find the cause before you hide it.',
+  },
+  {
+    path: '/tools/formula-error/sample',
+    title: titled('Formula error helper with sample errors'),
+    description:
+      'Try the formula error helper with 14 sample errors already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/lookup-builder',
+    title: titled('Lookup builder'),
+    description:
+      'Paste two tables and get the XLOOKUP, INDEX and MATCH or VLOOKUP, and see which values have no match or are there twice. No account.',
+  },
+  {
+    path: '/tools/lookup-builder/guide',
+    title: titled('The value is in the other list'),
+    description:
+      'A three-minute read on bringing a value over from another list, and the two things a lookup never tells you.',
+  },
+  {
+    path: '/tools/lookup-builder/sample',
+    title: titled('Lookup builder with sample lookups'),
+    description:
+      'Try the lookup builder with 12 sample lookups already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/conditional-formula',
+    title: titled('Conditional formula builder'),
+    description:
+      'Fill in a small table of rules and get one IF, IFS, SUMIFS or COUNTIFS. See the case that no rule covers. No account.',
+  },
+  {
+    path: '/tools/conditional-formula/guide',
+    title: titled('What about exactly 100?'),
+    description:
+      'A three-minute read on rules in a formula: the value right on the border, the case nobody decided, and the order.',
+  },
+  {
+    path: '/tools/conditional-formula/sample',
+    title: titled('Conditional formula builder with sample rule sets'),
+    description:
+      'Try the conditional formula builder with 14 sample rule sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/your-work',
     title: titled('Your work'),
     description:

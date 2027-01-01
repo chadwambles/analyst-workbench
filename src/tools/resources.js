@@ -53,6 +53,10 @@ import definitionOfDone from './definition-of-done/resources.js';
 import scopeLine from './scope-line/resources.js';
 import qualityRequirements from './quality-requirements/resources.js';
 import dataLineage from './data-lineage/resources.js';
+import formulaExplainer from './formula-explainer/resources.js';
+import formulaError from './formula-error/resources.js';
+import lookupBuilder from './lookup-builder/resources.js';
+import conditionalFormula from './conditional-formula/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -112,4 +116,8 @@ export const resources = [
   scopeLine,
   qualityRequirements,
   dataLineage,
+  formulaExplainer,
+  formulaError,
+  lookupBuilder,
+  conditionalFormula,
 ];

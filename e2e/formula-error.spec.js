@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { CAUSES, causesOf, ERRORS } from '../src/tools/formula-error/causes.js';
 import { sheet, STATUS } from '../src/tools/formula-error/logic.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import {
   callout,
   choice,
@@ -685,12 +685,34 @@ test('AC-59: the percentile that needs 19 numbers says so first', async ({
 });
 
 // spreadsheets.spec.js looks through every file of the live site.
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-54: it has no page for this tool', async ({ page }) => {
-    const answer = await page.goto('/tools/formula-error');
-    expect(answer.status()).toBe(404);
+  test('AC-57: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'formula-error',
+      name: 'Formula error helper',
+      need: 'vlookup not working',
+    }));
+  test('AC-54: no cause names a tool that waits', async ({ page }) => {
+    await startError(page, 'value', '=A2+1');
+    await line(page, CAUSES['date-text']).click();
+    await expect(causes(page)).toContainText('make it a real date.');
+    await expect(causes(page)).not.toContainText('fixer');
   });
+  test('AC-57: the samples open', ({ page }) => check.samples(page));
+  test('AC-57: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-57: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-57: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-57: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-57: everything works with only a keyboard', ({ page }) =>
+    check.keyboard(page));
+  test('AC-57: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });
 
 test('AC-55: the samples show every status', ({ page }) => check.samples(page));

@@ -256,6 +256,30 @@ const ALL = [
     'sql-translation-template.xlsx',
   ],
   [
+    'Formula explainer',
+    'The formula nobody dares to touch',
+    'formula list template',
+    'formula-list-template.xlsx',
+  ],
+  [
+    'Formula error helper',
+    "The cell isn't being rude",
+    'formula error template',
+    'formula-error-template.xlsx',
+  ],
+  [
+    'Lookup builder',
+    'The value is in the other list',
+    'lookup template',
+    'lookup-template.xlsx',
+  ],
+  [
+    'Conditional formula builder',
+    'What about exactly 100?',
+    'rules template',
+    'rules-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -338,14 +362,10 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-// Those of a group without any links have no tool to come after.
+// Those with a group come after all its links.
 export const SOON = [
   { name: 'CSV masker', after: 'File comparer' },
   ...[
-    'Formula explainer',
-    'Formula error helper',
-    'Lookup builder',
-    'Conditional formula builder',
     'Date and number fixer',
     'Pivot planner',
     'Workbook checker',
@@ -361,7 +381,7 @@ export const GROUPS = [
   ['Planning', 11],
   ['Data files', 7],
   ['SQL', 6],
-  ['Spreadsheets', 0],
+  ['Spreadsheets', 4],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {

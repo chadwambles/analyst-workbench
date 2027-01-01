@@ -389,6 +389,34 @@ export const tools = [
       'Map where the numbers in a report come from, and find the weak spots',
     available: true,
   },
+  {
+    id: 'formula-explainer',
+    name: 'Formula explainer',
+    description:
+      'Read in plain words what a formula does, and which traps are in it',
+    available: true,
+  },
+  {
+    id: 'formula-error',
+    name: 'Formula error helper',
+    description:
+      'Find out why a formula shows an error, before you hide the error',
+    available: true,
+  },
+  {
+    id: 'lookup-builder',
+    name: 'Lookup builder',
+    description:
+      'Get the formula that finds a value in another list, and see what has no match',
+    available: true,
+  },
+  {
+    id: 'conditional-formula',
+    name: 'Conditional formula builder',
+    description:
+      'Fill in a small table of rules, and get one formula that covers them all',
+    available: true,
+  },
   ...spreadsheets.tools,
 ];
 
@@ -483,7 +511,17 @@ export const groups = [
       'sql-translator',
     ],
   },
-  ...spreadsheets.groups,
+  {
+    id: 'spreadsheets',
+    name: 'Spreadsheets',
+    tools: [
+      'formula-explainer',
+      'formula-error',
+      'lookup-builder',
+      'conditional-formula',
+      ...spreadsheets.tools.map(({ id }) => id),
+    ],
+  },
   {
     id: 'measuring',
     name: 'Measuring',

@@ -69,8 +69,12 @@ Each link opens the tool with sample data in it.
 | [Scope line](https://www.analystworkbench.app/tools/scope-line/sample) | Says what is in, out and undecided in a project, and flags things that are out without anyone being told |
 | [Quality requirements](https://www.analystworkbench.app/tools/quality-requirements/sample) | Goes through ten topics that nobody asks for, such as speed and privacy, and flags a need with no number |
 | [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Draws where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
+| [Formula explainer](https://www.analystworkbench.app/tools/formula-explainer/sample) | Says in plain words what a formula from Excel or Google Sheets does, step by step, and points to the traps in it |
+| [Formula error helper](https://www.analystworkbench.app/tools/formula-error/sample) | Takes the error you see and the formula, and says what to check first, before you hide the error |
+| [Lookup builder](https://www.analystworkbench.app/tools/lookup-builder/sample) | Writes the formula that finds a value in another table, and shows what has no match or is there twice |
+| [Conditional formula builder](https://www.analystworkbench.app/tools/conditional-formula/sample) | Turns a small table of rules into one formula, and flags the case that no rule covers |
 
-A 56th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
+A 60th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

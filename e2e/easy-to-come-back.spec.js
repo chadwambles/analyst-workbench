@@ -741,10 +741,9 @@ test('AC-20 only what was on the page counts as opened', async ({ page }) => {
   expect(await openedLater(page)).toEqual([]);
 });
 
-// The live site has seven headings. The eighth is in previews only.
 for (const [where, baseURL, limit] of [
   ['the home page', PREVIEW, 22],
-  ['the home page of the live site', LIVE, 21],
+  ['the home page of the live site', LIVE, 22],
 ]) {
   test.describe(() => {
     test.use({ baseURL });

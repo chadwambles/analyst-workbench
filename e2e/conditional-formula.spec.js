@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { sheet, STATUS } from '../src/tools/conditional-formula/logic.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import {
   callout,
   choice,
@@ -791,7 +791,7 @@ test('AC-51: when copying is blocked, the text is selected', ({ page }) =>
   check.blockedCopy(page));
 test('AC-52: the skill is one file in a zip', ({ page }) => check.zip(page));
 test('AC-53: Tab reaches everything', ({ page }) => check.tabOrder(page));
-test('AC-54: everything works with only a keyboard', async ({ page }) => {
+async function byKeyboard({ page }) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const { keyboard } = page;
   await page.goto('/tools/conditional-formula');
@@ -826,7 +826,8 @@ test('AC-54: everything works with only a keyboard', async ({ page }) => {
   await expect(button('Undo')).toBeFocused();
   await keyboard.press('Enter');
   await expect.poll(async () => (await formulas(page))[0]).toBe(made);
-});
+}
+test('AC-54: everything works with only a keyboard', byKeyboard);
 test('AC-55: the longest texts never scroll the page sideways', ({ page }) =>
   check.narrow(page));
 test('AC-55: neither do the longest rules that can be finished', async ({
@@ -858,12 +859,27 @@ test('AC-55: neither do the longest rules that can be finished', async ({
 });
 
 // spreadsheets.spec.js looks through every file of the live site.
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-56: it has no page for this tool', async ({ page }) => {
-    const answer = await page.goto('/tools/conditional-formula');
-    expect(answer.status()).toBe(404);
-  });
+  test('AC-56: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'conditional-formula',
+      name: 'Conditional formula builder',
+      need: 'nested if',
+    }));
+  test('AC-56: the samples open', ({ page }) => check.samples(page));
+  test('AC-56: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-56: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-56: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-56: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-56: everything works with only a keyboard', byKeyboard);
+  test('AC-56: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });
 
 test('AC-57: the samples show every status', ({ page }) => check.samples(page));

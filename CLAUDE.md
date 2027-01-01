@@ -65,7 +65,7 @@ src/
     resources.js  The guides and templates listed on their pages
     saved.js      Finds how each tool describes its saved work
     needs.js      The words people use for what each tool does
-    spreadsheets.previews.js   The Spreadsheets group, which only previews have
+    spreadsheets.previews.js   The tools for spreadsheets that only previews have
     files.previews.js          The files of every tool. files.live.js names those the live site leaves out
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
@@ -94,7 +94,7 @@ scripts/          page-files.js writes a file for each page, the 404 page and th
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   variants.js keeps out of the live site what only previews have: `x.previews.js` has a
                   twin `x.live.js`, and a .md file has marked lines. In use: words to SQL,
-                  and the Spreadsheets group
+                  and the tools for spreadsheets that wait
                   offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
                   office/ makes a workbook, has LibreOffice or Excel calculate it and reads
