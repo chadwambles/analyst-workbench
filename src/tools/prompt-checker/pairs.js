@@ -47,11 +47,17 @@ const isDenied = (text, at) =>
     text.slice(Math.max(0, at - 32), at),
   );
 
+const IS_NUMBER = /^\W*\d{1,2}[.)]$/;
+const STEP =
+  /^(?:\d{1,2}[.)]\s+)?(?:say|give|list|explain|tell|name|describe|add|state|ask|show)\b/i;
 // The limits about the whole answer: [{ isMost, isLeast, count, unit, from, to }].
 export function limitsIn(sentences) {
   const found = [];
-  for (const { text, from } of sentences) {
+  for (const [at, { text, from }] of sentences.entries()) {
     if (IS_PART.test(text)) continue;
+    // "1. Say in one sentence how you read it" is one step of several.
+    if (IS_NUMBER.test(sentences[at - 1]?.text ?? '') && STEP.test(text))
+      continue;
     const isOrder = startsWithVerb(text) || IS_RULE.test(text);
     for (const match of text.matchAll(LIMIT)) {
       const { 0: words, 1: sign = '', 2: number, 3: unit, index } = match;
@@ -116,7 +122,7 @@ const A_LIST =
   /\b(?:as|in|into|with|use|give|make|write)\s+(?:me\s+)?(?:a\s+)?(?:bullet(?:ed)?|numbered)\s+(?:lists?|points?)\b|\b(?:use|in|with)\s+(?:\w+\s+){0,2}bullets\b/gi;
 // Not what the text is like that has to be changed.
 const FROM_TO =
-  /\b(?:formal|casual|chatty|informal)\b.*\b(?:as|into|to)\b.*\b(?:formal|casual|chatty|informal)\b/i;
+  /\b(?:formal|casual|chatty|informal)\b.*\b(?:as|into|to)\b.*\b(?:formal|casual|chatty|informal)\b|\b(?:message|text|e-?mail|letter|notes?|draft|reply|story|conversation|chat)s?\b[^.]* (?:is|are|was|were) (?:\w+ )?(?:formal|casual|chatty|informal)\b/i;
 const FORMAL =
   /(?<!\b(?:the|this|that|from|less|more|my|our|these|those|their) )\bformal\b(?!\s+(?:or|and|vs|versus|to)\b)/gi;
 const CASUAL =

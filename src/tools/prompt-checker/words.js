@@ -74,12 +74,19 @@ export const wordCount = (text) =>
 
 // Words for a text that somebody can read.
 export const TEXT =
-  '(?:reports?|e-?mails?|mails?|messages?|texts?|articles?|notes|transcripts?|documents?|data|reviews?|tickets?|contracts?|code|sources?|letters?|complaints?|conversation|thread|feedback|updates?|interviews?|memos?|minutes|essays?|drafts?|descriptions?|surveys?|polic(?:y|ies)|brief|proposal|paper|chapter|log|changelog)';
+  '(?:reports?|e-?mails?|mails?|messages?|texts?|articles?|notes|transcripts?|documents?|data|reviews?|tickets?|contracts?|code|sources?|letters?|complaints?|conversation|thread|feedback|updates?|interviews?|memos?|minutes|essays?|drafts?|descriptions?|surveys?|polic(?:y|ies)|brief|proposal|paper|chapter|log|changelog|chats?)';
 const MORE = `(?:${TEXT}|questions?|names?|lists?|tables?|numbers?|items?|points?|sentences?|words|paragraphs?|files?|pdfs?|spreadsheets?|sheets?|images?|screenshots?|pictures?|attachments?|examples?|answers?|cases?|form|stories|requirements|facts|steps)`;
+
+// What starts a second request.
+export const OTHER_TASK =
+  /^(?:(?:and|also|oh|ps|p\.s\.)[,:]? )*(?:(?:this|that|the next) is )?(another thing|(?:completely |totally )?unrelated|(?:a|one) different question|while you(?:'re|\u2019re| are) at it|on another note|something else)\b(?=\s*[,:.]|\s*$)/i;
 
 // The name of the text that an instruction says comes after it: a word, '' when it has no
 // name, or null.
 export function namesText(text) {
+  // "Translate this line: ..." with the line behind it.
+  if (/:\s*["\u201c](?:[^"\u201d\s]+\s+){2,}[^"\u201d]+["\u201d]/.test(text))
+    return null;
   const named =
     new RegExp(
       `\\b(?:this|these|the following|following)\\s+(?:[\\w'-]+\\s+){0,2}?(${TEXT})\\b`,
@@ -95,7 +102,7 @@ export function namesText(text) {
     : null;
 }
 const WITH_MATERIAL = new RegExp(
-  `\\b(?:the|this|that) (?:\\w+ )?${TEXT}\\b|\\babove\\b|\\banswers?\\b|\\breply with\\b|\\bin (?:english|dutch|french|german|spanish)\\b`,
+  `\\b(?:the|this|that) (?:\\w+ )?${TEXT}\\b|\\bwhat you (?:already )?know\\b|\\babove\\b|\\banswers?\\b|\\breply with\\b|\\bin (?:english|dutch|french|german|spanish)\\b`,
   'i',
 );
 export const asksWithMaterial = (text) =>
@@ -122,7 +129,7 @@ const FOR_PEOPLE = new RegExp(
   'i',
 );
 const IS_READER =
-  /\b(?:my team|our team|aimed at|written for|audience|readers?\s+(?:is|are|has|have|will|who|knows?|don't|doesn't)|for a reader|who reads? it)\b|\b(?:write|writing) for (?!our (?:web)?site|the (?:web)?site)/i;
+  /\bfor (?:\w+ ){0,2}\w+s who\b|\bfor passengers\b|\b(?:my team|our team|aimed at|written for|audience|readers?\s+(?:is|are|has|have|will|who|knows?|don't|doesn't)|for a reader|who reads? it)\b|\b(?:write|writing) for (?!our (?:web)?site|the (?:web)?site)/i;
 export const hasReader = (text) =>
   [FOR_PEOPLE, IS_READER, BY_NAME, OWN_PEOPLE].some((one) => one.test(text));
 

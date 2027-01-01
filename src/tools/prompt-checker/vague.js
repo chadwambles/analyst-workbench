@@ -34,6 +34,8 @@ const PATTERNS = [
   `\\b${MAKE}\\s+(?:me\\s+|us\\s+)?(?:(?:a|an|some|the|one|two|three|\\d+)\\s+)?(${SEVERAL})\\s+(?:[\\w'-]+\\s+)?${THING}\\b`,
   // keep it short, be concise, make the text engaging
   `\\b(?:keep|make|be|sound|stay|write|must be|should be|has to be|needs to be|to be)\\s+(?:(?:it|this|them|everything|(?:the|your|each|every)\\s+\\w+)\\s+)?(?:sound\\s+|look\\s+|read\\s+)?(${SEVERAL})(?=\\s*(?:[,.;:!]|$|\\n|\\band\\b|\\bbut\\b|\\bto read\\b|\\bfor\\b|\\bso\\b|\\bwith\\b|\\bas\\b|\\bbecause\\b))`,
+  // make the backlog better
+  `\\bmake\\s+(?:it|this|them|the\\b[^.,;]{1,40})\\s+(better|nicer|good)(?=\\s*(?:[.,;]|$|\\n))`,
   // in a friendly tone
   `\\bin\\s+an?\\s+(${SEVERAL})\\s+(?:tone|style|way|manner|voice)\\b`,
   // explain it briefly

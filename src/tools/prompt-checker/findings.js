@@ -14,6 +14,7 @@ import {
   MATERIAL_WORD,
   MENTIONS,
   NO,
+  OTHER_TASK,
   startsWithVerb,
   wordCount as count,
 } from './words.js';
@@ -27,10 +28,15 @@ export const isShortRequest = (prompt) => isShort(viewOf(prompt));
 
 const ASKS =
   /\?|\b(?:help me|let's|let\u2019s|give me|i'd like|i\u2019d like|i would like|i need|i want|looking for)\b|^\s*(?:who|what|when|where|why|how|which)\b/im;
+const ALSO_ASKS =
+  /\b(?:sum up|think of|think up|come up with|work out|put together|look at|go through|turn into)\b/i;
 const RESULT =
   /^\W*\d+ \p{L}+|\b(?:summary|translation|pros and cons|ideas|tips|recipe|outline|synonyms?|checklist|overview of|definition of|meaning of|difference between)\b/imu;
 const hasTask = ({ own, sure }) =>
-  ASKS.test(own) || RESULT.test(own) || hasTaskVerb(sure);
+  ASKS.test(own) ||
+  ALSO_ASKS.test(sure) ||
+  RESULT.test(own) ||
+  hasTaskVerb(sure);
 
 // The name of the material, as it goes in the words to add.
 function materialName({ prompt, parts, own }) {
@@ -46,8 +52,6 @@ function materialName({ prompt, parts, own }) {
   );
 }
 
-const OTHER_TASK =
-  /^(?:(?:and|also|oh|ps|p\.s\.)[,:]? )*(another thing|(?:completely |totally )?unrelated|(?:a|one) different question|while you(?:'re|\u2019re| are) at it|on another note|something else)\b(?=\s*[,:.]|\s*$)/i;
 const MAKES =
   /^(?:(?:then|now|next|also|finally|after that)\b[, ]*)?(?:write|draft|create|make|plan|design|translate|summari[sz]e|compose|prepare)\b/i;
 const NEW_THING =
@@ -118,6 +122,8 @@ const hasNoReader = ({ sentences, whole, parts }) =>
 
 const FORM_FOLLOWS =
   /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the following|them)|find the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
+const FIXED_ANSWER =
+  /\b(?:and nothing else|nothing but|(?:answer|reply|respond) with (?:only )?the (?:name|number|word|date|team|group|title))\b/i;
 const YES_OR_NO =
   /^\s*(?:is|are|was|were|does|do|did|can|could|should|has|have|will)\b[^?]*\?/im;
 const KIND_OF_TEXT =
@@ -125,9 +131,13 @@ const KIND_OF_TEXT =
 const hasNoForm = ({ whole, sure, hasExample }) =>
   !hasExample &&
   !/\d/.test(whole) &&
-  ![LENGTH, FORM, LANGUAGE, /\b(?:format|as an? \w+ or an? \w+)\b/i].some(
-    (one) => one.test(whole),
-  ) &&
+  ![
+    LENGTH,
+    FORM,
+    LANGUAGE,
+    FIXED_ANSWER,
+    /\b(?:format|as an? \w+ or an? \w+)\b/i,
+  ].some((one) => one.test(whole)) &&
   ![FORM_FOLLOWS, YES_OR_NO, KIND_OF_TEXT].some((one) => one.test(sure));
 
 const COMES_LATER =
@@ -232,11 +242,11 @@ const NOT_FORM = new RegExp(
   'gi',
 );
 const NOT_MANNER =
-  /\b(?:don't|don\u2019t|do not|not|never|mustn't|shouldn't)\s+(?:(?:be|make|it|this|them|sound|write|get|read|too|so|come|across|as|look|the|answer|text|tone)\s+){0,4}(?:formal|boring|long|short|like an? (?:robot|machine|ad|lawyer|ai)|robotic|dry|stiff|salesy|technical|wordy|generic|cheesy|complicated|difficult|academic|pushy|dull)\b/gi;
+  /\b(?:don't|don\u2019t|do not|not|never|mustn't|shouldn't|can't|can\u2019t|cannot)\s+(?:(?:be|make|it|this|them|sound|write|get|read|too|so|come|across|as|look|the|answer|text|tone)\s+){0,4}(?:formal|boring|long|short|like an? (?:robot|machine|ad|lawyer|ai)|robotic|dry|stiff|salesy|technical|wordy|generic|cheesy|complicated|difficult|academic|pushy|dull)\b/gi;
 const SAYS_TONE =
   /\b(?:casual|informal|friendly|warm|conversational|chatty|neutral|relaxed|plain|everyday|professional|serious|playful)\b|\b(?:tone|style|voice)\b|(?<!\b(?:don't|don\u2019t|not|never) (?:\w+ )?)\b(?:write|talk|sound|explain it)\b[^.]{0,20}\b(?:as|like)\b/i;
 const SAYS_FORM =
-  /\b(?:paragraphs?|prose|plain text|running text|tables?|bullets?|lists?|numbered|json|csv|sentences?|headings?)\b/i;
+  /\b(?:paragraphs?|prose|plain text|running text|tables?|bullets?|(?<!waiting )lists?|numbered|json|csv|sentences?|headings?)\b/i;
 // Not "ask if that suits them", which is no case.
 const isInCase = (text) =>
   /(?<!\b(?:ask|see|check|know|say) )\bif\b|\b(?:when|unless)\b/i.test(text);

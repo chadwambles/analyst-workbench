@@ -4,6 +4,7 @@ import {
   asksWithMaterial,
   LANGUAGE,
   namesText,
+  OTHER_TASK,
   startsWithVerb,
 } from './words.js';
 
@@ -471,6 +472,7 @@ const hasOnlyPlace = (paragraph) =>
 // The text that an instruction named: not one more instruction, and not a list of them.
 function isLikeText(paragraph, lines, at, prompt) {
   if (startsWithVerb(paragraph) || LIST.test(paragraph)) return false;
+  if (OTHER_TASK.test(paragraph)) return false;
   if (paragraph.length >= START_LONG) return true;
   let before = at - 1;
   while (before >= 0 && isEmpty(lines[before])) before -= 1;
