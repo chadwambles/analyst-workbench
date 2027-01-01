@@ -889,11 +889,11 @@ Paste a prompt, and see what is vague, missing or contradictory before you send 
 |---|---|---|
 | 81.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
 | 81.2 ✅ | The group "Working with AI" after "Spreadsheets", in development and previews only, with the eight tools as "Coming soon". The live build leaves out the heading, the names and every file of the group | A test makes the live build and finds nothing of the group in any file of it. The counts on the live site stay the same |
-| 81.3 | Cutting a prompt into instructions, material and examples, and the forms of private things in `src/lib/private/`, tests first, by `spec-tester` | A vague word in a pasted text is never a finding. 20,000 characters take under a tenth of a second |
-| 81.4 | The 12 findings, tests first, by `spec-tester` | Each has three prompts that it flags and three that it leaves alone |
-| 81.5 | What to add for each finding, and adding it | Words that were added and filled in close their finding, and make no new one |
-| 81.6 | The screen, on the shared engine, after `ui-designer` designed it: the prompt, and what was found at its place. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 81.7 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 81.3 ✅ | Cutting a prompt into instructions, material and examples, and the forms of private things in `src/lib/private/`, tests first, by `spec-tester` | A vague word in a pasted text is never a finding. 20,000 characters take under a tenth of a second |
+| 81.4 ✅ | The 12 findings, tests first, by `spec-tester` | Each has three prompts that it flags and three that it leaves alone |
+| 81.5 ✅ | What to add for each finding, and adding it | Words that were added and filled in close their finding, and make no new one |
+| 81.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the prompt, and what was found at its place. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 81.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 81.8 | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
 | 81.9 | The try in practice: `ai-checker` takes 20 made-up prompts that the tool flags, and repairs them as the tool says. Separate agents answer the old and the new version, and another one judges without knowing which is which | The result is in the report, whatever it is. If the advice doesn't help, the advice changes, and not the test |
 | 81.10 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |

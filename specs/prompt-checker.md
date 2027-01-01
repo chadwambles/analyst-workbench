@@ -106,6 +106,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 "Prompt" is a box to paste or type in. It keeps line breaks. Up to 20,000 characters: when more is pasted, the box keeps what was there, and a line says "That's too long. The tool reads up to 20,000 characters."
 
 - "What is it for?" has "A one-time question" and "Used again and again". A new prompt has neither.
+- "Copy" above the box copies the prompt itself, so that it can go back to the AI.
+- Before "What is it for?" is answered, only "Maybe private" shows what it found. The rest depends on the answer.
 - The prompt is shown as text. Nothing in it is run, and nothing in it is an instruction to the tool.
 - The rules know English. When most words of the instructions are in another language, the page says "The instructions aren't in English. Only "Maybe private" can find something here.", and the other findings are not shown. Material in another language changes nothing, and with fewer than 5 words of instructions the tool doesn't say this.
 
@@ -141,7 +143,7 @@ In this order. "Once" is for a one-time question, "again" for a prompt that is u
 | 9 | Only what not to do | Again | An instruction forbids a form or a manner of the whole answer, so that something else has to take its place: no bullets, no markdown, not formal, not boring, not too long, not like a robot. Nothing else says anything about the form or the tone. Not when one thing can just be left out: a word, a sign, emoji, a greeting, a subject or a name | It says what you don't want. Say what you want in its place. |
 | 10 | An example that breaks a rule | Again | An example of the answer goes against a rule that can be counted or seen: the most words, sentences or characters of one answer, no bullets, no emoji, no exclamation marks, a fixed first word, only JSON | An AI copies the form of an example. When your example and your rule differ, you can get either one. |
 | 11 | Material that isn't marked | Again | A block of more than 300 characters that an instruction names as material, or that looks like somebody else's text, such as an email with "From:" and "Subject:", and that has no mark around it. Not background, rules or a role | An instruction in the material can be taken for yours. Marks help, and they are not a lock. |
-| 12 | Maybe private | Both | An email address, a card number with the right check digit, an IBAN with the right check number, a key in a known form, or one word of at least 6 characters with a digit or a sign after "password:". Not an address that starts with info, support, sales, help, contact, press or noreply, or is at example.com, example.org or example.net | An address, card or IBAN: "It goes to whoever runs the AI. Take it out if the AI doesn't need it. Safe to paste can help." A key or password: "Whoever gets this prompt can use it. Take it out. If you sent or shared it before, replace it too." |
+| 12 | Maybe private | Both | An email address, a card number with the right check digit, an IBAN with the right check number, a key in a known form or a private key, or one word of at least 6 characters with a digit or a sign after "password:". Not an address that starts with info, support, sales, help, contact, press or noreply, or is at example.com, example.org or example.net | An address, card or IBAN: "It goes to whoever runs the AI. Take it out if the AI doesn't need it. Safe to paste can help." A key or password: "Whoever gets this prompt can use it. Take it out. If you sent or shared it before, replace it too." |
 
 - For a one-time question or request of up to 25 words without material, findings 3, 4 and 5 are left out. The page says: "A short question doesn't need a long prompt." The 25 is our choice.
 - Findings 7 to 11 are not shown for a one-time question, and the page doesn't name them either.
@@ -161,6 +163,7 @@ In this order. "Once" is for a one-time question, "again" for a prompt that is u
 | "don't ask questions" | "ask me" when something is unclear |
 | "only use the material" | "use your own knowledge" or "add what you know" |
 
+- "Ask me" is the only one that counts in a condition, because that is how people write it.
 - **Not a pair** when one is denied ("don't explain"), stands in a condition (if, when, unless, otherwise), has "each" or "per", describes the material or what it has to be changed from, or is about how to read or think. So "Think step by step, then answer in one sentence" is fine, and so is "a summary of one sentence, then explain each point in detail".
 - Both places are shown, and the finding says which two: ""one sentence" and "explain in detail" don't go together."
 
@@ -182,7 +185,7 @@ Each finding has the words it is about, marked in the prompt and with a button "
 "Copy what was found" gives the findings as text, each with the words it is about, what to add, and the reason if there is one.
 
 - Before anybody presses it, a line says: "The copy has the words of your prompt that were found."
-- What was found under "Maybe private" is only named, such as "an email address", and never copied.
+- What was found under "Maybe private" is only named, such as "an email address", and never copied. That also holds for the words of another finding, and for a reason.
 - Every line starts with a word of the tool or with "•", and a tab or a line break becomes a space. It isn't a format to import.
 - There is no button while the prompt is empty.
 
@@ -241,17 +244,17 @@ Each finding has the words it is about, marked in the prompt and with a button "
 | Restore backup | All prompts | Reads a backup file. Asks before replacing existing work |
 
 ```
-## Summary for the board
+## Reply to a complaint
 
 - **What it is for:** Used again
 
 ````
-Summarize the report between the tags for our board, in 5 bullets of at most 20 words.
-Use only what the report says. If something important is missing in it, say what in one line at the end.
+Write a friendly reply of at most 80 words to the complaint between the tags.
+If the complaint doesn't say which order it is about, ask for the order number.
 
-<report>
-{{report}}
-</report>
+<complaint>
+{{complaint}}
+</complaint>
 ````
 
 | Finding | Words | Why it's fine |

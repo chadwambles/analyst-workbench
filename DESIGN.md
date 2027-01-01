@@ -302,7 +302,10 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
 | `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
 | `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
-| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it |
+| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it. For a text and not a formula it has the body font, grows from 10 to 24 lines, or from 4 to 8 with less than 900px of room, and asks the browser not to check or translate it. A quiet mark is only a 1px `--field-line` underline |
+| `TwoSides` | The visitor's own text at the left and what was found in it at the right, 9 to 11 with 32px between. The left side stays in view. With less than 900px of room it is one column, and only the box with the text stays on top |
+| `OpenLines` | What was found, a line for each: an arrow, the name in 14px and the words it is about in 13px `--ink-3`, cut to one line. A press opens it, and doesn't close another. The first is open, and when the last open one is solved the next one opens. A name that is the same as the one above isn't repeated. The one whose words are marked is on `--pick`. From 31 on a button shows the rest, but never hides something private |
+| `FineBecause` | The plain button "That's fine, because" that turns into the field for the reason, in its own place. Enter keeps it, Escape puts back what was there |
 | `FormulaPart` | A step of a formula: its number, 13px `--ink-3` in a 24px column, and its code, 13px, with a 1px `--field-line` underline. A press marks it in the `FormulaBox`, with the same mark on both. `useFormulaMark` keeps one marked at a time, and says so to a screen reader |
 
 ### Buttons and menus
@@ -727,6 +730,21 @@ What somebody gives is on the left, and what they get on the right, from a part 
 | While somebody types | The result follows after a short rest. What goes away on the right leaves its room until the focus leaves the left, so no field moves |
 
 On a phone the first cell without an answer is open, and Enter goes to the next one.
+
+## The prompt checker
+
+Two sides, as in `TwoSides`. Findings have no orange, because a list full of it says nothing. At rest the page has two text colors.
+
+| Part | Look |
+|---|---|
+| "The prompt" | A 16px heading with "Copy" at its end, "What is it for?" above the box, so it doesn't move while the box grows, and the box. Under it, in 13px `--ink-3`, that the prompt is saved here and never sent |
+| "How it was read" | Folded, with the number of each part beside it. Open: each part with its kind in 13px `--ink-3`, in a list that scrolls by itself |
+| "What was found" | `OpenLines`. In an open one: why it matters, "What to add" in a `CodeBox` in the body font, and plain buttons: "Add to the prompt", "Show it" and `FineBecause`. Under the list always that these are written rules |
+| The prompt with its marks | A quiet mark under the words of each finding, and a full one after "Show it". None under what is kept |
+| "What you kept" | Folded, with the number. Not there at zero |
+
+- While somebody types, the marks go and the findings wait until the typing rests. A change by a button shows at once.
+- After words with a gap are added, the gap is selected, so typing takes its place. Without a gap, the next finding opens and has the focus.
 
 ## The SQL translator
 

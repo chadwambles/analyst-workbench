@@ -177,10 +177,10 @@ export const toMarkdownTable = (names, rows, own = names.length) =>
     .join('\n');
 
 // Longer than any fence inside it.
-function codeText({ language, toText }, rows) {
+function codeText({ language, toText, marks = 3 }, rows) {
   const text = toText(rows);
   const longest = Math.max(
-    2,
+    marks - 1,
     ...(text.match(/`{3,}/g) ?? []).map((one) => one.length),
   );
   const fence = '`'.repeat(longest + 1);
@@ -276,6 +276,7 @@ export function toMarkdown(given, saved) {
           // A line that looks like a heading could make import see another item.
           language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
           toText: (text) => text,
+          marks: sheet.fields[code].marks,
         },
         item[code],
       ),

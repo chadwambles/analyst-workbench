@@ -12,7 +12,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 13 to 80 are finished. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. 68 gave the CSV masker the tests it was missing, and fixed what they found. 69 took away the white page that Chrome could show while a newer version of the site came. 70 made the formula explainer, the first of eight tools for spreadsheets. 71 made the formula error helper, 72 the lookup builder, 73 the conditional formula builder, 74 the date and number fixer, 75 the pivot planner, 76 the workbook checker, and 77 the formula converter. 78 built what was decided about them: the date and number fixer asks whether 27-03-14 has its year in front, the pivot planner asks what the period in 1.234 means, and four of them have "Copy what was found". 79 opened the first four, after 91 formulas were tried in Google Sheets, and repaired what that showed. 80 opened the other four.
 
-**Being built:** milestones 81 to 88, Working with AI: eight tools, all "Coming soon", with nothing of them on the live site. Approved on 1 January 2027. One branch for each, based on the one before, and none is merged. Done so far: 81.2, the group. Next: the questions and the rules of the prompt checker.
+**Being built:** milestones 81 to 88, Working with AI: eight tools, all "Coming soon", with nothing of them on the live site. Approved on 1 January 2027. One branch for each, based on the one before, and none is merged. The prompt checker is built and open in previews (81.1 to 81.7). Next: 81.8, the closed half of its questions.
 
 ## What only previews have
 

@@ -35,7 +35,8 @@
 // }
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
 // code block then. A field can have isCode: its text keeps its line breaks, and is a
-// code block without a language. One of them in a sheet.
+// code block without a language. One of them in a sheet. marks: how many marks the block has
+// at least, when that is more than three.
 // shape: one of
 //   { name, limit }           text on one line. isWhole: import takes only a whole number.
 //                             isNumber: Excel may see a number

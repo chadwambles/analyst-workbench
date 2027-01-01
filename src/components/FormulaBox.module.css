@@ -31,6 +31,23 @@
   tab-size: 2;
 }
 
+/* A piece that is marked would break a pair of letters that stand closer together, and
+   then a line could end at another place. */
+.isText .copy,
+.isText .field {
+  font-family: var(--font-body);
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+
+.box.isText {
+  max-height: min(24 * var(--text-body-line) + 2 * var(--space-3) + 2px, 45dvh);
+}
+
+.isText .sheet {
+  min-height: calc(10 * var(--text-body-line) + 2 * var(--space-3));
+}
+
 .copy {
   color: transparent;
   user-select: none;
@@ -61,6 +78,12 @@
   text-underline-offset: 3px;
 }
 
+.quiet {
+  text-decoration: underline 1px var(--field-line);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
 .wrong {
   outline: 2px solid var(--warn-ink);
 }
@@ -82,6 +105,17 @@
       6 * var(--text-body-line) + 2 * var(--space-3) + 2px,
       30dvh
     );
+  }
+
+  .box.isText {
+    max-height: min(
+      8 * var(--text-body-line) + 2 * var(--space-3) + 2px,
+      30dvh
+    );
+  }
+
+  .isText .sheet {
+    min-height: calc(4 * var(--text-body-line) + 2 * var(--space-3));
   }
 
   .sheet {

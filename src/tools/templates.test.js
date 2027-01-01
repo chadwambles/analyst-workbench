@@ -883,6 +883,18 @@ test.each([
     ],
   ],
   [
+    'prompt-checker',
+    [
+      'prompt name',
+      'what it is for',
+      'prompt',
+      'finding',
+      'words',
+      "why it's fine",
+    ],
+    'One-time question,Used again',
+  ],
+  [
     'workbook-checker',
     [
       'name',

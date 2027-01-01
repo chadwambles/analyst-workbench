@@ -5,7 +5,9 @@ import styles from './FormulaBox.module.css';
 function piecesOf(text, marks, wrong) {
   const places = [
     ...(wrong ? [{ ...wrong, kind: 'wrong' }] : []),
-    ...marks.map((mark) => ({ ...mark, kind: 'mark' })),
+    ...marks
+      .map((mark) => ({ ...mark, kind: mark.isQuiet ? 'quiet' : 'mark' }))
+      .toSorted((a, b) => (a.kind === 'quiet') - (b.kind === 'quiet')),
   ];
   const cuts = [
     ...new Set([
@@ -24,8 +26,10 @@ function piecesOf(text, marks, wrong) {
 // A field for a formula that can mark parts of it. A textarea can't mark its own text, so
 // the same text lies behind it, unseen, with the marks. That copy also gives the field
 // its height, and the box around both scrolls.
-// marks: [{ from, to }]. wrong: { from, to, words }, the place of a problem. show:
+// marks: [{ from, to, isQuiet }]. isQuiet: only a thin line under it. wrong: { from, to, words }, the place of a problem. show:
 // { at }, a character to bring into view in the box. A new object each time.
+// isText: for text and not a formula, in a box that shows more lines. The browser is asked
+// not to check, translate or improve it, because that can send it away.
 // Firefox would stop at a box that scrolls, so Tab skips it.
 // onTooLong: gets whether more was typed or pasted than fits. Then nothing changes.
 export default function FormulaBox({
@@ -39,6 +43,7 @@ export default function FormulaBox({
   marks = [],
   wrong = null,
   show,
+  isText = false,
   describedBy,
 }) {
   const boxRef = useRef(null);
@@ -71,7 +76,12 @@ export default function FormulaBox({
   }, [show]);
 
   return (
-    <div ref={boxRef} className={styles.box} data-ring tabIndex={-1}>
+    <div
+      ref={boxRef}
+      className={`${styles.box} ${isText ? styles.isText : ''}`}
+      data-ring
+      tabIndex={-1}
+    >
       <div className={styles.sheet}>
         <div className={styles.copy} aria-hidden="true" data-not-counted>
           {piecesOf(value, marks, wrong).map(({ from, text, kind }) => (
@@ -79,6 +89,7 @@ export default function FormulaBox({
               key={from}
               data-from={from}
               data-mark={kind === 'mark' ? '' : undefined}
+              data-quiet={kind === 'quiet' ? '' : undefined}
               className={kind && styles[kind]}
             >
               {text}
@@ -97,6 +108,7 @@ export default function FormulaBox({
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
+          {...(isText && { translate: 'no', writingsuggestions: 'false' })}
           aria-invalid={wrong ? true : undefined}
           aria-describedby={
             [wrong && wrongId, describedBy].filter(Boolean).join(' ') ||

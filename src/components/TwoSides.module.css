@@ -1,0 +1,58 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides,
+.left {
+  gap: var(--space-1);
+}
+
+.typing {
+  min-height: 100dvh;
+}
+
+.right > section:first-child {
+  margin-top: 0;
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .left {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+@container (max-width: 899.98px) {
+  /* So that the box stays in view along the right side too. */
+  .left {
+    display: contents;
+  }
+
+  .right {
+    margin-top: var(--space-5);
+  }
+
+  .stays {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    padding-block: var(--space-2);
+    background: var(--panel);
+  }
+}

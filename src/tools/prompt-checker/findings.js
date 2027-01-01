@@ -1,0 +1,569 @@
+// What is vague, missing or contradictory in a prompt. Rule R9 in specs/prompt-checker.md.
+// When a rule isn't sure, it stays quiet.
+import { findForms } from '../../lib/private/forms.js';
+import { isEnglish } from './cut.js';
+import { brokenBy, clashesIn } from './pairs.js';
+import { vagueIn } from './vague.js';
+import { viewOf } from './view.js';
+import {
+  FORM,
+  hasReader,
+  hasTaskVerb,
+  LANGUAGE,
+  LENGTH,
+  MATERIAL_WORD,
+  MENTIONS,
+  NO,
+  startsWithVerb,
+  wordCount as count,
+} from './words.js';
+
+const SHORT = 25;
+const LONG_MATERIAL = 300;
+
+const isShort = ({ prompt, hasMaterial }) =>
+  !hasMaterial && count(prompt) <= SHORT;
+export const isShortRequest = (prompt) => isShort(viewOf(prompt));
+
+const ASKS =
+  /\?|\b(?:help me|let's|let\u2019s|give me|i'd like|i\u2019d like|i would like|i need|i want|looking for)\b|^\s*(?:who|what|when|where|why|how|which)\b/im;
+const RESULT =
+  /^\W*\d+ \p{L}+|\b(?:summary|translation|pros and cons|ideas|tips|recipe|outline|synonyms?|checklist|overview of|definition of|meaning of|difference between)\b/imu;
+const hasTask = ({ own, sure }) =>
+  ASKS.test(own) || RESULT.test(own) || hasTaskVerb(sure);
+
+// The name of the material, as it goes in the words to add.
+function materialName({ prompt, parts, own }) {
+  const part =
+    parts.find(({ kind, name }) => kind === 'material' && name) ??
+    parts.find(({ kind, name }) => kind === 'place' && name);
+  const named = part?.name.replace(/ [ab\d]$/, '');
+  if (named && /^[a-z][a-z ]{1,30}$/.test(named) && named !== 'input')
+    return named;
+  return (
+    (MATERIAL_WORD.exec(own) ??
+      MATERIAL_WORD.exec(prompt))?.[0].toLowerCase() ?? 'text'
+  );
+}
+
+const OTHER_TASK =
+  /^(?:(?:and|also|oh|ps|p\.s\.)[,:]? )*(another thing|(?:completely |totally )?unrelated|(?:a|one) different question|while you(?:'re|\u2019re| are) at it|on another note|something else)\b(?=\s*[,:.]|\s*$)/i;
+const MAKES =
+  /^(?:(?:then|now|next|also|finally|after that)\b[, ]*)?(?:write|draft|create|make|plan|design|translate|summari[sz]e|compose|prepare)\b/i;
+const NEW_THING =
+  /^(?:then|now|next|also|finally|after that)\b[, ]*(?:write|draft|create|make|plan|design|prepare) (?:a|an)\b/i;
+const SAME_THING =
+  /\b(?:it|its|them|they|these|this|those|that|above|summary|same|result|answer|points|bullets|each)\b/i;
+const contentWords = (text) => text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+
+function otherTask({ sentences, parts, prompt, sure }) {
+  for (const [at, { from, text }] of sentences.entries()) {
+    const said = OTHER_TASK.exec(text);
+    if (!said || at === 0) continue;
+    const start = from + text.toLowerCase().indexOf(said[1].toLowerCase());
+    const rest = sure.slice(start + said[1].length, start + 400);
+    const before = sure.slice(0, from);
+    const isRequest = hasTaskVerb(rest) || ASKS.test(rest);
+    if (isRequest && (hasTaskVerb(before) || ASKS.test(before)))
+      return { from: start, to: start + said[1].length };
+  }
+  // Two results, each from a text of its own that is there.
+  const names = parts
+    .filter(
+      ({ kind, name }) => name && (kind === 'material' || kind === 'place'),
+    )
+    .map(({ name }) => name);
+  const made = sentences.filter(({ text }) => MAKES.test(text));
+  const textOf = ({ text }) =>
+    names.filter((name) => ` ${text.toLowerCase()} `.includes(` the ${name} `));
+  for (const [at, one] of made.entries()) {
+    const own = textOf(one);
+    const first = made
+      .slice(0, at)
+      .find((other) => own.length === 1 && textOf(other).length === 1);
+    if (first && textOf(first)[0] !== own[0] && !SAME_THING.test(one.text))
+      return { from: one.from, to: one.to };
+  }
+  // A new thing after the material, with no word of what came before it.
+  const block = parts.find(
+    ({ kind, isMarked }) => kind === 'material' && isMarked,
+  );
+  const place = parts.find(({ kind }) => kind === 'place');
+  const end = (block ?? place)?.to;
+  for (const { from, to, text } of sentences) {
+    if (end === undefined || from < end || !NEW_THING.test(text)) continue;
+    if (SAME_THING.test(text.replace(/,.*$/, ''))) continue;
+    if (!made.some((one) => one.from < end)) continue;
+    const seen = new Set(contentWords(prompt.slice(0, from)));
+    const about = contentWords(text.replace(NEW_THING, '').replace(/,.*$/, ''));
+    if (about.length > 2 && about.every((word) => !seen.has(word)))
+      return { from, to };
+  }
+  return null;
+}
+
+// Only kinds of text that don't tell who reads them.
+const FOR_READERS =
+  /\b(?:write|draft|rewrite)\s+(?:me\s+|us\s+)?(?:(?!(?:to|of|for|about|from|on|with|in|or|as|that|how|why|what|reply|code|query|answer|title|headline|introduction|test)\b)[\w'\u2019-]+\s+){0,4}?(?:text|page|article|summary|announcement|presentation|one-pager|blog post)\b(?!\s+(?:title|message|query|code|field|box))/i;
+const hasNoReader = ({ sentences, whole, parts }) =>
+  sentences.some(({ text }) => FOR_READERS.test(text)) &&
+  !hasReader(whole) &&
+  !parts.some(({ kind, from, to }, at) => {
+    if (kind !== 'mark') return false;
+    const next = parts[at + 1];
+    return (
+      /\b(?:audience|readers?)\b/i.test(whole.slice(from, to)) && Boolean(next)
+    );
+  });
+
+const FORM_FOLLOWS =
+  /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the following|them)|find the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
+const YES_OR_NO =
+  /^\s*(?:is|are|was|were|does|do|did|can|could|should|has|have|will)\b[^?]*\?/im;
+const KIND_OF_TEXT =
+  /\b(?:write|draft|compose|create)\s+(?:an?\s+)?[\w-]+|\b(?:draft|reply|respond)\b/i;
+const hasNoForm = ({ whole, sure, hasExample }) =>
+  !hasExample &&
+  !/\d/.test(whole) &&
+  ![LENGTH, FORM, LANGUAGE, /\b(?:format|as an? \w+ or an? \w+)\b/i].some(
+    (one) => one.test(whole),
+  ) &&
+  ![FORM_FOLLOWS, YES_OR_NO, KIND_OF_TEXT].some((one) => one.test(sure));
+
+const COMES_LATER =
+  /\byou(?:'ll| will| are going to) (?:get|receive|see)\b|\bi(?:'ll|\u2019ll| will| am going to) (?:paste|send|share|give|upload|attach)\b|\bwill follow\b|\bnext messages?\b|\busers?(?:'s|\u2019s)? (?:next )?messages?\b/i;
+const LINK_OR_FILE =
+  /\bhttps?:\/\/\S+|\bwww\.\S+|\b[\w-]+\.(?:xlsx?|docx?|pptx?|pdf|csv|txt|md|json|png|jpe?g)\b/i;
+function absentIn({ sure, own, prompt, parts, whole }) {
+  if (COMES_LATER.test(whole) || LINK_OR_FILE.test(prompt)) return [];
+  const isBlock = ({ kind, from, to }) =>
+    kind === 'place' ||
+    (kind === 'material' && count(prompt.slice(from, to)) > 0);
+  const blocks = parts.filter(isBlock);
+  // Whether one of them can be the text that is meant, by its name or its side.
+  const isGiven = (sign, noun, from) =>
+    blocks.some(
+      (part) =>
+        part.name.includes(noun) ||
+        (sign === 'above' && part.from < from) ||
+        (/^(?:below|following)$/.test(sign) && part.to > from) ||
+        /^(?:this|attached)$/.test(sign),
+    );
+  const found = [];
+  for (const pattern of MENTIONS)
+    for (const match of sure.matchAll(pattern)) {
+      const from = match.index;
+      const to = from + match[0].length;
+      const sign = match[1].toLowerCase();
+      if (found.some((one) => from < one.to && one.from < to)) continue;
+      const isThere =
+        sign === 'above'
+          ? hasTextBefore(own, from)
+          : sign !== 'attached' && hasTextAfter(own, to);
+      const noun = match[0]
+        .split(/\s+/)
+        .filter((word) => word !== sign)
+        .at(-1);
+      // The text that is being written, in a sentence after the one that asks for it.
+      const isOwn =
+        sign === 'this' &&
+        /\b(?:write|draft|create|make|compose)\b[^]*[.!?\n][^.!?\n]*$/i.test(
+          sure.slice(0, from),
+        );
+      if (isGiven(sign, noun.toLowerCase(), from)) continue;
+      if (!isThere && !isOwn)
+        found.push({ from, to, sign, noun: noun.toLowerCase() });
+    }
+  return found;
+}
+// Words after a colon, or a paragraph that asks for nothing.
+function hasTextAfter(own, to) {
+  const rest = own.slice(to);
+  const line = rest.split('\n')[0];
+  const colon = /^[^.!?]{0,60}:/.exec(line);
+  if (colon && count(rest.slice(colon[0].length)) >= 2) return true;
+  return rest
+    .slice(line.length)
+    .split(/\n+/)
+    .some((one) => count(one) >= 1 && !hasOrder(one));
+}
+const hasTextBefore = (own, from) =>
+  own
+    .slice(0, own.lastIndexOf('\n', from) + 1)
+    .split(/\n+/)
+    .some((one) => count(one) >= 3 && !hasOrder(one));
+const hasOrder = (text) =>
+  /^\s*(?:use|keep|write|give|answer|don't|do not|make|add|list|put|say|only|no|at most|start|end|please|return|then)\b/i.test(
+    text,
+  );
+
+const FACTS =
+  /\b(?:find|extract|look up|pull|identify|determine|fill in)\b|\banswers?\s+(?:\S+\s+){0,4}?questions?\b|\banswer \u00a4|\blist\b[^.]*\bfrom\b/i;
+const LOOKS_AT =
+  /(?:^|[,:;]\s*|\b(?:and|then|to|please)\s+)(?:\W*(?:please|then|now|first),?\s+)?(?:analy[sz]e|compare|check|review|assess|evaluate)\b(?![^.]*\b(?:spelling|grammar|typos?|typing)\b)/i;
+const FACT_START =
+  /^(?:you|they|it)\s+(?:will\s+)?(?:answer|find|extract|check|compare)\b/i;
+const KNOWS_WHAT_TO_DO = new RegExp(
+  [
+    "\\b(?:if|when|whenever|unless|where|for)\\b[^.!?\\n]*(?:n't\\b|n\u2019t\\b|\\b(?:not|no|missing|empty|unknown|unclear|unsure|cannot|nothing|nobody|none|without|absent|blank|two things)\\b)",
+    '\\b(?:otherwise|or else)\\b',
+    '\\bleave (?:it|them|that|the \\w+) (?:empty|blank|out)\\b',
+    '\\bn/a\\b|\\bnull\\b|\\bsay so\\b|\\bask me\\b',
+    "\\b(?:don't|don\u2019t|do not|never) (?:guess|make (?:anything |things |something )?up|invent)\\b",
+    '\\bonly use\\b|\\buse only\\b|\\bonly what\\b',
+    '["\u201c](?:not |no |none|unknown|nobody|unclear|missing|open\\b)',
+  ].join('|'),
+  'i',
+);
+// 'facts', 'analysis' or null.
+function asksForFacts({ sentences, whole, hasMaterial }) {
+  if (!hasMaterial || KNOWS_WHAT_TO_DO.test(whole)) return null;
+  const isOrder = ({ text }) =>
+    startsWithVerb(text) ||
+    FACT_START.test(text) ||
+    /\bi need\b|^what\b/i.test(text);
+  const orders = sentences.filter(isOrder);
+  if (orders.some(({ text }) => FACTS.test(text))) return 'facts';
+  return orders.some(({ text }) => LOOKS_AT.test(text)) ? 'analysis' : null;
+}
+
+const NOT_FORM = new RegExp(
+  `\\b${NO}\\s+(?:any\\s+)?(?:bullet points?|bullets?|markdown|lists?|tables?)\\b`,
+  'gi',
+);
+const NOT_MANNER =
+  /\b(?:don't|don\u2019t|do not|not|never|mustn't|shouldn't)\s+(?:(?:be|make|it|this|them|sound|write|get|read|too|so|come|across|as|look|the|answer|text|tone)\s+){0,4}(?:formal|boring|long|short|like an? (?:robot|machine|ad|lawyer|ai)|robotic|dry|stiff|salesy|technical|wordy|generic|cheesy|complicated|difficult|academic|pushy|dull)\b/gi;
+const SAYS_TONE =
+  /\b(?:casual|informal|friendly|warm|conversational|chatty|neutral|relaxed|plain|everyday|professional|serious|playful)\b|\b(?:tone|style|voice)\b|(?<!\b(?:don't|don\u2019t|not|never) (?:\w+ )?)\b(?:write|talk|sound|explain it)\b[^.]{0,20}\b(?:as|like)\b/i;
+const SAYS_FORM =
+  /\b(?:paragraphs?|prose|plain text|running text|tables?|bullets?|lists?|numbered|json|csv|sentences?|headings?)\b/i;
+// Not "ask if that suits them", which is no case.
+const isInCase = (text) =>
+  /(?<!\b(?:ask|see|check|know|say) )\bif\b|\b(?:when|unless)\b/i.test(text);
+function onlyNotIn({ sentences, whole, sure, hasExample }) {
+  if (hasExample) return [];
+  const found = [];
+  for (const { from, text } of sentences) {
+    if (isInCase(text)) continue;
+    for (const pattern of [NOT_FORM, NOT_MANNER])
+      for (const { index, 0: words } of text.matchAll(pattern))
+        found.push({
+          from: from + index,
+          to: from + index + words.length,
+          isForm: pattern === NOT_FORM,
+        });
+  }
+  if (found.length === 0) return [];
+  const without = (text) =>
+    found.reduce(
+      (rest, { from, to }) =>
+        rest.slice(0, from) + ' '.repeat(to - from) + rest.slice(to),
+      text,
+    );
+  const rest = without(whole);
+  const isSaid =
+    LENGTH.test(rest) || SAYS_FORM.test(without(sure)) || SAYS_TONE.test(rest);
+  return isSaid ? [] : found.sort((a, b) => a.from - b.from);
+}
+
+const isBetween = (prompt, from, to) => prompt.slice(from, to).trim() === '';
+// Parts of one kind that follow each other, with the places between them, trimmed.
+function blocksOf({ parts, prompt }, isOne) {
+  const blocks = [];
+  let open = null;
+  for (const part of parts) {
+    const isPlace = part.kind === 'place' && open;
+    if (isOne(part) || isPlace) {
+      if (open) open.to = part.to;
+      else open = { from: part.from, to: part.to, material: part.name };
+    } else if (open && !isBetween(prompt, part.from, part.to)) {
+      blocks.push(open);
+      open = null;
+    }
+  }
+  if (open) blocks.push(open);
+  return blocks
+    .map(({ from, to, material }) => {
+      const text = prompt.slice(from, to);
+      const start = from + text.length - text.trimStart().length;
+      return { from: start, to: start + text.trim().length, material };
+    })
+    .filter(({ from, to }) => to > from);
+}
+
+// Under "Examples" every line can be one, with its input in front of an arrow. Then only a
+// rule that all of them break is sure.
+function answersIn(prompt, { from, to }) {
+  const text = prompt.slice(from, to);
+  const mark = prompt.slice(0, from).trimEnd().split('\n').at(-1);
+  const isSeveral =
+    /\bexamples\b/i.test(mark) || /\s(?:->|=>|\u2192)\s/.test(text);
+  if (!isSeveral) return [text];
+  return text
+    .split(/\n+/)
+    .map((line) =>
+      line
+        .replace(/^\s*(?:[-*\u2022]|\d{1,2}[.)])\s+/, '')
+        .replace(/^.*\s(?:->|=>|\u2192)\s+/, '')
+        .trim(),
+    )
+    .filter(Boolean);
+}
+const examplesIn = (view) => {
+  const rules = brokenBy(view.sentences, view.own);
+  if (rules.length === 0) return [];
+  return blocksOf(view, ({ kind }) => kind === 'example').filter((block) =>
+    rules.some(
+      (breaks) =>
+        breaks(view.prompt.slice(block.from, block.to)) &&
+        answersIn(view.prompt, block).every(breaks),
+    ),
+  );
+};
+const unmarkedIn = (view) =>
+  blocksOf(
+    view,
+    ({ kind, isMarked, name }) =>
+      kind === 'material' && !isMarked && name !== 'example',
+  ).filter(({ from, to }) => to - from > LONG_MATERIAL);
+
+const FORMS = ['email', 'card', 'iban', 'key', 'password'];
+const PUBLIC_ADDRESS =
+  /^(?:info|support|sales|help|contact|press|no-?reply)\b|@(?:[\w.-]+\.)?example(?:\.(?:com|org|net))?$/i;
+// "password: string," and "password: process.env.DB" are code.
+const isSecret = (value) => {
+  const words = value.replace(/[,;)]+$/, '');
+  return (
+    words.length >= 6 &&
+    /[^\p{L}]/u.test(words) &&
+    !/^[[{<$%]|^(?:process|env|os|config|import)\.|\s/.test(words)
+  );
+};
+const privateIn = (prompt) =>
+  findForms(prompt, FORMS).filter(({ kind, from, to, isSure }) => {
+    const words = prompt.slice(from, to);
+    if (!isSure) return false;
+    if (kind === 'email') return !PUBLIC_ADDRESS.test(words);
+    return kind !== 'password' || isSecret(words);
+  });
+
+// A text with the name of each private thing in its place, also of what is only almost one,
+// and of what the prompt itself has.
+export function hidePrivate(text, prompt) {
+  const own = privateIn(prompt).reduce(
+    (rest, { kind, from, to }) =>
+      rest.replaceAll(prompt.slice(from, to), `(${PRIVATE_NAMES[kind]})`),
+    text,
+  );
+  return findForms(own, FORMS).reduceRight(
+    (rest, { kind, from, to }) =>
+      `${rest.slice(0, from)}(${PRIVATE_NAMES[kind]})${rest.slice(to)}`,
+    own,
+  );
+}
+
+// What each private thing is called, also where its words may not be shown.
+export const PRIVATE_NAMES = {
+  email: 'an email address',
+  card: 'a card number',
+  iban: 'an IBAN',
+  key: 'a key',
+  password: 'a password',
+};
+const TO_ALL =
+  "It goes to whoever runs the AI. Take it out if the AI doesn't need it. Safe to paste can help.";
+const TO_USE =
+  'Whoever gets this prompt can use it. Take it out. If you sent or shared it before, replace it too.';
+
+const quoted = (words) => {
+  const line = words.replace(/\s+/g, ' ').trim();
+  return `"${line.length > 60 ? `${line.slice(0, 57).trimEnd()}...` : line}"`;
+};
+const isMany = (name) => /(?:[^s]s|data)$/.test(name);
+
+// id: how a reason knows it. isOnce: also for a one-time question. isLong: left out of a
+// short request. ask: the callout.
+const KINDS = [
+  {
+    id: 'task',
+    name: 'No clear task',
+    isOnce: true,
+    find: (view) => (hasTask(view) ? [] : [{}]),
+    why: 'The AI has to guess what you want.',
+    add: 'Your task: [say what the AI has to do].',
+    ask: "There is no clear task. Say what the AI has to do, or why that's fine.",
+  },
+  {
+    id: 'several',
+    name: 'More than one task',
+    isOnce: true,
+    find: (view) => [otherTask(view)].filter(Boolean),
+    why: "Two results in one answer are harder to check. If they don't need each other, use two prompts.",
+    ask: ({ words }) =>
+      `${quoted(words)} starts another task. Use two prompts, or say why that's fine.`,
+  },
+  {
+    id: 'vague',
+    name: 'A word that can mean anything',
+    isOnce: true,
+    isLong: true,
+    find: vagueIn,
+    why: 'You and the AI can read it in two ways. Say how you would measure it, or show an example.',
+    add: ({ words, isSize }) => {
+      const word = words[0].toUpperCase() + words.slice(1).toLowerCase();
+      return isSize
+        ? `${word} means [say how long, such as "at most 80 words"].`
+        : `${word} means [say what you would see in the text].`;
+    },
+    ask: ({ words }) =>
+      `${quoted(words)} can mean anything. Say what you mean by it, or say why that's fine.`,
+  },
+  {
+    id: 'reader',
+    name: 'No word about who will read it',
+    isOnce: true,
+    isLong: true,
+    find: (view) => (hasNoReader(view) ? [{}] : []),
+    why: 'The same text can be right for a new customer and wrong for your director.',
+    add: 'Write for [say who will read it].',
+    ask: "Nothing says who will read it. Add that, or say why that's fine.",
+  },
+  {
+    id: 'form',
+    name: 'No form for the answer',
+    isOnce: true,
+    isLong: true,
+    find: (view) => (hasNoForm(view) ? [{}] : []),
+    why: (_, use) =>
+      use === 'again'
+        ? 'You can get another form each time.'
+        : 'You can get another form than you need.',
+    add: 'Give the answer as [say which form, such as a table or 5 bullets].',
+    ask: "Nothing says what the answer should look like. Add that, or say why that's fine.",
+  },
+  {
+    id: 'absent',
+    name: "Material that isn't there",
+    isOnce: true,
+    find: absentIn,
+    why: 'The AI can make up what it says, and not tell you.',
+    add: ({ noun }, use) => {
+      const tag = noun.replace(/[^a-z]/g, '') || 'text';
+      const place = use === 'again' ? `{{${tag}}}` : `[paste the ${noun} here]`;
+      return `<${tag}>\n${place}\n</${tag}>`;
+    },
+    ask: ({ words, sign, noun }) => {
+      if (sign === 'attached')
+        return "A file can't be seen here. Will you attach it?";
+      if (sign === 'above')
+        return 'Nothing stands above this. Is it earlier in the same chat?';
+      return `${quoted(words)} is mentioned, and nothing comes after it. Add the ${noun}, or say why that's fine.`;
+    },
+  },
+  {
+    id: 'unsure',
+    name: "What to do when it doesn't know",
+    find: (view) => {
+      const task = asksForFacts(view);
+      return task ? [{ task, material: materialName(view) }] : [];
+    },
+    why: "Without it, an AI more often makes something up. It helps, and doesn't stop it.",
+    add: ({ task, material }) => {
+      if (task === 'facts')
+        return `If the ${material} ${isMany(material) ? "don't" : "doesn't"} have the answer, write "Not in the ${material}".`;
+      return `Use only what the ${material} ${isMany(material) ? 'say' : 'says'}. If something important for the reader is missing in ${isMany(material) ? 'them' : 'it'}, say what in one line at the end.`;
+    },
+    ask: "Nothing says what the AI should do when it doesn't know. Add that, or say why that's fine.",
+  },
+  {
+    id: 'clash',
+    name: "Two instructions that don't go together",
+    find: ({ sentences }) => clashesIn(sentences),
+    why: "The AI can't follow both, and you don't know which one it will follow.",
+    ask: ({ words, other }) =>
+      `${quoted(words)} and ${quoted(other.words)} don't go together. Choose one, or say why that's fine.`,
+  },
+  {
+    id: 'onlyNot',
+    name: 'Only what not to do',
+    find: onlyNotIn,
+    why: "It says what you don't want. Say what you want in its place.",
+    add: ({ isForm, words }) => {
+      if (isForm)
+        return 'Write it as [say which form, such as full paragraphs].';
+      if (/\blong$/i.test(words)) return 'Use at most [say how many] words.';
+      return 'Write like [say who, such as a colleague who explains it at lunch].';
+    },
+    ask: ({ words }) =>
+      `${quoted(words)} only says what you don't want. Say what you want in its place, or say why that's fine.`,
+  },
+  {
+    id: 'example',
+    name: 'An example that breaks a rule',
+    find: examplesIn,
+    why: 'An AI copies the form of an example. When your example and your rule differ, you can get either one.',
+    ask: ({ words }) =>
+      `The example ${quoted(words)} breaks one of your rules. Change one of the two, or say why that's fine.`,
+  },
+  {
+    id: 'unmarked',
+    name: "Material that isn't marked",
+    find: unmarkedIn,
+    why: 'An instruction in the material can be taken for yours. Marks help, and they are not a lock.',
+    ask: "Nothing shows where the material starts and ends. Put marks around it, or say why that's fine.",
+  },
+  {
+    id: 'private',
+    name: 'Maybe private',
+    isOnce: true,
+    find: ({ prompt }) => privateIn(prompt),
+    why: ({ kind }) =>
+      kind === 'key' || kind === 'password' ? TO_USE : TO_ALL,
+    ask: ({ kind }) =>
+      `There is ${PRIVATE_NAMES[kind]} in the prompt. Take it out, or say why that's fine.`,
+  },
+];
+// [{ id, name }], in the order of R9.
+export const FINDINGS = KINDS.map(({ id, name }) => ({ id, name }));
+const PRIVATE = KINDS.findIndex(({ id }) => id === 'private');
+
+// [{ nr, id, name, from, to, words, why, add, ask }], in the order of R9 and then of the
+// text. What is missing has no place.
+export function findingsIn({ prompt, use }) {
+  if (prompt.trim() === '') return [];
+  const view = viewOf(prompt);
+  const isInEnglish = isEnglish(prompt);
+  const isQuick = use !== 'again' && isShort(view);
+  const valueOf = (value, found) =>
+    typeof value === 'function' ? value(found, use) : (value ?? '');
+  const isFor = (kind, at) =>
+    at === PRIVATE ||
+    (isInEnglish &&
+      (use === 'again' || kind.isOnce) &&
+      !(isQuick && kind.isLong));
+  const wordsAt = ({ from, to }) => prompt.slice(from, to);
+  // Without a task, its reader and its form say nothing yet.
+  const isWithoutTask = isInEnglish && !hasTask(view);
+  return KINDS.flatMap((kind, at) => {
+    if (!isFor(kind, at) || (isWithoutTask && kind.isLong)) return [];
+    return kind.find(view).map((place) => {
+      const found = {
+        ...place,
+        nr: at + 1,
+        id: kind.id,
+        name: kind.name,
+        from: place.from ?? null,
+        to: place.to ?? null,
+        words: place.from === undefined ? '' : wordsAt(place),
+      };
+      if (place.other)
+        found.other = { ...place.other, words: wordsAt(place.other) };
+      return {
+        ...found,
+        why: valueOf(kind.why, found),
+        add: valueOf(kind.add, found),
+        ask: valueOf(kind.ask, found),
+      };
+    });
+  });
+}

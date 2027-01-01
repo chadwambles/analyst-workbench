@@ -9,6 +9,7 @@ export const tools = [
     description:
       'See what is vague, missing or contradictory in a prompt before you send it',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'safe-to-paste',
