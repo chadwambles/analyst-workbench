@@ -1,7 +1,7 @@
 # Spec: Prompt checker
 
 Tool id: `prompt-checker`
-Status: draft
+Status: approved
 
 ## Purpose
 

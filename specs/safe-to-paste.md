@@ -1,7 +1,7 @@
 # Spec: Safe to paste
 
 Tool id: `safe-to-paste`
-Status: draft
+Status: approved
 
 ## Purpose
 

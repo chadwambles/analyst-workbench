@@ -1,7 +1,7 @@
 # Spec: AI cost estimator
 
 Tool id: `ai-cost`
-Status: draft
+Status: approved
 
 ## Purpose
 
@@ -77,9 +77,9 @@ Worked out in this order. The first rule that matches wins.
 | Order | Condition | Status shown |
 | --- | --- | --- |
 | 1 | "How do you pay?" has no answer | "Say how you pay" |
-| 2 | A guess that counts has no likely number, or a text that is no number | "Fill in the guesses" |
+| 2 | A guess that counts has no likely number, or a text that is no number, or you pay for tokens and "Does one use have several steps?" has no answer | "Fill in the guesses" |
 | 3 | A low number is higher than the likely one, or the likely one higher than the high one | "Check low and high" |
-| 4 | A price that counts is empty or no number, the price from the cache is higher than going in, or there is no currency | "Type the prices" |
+| 4 | A price that counts is empty or no number, the price from the cache is higher than going in or than writing to the cache, or there is no currency | "Type the prices" |
 | 5 | There is no source or no day | "Say where the price is from" |
 | 6 | The day is more than 90 days ago, and there is no reason | "Look the price up again" |
 | 7 | "Minutes to check one answer" has no number, or it is over 0 and "Cost of an hour" or "Answers that somebody checks" is empty | "Count the time to check" |
@@ -136,15 +136,15 @@ Each has "Low", "Likely" and "High", and "Where it comes from", which can be emp
 | Goes in | words or tokens for each step: the question and the material | You pay for tokens |
 | Comes out | words or tokens for each step, with what the model thinks | You pay for tokens |
 | Instructions | words or tokens that are sent each time, with the descriptions of tools | You pay for tokens |
-| Tokens for 100 words | a new estimate has 130, 150 and 200 | "Words" is chosen |
+| Tokens for 100 words | a new estimate has 130, 150 and 200 | You pay for tokens, and "Words" is chosen |
 | From the cache | percent of everything that goes in, in all steps together | You pay for tokens |
 | Tried again | percent of the uses that are done once more | You pay for tokens |
-| Steps | for each use | One use has several steps |
-| Added with each step | words or tokens: what a tool gives back, or the next question | One use has several steps |
+| Steps | for each use | You pay for tokens, and one use has several steps |
+| Added with each step | words or tokens: what a tool gives back, or the next question | You pay for tokens, and one use has several steps |
 | Minutes to check one answer | of somebody's time | Always |
 
 - "Does one use have several steps?" has "No, one question and one answer" and "Yes, a conversation or an agent".
-- A number can have commas between groups of three and digits after the point. Percentages are from 0 to 100. Steps are at least 1, and nothing is negative.
+- A number can have commas between groups of three and digits after the point. Percentages are from 0 to 100. Steps are whole numbers from 1 on, and nothing is negative.
 - Under "Comes out": "Many models think before they answer. You pay for that as what comes out, also when you don't see it, and it can be many times longer than the answer. Look at the count of a real try, and type tokens."
 - Under "Tokens for 100 words": "A token is a piece of a word. This is a guess for plain English. Other languages take more, often half as much again, and some many times more. For Chinese, Japanese or Thai, or for code and tables, choose "Tokens" and use the counter of the supplier."
 - Under "From the cache": "The share that the supplier reads from its cache. Don't know? Type 0. Short texts aren't kept, and what is kept is often gone after some minutes. The bill or the usage page shows the real share."
@@ -187,6 +187,8 @@ For one use without steps, with F for the instructions, I for what goes in, O fo
 - **"What isn't in it"** is a folded list: storing a cache by the hour, pictures, sound and video, fees for a search or a tool, a higher price for very long texts, a fixed region or speed, a second AI that checks the first, your own tests, searching and hosting, use by people you didn't plan for, discounts, taxes and what it costs to build.
 
 ### R10. What is shown
+
+Nothing is shown while something of the first four lines of R1 is missing, or the time to check can't be worked out. A cost without its largest part would be read as the whole.
 
 - **The cost** for low, likely and high: one use, a month, a month with the time to check, and a year as 12 months.
 - **"How this was worked out"** is a folded part with each sum and its numbers, so it can be done again with a calculator.

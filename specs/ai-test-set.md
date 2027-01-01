@@ -1,7 +1,7 @@
 # Spec: AI test set builder
 
 Tool id: `ai-test-set`
-Status: draft
+Status: approved
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 # Spec: AI feature requirements
 
 Tool id: `ai-requirements`
-Status: draft
+Status: approved
 
 ## Purpose
 

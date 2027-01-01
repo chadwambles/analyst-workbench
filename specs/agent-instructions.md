@@ -1,7 +1,7 @@
 # Spec: Agent instructions writer
 
 Tool id: `agent-instructions`
-Status: draft
+Status: approved
 
 ## Purpose
 

@@ -15,9 +15,20 @@ test('every tool has a name and a one-line description', () => {
 });
 
 test('every tool is listed, in its place, and available', () => {
-  // It waits for the product owner. Its pages are in previews only.
+  // These wait for the product owner. Those with pages have them in previews only, and
+  // the live site leaves out all but the CSV masker.
   const waiting = tools.filter(({ available }) => !available);
-  expect(waiting.map(({ id }) => id)).toEqual(['csv-masker']);
+  expect(waiting.map(({ id }) => id)).toEqual([
+    'csv-masker',
+    'prompt-checker',
+    'safe-to-paste',
+    'answer-checker',
+    'agent-instructions',
+    'ai-fit',
+    'ai-test-set',
+    'ai-requirements',
+    'ai-cost',
+  ]);
   expect(inPreviews.map(({ id }) => id)).toEqual(['csv-masker']);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',
@@ -84,5 +95,13 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/pivot-planner',
     '/tools/workbook-checker',
     '/tools/formula-converter',
+    '/tools/prompt-checker',
+    '/tools/safe-to-paste',
+    '/tools/answer-checker',
+    '/tools/agent-instructions',
+    '/tools/ai-fit',
+    '/tools/ai-test-set',
+    '/tools/ai-requirements',
+    '/tools/ai-cost',
   ]);
 });

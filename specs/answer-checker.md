@@ -1,7 +1,7 @@
 # Spec: AI answer checker
 
 Tool id: `answer-checker`
-Status: draft
+Status: approved
 
 ## Purpose
 

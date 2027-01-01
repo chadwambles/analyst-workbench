@@ -386,7 +386,20 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
+// Those of a group without any links have no tool to come after.
+export const SOON = [
+  { name: 'CSV masker', after: 'File comparer' },
+  ...[
+    'Prompt checker',
+    'Safe to paste',
+    'AI answer checker',
+    'Agent instructions writer',
+    'AI fit check',
+    'AI test set builder',
+    'AI feature requirements',
+    'AI cost estimator',
+  ].map((name) => ({ name, group: 'Working with AI' })),
+];
 
 // The headings, each with how many of the tools above are under it.
 let before = 0;
@@ -397,6 +410,7 @@ export const GROUPS = [
   ['Data files', 7],
   ['SQL', 6],
   ['Spreadsheets', 8],
+  ['Working with AI', 0],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
@@ -409,6 +423,9 @@ export const GROUPS = [
     one,
     ...soon.filter(({ after }) => after === one).map((tool) => tool.name),
   ]);
+  shown.push(
+    ...SOON.filter(({ group }) => group === name).map((tool) => tool.name),
+  );
   return { name, start, tools: own, shown };
 });
 

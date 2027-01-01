@@ -1,3 +1,5 @@
+import * as workingWithAi from './working-with-ai.previews.js';
+
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
 // Set available to true to turn a tool into a link. One with inPreviews has its pages
 // in previews and in the browser tests, and is still "Coming soon" everywhere.
@@ -443,6 +445,7 @@ export const tools = [
       'Turn a formula into SQL, DAX or Google Sheets, and see what will differ',
     available: true,
   },
+  ...workingWithAi.tools,
 ];
 
 // The tools whose pages exist in previews only.
@@ -550,6 +553,7 @@ export const groups = [
       'formula-converter',
     ],
   },
+  ...workingWithAi.groups,
   {
     id: 'measuring',
     name: 'Measuring',

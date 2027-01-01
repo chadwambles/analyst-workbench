@@ -1,7 +1,7 @@
 # Spec: AI fit check
 
 Tool id: `ai-fit`
-Status: draft
+Status: approved
 
 ## Purpose
 
