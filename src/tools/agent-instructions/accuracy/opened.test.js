@@ -7,7 +7,7 @@ import closed from './closed.json';
 import { compare, readAll } from './compare.js';
 
 test.each(readAll(closed).map((one) => [one.id, one]))(
-  'AC-11: %s is right',
+  'AC-19: %s is right',
   (_, one) => {
     expect(compare(one)).toEqual({ missed: [], untrue: [] });
     expect(canBeName(one.set.name)).toBe(one.nameOk);

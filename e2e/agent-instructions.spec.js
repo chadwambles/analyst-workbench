@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { sheet, STATUS } from '../src/tools/agent-instructions/logic.js';
+import { LIMITS } from '../src/tools/agent-instructions/limits.js';
+import { readMade } from '../src/tools/agent-instructions/make.js';
+import {
+  readAll,
+  setOf,
+} from '../src/tools/agent-instructions/accuracy/compare.js';
 import {
   callout,
   choice,
@@ -49,6 +55,15 @@ const GOOD = [
   '',
 ].join('\n');
 const TITLE = 'Weekly report';
+const closed = JSON.parse(
+  readFileSync(
+    new URL(
+      '../src/tools/agent-instructions/accuracy/closed.json',
+      import.meta.url,
+    ),
+    'utf8',
+  ),
+);
 
 const tool = toolFor(sheet, {
   id: 'agent-instructions',
@@ -318,6 +333,46 @@ test('AC-13, AC-17: the three forms have the same steps', async ({ page }) => {
   expect(bytes).toContain('weekly-report/SKILL.md');
   expect(bytes).toContain('---\nname: "weekly-report"\ndescription: "');
   expect(bytes).toContain(stop);
+});
+
+test('AC-14, AC-16: a number as a name and signs in the description stay text', async ({
+  page,
+}) => {
+  await mine(page, [{ step: 'Count them' }], {
+    name: '2026',
+    does: 'Writes the "big" report: totals # and counts.',
+  });
+  const waiting = page.waitForEvent('download');
+  await press(page, 'Download SKILL.md');
+  const zip = await waiting;
+  expect(zip.suggestedFilename()).toBe('2026.zip');
+  const bytes = readFileSync(await zip.path(), 'utf8');
+  const { name, description } = readMade(bytes.slice(bytes.indexOf('---\n')));
+  expect(name).toBe('2026');
+  expect(description).toContain(
+    'Writes the "big" report: totals # and counts.',
+  );
+});
+
+test('AC-18: each limit of the standard has its address and its day', () => {
+  for (const { address, day } of LIMITS) {
+    expect(address).toMatch(/^https:\/\//);
+    expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test('AC-19: the page shows what the accuracy test expects', async ({
+  page,
+}) => {
+  const some = readAll(closed).filter(({ id }) =>
+    ['c04', 'c19', 'c34'].includes(id),
+  );
+  for (const one of some) {
+    await start(page, [setOf(one.set)]);
+    await expect(page.getByRole('list', { name: 'Counts' })).toContainText(
+      `${one.expect.length} to look at`,
+    );
+  }
 });
 
 test('AC-15: the title is offered as a name, and a wrong one is explained', async ({
