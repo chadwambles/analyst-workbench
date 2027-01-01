@@ -25,13 +25,29 @@ function endOfScreen({ left, right }) {
   return Math.min(window.innerHeight, ...tops);
 }
 
+// Something of a tool that stays on top while the rest scrolls under it, such as the
+// formula on a phone.
+function underWhatStays(target) {
+  const stays = document.querySelector('[data-stays]');
+  if (!stays || stays.contains(target)) return 0;
+  const isBefore =
+    stays.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const { position } = getComputedStyle(stays);
+  const { top, bottom } = stays.getBoundingClientRect();
+  return isBefore && position === 'sticky' && top <= 1 && bottom > 0
+    ? bottom
+    : 0;
+}
+
 // Where it starts: under the headings of the table, which stay on top.
 function startOfScreen(target) {
   const heads = target
     .closest('[role="table"]')
     ?.querySelector('[data-row-heads]')
     ?.getBoundingClientRect();
-  return heads?.top <= 0 && heads.bottom > 0 ? heads.bottom : 0;
+  return heads?.top <= 0 && heads.bottom > 0
+    ? heads.bottom
+    : underWhatStays(target);
 }
 
 // Brings all of what has the focus into view. Does nothing when it shows already.

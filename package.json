@@ -13,6 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "office": "vitest run --config=vitest.office.config.js",
     "mutation": "node scripts/mutation.js",
     "milestone": "node scripts/milestone.js",
     "check": "npm run lint && npm run test && npm run build"

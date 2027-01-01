@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { pages as files } from '../tools/files.previews.js';
 import { openTools } from '../tools/open.js';
 import { toolPath } from '../tools/registry.js';
 import HomePage from './HomePage.jsx';
@@ -9,7 +10,6 @@ import Shell from './Shell.jsx';
 
 // The page of every tool, its guide, and the tool with samples in it. A tool is
 // only shown once it is available in the registry.
-const files = import.meta.glob('../tools/*/{index,Guide,Sample}.jsx');
 const toolRoutes = openTools.flatMap((tool) =>
   [
     ['index', ''],
@@ -17,7 +17,7 @@ const toolRoutes = openTools.flatMap((tool) =>
     ['Sample', '/sample'],
   ].map(([file, end]) => ({
     path: `${toolPath(tool)}${end}`,
-    Page: page(files[`../tools/${tool.id}/${file}.jsx`]),
+    Page: page(files[`./${tool.id}/${file}.jsx`]),
   })),
 );
 

@@ -5,14 +5,24 @@
 //   fields: { [name]: (item) => text }           in the CSV and in Markdown
 //   rows: { [table]: { [name]: (item, row) => text } }
 //   isOnlyInCsv: the fields are not in Markdown
+//   steps: (item) => [text]                      a numbered list, only in Markdown
+//   isUnder: those steps come under the tables, and not above them
+//   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
+//     has a colon in it
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';
-import { isFilled, isReady, isSameText } from './work.js';
+import { inFormat, isFilled, isReady, isSameText } from './work.js';
 
 export const ROW = 'row';
 export const MISSING = 'missing';
 export const numberName = ({ item }) => `${item} number`;
+// The parts that files have.
+export const inFiles = (shapes) =>
+  Object.fromEntries(
+    Object.entries(shapes).filter(([, { isOnlySaved }]) => !isOnlySaved),
+  );
+const forFiles = (sheet, item) => sheet.forFiles?.(item) ?? item;
 // The column of the CSV that a part is in.
 export const columnOf = ({ name, column = name }) => column;
 export const toLabel = (name) => name[0].toUpperCase() + name.slice(1);
@@ -52,12 +62,15 @@ const isPlainNumber = (text) =>
   /^(0|-?[1-9]\d{0,8}|-?0(?=\.))(\.\d?[1-9])?$/.test(text);
 
 // { key, label, isReference } for toCsv. A name that two tables share is one column.
-export function csvColumns(sheet) {
+export function csvColumns(given) {
+  const sheet = inFormat(given, 'csv');
+  const fields = Object.values(inFiles(sheet.fields));
   const shapes = [
     { name: sheet.column },
-    ...Object.values(sheet.fields),
-    { name: ROW, isOurs: true },
-    ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
+    ...fields.filter(({ isLast }) => !isLast),
+    ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
+    ...tables(sheet).flatMap(([, { parts }]) => Object.values(inFiles(parts))),
+    ...fields.filter(({ isLast }) => isLast),
     // The words of a dropdown are the tool's own.
   ].map((shape) => (shape.choices ? { ...shape, isOurs: true } : shape));
   const worked = [
@@ -88,21 +101,24 @@ export function csvColumns(sheet) {
 
 // toName: columnOf for the CSV.
 const named = (sheet, item, shapes, holder, toName = ({ name }) => name) =>
-  Object.entries(shapes).map(([part, shape]) => [
+  Object.entries(inFiles(shapes)).map(([part, shape]) => [
     toName(shape),
     wordsOf(sheet, item, shape, holder[part]),
+    shape,
   ]);
 
 // One row for each row of each table. An item without any gets a row of its own.
 // The number keeps two with the same title apart when they come back.
-export const csvRows = (sheet, data) =>
-  data[sheet.key].flatMap((item, index) => {
-    const status = sheet.status(item);
+export const csvRows = (given, data) => rowsFor(inFormat(given, 'csv'), data);
+const rowsFor = (sheet, data) =>
+  data[sheet.key].flatMap((saved, index) => {
+    const status = sheet.status(saved);
+    const item = forFiles(sheet, saved);
     const shared = {
       [sheet.column]: item.title,
-      ...Object.fromEntries(named(sheet, item, sheet.fields, item)),
+      ...Object.fromEntries(named(sheet, item, sheet.fields, item, columnOf)),
       ...Object.fromEntries(
-        workedFields(sheet).map(([name, work]) => [name, work(item)]),
+        workedFields(sheet).map(([name, work]) => [name, work(saved)]),
       ),
       [MISSING]: isReady(sheet, status) ? '' : status,
       [numberName(sheet)]: index + 1,
@@ -110,10 +126,12 @@ export const csvRows = (sheet, data) =>
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
       item[table].map((row, place) => ({
         ...shared,
-        [ROW]:
-          tables(sheet).length > 1 || sheet.saysRow
-            ? `${one} ${place + 1}`
-            : place + 1,
+        ...(!sheet.hasNoRow && {
+          [ROW]:
+            tables(sheet).length > 1 || sheet.saysRow
+              ? `${one} ${place + 1}`
+              : place + 1,
+        }),
         ...Object.fromEntries(named(sheet, item, parts, row, columnOf)),
         ...Object.fromEntries(
           workedRows(sheet, table).map(([name, work]) => [
@@ -170,11 +188,16 @@ function codeText({ language, toText }, rows) {
 }
 
 function tableText(sheet, item, table) {
-  const { items, parts, code } = sheet.tables[table];
+  const { items, parts: all, code } = sheet.tables[table];
+  const parts = Object.fromEntries(
+    Object.entries(all).filter(([, { isIn }]) => isIn?.(item) ?? true),
+  );
   if (code) return codeText(code, item[table]);
   const worked = workedRows(sheet, table);
   const names = [
-    ...Object.values(parts).map(({ name }) => name),
+    ...Object.values(inFiles(parts)).map(
+      ({ name, heading }) => heading?.(item) ?? name,
+    ),
     ...worked.map(([name]) => name),
   ];
   const lines = toMarkdownTable(
@@ -183,9 +206,11 @@ function tableText(sheet, item, table) {
       ...named(sheet, item, parts, row).map(([, words]) => words),
       ...worked.map(([, work]) => work(item, row)),
     ]),
-    Object.keys(parts).length,
+    Object.keys(inFiles(parts)).length,
   );
-  return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
+  return tables(sheet).length > 1 && !sheet.header
+    ? `### ${toLabel(items)}\n\n${lines}`
+    : lines;
 }
 
 // Whether every field is as a new item has it.
@@ -194,18 +219,38 @@ const isUntouched = ({ fields }, item) =>
     ([part, { start = '' }]) => item[part].trim() === start,
   );
 
+// A formula is code, so what somebody copies from the text has no "\" in it.
+function stepText(step) {
+  if (typeof step === 'string') return keepSpaces(step);
+  const { words, code } = step;
+  const most = Math.max(
+    0,
+    ...[...code.matchAll(/`+/g)].map(([own]) => own.length),
+  );
+  const fence = '`'.repeat(most + 1);
+  const space = /^`|`$/.test(code) ? ' ' : '';
+  return `${keepSpaces(words)}: ${fence}${space}${code}${space}${fence}`;
+}
+
 // One item, for the clipboard, also when it is not ready.
-export function toMarkdown(sheet, item) {
+export function toMarkdown(given, saved) {
+  const sheet = inFormat(given, 'text');
+  const item = forFiles(sheet, saved);
+  const all = Object.entries(sheet.fields);
+  const [code] = all.find(([, { isCode }]) => isCode) ?? [];
+  const lines = Object.fromEntries(all.filter(([, one]) => !one.isCode));
+  const steps = sheet.worked?.steps?.(saved) ?? [];
   const fields = [
-    ...named(sheet, item, sheet.fields, item).map(([name, words]) => [
+    // A "#" behind the name of a line starts no heading, as in the error #N/A.
+    ...named(sheet, item, lines, item).map(([name, words, { choices }]) => [
       name,
-      keepSpaces(words),
+      choices ? keepSpaces(words).replace(/^\\#/, '#') : keepSpaces(words),
     ]),
     ...(sheet.worked?.isOnlyInCsv
       ? []
       : workedFields(sheet).map(([name, work]) => [
           name,
-          ownWords(work(item)),
+          ownWords(work(saved)),
         ])),
   ]
     .filter(([, words]) => isFilled(words))
@@ -213,10 +258,26 @@ export function toMarkdown(sheet, item) {
   const filled = Object.keys(sheet.tables).filter(
     (table) => item[table].length > 0,
   );
+  const list = steps
+    .map((step, index) => `${index + 1}. ${stepText(step)}`)
+    .join('\n');
+  const isUnder = sheet.worked?.isUnder;
   const blocks = [
     `## ${keepSpaces(item.title)}`,
     fields.join('\n'),
+    code &&
+      isFilled(item[code]) &&
+      codeText(
+        {
+          // A line that looks like a heading could make import see another item.
+          language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
+          toText: (text) => text,
+        },
+        item[code],
+      ),
+    !isUnder && list,
     ...filled.map((table) => tableText(sheet, item, table)),
+    isUnder && list,
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&

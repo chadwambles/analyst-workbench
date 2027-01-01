@@ -57,5 +57,14 @@
   "scope-line": 92,
   "quality-requirements": 94,
   "data-lineage": 89,
-  "timeline-builder": 83
+  "timeline-builder": 83,
+  "formula-explainer": 80,
+  "formula-error": 90,
+  "lookup-builder": 88,
+  "conditional-formula": 90,
+  "column-fixer": 91,
+  "pivot-planner": 90,
+  "workbook-checker": 90,
+  "formula-converter": 91,
+  "formula": 88
 }

@@ -113,6 +113,21 @@ With the same parts as the others, which makes 56. All of them are built, and al
 | 55 | Timeline builder | List events with their dates, lanes and eras, and see them as a timeline in six layouts. Finds dates that can't be right. Gives a picture, a web page that works without the internet, and slides |
 | 56 | SQL translator | Paste a query and read in plain words what it does, step by step, with what is easy to miss. Works from written rules, never runs the query, and names a part it can't read |
 
+## The next eight tools: Spreadsheets
+
+A new group, after SQL, so the site has eight headings. All eight are planned, stay "Coming soon", and the live site shows nothing of them until the first one opens. `PLAN.md` has the milestones, 70 to 77.
+
+| # | Tool | What it does |
+|---|---|---|
+| 57 | Formula explainer | Paste a formula and read in plain words what it does, step by step. Names every function it doesn't know, and never guesses. Flags the traps that give a wrong number without an error |
+| 58 | Formula error helper | Choose the error you see, paste the formula, and get what to check first. Finds the cause before it hides the error |
+| 59 | Lookup builder | Say what to find and what to bring back, and get the formula. Shows which values have no match, and which are there twice, before you trust the result |
+| 60 | Conditional formula builder | Fill in a small table of rules and get one formula. Flags the case that no rule covers, and a rule that can never be reached |
+| 61 | Date and number fixer | Paste a messy column of dates or numbers, and get clean values and the formula that does it. Never guesses between March 4 and April 3, and keeps the zeros in front of an ID |
+| 62 | Pivot planner | Say your question, and get what goes in rows, columns, values and filters, with the result. Flags a sum of IDs, an average of averages, and a count that counts people twice |
+| 63 | Workbook checker | Open an Excel file and see what could be wrong in it: a number typed over a formula, hidden sheets, links to other files, numbers stored as text. Never changes the file |
+| 64 | Formula converter | Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. Says what will behave differently, and says no when there is no equal |
+
 ## Not in these tools
 
 - Accounts, sign-in, or saving to a server

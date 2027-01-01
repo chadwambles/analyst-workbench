@@ -1,0 +1,165 @@
+{
+  "formulas": [
+    {
+      "id": "sample-1",
+      "title": "Price of a product",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=IFERROR(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),\"not found\")",
+      "keeps": [
+        {
+          "id": "sample-1-reason-1",
+          "trap": "hides",
+          "part": "IFERROR(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),\"not found\")",
+          "why": "Agreed with the team, and checked without it first"
+        },
+        {
+          "id": "sample-1-reason-2",
+          "trap": "column",
+          "part": "VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)",
+          "why": "The price list is locked, so nobody adds a column"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Discount by size of the order",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=VLOOKUP(C2,Discounts!$A$2:$B$8,2)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Sales per city",
+      "program": "excel",
+      "version": "365",
+      "copied": "",
+      "formula": "=SUMIF(A2:A50,D2,B2:B50)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "High or low month",
+      "program": "excel",
+      "version": "365",
+      "copied": "no",
+      "formula": "=IF(SUM(B2:B9>100,\"High\",\"Low\")",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Tax on an invoice",
+      "program": "excel",
+      "version": "2021",
+      "copied": "down",
+      "formula": "=ROUND(C2*MYTAX(D2),2)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Bonus per person",
+      "program": "excel",
+      "version": "365",
+      "copied": "",
+      "formula": "",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Size of an order",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=IF(B2>10,\"Medium\",IF(B2>50,\"Large\",\"Small\"))",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Open orders above 100",
+      "program": "sheets",
+      "version": "365",
+      "copied": "no",
+      "formula": "=FILTER(Orders!A2:D,Orders!C2:C=\"open\",Orders!D2:D>100)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Total per region",
+      "program": "sheets",
+      "version": "365",
+      "copied": "no",
+      "formula": "=QUERY(Sales!A1:D,\"select B, sum(D) group by B\",1)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Days since the last visit",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=TODAY()-B2",
+      "keeps": [
+        {
+          "id": "sample-10-reason-1",
+          "trap": "always",
+          "part": "TODAY()",
+          "why": "It has to change each day"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Average price",
+      "program": "excel",
+      "version": "365",
+      "copied": "no",
+      "formula": "=SUM(C2:C40)/COUNT(C2:C40)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Which visit it is",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=COUNTIF($A$2:A2,A2)",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Paid or not",
+      "program": "excel",
+      "version": "2019",
+      "copied": "down",
+      "formula": "=IF(A2=\"yes\",\"1\",\"0\")",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Price with tax, with a decimal comma",
+      "program": "excel",
+      "version": "365",
+      "copied": "down",
+      "formula": "=IF(C2=\"\";\"\";ROUND(C2*1,21;2))",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

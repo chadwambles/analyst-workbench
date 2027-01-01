@@ -18,6 +18,7 @@ import {
 import {
   columnOf,
   csvColumns,
+  inFiles,
   noRows,
   numberName,
   ROW,
@@ -28,6 +29,7 @@ import {
 import {
   addRows,
   createItem,
+  inFormat,
   isFilled,
   isReady,
   isSameText,
@@ -39,7 +41,7 @@ import {
 
 const quote = (text) =>
   `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
-const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
+export const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 // Word processors and AI agents write a curly apostrophe.
 const lower = (text) =>
   text
@@ -108,7 +110,14 @@ function readRow({ tables }, { rowOf, empty }, text, rows) {
 function readParts(shapes, texts) {
   const parts = {};
   for (const [part, shape] of Object.entries(shapes)) {
-    const text = oneLine(texts[part] ?? '');
+    if (shape.isOnlySaved) {
+      parts[part] = shape.start ?? '';
+      continue;
+    }
+    // Code keeps its lines.
+    const text = shape.isCode
+      ? (texts[part] ?? '').replace(/\r\n?/g, '\n')
+      : oneLine(texts[part] ?? '');
     const problem = lengthProblem([
       {
         name: `"${toLabel(shape.name)}"`,
@@ -117,6 +126,9 @@ function readParts(shapes, texts) {
       },
     ]);
     if (problem) return { problem };
+    if (shape.isNeeded && !isFilled(text)) {
+      return { problem: `"${toLabel(shape.name)}" is empty.` };
+    }
     if (shape.isWhole && isFilled(text) && !/^\d+$/.test(text.trim())) {
       return {
         problem: `${quote(text.trim())} is not a whole number, and "${toLabel(shape.name)}" needs one.`,
@@ -198,6 +210,7 @@ const tooMany = (sheet, table, number) => {
 };
 
 // A tool can put right what was read, such as a word that means "nothing here".
+// It can also say what is wrong with it.
 const settled = ({ settle }, item) => (settle ? settle(item) : item);
 
 // What a file calls the parts of a kind that isn't open here.
@@ -280,13 +293,18 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
     item = { ...item, [table]: linked.rows };
   }
   item = settled(sheet, item);
+  // From settle(item), or from refuse(item): a reason of the tool's own, or null.
+  const refused = item.problem ?? sheet.refuse?.(item);
+  if (refused) return sayNo(refused);
   const status = sheet.status(item);
   const words = tablesOf(sheet).map(([table, names]) =>
-    count(names, item[table].length),
+    count(names, item[table].filter(names.isCounted ?? Boolean).length),
   );
   return {
     title,
-    detail: `${words.join(', ')}.`,
+    detail: [`${words.join(', ')}.`, sheet.about?.(item)]
+      .filter(Boolean)
+      .join(' '),
     status,
     ready: isReady(sheet, status),
     value: item,
@@ -392,7 +410,7 @@ function itemFromRows(sheet, group) {
     const [first] = filled;
     // A choice can be typed in any letter case.
     const isChoice = Object.values(sheet.fields).some(
-      (part) => part.name === name && part.choices,
+      (part) => columnOf(part) === name && part.choices,
     );
     const same = (row) => (isChoice ? get(row).toLowerCase() : get(row));
     const other = filled.find((row) => same(row) !== same(first));
@@ -429,12 +447,39 @@ function itemFromRows(sheet, group) {
   return itemFrom(sheet, { title, fields, rows, problem });
 }
 
-export function fromCsv(sheet, text) {
+// Whether every row of an item has the same text in the needed column. It hasn't when that
+// is a column of a table.
+const isNeededShared = ({ required, fields }) =>
+  Object.values(fields).some((part) => columnOf(part) === required);
+
+// An empty cell in the needed column means the same as the row above it, when that has
+// the same title and number.
+function withNeeded(sheet, rows) {
+  const { required, column } = sheet;
+  if (!isNeededShared(sheet)) return rows;
+  const cell = (row, name) => row?.values[name]?.trim() ?? '';
+  let above;
+  return rows.map((row) => {
+    const isSame = [column, numberName(sheet)].every(
+      (name) => cell(row, name) === cell(above, name),
+    );
+    if (cell(row, required) === '' && above && isSame)
+      row = {
+        ...row,
+        values: { ...row.values, [required]: above.values[required] },
+      };
+    above = row;
+    return row;
+  });
+}
+
+export function fromCsv(given, text) {
+  const sheet = inFormat(given, 'csv');
   const columns = [
     ...csvColumns(sheet),
     ...closedNames(sheet).map((label) => ({ label })),
   ];
-  const required = [sheet.column];
+  const required = [sheet.required ?? sheet.column];
   const table = readTable(text, {
     columns: columns.map(({ label }) => label),
     required,
@@ -452,9 +497,13 @@ export function fromCsv(sheet, text) {
       problem: `There are no ${sheet.items} in the file. Nothing was added.`,
     };
   }
-  const groups = groupRows(table.rows, {
+  const groups = groupRows(withNeeded(sheet, table.rows), {
     numberColumn: numberName(sheet),
-    sharedColumns: [sheet.column],
+    // Another text in the needed column is another item, also with the same title.
+    sharedColumns: [
+      sheet.column,
+      ...(isNeededShared(sheet) ? [sheet.required] : []),
+    ],
   });
   return {
     found: groups.map((group) => itemFromRows(sheet, group)),
@@ -488,7 +537,7 @@ function readHeader(sheet, cells, underHeading) {
     .map(([table, { parts }]) => {
       const worked = workedRows(sheet, table).map(([name]) => name);
       const places = cells.map((cell) => {
-        const part = Object.keys(parts).find((one) =>
+        const part = Object.keys(inFiles(parts)).find((one) =>
           isSameText(parts[one].name, cell),
         );
         if (part) return part;
@@ -512,10 +561,20 @@ function readHeader(sheet, cells, underHeading) {
     : best;
 }
 
+// A line of the numbered list that the tool worked out.
+const isStep = ({ worked }, line) => {
+  const [, step] = /^\s*\d+[.)]\s(.*)$/s.exec(line) ?? [];
+  if (step === undefined) return false;
+  return worked.isStep?.(step) ?? /:\s/.test(step);
+};
+
 // lines: what is under one heading of an item.
 function itemFromLines(sheet, heading, lines) {
   const names = [
-    ...Object.entries(sheet.fields).map(([part, { name }]) => [name, part]),
+    ...Object.entries(inFiles(sheet.fields)).map(([part, { name }]) => [
+      name,
+      part,
+    ]),
     ...workedFields(sheet).map(([name]) => [name, null]),
     ...closedNames(sheet).map((name) => [name, null]),
   ];
@@ -538,8 +597,11 @@ function itemFromLines(sheet, heading, lines) {
     if (line.code !== undefined) {
       isPart = true;
       header = null;
-      const [table, { code, item }] = codeTable(sheet);
-      if (rows[table]) problem ??= `There is more than one code block.`;
+      const [table, { code, item, isCode }] = codeOf(sheet);
+      if (isCode && table in fields) {
+        problem ??= `There is more than one code block.`;
+      } else if (isCode) fields[table] = line.code;
+      else if (rows[table]) problem ??= `There is more than one code block.`;
       else {
         // One empty line isn't the same as none.
         const typed = line.isBlank ? [{}] : code.toRows(line.code);
@@ -556,7 +618,8 @@ function itemFromLines(sheet, heading, lines) {
       isPart = true;
       const cells = cellsOf(line);
       if (!header) {
-        header = readHeader(sheet, cells, underHeading);
+        header =
+          sheet.header?.(cells, rows) ?? readHeader(sheet, cells, underHeading);
         problem ??= header.problem ?? null;
         header.isNew = true;
       } else if (header.isNew && isRule(line)) header.isNew = false;
@@ -589,6 +652,13 @@ function itemFromLines(sheet, heading, lines) {
         }
         if (part) fields[part] = toPlainText(match[2] ?? '');
       } else if (isSameText(line, noRows(sheet))) isPart = true;
+      // The steps that the tool worked out, which come before the tables or under them.
+      else if (
+        sheet.worked?.steps &&
+        (sheet.worked.isUnder || Object.keys(rows).length === 0) &&
+        isStep(sheet, line)
+      )
+        continue;
       else
         problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
     } else header = null;
@@ -618,8 +688,11 @@ const isClosedHeading = ({ closed }, line) =>
   /^\s*###/.test(line) &&
   closed?.headings.includes(lower(toPlainText(line.replace(/^[\s#]+/, ''))));
 
-// The table that is a code block in Markdown, if there is one: [name, table].
-const codeTable = (sheet) => tablesOf(sheet).find(([, { code }]) => code);
+// The table or the field that is a code block in Markdown, if there is one:
+// [name, table or shape].
+const codeOf = (sheet) =>
+  tablesOf(sheet).find(([, { code }]) => code) ??
+  Object.entries(sheet.fields).find(([, { isCode }]) => isCode);
 
 const markOf = (line) => /^\s*(`{3,}|~{3,})\s*(.*?)\s*$/.exec(line);
 // Where the block that starts at a line ends, or -1.
@@ -639,12 +712,17 @@ function insideLongBlocks(lines) {
   let leftOut = false;
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at];
-    const end = /^\s*(?:`{4,}|~{4,})\s*$/.test(line) ? endOf(lines, at) : -1;
+    const [, fence, words] = markOf(line) ?? [];
+    const end = fence?.length > 3 ? endOf(lines, at) : -1;
     const own = end === -1 ? [] : lines.slice(at + 1, end);
-    if (own.some((one) => /^\s{0,3}#{1,2}\s/.test(one))) {
+    if (!words && own.some((one) => /^\s{0,3}#{1,2}\s/.test(one))) {
       inside.push(...own);
       at = end;
-    } else leftOut ||= isFilled(line);
+    } else {
+      leftOut ||= isFilled(line);
+      // The end of another block isn't the start of one.
+      if (end !== -1) at = end;
+    }
   }
   return inside.length > 0
     ? { lines: inside, leftOut }
@@ -653,7 +731,8 @@ function insideLongBlocks(lines) {
 
 // The lines, where each code block is one { code: text }. A block around everything, as
 // AI agents write, only loses its fences.
-function withCode(lines, { language }) {
+// item: what out.js calls a block of a field, when its text has a line like a heading.
+function withCode(lines, { language } = {}, item) {
   const all = [];
   // Whether the item that is being read has no code yet.
   let needsCode = false;
@@ -665,14 +744,16 @@ function withCode(lines, { language }) {
       continue;
     }
     const [, , words] = markOf(line);
-    const isMine = lower(words) === language;
+    const isMine = lower(words) === (language ?? item);
     const end = endOf(lines, at);
     const inside = end === -1 ? null : lines.slice(at + 1, end);
     // Without a language it is the code too, unless it holds a whole item.
     if (
       inside &&
       (isMine ||
-        (!words && needsCode && !inside.some((one) => /^\s*##\s/.test(one))))
+        ((!words || !language) &&
+          needsCode &&
+          !inside.some((one) => /^\s*##\s/.test(one))))
     ) {
       all.push({
         code: inside.join('\n'),
@@ -694,11 +775,12 @@ function hasOpenBlock(lines) {
   return false;
 }
 
-export function fromText(sheet, text) {
+export function fromText(given, text) {
+  const sheet = inFormat(given, 'text');
   const typed = text.replace(/\r\n?/g, '\n').split('\n');
-  const own = codeTable(sheet);
+  const own = codeOf(sheet);
   const read = own ? insideLongBlocks(typed) : insideCodeBlocks(typed);
-  if (own) read.lines = withCode(read.lines, own[1].code);
+  if (own) read.lines = withCode(read.lines, own[1].code, sheet.item);
   const sections = [];
   let { leftOut } = read;
   for (const line of read.lines) {

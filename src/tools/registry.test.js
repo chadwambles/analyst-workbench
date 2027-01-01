@@ -15,10 +15,31 @@ test('every tool has a name and a one-line description', () => {
 });
 
 test('every tool is listed, in its place, and available', () => {
-  // The CSV masker waits for the product owner. Its pages are in previews only.
+  // These wait for the product owner. Those with pages have them in previews only, and
+  // the live site leaves out all but the CSV masker.
   const waiting = tools.filter(({ available }) => !available);
-  expect(waiting.map(({ id }) => id)).toEqual(['csv-masker']);
-  expect(inPreviews).toEqual(waiting);
+  expect(waiting.map(({ id }) => id)).toEqual([
+    'csv-masker',
+    'formula-explainer',
+    'formula-error',
+    'lookup-builder',
+    'conditional-formula',
+    'column-fixer',
+    'pivot-planner',
+    'workbook-checker',
+    'formula-converter',
+  ]);
+  expect(inPreviews.map(({ id }) => id)).toEqual([
+    'csv-masker',
+    'formula-explainer',
+    'formula-error',
+    'lookup-builder',
+    'conditional-formula',
+    'column-fixer',
+    'pivot-planner',
+    'workbook-checker',
+    'formula-converter',
+  ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',
     '/tools/test-case-generator',
@@ -76,5 +97,13 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/scope-line',
     '/tools/quality-requirements',
     '/tools/data-lineage',
+    '/tools/formula-explainer',
+    '/tools/formula-error',
+    '/tools/lookup-builder',
+    '/tools/conditional-formula',
+    '/tools/column-fixer',
+    '/tools/pivot-planner',
+    '/tools/workbook-checker',
+    '/tools/formula-converter',
   ]);
 });

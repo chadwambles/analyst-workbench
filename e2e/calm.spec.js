@@ -7,12 +7,24 @@ import { expect, test } from './test.js';
 // 29, 34, 36, 29, 32, 48 and 36. The target was at
 // most half, and no screen meets it: these are what it is now. Fewer is always fine.
 const SCREENS = [
-  { path: '/', most: 21 },
+  // It was 21 with seven headings, and still is on the live site. The product owner
+  // approved one more for the eighth.
+  { path: '/', most: 22 },
   { path: '/tools/user-story-writer/sample', most: 18 },
   { path: '/tools/risk-log/sample', most: 23 },
   { path: '/tools/vendor-scorecard/sample', most: 19 },
   { path: '/tools/capacity-planner/sample', most: 19 },
   { path: '/tools/process-map/sample', most: 26 },
+  { path: '/tools/formula-explainer/sample', most: 18 },
+  // Each likely cause is a line that opens.
+  { path: '/tools/formula-error/sample', most: 29 },
+  // Nine of them are headings that fold and checkboxes.
+  { path: '/tools/lookup-builder/sample', most: 30 },
+  { path: '/tools/conditional-formula/sample', most: 27 },
+  { path: '/tools/column-fixer/sample', most: 25 },
+  { path: '/tools/pivot-planner/sample', most: 25 },
+  { path: '/tools/workbook-checker/sample', most: 25 },
+  { path: '/tools/formula-converter/sample', most: 22 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];

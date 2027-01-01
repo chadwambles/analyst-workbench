@@ -13,7 +13,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { criteriaIn } from './criteria.js';
+import { criteriaIn, criteriaInOffice } from './criteria.js';
 import { floorOf, measure, toolIds } from './mutation.js';
 
 const REPORT = 'reports/milestone.md';
@@ -183,11 +183,16 @@ async function main() {
     .filter((name) => !name.startsWith('_'))
     .flatMap((name) => {
       const tool = name.replace('.md', '');
+      // Its job is part of the run at GitHub.
+      const inOffice =
+        github.conclusion === 'success' ? criteriaInOffice(tool) : [];
       return criteriaWithoutTest(
         readFileSync(join('specs', name), 'utf8'),
         browser.filter(({ file }) => file.endsWith(`${tool}.spec.js`)),
         readFileSync('PLAN.md', 'utf8'),
-      ).map((number) => `${tool} ${number}`);
+      )
+        .filter((number) => !inOffice.includes(number))
+        .map((number) => `${tool} ${number}`);
     });
   if (missing.length > 0) problems.push('a criterion has no test that passed');
 

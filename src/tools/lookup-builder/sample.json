@@ -1,0 +1,705 @@
+{
+  "lookups": [
+    {
+      "id": "sample-1",
+      "title": "Price for each order",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Product ID",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "Prices",
+      "secondCell": "A2",
+      "match": "ID",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "not found",
+      "semicolon": "",
+      "keep": "The 3 without a match are gift cards, and P-04 has its first price",
+      "rows": "40",
+      "secondRows": "38",
+      "noMatch": "3",
+      "twice": "1",
+      "other": "noMatch:3 twice:1",
+      "firstPaste": "price-1",
+      "secondPaste": "price-2",
+      "columns": [
+        {
+          "id": "sample-1-column-1",
+          "name": "Order",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-1-column-2",
+          "name": "Product ID",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-1-column-3",
+          "name": "Amount",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-1-column-4",
+          "name": "ID",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-1-column-5",
+          "name": "Name",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-1-column-6",
+          "name": "Price",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        },
+        {
+          "id": "sample-1-column-7",
+          "name": "Supplier",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Department of each badge",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Badge",
+      "findAt": "",
+      "findKind": "number",
+      "findOrder": "",
+      "sheet": "Staff",
+      "secondCell": "A2",
+      "match": "Badge",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "24",
+      "secondRows": "24",
+      "noMatch": "",
+      "twice": "",
+      "other": "first-number second-number",
+      "firstPaste": "badge-1",
+      "secondPaste": "badge-2",
+      "columns": [
+        {
+          "id": "sample-2-column-1",
+          "name": "Badge",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-2-column-2",
+          "name": "Name",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-2-column-3",
+          "name": "Hours",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-2-column-4",
+          "name": "Badge",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-2-column-5",
+          "name": "Department",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Commission by amount",
+      "program": "excel",
+      "mode": "steps",
+      "firstCell": "A2",
+      "find": "Amount",
+      "findAt": "",
+      "findKind": "number",
+      "findOrder": "",
+      "sheet": "Bands",
+      "secondCell": "A2",
+      "match": "From",
+      "matchAt": "",
+      "matchKind": "number",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "18",
+      "secondRows": "5",
+      "noMatch": "0",
+      "twice": "0",
+      "other": "first-number second-number",
+      "firstPaste": "bands-1",
+      "secondPaste": "bands-2",
+      "columns": [
+        {
+          "id": "sample-3-column-1",
+          "name": "Seller",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-3-column-2",
+          "name": "Amount",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-3-column-3",
+          "name": "From",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-3-column-4",
+          "name": "Rate",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Room for each course",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "",
+      "secondCell": "A2",
+      "match": "",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "3",
+      "secondRows": "",
+      "noMatch": "",
+      "twice": "",
+      "other": "",
+      "firstPaste": "course-1",
+      "secondPaste": "",
+      "columns": [
+        {
+          "id": "sample-4-column-1",
+          "name": "Course",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-4-column-2",
+          "name": "Teacher",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Rate on the day of each trip",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Day",
+      "findAt": "",
+      "findKind": "date",
+      "findOrder": "",
+      "sheet": "Rates",
+      "secondCell": "A2",
+      "match": "Date",
+      "matchAt": "",
+      "matchKind": "text",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "14",
+      "secondRows": "14",
+      "noMatch": "14",
+      "twice": "0",
+      "other": "first-date second-date apart:1",
+      "firstPaste": "trip-1",
+      "secondPaste": "trip-2",
+      "columns": [
+        {
+          "id": "sample-5-column-1",
+          "name": "Trip",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-5-column-2",
+          "name": "Day",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-5-column-3",
+          "name": "Date",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-5-column-4",
+          "name": "Rate",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Manager of each colleague",
+      "program": "sheets",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Team",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "Teams",
+      "secondCell": "A2",
+      "match": "Team",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "no manager",
+      "semicolon": "",
+      "keep": "",
+      "rows": "12",
+      "secondRows": "4",
+      "noMatch": "0",
+      "twice": "0",
+      "other": "",
+      "firstPaste": "manager-1",
+      "secondPaste": "manager-2",
+      "columns": [
+        {
+          "id": "sample-6-column-1",
+          "name": "Colleague",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-6-column-2",
+          "name": "Team",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-6-column-3",
+          "name": "Team",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-6-column-4",
+          "name": "Manager",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Stock of what was ordered",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Item",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "Warehouse",
+      "secondCell": "A2",
+      "match": "Item",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "10",
+      "secondRows": "10",
+      "noMatch": "2",
+      "twice": "0",
+      "other": "space:2 noMatch:2",
+      "firstPaste": "stock-1",
+      "secondPaste": "stock-2",
+      "columns": [
+        {
+          "id": "sample-7-column-1",
+          "name": "Order line",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-7-column-2",
+          "name": "Item",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-7-column-3",
+          "name": "Item",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-7-column-4",
+          "name": "In stock",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Address of each supplier",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "Suppliers",
+      "secondCell": "A2",
+      "match": "",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "9",
+      "secondRows": "3",
+      "noMatch": "",
+      "twice": "",
+      "other": "",
+      "firstPaste": "address-1",
+      "secondPaste": "address-2",
+      "columns": [
+        {
+          "id": "sample-8-column-1",
+          "name": "Invoice",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-8-column-2",
+          "name": "Supplier",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-8-column-3",
+          "name": "Supplier",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-8-column-4",
+          "name": "Address",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Rate for each code",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "Code",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "It's 2027",
+      "secondCell": "A2",
+      "match": "Code",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "9",
+      "secondRows": "9",
+      "noMatch": "0",
+      "twice": "0",
+      "other": "sign:1",
+      "firstPaste": "code-1",
+      "secondPaste": "code-2",
+      "columns": [
+        {
+          "id": "sample-9-column-1",
+          "name": "Seller",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-9-column-2",
+          "name": "Code",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-9-column-3",
+          "name": "Team",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        },
+        {
+          "id": "sample-9-column-4",
+          "name": "Code",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-9-column-5",
+          "name": "Rate",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Region of each store",
+      "program": "sheets",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "City",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "Cities",
+      "secondCell": "A2",
+      "match": "City",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "6",
+      "secondRows": "3",
+      "noMatch": "",
+      "twice": "",
+      "other": "",
+      "firstPaste": "region-1",
+      "secondPaste": "region-2",
+      "columns": [
+        {
+          "id": "sample-10-column-1",
+          "name": "Store",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-10-column-2",
+          "name": "City",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-10-column-3",
+          "name": "City",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-10-column-4",
+          "name": "Region",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Owner of each account",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "B4",
+      "find": "Account",
+      "findAt": "",
+      "findKind": "text",
+      "findOrder": "",
+      "sheet": "Accounts",
+      "secondCell": "A2",
+      "match": "Account",
+      "matchAt": "",
+      "matchKind": "text",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "unknown",
+      "semicolon": "",
+      "keep": "",
+      "rows": "8",
+      "secondRows": "8",
+      "noMatch": "0",
+      "twice": "0",
+      "other": "first-number second-number",
+      "firstPaste": "number-1",
+      "secondPaste": "number-2",
+      "columns": [
+        {
+          "id": "sample-11-column-1",
+          "name": "Account",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-11-column-2",
+          "name": "Paid",
+          "at": "",
+          "table": "first",
+          "bring": "no"
+        },
+        {
+          "id": "sample-11-column-3",
+          "name": "Account",
+          "at": "",
+          "table": "second",
+          "bring": "no"
+        },
+        {
+          "id": "sample-11-column-4",
+          "name": "Owner",
+          "at": "",
+          "table": "second",
+          "bring": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Untitled lookup",
+      "program": "excel",
+      "mode": "exact",
+      "firstCell": "A2",
+      "find": "",
+      "findAt": "",
+      "findKind": "",
+      "findOrder": "",
+      "sheet": "",
+      "secondCell": "A2",
+      "match": "",
+      "matchAt": "",
+      "matchKind": "",
+      "matchOrder": "",
+      "lastRow": "",
+      "none": "",
+      "semicolon": "",
+      "keep": "",
+      "rows": "",
+      "secondRows": "",
+      "noMatch": "",
+      "twice": "",
+      "other": "",
+      "firstPaste": "",
+      "secondPaste": "",
+      "columns": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

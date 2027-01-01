@@ -1,0 +1,218 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.reading,
+.formula,
+.does,
+.found {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides,
+.reading {
+  gap: var(--space-5);
+}
+
+/* Steps come and go while somebody types, and the box shouldn't move then. */
+.typing {
+  min-height: 100dvh;
+}
+
+.formula {
+  gap: var(--space-1);
+}
+
+.does > section,
+.found > section {
+  margin-top: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--press);
+}
+
+.head > button {
+  margin-right: -10px;
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
+}
+
+.hint,
+.problem {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.options > * {
+  max-width: none;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sentence {
+  max-width: var(--read);
+  overflow-wrap: anywhere;
+}
+
+.steps,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  max-width: var(--read);
+  cursor: pointer;
+}
+
+.says {
+  margin: -3px 0 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  margin-left: -10px;
+}
+
+.list {
+  gap: var(--space-5);
+}
+
+.about,
+.finding {
+  display: flex;
+  flex-direction: column;
+}
+
+.about {
+  gap: var(--space-3);
+  max-width: var(--read);
+}
+
+.finding {
+  gap: var(--space-2);
+}
+
+.code {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: var(--warn-ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body-line);
+  overflow-wrap: anywhere;
+}
+
+.kept,
+.kept .name {
+  color: var(--ink-3);
+}
+
+/* The reason is the sign that it is kept. */
+.kept textarea {
+  color: var(--ink);
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .reading {
+    display: contents;
+  }
+
+  .formula {
+    position: sticky;
+    top: var(--space-4);
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .does,
+  .found {
+    grid-column: 2;
+  }
+}
+
+@container (max-width: 899.98px) {
+  .formula {
+    display: contents;
+  }
+
+  .reading {
+    gap: var(--space-1);
+  }
+
+  .does {
+    margin-top: var(--space-5);
+  }
+
+  /* The formula stays in view above the steps. */
+  .stays {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    padding-block: var(--space-2);
+    background: var(--panel);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .says {
+    margin-top: -9px;
+  }
+}

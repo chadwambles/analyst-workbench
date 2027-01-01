@@ -151,12 +151,20 @@ export default function DropLayer({ say, closeNote }) {
       }
       const [file] = files;
       if (!file) return;
-      const kind = kindOf(file);
-      if (kind === 'other') {
-        refuse(NO_CSV);
+      const mine = { path: path() };
+      if (over.read) {
+        last = mine;
+        const read = await over.read(file, over.limit);
+        if (last !== mine || path() !== mine.path) return;
+        latest.current.closeNote();
+        over.take({ ...read, id: newId() });
         return;
       }
-      const mine = { path: path() };
+      const kind = kindOf(file);
+      if (kind === 'other') {
+        refuse(wholePage()?.refuse?.(file) ?? NO_CSV);
+        return;
+      }
       last = mine;
       const read = await decodeFile(
         file,

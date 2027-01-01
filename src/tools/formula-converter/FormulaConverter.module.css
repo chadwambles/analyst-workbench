@@ -1,0 +1,203 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.side > section {
+  margin-top: 0;
+}
+
+.formula {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--press);
+}
+
+.head > button {
+  margin-right: -10px;
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
+}
+
+.hint,
+.problem {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+/* The cells. A row starts at the edge of the fields above it. */
+.cells {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-inline: var(--space-2);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cells > .hint {
+  padding-inline: var(--space-2);
+}
+
+.ref {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+/* The words around a range, such as "The third column of". */
+.ref span {
+  font-family: var(--font-body);
+}
+
+/* The result. */
+.says,
+.way,
+.tried {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.says,
+.way,
+.stop,
+.differs {
+  max-width: var(--read);
+}
+
+.way {
+  align-items: flex-start;
+}
+
+.way a {
+  margin-left: -10px;
+}
+
+.stop {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--warn-ink);
+  overflow-wrap: anywhere;
+}
+
+.stop svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.stop code {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--press);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* What differs. A name runs on into its words. */
+.differs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.differs strong {
+  font-weight: 600;
+}
+
+.example {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.looked {
+  color: var(--ink-3);
+}
+
+@container (min-width: 920px) {
+  /* Two equal sides: four columns need 456px. */
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .stop svg {
+    margin-top: 3px;
+  }
+}

@@ -2,7 +2,7 @@
 // backup and "Your work".
 import { readFileSync } from 'node:fs';
 import { withNewParts } from '../src/lib/sheet/work.js';
-import { tools } from '../src/tools/registry.js';
+import { withPages } from '../src/tools/registry.js';
 import { shape } from '../src/tools/sql-translator/sheet.js';
 
 export const keyOf = (id) => `aw:${id}:v1`;
@@ -25,7 +25,7 @@ export const listIn = (data) =>
 
 // { [toolId]: its samples }.
 export const everything = () =>
-  Object.fromEntries(tools.map(({ id }) => [id, sampleOf(id)]));
+  Object.fromEntries(withPages.map(({ id }) => [id, sampleOf(id)]));
 
 // Before a page of the site is open, so that no tool has read what was there. work:
 // { [toolId]: data }, where text is saved as it is.

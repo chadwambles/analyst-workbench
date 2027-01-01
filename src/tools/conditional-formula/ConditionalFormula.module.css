@@ -1,0 +1,195 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.side,
+.rules,
+.want,
+.own,
+.empty {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides,
+.side {
+  gap: var(--space-5);
+}
+
+.side > section {
+  margin-top: 0;
+}
+
+.want {
+  gap: var(--space-3);
+  max-width: var(--read);
+}
+
+/* Side by side, also at 390px. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+.first {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+}
+
+.columns {
+  max-width: var(--read);
+}
+
+.rules {
+  gap: var(--space-1);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.name {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.small,
+.problem {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  max-width: var(--read);
+  color: var(--ink-3);
+}
+
+.found {
+  display: flex;
+  gap: var(--space-2);
+  max-width: var(--read);
+  color: var(--warn-ink);
+  overflow-wrap: anywhere;
+}
+
+.found svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.kept {
+  color: var(--ink-3);
+}
+
+.plain {
+  color: var(--ink);
+}
+
+/* Its place stays, so nothing moves. */
+.kept svg,
+.plain svg {
+  visibility: hidden;
+}
+
+.gaps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--read);
+  margin: 0;
+  padding: 0 0 0 24px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  gap: var(--space-1);
+  max-width: var(--read);
+}
+
+.press {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -10px;
+}
+
+.under {
+  margin-left: 14px;
+}
+
+.reason {
+  padding-left: 24px;
+}
+
+.own {
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.ownFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--press);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .wide {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-5);
+  }
+
+  .wide > .out {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .found svg {
+    margin-top: 3px;
+  }
+}

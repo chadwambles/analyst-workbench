@@ -1,0 +1,290 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.side,
+.tables,
+.table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides,
+.side {
+  gap: var(--space-5);
+}
+
+.side > section {
+  margin-top: 0;
+}
+
+.tables {
+  gap: var(--space-4);
+}
+
+.table {
+  gap: var(--space-2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  min-height: var(--press);
+}
+
+.top > span {
+  flex: none;
+  margin-right: -10px;
+}
+
+.top h3 {
+  min-width: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.small,
+.problem {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  max-width: var(--read);
+  color: var(--ink-3);
+}
+
+.top + .small {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.paste {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-item);
+  resize: vertical;
+}
+
+.press {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -10px;
+}
+
+/* Side by side, also at 390px. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--press);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check span {
+  min-width: 0;
+}
+
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--read);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.found li {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--warn-ink);
+  overflow-wrap: anywhere;
+}
+
+.found svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.found .calm {
+  color: var(--ink-3);
+}
+
+/* Its place stays, so nothing moves. */
+.found .calm svg {
+  visibility: hidden;
+}
+
+.reason {
+  max-width: var(--read);
+}
+
+/* The one question. The same ground as the open cause in the formula error helper. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  background: var(--ground);
+  border-radius: var(--radius-item);
+  overflow-wrap: anywhere;
+}
+.ask:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ask h3 {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+.ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-left: -10px;
+}
+.ask button:hover {
+  background: var(--line);
+}
+
+/* How the column was read. */
+.read {
+  max-width: var(--read);
+  overflow-wrap: anywhere;
+}
+
+/* One group of what is left: its name and how many, up to 5 values, and why if that needs words. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--read);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.groups > li {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.groups svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn-ink);
+}
+.groups > li > div {
+  min-width: 0;
+}
+.groups h3 {
+  color: var(--warn-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+.groups h3 span {
+  margin-left: var(--space-1);
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.groups ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.groups ul > li {
+  min-width: 0;
+}
+/* With a reason, or while it waits for the answer: the sign goes and its place stays. */
+.settled h3,
+.settled ul {
+  color: var(--ink-3);
+}
+.settled svg {
+  visibility: hidden;
+}
+
+/* The quiet lines under a part. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--read);
+}
+.lines:empty {
+  display: none;
+}
+/* The number of a line takes only the room it needs. */
+.values :is(th, td):first-child {
+  width: 1%;
+}
+.values td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+/* A button at the end of a table. */
+.more {
+  margin-left: -10px;
+}
+@media (max-width: 699.98px) {
+  .groups svg {
+    margin-top: 3px;
+  }
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .found svg {
+    margin-top: 3px;
+  }
+}

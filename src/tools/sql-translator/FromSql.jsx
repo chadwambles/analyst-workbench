@@ -7,7 +7,7 @@ import { explanationOf, sheet } from './logic.js';
 import { linesWords } from './shown.js';
 import styles from './SqlTranslator.module.css';
 import { useMark } from './useMark.js';
-import { useRest } from './useRest.js';
+import { useRest } from '../../lib/useRest.js';
 
 const EXAMPLE = `SELECT region, SUM(amount) AS total
 FROM orders

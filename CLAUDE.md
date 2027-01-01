@@ -21,6 +21,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 | `npm run e2e` | Browser tests (Playwright), run on a fresh build of the site as it is published |
 | `npm run lint` | ESLint and Prettier check |
 | `npm run check` | Lint, logic tests and build together. Run before every commit |
+| `npm run office` | Has a real spreadsheet program calculate the formulas of the Spreadsheets tools. Needs `OFFICE=soffice`, or `OFFICE=excel` on a computer with Excel. GitHub runs it with LibreOffice |
 | `npm run mutation` | Mutation tests (Stryker). They break the code in small ways and check that a test notices. See `docs/mutation-tests.md` |
 | `npm run milestone` | Everything above and the run on GitHub, with one report at the end. Needs a clean, pushed branch. Takes 15 to 45 minutes |
 
@@ -41,6 +42,7 @@ src/
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
     QueryBox.jsx, CodeLines.jsx     A field for a query with line numbers, and lines of a query to read
+    FormulaBox.jsx, FormulaPart.jsx     A field for a formula that can mark its parts, and a step that marks one
     Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
     NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
@@ -51,17 +53,20 @@ src/
     questionWords.js                              Leading words, for the interview planner and the survey checker
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
     dropped.js                                    What a dragged file is, and what to say about it
-    useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
+    useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js, useRest.js, useFormulaMark.js   How the screens behave
     cutText.js                                    Cutting text to its limit
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
     sql/                                          Reading SQL: its pieces, its statements and its lines. For the query checker and the SQL translator
+    formula/                                      Reading a formula of Excel or Google Sheets, and the functions it knows. For the Spreadsheets tools
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the sidebar
     resources.js  The guides and templates listed on their pages
     saved.js      Finds how each tool describes its saved work
     needs.js      The words people use for what each tool does
+    spreadsheets.previews.js   The Spreadsheets group, which only previews have
+    files.previews.js          The files of every tool. files.live.js names those the live site leaves out
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
@@ -88,17 +93,21 @@ specs/            One spec per tool. The spec is the source of truth. New ones s
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   variants.js keeps out of the live site what only previews have: `x.previews.js` has a
-                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL
+                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL,
+                  and the Spreadsheets group
                   offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
+                  office/ makes a workbook, has LibreOffice or Excel calculate it and reads
+                  the answers. Its tests are called *.office.js
                   criteria.js finds the criteria in a spec, for the tests and the milestone report
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer and
-                  privacy-checker agents, and the /add-tool skill
+.claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer,
+                  privacy-checker and formula-checker agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
-docs/             The picture in README.md, and mutation-tests.md
+docs/             The picture in README.md, mutation-tests.md, and three files to check the formulas by hand:
+                  check-in-excel.xlsx, check-in-google-sheets.csv and check-in-power-bi.md
 ```
 
 A tool's `SKILL.md` is site content, not a skill for this project, so it stays out of `.claude/skills/`.
@@ -140,6 +149,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - From milestone 14 on, once milestone 13 has made these:
   - For a new tool, `spec-tester` writes the tests first. Watch them fail, then write the code.
   - At the end of a milestone, after its last build step, run `breaker`, `first-timer`, `privacy-checker` and then `reviewer`, in that order and each with a fresh context. `first-timer` takes the place of the fresh reader. `reviewer` still reads every step too.
+  - `formula-checker` runs in every milestone of the Spreadsheets group: on the spec before it is built, and on the finished formulas and explanations before `breaker`. For 70, 73 and 77 it also writes the test questions before any code exists, and half of them stay closed until the end. Each job gets a fresh context, and it never sees the code. Its instructions are in `.claude/agents/formula-checker.md`.
   - `privacy-checker` runs only when something masks, exports a web page, makes a backup, works offline, links out or copies a prompt.
   - Run quick checks after each step, and the full run at the end. A milestone is finished when `npm run milestone` passes in this session. Paste its report in the final message.
 - Update `STATUS.md` in the last commit of every milestone. Keep it under 40 lines.

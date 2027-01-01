@@ -10,7 +10,12 @@ import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
-import { goToField, goToLine, goToPlace } from '../lib/goToField.js';
+import {
+  goToCharacter,
+  goToField,
+  goToLine,
+  goToPlace,
+} from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -48,6 +53,7 @@ import SampleNote from './SampleNote.jsx';
 import SaveNotice from './SaveNotice.jsx';
 import SheetFields from './SheetFields.jsx';
 import SheetTable from './SheetTable.jsx';
+import { skipSecondClick } from './skipSecondClick.js';
 import styles from './SheetTool.module.css';
 import TitleField from './TitleField.jsx';
 import Toast from './Toast.jsx';
@@ -69,18 +75,25 @@ const countWords = ({ item, items }, number) =>
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
 //     { line, part } for a line in a field, whose place goes to Show as went,
-//     { place } for something that isn't a field, by its data-place,
-//     or { press } for the words on a button of the tool's own, or its data-press
+//     { part, at } for a character in a field, and { part, marks } for a field with a part
+//     of the formula it is about, which both go to Show as went,
+//     { place } for something that isn't a field, by its data-place, also with marks,
+//     or { press } for the words on a button of the tool's own, or its data-press,
+//     or { show, part }, which goes to Show as went and leaves the rest to it
 //   starts: [{ words, hint, parts }], the ways to start one, when a button that only
 //     says "Start your first list" isn't enough. parts: what it starts with
 //   exports: [{ words, text(item), what, goTo }], more to copy than Markdown. With goTo
 //     it goes to where that is copied. text gives null
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
+//   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
 //   parts: { [part]: ... }, see SheetFields
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
 //     such a file, and read: the same as fromCsv
+//   tells: { item(item), all(items) }, what is in an export, in words. It is asked about
+//     once before the first one, and again when there is more to say
+//   refuseFile(file, hasItems): what to say about a dropped file that isn't taken here
 //   downloads: [{ words, isShown(item), before(item), Show }], for a download with a
 //     page of its own. Show gets item, was, what before gave when it was chosen,
 //     onClose and onDone
@@ -88,10 +101,23 @@ const countWords = ({ item, items }, number) =>
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
-//     copy(text, what), download(name, content, type), went,
+//     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
+//     add(table, parts), remove(table, id) } for a table that it shows itself,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
-//     there as the bar at the bottom does.
+//     there as the bar at the bottom does, and start(make), which opens a new item: what
+//     make gives for an empty one.
 // }
+// The first row that a change of everything took away.
+function rowThatIsBack(before, item) {
+  const rows = Object.values(before).filter(Array.isArray).flat();
+  const isThere = new Set(
+    Object.values(item ?? {})
+      .filter(Array.isArray)
+      .flatMap((all) => all.map(({ id }) => id)),
+  );
+  return rows.find(({ id }) => id && !isThere.has(id))?.id ?? null;
+}
+
 export default function SheetTool({
   toolId,
   sheet,
@@ -120,7 +146,7 @@ export default function SheetTool({
   const [importing, setImporting] = useState(false);
   // The download that has a page of its own, while it is open: { Show, was }.
   const [page, setPage] = useState(null);
-  // The line of a field that a button went to: { line }.
+  // What a button went to in a field: { line }, { at } or { marks }.
   const [went, setWent] = useState(null);
 
   // The last delete, paste or import, while it can be undone: { id, message,
@@ -131,6 +157,8 @@ export default function SheetTool({
   const toastRef = useRef(null);
   const editorRef = useRef(null);
   const exportRef = useRef(null);
+  // What the visitor read about what is in an export.
+  const told = useRef(new Set());
   // A new row takes the focus, and a message may lie over the end of the page.
   useEffect(() => {
     const active = document.activeElement;
@@ -250,6 +278,7 @@ export default function SheetTool({
     }
     if (typeof goTo === 'string') return handleAddRow(goTo);
     if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
+    if (goTo.show) return flushSync(() => setWent({ ...goTo, at: newId() }));
     if (goTo.press) {
       return [...editorRef.current.querySelectorAll('button')]
         .find(
@@ -258,13 +287,22 @@ export default function SheetTool({
         )
         ?.click();
     }
-    if (goTo.place) return goToPlace(editorRef.current, goTo.place);
+    if (goTo.place) {
+      goToPlace(editorRef.current, goTo.place);
+      if (goTo.marks) setWent({ marks: goTo.marks, place: goTo.place });
+      return;
+    }
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {
       goToLine(document.activeElement, goTo.line);
       setWent({ line: goTo.line });
     }
+    if (goTo.at !== undefined) {
+      goToCharacter(document.activeElement, goTo.at);
+      setWent({ at: goTo.at });
+    }
+    if (goTo.marks) setWent({ marks: goTo.marks });
   }
 
   function handleMoveRow(table, id, place) {
@@ -359,6 +397,7 @@ export default function SheetTool({
     isOwn: (text) =>
       Boolean(readBackup(sheet, text) ?? closedInBackup(sheet, text)),
     hasItems: all.length > 0,
+    refuse: (file) => view.refuseFile?.(file, all.length > 0),
     limit: view.file?.limit ?? FILE_LIMIT,
     takes: view.file?.isIt,
     take(file) {
@@ -422,7 +461,9 @@ export default function SheetTool({
     );
     clearFocusTargets();
     // Focus goes to the row that came back.
-    setNewRowId(held?.row.id ?? null);
+    setNewRowId(
+      held?.row.id ?? (before ? rowThatIsBack(before, changed) : null),
+    );
     setNewPart(undefined);
     setUndoable(null);
     openEditor();
@@ -431,18 +472,18 @@ export default function SheetTool({
   const sayFailed = (message) =>
     setAsk(message ? { id: newId(), message, isQuiet: isTyping() } : null);
 
-  // what: in a sentence, such as "list".
-  async function handleCopy(text, what = one) {
-    const { status } = await copyText(text);
+  // what: in a sentence, such as "list". html: see copyText. Tells if it worked.
+  async function handleCopy(text, what = one, note = '', html) {
+    const { status } = await copyText(text, html);
     if (status !== 'ok') {
       // The last copy is not the one that was asked for now.
       setDone(null);
-      return sayFailed(
-        `The ${what} could not be copied. Your browser blocked it.`,
-      );
+      sayFailed(`The ${what} could not be copied. Your browser blocked it.`);
+      return false;
     }
     setAsk(null);
-    setDone({ id: newId(), message: 'Copied.' });
+    setDone({ id: newId(), message: `Copied.${note ? ` ${note}` : ''}` });
+    return true;
   }
 
   function handleDownload(name, content, type) {
@@ -519,7 +560,19 @@ export default function SheetTool({
           </Button>
         </Notice>
       )}
-      {ask && !ask.backup && (
+      {ask?.onAgree && (
+        <div data-tells>
+          <Notice key={ask.id} isQuestion takeFocus message={ask.message}>
+            <Button variant="quiet" once onClick={ask.onAgree}>
+              {ask.words}
+            </Button>
+            <Button variant="quiet" onClick={closeTelling}>
+              Cancel
+            </Button>
+          </Notice>
+        </div>
+      )}
+      {ask && !ask.backup && !ask.onAgree && (
         <Notice key={ask.id} takeFocus={!ask.isQuiet} message={ask.message}>
           <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
@@ -529,8 +582,24 @@ export default function SheetTool({
     </>
   );
 
-  const newItem = (parts) =>
-    open({ ...sheets.createItem(sheet, newId(), now()), ...parts });
+  const start = (make) => open(make(sheets.createItem(sheet, newId(), now())));
+  const newItem = (parts) => start((own) => ({ ...own, ...parts }));
+  // Back to the button that asked.
+  function closeTelling() {
+    flushSync(() => setAsk(null));
+    exportRef.current?.querySelector('button')?.focus();
+  }
+  // Exports only after the visitor read what is in them.
+  function withTelling(words, says, run) {
+    if (!says || told.current.has(says)) return run();
+    const onAgree = () => {
+      told.current.add(says);
+      closeTelling();
+      run();
+    };
+    // After a change it would export what was there before.
+    return setAsk({ id: newId(), message: says, words, onAgree, about: item });
+  }
   const starts = view.starts ?? [{ words: `Start your first ${one}` }];
 
   const restoreButton = (
@@ -610,7 +679,10 @@ export default function SheetTool({
                   <Button
                     key={words}
                     variant={index === 0 ? 'primary' : 'quiet'}
-                    onClick={() => newItem(parts)}
+                    onClick={(event) => {
+                      skipSecondClick(event.nativeEvent);
+                      newItem(parts);
+                    }}
                   >
                     {words}
                   </Button>
@@ -681,6 +753,13 @@ export default function SheetTool({
           download={handleDownload}
           sayFailed={sayFailed}
           went={went}
+          start={start}
+          rows={{
+            newId: newRowId,
+            newPart,
+            add: handleAddRow,
+            remove: handleDeleteRow,
+          }}
           goTo={(goTo) => handleNextStep({ goTo })}
         />
       );
@@ -760,10 +839,12 @@ export default function SheetTool({
               {
                 words: 'Download backup',
                 onPick: () =>
-                  handleDownload(
-                    backupName(sheet, new Date()),
-                    toBackup(data),
-                    'application/json',
+                  withTelling('Download backup', view.tells?.all(all), () =>
+                    handleDownload(
+                      backupName(sheet, new Date()),
+                      toBackup(data),
+                      'application/json',
+                    ),
                   ),
               },
               {
@@ -798,7 +879,17 @@ export default function SheetTool({
                   choices={[
                     {
                       words: 'Copy as Markdown',
-                      onPick: () => handleCopy(toMarkdown(sheet, item)),
+                      onPick: () =>
+                        withTelling(
+                          'Copy as Markdown',
+                          view.tells?.item(item),
+                          () =>
+                            handleCopy(
+                              toMarkdown(sheet, item),
+                              one,
+                              view.copiedNote?.(item),
+                            ),
+                        ),
                     },
                     ...(view.exports ?? [])
                       .filter(({ text }) => text(item) !== null)
@@ -812,10 +903,12 @@ export default function SheetTool({
                     {
                       words: 'Download CSV',
                       onPick: () =>
-                        handleDownload(
-                          view.csvName,
-                          toCsv(csvColumns(sheet), csvRows(sheet, data)),
-                          'text/csv;charset=utf-8',
+                        withTelling('Download CSV', view.tells?.all(all), () =>
+                          handleDownload(
+                            view.csvName,
+                            toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                            'text/csv;charset=utf-8',
+                          ),
                         ),
                     },
                     ...(view.downloads ?? [])

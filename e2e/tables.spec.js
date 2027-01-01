@@ -1,6 +1,6 @@
 import { itemsIn } from './frame.js';
 import { expect, test } from './test.js';
-import { tools } from '../src/tools/registry.js';
+import { withPages } from '../src/tools/registry.js';
 
 // Each test sets its own width, so one project is enough.
 test.skip(({ viewport }) => viewport.width !== 1280, 'Sets its own widths');
@@ -38,8 +38,16 @@ const hidden = (page) =>
     );
 
 // These have no table.
-const WITHOUT = ['kpi-cards', 'query-checker'];
-for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
+const WITHOUT = [
+  'kpi-cards',
+  'query-checker',
+  'formula-explainer',
+  'formula-error',
+  'workbook-checker',
+];
+for (const { id, name } of withPages.filter(
+  (tool) => !WITHOUT.includes(tool.id),
+)) {
   for (const width of [1280, 1440, 1920]) {
     test(`${name}: nothing in a table is out of view at ${width}px`, async ({
       page,
@@ -68,8 +76,10 @@ for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
         seen += await page.getByRole('main').getByRole('table').count();
         expect(await hidden(page), `item ${at + 1}`).toEqual([]);
       }
-      // A sample or two has nothing in it yet.
-      expect(seen).toBeGreaterThan(8);
+      // A sample or two has nothing in it yet. Of the lookups, five of twelve wait for
+      // something, and have no result. Of the pivots too, one for each thing it can wait for.
+      const least = { 'lookup-builder': 6, 'pivot-planner': 6 }[id] ?? 8;
+      expect(seen).toBeGreaterThan(least);
     });
   }
 }

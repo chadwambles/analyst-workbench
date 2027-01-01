@@ -58,7 +58,8 @@ for (const [path, words] of [
     await page.goto(path);
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 2 })).toHaveText(
-      GROUPS.map(({ name }) => name),
+      // Those with a tool that opens.
+      GROUPS.filter(({ tools }) => tools.length > 0).map(({ name }) => name),
     );
     for (const { name, start, tools } of GROUPS) {
       const items = main

@@ -21,9 +21,9 @@ const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
 // What tools share, tried as if they were tools too: the engine of the newer ones, and
-// the backup and what the home page finds and remembers, and the reader of SQL.
+// the backup and what the home page finds and remembers, and the readers of SQL and formulas.
 const SHARED = 'sheet';
-const PARTS = [SHARED, 'back', 'sql'];
+const PARTS = [SHARED, 'back', 'sql', 'formula'];
 const folderOf = (tool) =>
   PARTS.includes(tool) ? `src/lib/${tool}` : `src/tools/${tool}`;
 
@@ -45,6 +45,13 @@ function fingerprint(tool) {
   for (const path of [
     ...filesIn(folderOf(tool)),
     ...filesIn('src/lib'),
+    // Four tools read formulas with it, and one has tests of its words.
+    ...(tool.startsWith('formula') || tool === 'conditional-formula'
+      ? [
+          ...filesIn('src/lib/formula'),
+          ...filesIn('src/tools/formula-explainer'),
+        ]
+      : []),
     // A tool that doesn't use it is tried again too. That is only slower.
     ...(tool === SHARED ? [] : filesIn(folderOf(SHARED))),
     'stryker.config.js',

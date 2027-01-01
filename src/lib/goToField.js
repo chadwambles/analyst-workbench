@@ -12,9 +12,14 @@ export function unfoldAround(field) {
 // Goes to a button of a tool, or to a folded section, by its data-place. It opens.
 export function goToPlace(page, place) {
   const button = page.querySelector(`[data-place="${CSS.escape(place)}"]`);
+  // It can still be on its way, such as the causes of a formula that was just pasted.
+  if (!button) return;
   unfoldAround(button);
   if (button.matches('[data-fold][aria-expanded="false"]')) button.click();
   button.focus();
+  // What just opened under it, too. The button wins when both don't fit.
+  const whole = button.closest('[data-whole]');
+  if (whole) showWhole(whole);
   showWhole(button);
 }
 
@@ -27,6 +32,9 @@ export function goToLine(field, line) {
   field.scrollTop = Math.max(0, (line - 3) * height);
   field.scrollLeft = 0;
 }
+
+// Puts the cursor in front of a character. The field scrolls to it by itself.
+export const goToCharacter = (field, at) => field.setSelectionRange(at, at);
 
 // Puts the cursor in a field of the page. fieldId: the id of the row or the item, and
 // the part. What the field waits in unfolds first: its row, or its section.

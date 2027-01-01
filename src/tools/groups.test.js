@@ -87,6 +87,19 @@ test('the groups and their tools are in the order of the plan', () => {
       ],
     ],
     [
+      'Spreadsheets',
+      [
+        'formula-explainer',
+        'formula-error',
+        'lookup-builder',
+        'conditional-formula',
+        'column-fixer',
+        'pivot-planner',
+        'workbook-checker',
+        'formula-converter',
+      ],
+    ],
+    [
       'Measuring',
       [
         'kpi-cards',

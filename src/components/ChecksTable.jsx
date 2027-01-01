@@ -15,6 +15,7 @@ import Button from './Button.jsx';
 import styles from './ChecksTable.module.css';
 import GrowingField from './GrowingField.jsx';
 import Sign from './Sign.jsx';
+import { skipSecondClick } from './skipSecondClick.js';
 
 // Whether two objects have the same values under the same names.
 const isSame = (a, b) =>
@@ -51,6 +52,12 @@ const choicesOf = ({ options }, check) => {
   const choices = typeof options === 'function' ? options(check) : options;
   return Array.isArray(choices) ? choices : Object.entries(choices);
 };
+// Where a column says so, start is a function of the row.
+const startOf = ({ start = '' }, check) =>
+  typeof start === 'function' ? start(check) : start;
+// A condition has a dropdown and one or two values, each a part of the row.
+const partsIn = ({ part, condition }) =>
+  condition ? [condition.op, condition.a, condition.b] : [part];
 const wordsOf = (column, check) =>
   column.options
     ? (choicesOf(column, check).find(
@@ -60,12 +67,19 @@ const wordsOf = (column, check) =>
 const isFilled = ({ part }, check) =>
   typeof check[part] === 'string' && check[part].trim() !== '';
 const doesApply = (column, check) => {
-  const { applies, part, start = '' } = column;
+  const { applies, part } = column;
   if (!applies || applies(check)) return true;
-  return isFilled(column, check) && check[part] !== start;
+  return isFilled(column, check) && check[part] !== startOf(column, check);
 };
 
 function Cell({ column, check, name, isNew, on, className = '' }) {
+  if (column.instead?.when(check))
+    return (
+      <Cell
+        {...{ check, name, isNew, on, className }}
+        column={column.instead.column}
+      />
+    );
   const { part, label, prompt, limit, onLeave, lineBreak, exact } = column;
   const shared = {
     'aria-label': `${label}, ${name}`,
@@ -75,10 +89,10 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
   if (column.options) {
     const choices = choicesOf(column, check);
     const words = wordsOf(column, check);
-    const isShort = column.isPair || column.isValue;
+    const isShort = column.isPair || column.isValue || column.isShort;
     return (
       <span
-        className={`${styles.choice} ${isEmpty ? styles.empty : ''} ${column.isStrong ? styles.strong : ''} ${className}`}
+        className={`${styles.choice} ${isEmpty ? (column.isQuiet ? styles.unsure : styles.empty) : ''} ${column.isStrong ? styles.strong : ''} ${className}`}
       >
         <span
           className={styles.words}
@@ -116,6 +130,100 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
       onChange={change}
       onLeave={onLeave && change}
     />
+  );
+}
+
+// A condition reads as words: "between 100 and 500". See size: 'condition' below.
+function Condition({ column, check, name, isNew, focusPart, on }) {
+  const { label, limit, condition } = column;
+  const { op, a, b, options, count, prompt } = condition;
+  const words = (what) => `${what} of ${label}`;
+  const most = count(check[op]);
+  const cell = (part, looks, className) => (
+    <Cell
+      column={{ part, label, ...looks }}
+      check={check}
+      name={name}
+      isNew={isNew && part === focusPart}
+      on={on}
+      className={className}
+    />
+  );
+  const value = { limit, prompt };
+  return (
+    <div className={styles.condition}>
+      {cell(
+        op,
+        { label: `Condition on ${label}`, options },
+        `${styles.op} ${most === 0 && check[op] === 'any' ? styles.any : ''}`,
+      )}
+      {most > 0 && cell(a, { ...value, label: words('Value') }, styles.value)}
+      {most > 1 && (
+        <>
+          <span className={styles.and}>and</span>
+          {cell(b, { ...value, label: words('Second value') }, styles.value)}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Opens the calendar of the browser for a date that is typed as 2027-03-04.
+function Calendar({ words, name, value, onChoose }) {
+  const ref = useRef(null);
+  return (
+    <span className={styles.calendar}>
+      <Button
+        variant="small"
+        aria-label={`${words}, ${name}`}
+        onClick={() => ref.current.showPicker()}
+      >
+        {words}
+      </Button>
+      <input
+        ref={ref}
+        type="date"
+        className={styles.picker}
+        tabIndex={-1}
+        aria-hidden="true"
+        min="1900-01-01"
+        max="9999-12-31"
+        value={/^\d{4}-\d\d-\d\d$/.test(value) ? value : ''}
+        onChange={({ target }) => target.value && onChoose(target.value)}
+      />
+    </span>
+  );
+}
+function Calendars({ column, check, name, rowRef, on }) {
+  const { op, a, b, count } = column.condition;
+  const most = count(check[op]);
+  const own = [a, b].slice(0, most);
+  return own.map((part, index) => (
+    <Calendar
+      key={part}
+      words={`Choose the ${most === 1 ? '' : ['first ', 'last '][index]}date`}
+      name={`${column.label}, ${name}`}
+      value={check[part]}
+      onChoose={(value) => {
+        flushSync(() => on.current.change(check.id, part, value));
+        rowRef.current
+          .querySelector(`[data-field-id="${check.id}-${part}"]`)
+          ?.focus();
+      }}
+    />
+  ));
+}
+
+// The two lines of a closed row in the tool's own words. See short below.
+function Brief({ main, before, strong, more }) {
+  return (
+    <div role="cell" className={styles.short}>
+      <span className={styles.main}>{main}</span>
+      <span className={styles.details}>
+        {before} <span className={styles.answer}>{strong}</span>
+        {more && `, ${more}`}
+      </span>
+    </div>
   );
 }
 
@@ -177,12 +285,15 @@ const Row = memo(function Row({
   isNew,
   canDelete,
   asked,
+  brief,
+  isSingle,
+  fixed,
   on,
 }) {
   const rowRef = useRef(null);
   // What a field said when the cursor came. Escape puts that back first.
   const before = useRef('');
-  const name = `${item} ${index + 1}`;
+  const name = fixed ? fixed.name(check) : `${item} ${index + 1}`;
   // A field that the visitor is in stays, also when it doesn't apply any more. It
   // goes once they have left it and a press is over.
   const [held, setHeld] = useState(null);
@@ -198,18 +309,69 @@ const Row = memo(function Row({
     (column) =>
       column.part !== PLACE &&
       isFilled(column, check) &&
-      check[column.part] !== column.start,
+      check[column.part] !== startOf(column, check),
   );
-  const cell = (column) => (
-    <Cell
-      column={column}
-      check={check}
-      name={name}
-      isNew={isNew && column.part === focusPart}
-      on={on}
-    />
+  const cell = (column) =>
+    column.condition ? (
+      <Condition
+        column={column}
+        check={check}
+        name={name}
+        isNew={isNew}
+        focusPart={focusPart}
+        on={on}
+      />
+    ) : (
+      <Cell
+        column={column}
+        check={check}
+        name={name}
+        isNew={isNew && column.part === focusPart}
+        on={on}
+      />
+    );
+  const calendars = (column) =>
+    column.condition?.isDate &&
+    column.condition.count(check[column.part]) > 0 && (
+      <span key={column.part} className={styles.calendars}>
+        <Calendars
+          column={column}
+          check={check}
+          name={name}
+          rowRef={rowRef}
+          on={on}
+        />
+      </span>
+    );
+  // One that waits comes when nothing is typed in the row.
+  const questions = JSON.parse(asked).filter(
+    ({ part, waits }) => part !== typed && !(waits && typed),
   );
-  const questions = JSON.parse(asked).filter(({ part }) => part !== typed);
+  // On a phone it comes under the conditions, so the field above it never moves.
+  const isUnder =
+    isStacked && isOpen && line.some(({ condition }) => condition);
+  const asks = questions.map(({ part, ask, answers = [], isWrong }) => (
+    <div
+      key={part}
+      role={isUnder ? undefined : 'cell'}
+      className={styles.question}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span className={`${styles.ask} ${isWrong ? styles.wrong : ''}`}>
+        {ask}
+      </span>
+      {answers.map((answer) => (
+        <Button
+          key={answer}
+          variant="quiet"
+          once
+          onClick={() => on.current.answer(check.id, part, answer)}
+        >
+          {answer}
+        </Button>
+      ))}
+    </div>
+  ));
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -227,7 +389,7 @@ const Row = memo(function Row({
       ref={rowRef}
       role="row"
       data-row={check.id}
-      className={`${styles.row} ${isOpen ? styles.open : ''} ${isStacked ? styles.stacked : ''}`}
+      className={`${styles.row} ${isOpen ? styles.open : ''} ${isStacked ? styles.stacked : ''} ${isSingle ? styles.single : ''} ${fixed?.isDone(check) ? styles.done : ''}`}
       onFocus={({ target }) => {
         if (!target.dataset.fieldId) return;
         before.current = target.value;
@@ -249,7 +411,8 @@ const Row = memo(function Row({
         });
       }}
       onKeyDown={({ key, target, nativeEvent }) => {
-        if (key !== 'Escape' || !isOpen || nativeEvent.isComposing) return;
+        if (key !== 'Escape' || !isOpen || isSingle) return;
+        if (nativeEvent.isComposing) return;
         // GrowingField has just put back what was there.
         if (target.matches('textarea') && target.value !== before.current)
           return;
@@ -264,28 +427,35 @@ const Row = memo(function Row({
           : undefined
       }
     >
-      <div role="rowheader" className={styles.numberCell}>
-        <button
-          type="button"
-          className={styles.number}
-          data-number
-          aria-expanded={isOpen}
-          aria-label={says}
-          onClick={(event) => {
-            event.stopPropagation();
-            toggle();
-          }}
-        >
-          {index + 1}
-          {isFound ? (
-            <span className={styles.found}>
-              <Sign name="found" />
-            </span>
-          ) : (
-            <Sign name="arrow" isOpen={isOpen} />
-          )}
-        </button>
-      </div>
+      {fixed && !isStacked && (
+        <div role="rowheader" className={styles.own}>
+          <fixed.Show row={check} />
+        </div>
+      )}
+      {!isSingle && !(fixed && !isStacked) && (
+        <div role="rowheader" className={styles.numberCell}>
+          <button
+            type="button"
+            className={styles.number}
+            data-number
+            aria-expanded={isOpen}
+            aria-label={says}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggle();
+            }}
+          >
+            {!fixed && index + 1}
+            {isFound ? (
+              <span className={styles.found}>
+                <Sign name="found" />
+              </span>
+            ) : (
+              <Sign name="arrow" isOpen={isOpen} />
+            )}
+          </button>
+        </div>
+      )}
       {line.map((column) => (
         <div
           key={column.part}
@@ -296,7 +466,23 @@ const Row = memo(function Row({
           {column.isPair && shows(column.text) && cell(column.text)}
         </div>
       ))}
-      {isStacked && !isOpen && (
+      {fixed && isStacked && (
+        <div
+          role="cell"
+          className={`${styles.short} ${isOpen ? styles.isOpen : ''}`}
+        >
+          <span className={styles.main}>
+            <fixed.Show row={check} />
+          </span>
+          {!isOpen && (
+            <span className={styles.details}>{fixed.details(check)}</span>
+          )}
+        </div>
+      )}
+      {!fixed && isStacked && !isOpen && brief && (
+        <Brief {...JSON.parse(brief)} />
+      )}
+      {!fixed && isStacked && !isOpen && !brief && (
         <Short
           columns={waiting}
           main={main}
@@ -323,26 +509,12 @@ const Row = memo(function Row({
           ))}
         </div>
       )}
-      {questions.map(({ part, ask, answers }) => (
-        <div
-          key={part}
-          role="cell"
-          className={styles.question}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <span className={styles.ask}>{ask}</span>
-          {answers.map((answer) => (
-            <Button
-              key={answer}
-              variant="quiet"
-              once
-              onClick={() => on.current.answer(check.id, part, answer)}
-            >
-              {answer}
-            </Button>
-          ))}
+      {!isUnder && asks}
+      {isSingle && !isStacked && line.some(calendars) && (
+        <div role="cell" className={styles.waiting}>
+          {line.map(calendars)}
         </div>
-      ))}
+      )}
       {isOpen && (
         <div role="cell" className={styles.waiting}>
           <div className={styles.fields}>
@@ -357,66 +529,88 @@ const Row = memo(function Row({
                     {column.label}
                   </span>
                   {cell(column)}
+                  {calendars(column)}
                 </div>
               ))}
+            {line.map(calendars)}
           </div>
-          <div className={styles.rowActions}>
-            {shown
-              .filter(({ part }) => part === PLACE)
-              .map((column) => (
-                <span key={column.part} className={styles.place}>
-                  <span className={styles.label} aria-hidden="true">
-                    {column.label}
+          {isUnder && asks}
+          {!isSingle && (
+            <div className={styles.rowActions}>
+              {shown
+                .filter(({ part }) => part === PLACE)
+                .map((column) => (
+                  <span key={column.part} className={styles.place}>
+                    <span className={styles.label} aria-hidden="true">
+                      {column.label}
+                    </span>
+                    {cell(column)}
                   </span>
-                  {cell(column)}
-                </span>
-              ))}
-            {canDelete && (
+                ))}
+              {canDelete && (
+                <Button
+                  variant="quiet"
+                  once
+                  aria-label={`Delete ${name}`}
+                  onClick={(event) => on.current.remove(check.id, index, event)}
+                >
+                  Delete
+                </Button>
+              )}
               <Button
                 variant="quiet"
-                once
-                aria-label={`Delete ${name}`}
-                onClick={(event) => on.current.remove(check.id, index, event)}
+                aria-label={`Close ${name}`}
+                onClick={toggle}
               >
-                Delete
+                Close
               </Button>
-            )}
-            <Button
-              variant="quiet"
-              aria-label={`Close ${name}`}
-              onClick={toggle}
-            >
-              Close
-            </Button>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }, areSameRow);
 
-const PHONE = '(max-width: 699.98px)';
-
-// After a delete, something else is under the pointer, such as "Add a risk". The
-// second half of a double click does nothing there. Safari on a phone counts two quick
-// taps as two single ones, so there the time and the place say it.
-const SOON = 400;
-const NEAR = 24;
-function skipSecondClick(first) {
-  const isTouch = window.matchMedia('(pointer: coarse)').matches;
-  const isSecondTap = (event) =>
-    isTouch &&
-    event.detail > 0 &&
-    event.timeStamp - first.timeStamp < SOON &&
-    Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) <
-      NEAR;
-  const skip = (event) => {
-    if (event.detail <= 1 && !isSecondTap(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  document.addEventListener('click', skip, { capture: true, once: true });
+function Last({ words, label, fieldId, question, isStacked, ...field }) {
+  const isEmpty = field.value === '';
+  return (
+    <div
+      role="row"
+      className={`${styles.row} ${styles.last} ${isStacked ? styles.stacked : ''}`}
+    >
+      <div role="cell" className={styles.lastWords}>
+        {words}
+      </div>
+      <div role="cell" className={styles.lastField}>
+        <GrowingField
+          {...field}
+          fieldId={fieldId}
+          label={label}
+          className={`${styles.text} ${isEmpty ? styles.empty : ''}`}
+        />
+      </div>
+      {question && (
+        <div role="cell" className={styles.question}>
+          <span
+            className={`${styles.ask} ${question.isWrong ? styles.wrong : ''}`}
+          >
+            {question.ask}
+          </span>
+          {question.answer && (
+            <Button variant="quiet" once onClick={question.onAnswer}>
+              {question.answer}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
+
+// How much room the first column has, when it is no number.
+const OWN = 120;
+const PHONE = '(max-width: 699.98px)';
 
 // A table of checks or cases, in the tool's own words. A row is one line of fields to
 // type in. The number of a row unfolds it, for its other fields and "Delete".
@@ -426,7 +620,7 @@ function skipSecondClick(first) {
 // kinds: { [kind]: { words } }, in the order they are offered. Without it there is no
 // Kind column.
 // columns: [{ part, label, prompt, limit, narrow, size, below, waits, withNext,
-// applies, start, onLeave, lineBreak, exact }].
+// applies, start, onLeave, lineBreak, exact, condition }].
 // One with options, as { [value]: words }, or as [value, words] in the order to
 // offer them, is a dropdown. options can also be a function that gets the row, for
 // choices that differ from row to row. An empty value means nothing is chosen yet.
@@ -438,20 +632,39 @@ function skipSecondClick(first) {
 // heading: the words above such a pair. In a pair the words of a choice stop at the first
 // comma, such as "3" for "3, does it well".
 // applies(row): whether the field applies. One with something in it always shows,
-// unless that is start, the value that every new row has.
+// unless that is start, the value that every new row has. start can be a function that
+// gets the row.
 // size: of a dropdown, 'number' or 'short' for a short one, 'line' for whole
-// sentences, 'even' for as much room as text gets. 'amount' for money.
+// sentences, 'even' for as much room as text gets. 'amount' for money. 'condition' for
+// one with condition: { op, a, b, options, count(op), prompt, isDate }: a dropdown and as
+// many values as count says, which are the parts op, a and b. part is the same as op.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into. exact: see GrowingField.
 // main: the column that a closed row shows on a phone, if that isn't the first.
 // question(check): what has to be asked about a row, as [{ part, ask, answers }], or
-// nothing. An answer goes in that part. While they type in it, that waits until the visitor has left the field.
+// nothing. An answer goes in that part. Without answers it only says something, and with
+// isWrong that is a warning. While they type in it, that waits until the visitor has left the
+// field, and with waits until they have left any field of the row.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
+// startsOpenId: a row that is unfolded from the start on a phone, such as an empty first one.
 // onChange gets the row's id, the part that changed and its new value.
 // children: more buttons beside the one that adds a row.
+// last: a line under the rows that isn't one: { words, label, fieldId, value, prompt,
+// limit, onChange, question: { ask, answer, isWrong, onAnswer } }, with a field in the last
+// column.
+// short(row): what a closed row says on a phone: { main, before, strong, more }.
+// isSingle: there is one row, which has no number, no buttons and nothing to unfold.
+// fixed: { heading, name(row), Show, details(row), isDone(row) } when the rows come from
+// somewhere else, so nobody adds or deletes one. In place of a number they start with what
+// they are about: heading is the words above that, name what a row is called, Show how it
+// looks, details what a closed row says on a phone, and isDone whether nothing is open.
+// It never changes. hidesHead: another table right above has the same headings.
+// instead: { when(row), column } in a column, for a row that has another field there.
+// isShort: the words of a choice stop at the first comma, as in a pair.
+// isQuiet: an empty choice says something, such as "Not sure", and is no gap.
 // onDelete is optional. Without it there are no Delete buttons.
 //
 // Made of divs with the roles of a table, because a browser no longer sees a table in
@@ -463,10 +676,16 @@ export default function ChecksTable({
   kinds,
   columns: ownColumns,
   newId,
+  startsOpenId,
   focusPart = ownColumns[0].part,
   main,
   full,
   question,
+  last,
+  short,
+  isSingle = false,
+  fixed,
+  hidesHead = false,
   children,
   onAdd,
   onChange,
@@ -547,13 +766,20 @@ export default function ChecksTable({
     ),
     room.width,
     room.isPhone,
+    isSingle ? 0 : fixed ? OWN : undefined,
   );
 
   // A new row is unfolded when its first field would not show otherwise.
   const isFocusHidden = !line.some(
-    ({ part, text }) => part === focusPart || text?.part === focusPart,
+    (column) =>
+      partsIn(column).includes(focusPart) || column.text?.part === focusPart,
   );
-  const isOpen = (id) => opened[id] ?? (id === newId && isFocusHidden);
+  const isOpen = (id) =>
+    isSingle
+      ? isStacked
+      : (opened[id] ??
+        ((id === newId && isFocusHidden) ||
+          (id === startsOpenId && isStacked)));
   // It stays open when another row is new.
   const wasNew = useRef(null);
   useEffect(() => {
@@ -648,17 +874,29 @@ export default function ChecksTable({
           role="table"
           aria-label={name}
           data-fields
-          style={{ '--columns': template }}
+          style={{
+            '--columns': fixed
+              ? template?.replace(/^\d+px/, `minmax(${OWN}px, 1fr)`)
+              : template,
+          }}
           onKeyDownCapture={openNext}
         >
           <div role="rowgroup" className={styles.head} data-row-heads>
             <div
               role="row"
-              className={isStacked ? styles.unseen : styles.headRow}
+              className={
+                isStacked || hidesHead ? styles.unseen : styles.headRow
+              }
             >
-              <span role="columnheader" className={styles.heading}>
-                <span className={styles.unseen}>Number</span>
-              </span>
+              {!isSingle && (
+                <span role="columnheader" className={styles.heading}>
+                  {fixed ? (
+                    fixed.heading
+                  ) : (
+                    <span className={styles.unseen}>Number</span>
+                  )}
+                </span>
+              )}
               {(isStacked ? columns : line).map((column) => (
                 <span
                   key={column.part}
@@ -673,43 +911,59 @@ export default function ChecksTable({
             </div>
           </div>
           <div ref={bodyRef} role="rowgroup">
-            {checks.map((check, index) => (
-              <Row
-                key={check.id}
-                check={check}
-                index={index}
-                item={item}
-                line={line}
-                waiting={waiting}
-                isStacked={isStacked}
-                main={main}
-                hidden={columns
-                  .filter((column) => !doesApply(column, check))
-                  .map(({ part }) => part)
-                  .join(' ')}
-                isOpen={Boolean(isOpen(check.id))}
-                isFound={foundIds.has(check.id)}
-                focusPart={focusPart}
-                isNew={check.id === newId}
-                canDelete={Boolean(onDelete)}
-                asked={JSON.stringify(question?.(check) ?? [])}
-                on={on}
-              />
-            ))}
+            {checks.map((check, index) => {
+              const asked = question?.(check) ?? [];
+              return (
+                <Row
+                  key={check.id}
+                  check={check}
+                  index={index}
+                  item={item}
+                  line={line}
+                  waiting={waiting}
+                  isStacked={isStacked}
+                  main={main}
+                  hidden={columns
+                    .filter((column) => !doesApply(column, check))
+                    .map(({ part }) => part)
+                    .join(' ')}
+                  isOpen={Boolean(isOpen(check.id))}
+                  isFound={
+                    foundIds.has(check.id) ||
+                    asked.some(({ isWrong }) => isWrong)
+                  }
+                  brief={
+                    short && isStacked
+                      ? JSON.stringify(short(check))
+                      : undefined
+                  }
+                  isSingle={isSingle}
+                  fixed={fixed}
+                  focusPart={focusPart}
+                  isNew={check.id === newId}
+                  canDelete={Boolean(onDelete)}
+                  asked={JSON.stringify(asked)}
+                  on={on}
+                />
+              );
+            })}
+            {last && <Last {...last} isStacked={isStacked} />}
           </div>
         </div>
       )}
-      <div className={styles.buttons}>
-        <Button
-          ref={addRef}
-          variant="quiet"
-          disabled={Boolean(full)}
-          onClick={onAdd}
-        >
-          Add {/^[aeiou]/.test(item) ? 'an' : 'a'} {item}
-        </Button>
-        {children}
-      </div>
+      {!isSingle && !fixed && (
+        <div className={styles.buttons}>
+          <Button
+            ref={addRef}
+            variant="quiet"
+            disabled={Boolean(full)}
+            onClick={onAdd}
+          >
+            Add {/^[aeiou]/.test(item) ? 'an' : 'a'} {item}
+          </Button>
+          {children}
+        </div>
+      )}
       {full && <p className={styles.full}>{full}</p>}
     </div>
   );

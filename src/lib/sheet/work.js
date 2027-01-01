@@ -16,14 +16,26 @@
 //     order, when that is not simply all of them. width: how many columns were pasted
 //   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
 //     when that is not "No rows yet."
+//   refuse(item): why an import can't take this one, in words, or null. For what the
+//     tool itself never makes
+//   settle(item): the item that was read from a file, put right, or { problem }
+//   forFiles(item): the item as files have it, when that isn't as it is saved
+//   csv, text: { fields, tables, settle, forFiles, ... } for a tool whose items look
+//     different in a CSV, or in Markdown. Each takes the place of the same ones here.
+//     In text, header(cells, rows) finds the parts of a table by its headings: { table,
+//     places }, { problem }, or nothing when it is one to find by the names
+//   about(item): what the preview of an import says about it, or nothing
 //   saysRow: the CSV says "line 1", also when there is one table
+//   hasNoRow: the CSV has no column for the number of a row
+//   required: the column that a CSV has to have, when that is not the title
 //   closed: items of a kind that isn't open here, which files from elsewhere can have:
 //     isIn(item), why in words, inBackup(number) in words, field: the shape that says it
 //     in a file, says: [words] there, headings and columns: what else such a file has,
 //     drop: { [part]: as text }, what another item has there, which goes
 // }
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
-// code block then.
+// code block then. A field can have isCode: its text keeps its line breaks, and is a
+// code block without a language. One of them in a sheet.
 // shape: one of
 //   { name, limit }           text on one line. isWhole: import takes only a whole number.
 //                             isNumber: Excel may see a number
@@ -38,8 +50,13 @@
 //                             isName: files have only its name, when that is enough
 //                             adds: a name that isn't there yet adds a row
 //                             goesToo: the row goes when that other row is deleted
+// heading(item): the column on top in Markdown, when that isn't name. isIn(item): whether
+// Markdown has this column.
+// isOnlySaved: files don't have it. After an import it is as in a new one.
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
+// isLast: a field whose place in the CSV is behind the tables.
+// isNeeded: a row can't be imported without it.
 // isNew: a part that came later. Work saved before it opens with it empty. A field or a
 // table can be new too.
 // name: the column in the CSV, and the label in Markdown. column: the one in the CSV,
@@ -67,6 +84,13 @@ export const plain = (text) =>
 // Whether a status says that nothing is missing.
 export const isReady = ({ ready, alsoReady = [] }, status) =>
   status === ready || alsoReady.includes(status);
+
+// A sheet as it is in a file. format: 'csv' or 'text'.
+export const inFormat = (sheet, format) => ({
+  ...sheet,
+  ...sheet[format],
+  [format]: undefined,
+});
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
 

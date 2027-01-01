@@ -1,0 +1,382 @@
+/* The workbook checker, in DESIGN.md. */
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sides,
+.part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sides {
+  gap: var(--space-5);
+}
+
+.small,
+.problem {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.quiet {
+  max-width: var(--read);
+  color: var(--ink-3);
+}
+
+.words {
+  max-width: var(--read);
+  overflow-wrap: anywhere;
+}
+
+.press {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -10px;
+}
+
+/* Side by side, also at 390px. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--press);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check span {
+  min-width: 0;
+}
+
+/* The one question. The same ground as the open cause in the formula error helper. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  background: var(--ground);
+  border-radius: var(--radius-item);
+  overflow-wrap: anywhere;
+}
+
+.ask:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ask h3 {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-left: -10px;
+}
+
+.ask button:hover {
+  background: var(--line);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.page > section,
+.part > section {
+  margin-top: 0;
+}
+.warn {
+  display: flex;
+  gap: var(--space-2);
+  max-width: var(--read);
+  color: var(--warn-ink);
+}
+.warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* The findings. One list, and with room for two sides the open finding is beside it. Its place
+   in the page stays right after its own line, so Tab and a screen reader go there next. */
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.list > section > ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kind {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 6px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  overflow-wrap: anywhere;
+}
+.list > section:first-child .kind {
+  padding-top: 0;
+}
+.kind span {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+.kind.isDone {
+  color: var(--ink-3);
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: calc(100% + 2 * var(--space-2));
+  min-height: var(--press);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-item);
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  text-align: left;
+  cursor: pointer;
+}
+.line:hover:not(.isOpen) {
+  background: var(--ground);
+}
+.line:focus-visible {
+  outline-offset: -2px;
+}
+.isOpen {
+  background: var(--pick);
+  font-weight: 600;
+}
+.line > svg {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* What tells it from the others of its kind, such as 1.07. */
+.note {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+.end {
+  flex: none;
+  max-width: 40%;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+  text-align: right;
+}
+.answered:not(.isOpen) {
+  color: var(--ink-3);
+}
+.line .toFix {
+  color: var(--ink);
+}
+.more {
+  padding-block: 6px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+/* The open finding. */
+.open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  /* Room for the ring around it. */
+  margin-right: calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) var(--space-4) var(--space-5);
+  overflow-wrap: anywhere;
+}
+.open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-item);
+}
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.open h4 {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+.what p + p {
+  color: var(--ink-3);
+}
+.way {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.way p {
+  min-width: 0;
+}
+.way button {
+  flex: none;
+  margin-right: -10px;
+}
+.press [aria-pressed='true'] {
+  background: var(--pick);
+}
+.gone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--read);
+  margin: 0;
+  padding: 0;
+  color: var(--ink-3);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+/* The same in one column: the place is in its line already. */
+.title {
+  display: none;
+}
+
+/* Not in a low window, where the open finding wouldn't fit beside the list. */
+@media (min-height: 600px) {
+  @container (min-width:900px) {
+    /* One grid. --rows is how many lines there are, so what the open finding needs more goes to
+    the last, empty one, and never stretches the others. */
+    .list {
+      display: grid;
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--space-6);
+    }
+    .list > section,
+    .list > section > ul,
+    .list > section > ul > li:not(.more) {
+      display: contents;
+    }
+    /* The name of a kind is long, and the name of a sheet short. */
+    .filters {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    .filters,
+    .kind,
+    .line,
+    .more {
+      grid-column: 1;
+    }
+    .line > svg {
+      display: none;
+    }
+    .open {
+      position: sticky;
+      top: var(--space-4);
+      grid-row: 1/-1;
+      grid-column: 2;
+      align-self: start;
+      margin-right: 0;
+      padding: 0;
+    }
+    .title {
+      display: block;
+    }
+    /* So the answers are at the same height for nearly every finding, and the next one can be
+    answered without moving the pointer. */
+    .about {
+      min-height: 232px;
+    }
+  }
+}
+@media (max-width: 699.98px) {
+  .line {
+    padding-block: 11px;
+  }
+  .line > svg,
+  .warn svg {
+    margin-top: 3px;
+  }
+}
+@media (forced-colors: active) {
+  .isOpen,
+  .press [aria-pressed='true'] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}

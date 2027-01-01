@@ -89,9 +89,20 @@ export function downloadFile(name, content, type) {
   }
 }
 
-// Resolves to { status }: ok or failed, for example when copying is blocked.
-export async function copyText(text) {
+// Resolves to { status }: ok or failed, for example when copying is blocked. html: the
+// same as a table, for programs that can read that.
+export async function copyText(text, html) {
   try {
+    if (html && typeof ClipboardItem !== 'undefined') {
+      const blob = (content, type) => new Blob([content], { type });
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/plain': blob(text, 'text/plain'),
+          'text/html': blob(html, 'text/html'),
+        }),
+      ]);
+      return { status: 'ok' };
+    }
     await navigator.clipboard.writeText(text);
     return { status: 'ok' };
   } catch {

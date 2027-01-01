@@ -1,0 +1,964 @@
+{
+  "pivots": [
+    {
+      "id": "sample-1",
+      "title": "Sales by region and year",
+      "program": "excel",
+      "kind": "each",
+      "measure": "sum",
+      "value": "Amount",
+      "by": "Region",
+      "across": "Year",
+      "date": "",
+      "step": "month",
+      "filter": "Status",
+      "keepOnly": "Paid",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "5 by 2",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-1-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-1-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [
+        {
+          "id": "sample-1-k1",
+          "finding": "empty",
+          "column": "Region",
+          "why": "Some orders on the website have no region",
+          "gone": ""
+        }
+      ],
+      "updatedAt": "2026-12-28T09:30:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Sales by month",
+      "program": "excel",
+      "kind": "time",
+      "measure": "sum",
+      "value": "Amount",
+      "by": "",
+      "across": "",
+      "date": "Order date",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "24 groups",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-2-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-2-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:29:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Share of each channel",
+      "program": "excel",
+      "kind": "share",
+      "measure": "sum",
+      "value": "Amount",
+      "by": "Channel",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "yes",
+      "size": "340",
+      "shape": "3 groups",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-3-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-3-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:28:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Orders for each channel",
+      "program": "excel",
+      "kind": "each",
+      "measure": "count",
+      "value": "",
+      "by": "Channel",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "3 groups",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-4-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-4-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [
+        {
+          "id": "sample-4-k1",
+          "finding": "twice",
+          "column": "Customer ID",
+          "why": "",
+          "gone": ""
+        }
+      ],
+      "updatedAt": "2026-12-28T09:27:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Customers for each region",
+      "program": "excel",
+      "kind": "different",
+      "measure": "sum",
+      "value": "Customer ID",
+      "by": "Region",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "5 groups",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-5-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-5-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [
+        {
+          "id": "sample-5-k1",
+          "finding": "empty",
+          "column": "Region",
+          "why": "Some orders on the website have no region",
+          "gone": ""
+        }
+      ],
+      "updatedAt": "2026-12-28T09:26:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Customers in 2027",
+      "program": "excel",
+      "kind": "each",
+      "measure": "sum",
+      "value": "Customer ID",
+      "by": "Region",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "Year",
+      "keepOnly": "2027",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "5 groups",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-6-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-6-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [
+        {
+          "id": "sample-6-k1",
+          "finding": "ids",
+          "column": "Customer ID",
+          "why": "",
+          "gone": ""
+        },
+        {
+          "id": "sample-6-k2",
+          "finding": "empty",
+          "column": "Region",
+          "why": "",
+          "gone": ""
+        }
+      ],
+      "updatedAt": "2026-12-28T09:25:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Tickets by month",
+      "program": "sheets",
+      "kind": "time",
+      "measure": "count",
+      "value": "",
+      "by": "",
+      "across": "",
+      "date": "Opened",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "60",
+      "shape": "",
+      "opened": "tickets",
+      "columns": [
+        {
+          "id": "sample-7-c1",
+          "name": "Ticket",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-7-c2",
+          "name": "Opened",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": "open"
+        },
+        {
+          "id": "sample-7-c3",
+          "name": "Team",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-7-c4",
+          "name": "Hours",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:24:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Freight for each country",
+      "program": "excel",
+      "kind": "each",
+      "measure": "sum",
+      "value": "Freight",
+      "by": "Country",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "36",
+      "shape": "",
+      "opened": "freight",
+      "columns": [
+        {
+          "id": "sample-8-c1",
+          "name": "Shipment",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-8-c2",
+          "name": "Country",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-8-c3",
+          "name": "Freight",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "open",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:23:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Pieces for each product",
+      "program": "excel",
+      "kind": "each",
+      "measure": "sum",
+      "value": "Pieces",
+      "by": "Product code",
+      "across": "Warehouse",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "24",
+      "shape": "12 by 2",
+      "opened": "stock",
+      "columns": [
+        {
+          "id": "sample-9-c1",
+          "name": "Product code",
+          "kind": "code",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-9-c2",
+          "name": "Warehouse",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-9-c3",
+          "name": "Pieces",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [
+        {
+          "id": "sample-9-k1",
+          "finding": "numbers",
+          "column": "Pieces",
+          "why": "",
+          "gone": ""
+        },
+        {
+          "id": "sample-9-k2",
+          "finding": "code",
+          "column": "Product code",
+          "why": "",
+          "gone": ""
+        }
+      ],
+      "updatedAt": "2026-12-28T09:22:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Highest order for each region",
+      "program": "excel",
+      "kind": "each",
+      "measure": "highest",
+      "value": "",
+      "by": "Region",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "340",
+      "shape": "",
+      "opened": "orders",
+      "columns": [
+        {
+          "id": "sample-10-c1",
+          "name": "Order ID",
+          "kind": "text",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c2",
+          "name": "Order date",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c3",
+          "name": "Year",
+          "kind": "number",
+          "use": "category",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c4",
+          "name": "Region",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "gaps",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c5",
+          "name": "Channel",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c6",
+          "name": "Status",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c7",
+          "name": "Customer ID",
+          "kind": "number",
+          "use": "id",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-10-c8",
+          "name": "Amount",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:21:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Time that tickets take",
+      "program": "excel",
+      "kind": "",
+      "measure": "sum",
+      "value": "",
+      "by": "",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "60",
+      "shape": "",
+      "opened": "tickets",
+      "columns": [
+        {
+          "id": "sample-11-c1",
+          "name": "Ticket",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-11-c2",
+          "name": "Opened",
+          "kind": "date",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": "open"
+        },
+        {
+          "id": "sample-11-c3",
+          "name": "Team",
+          "kind": "text",
+          "use": "",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        },
+        {
+          "id": "sample-11-c4",
+          "name": "Hours",
+          "kind": "number",
+          "use": "amount",
+          "decimals": "",
+          "cells": "full",
+          "order": ""
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:20:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Returns by reason",
+      "program": "excel",
+      "kind": "",
+      "measure": "sum",
+      "value": "",
+      "by": "",
+      "across": "",
+      "date": "",
+      "step": "month",
+      "filter": "",
+      "keepOnly": "",
+      "order": "",
+      "largest": "",
+      "size": "",
+      "shape": "",
+      "opened": "",
+      "columns": [],
+      "keeps": [],
+      "updatedAt": "2026-12-28T09:19:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

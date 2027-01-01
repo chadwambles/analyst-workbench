@@ -455,3 +455,66 @@ Only the files beside `logic.js` are tried. The ones in `draw/`, where everythin
 - findings.js, workOut, an end before its start when a date can't be read: such a date is never before another one.
 - findings.js, longGap, two events that end on the same day, and two gaps that are the same: either one may be named, and no gap is flagged when two are the longest.
 - logic.js, eitherWords, badDateWords and badDateIn: an event without a year is asked about in noDate, so "A timeline needs a year" is never used here.
+
+## Formula explainer and its reader
+
+The reader in `src/lib/formula/` has a score of its own, and later tools for spreadsheets use it too. The tests of the explainer run for it as well, because `said.txt` has an approved text for every function.
+
+- tokens.js, where a text without an end is looked for up to its last letter: one step further finds nothing either.
+- tree.js, how many formulas are remembered: without it, only slower.
+- logic.js, the names of the counts: only React uses them.
+
+What is left hasn't been gone through one by one. Some of it is a real gap, mostly a condition in explain.js or traps.js for a formula that no test has.
+
+## Formula error helper
+
+- causes.js, how many answers are remembered: without it, only slower. It also hides some tests. Only the first test of a formula is counted for the code behind it, so a sentence that a later test checks can be in the list as not noticed.
+- facts.js, how often a broken formula is closed: 20 is more than any test needs.
+- rows.js, an empty list in place of one with nothing in it for this formula: both are left out later.
+
+## Lookup builder
+
+`said.test.js` writes down everything the rules say about 90 pairs of tables and all the samples, and `said.txt` has what was read and approved. The tests that need a real spreadsheet program, `*.office.js`, are left out of what gets broken, in every tool.
+
+- pasted.js, the rows that are only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one. Most of it is in match.js, tables.js and values.js.
+
+## Conditional formula builder
+
+`said.test.js` writes down everything the rules say about many sets of rules and all the samples, and `said.txt` has what was read and approved.
+
+- files.js and logic.js, default words that are never shown: nothing changes on the page.
+
+What is left hasn't been gone through one by one. A real gap is which example cell "Try it" picks when there are several columns, in result.js.
+
+## Date and number fixer
+
+`said.test.js` writes down what every way of writing becomes, and `said.txt` has what was read and approved. The formulas are also checked in real Excel, with `npx vitest run --config=vitest.office.config.js` and `OFFICE=excel`.
+
+- pasted.js, the values that are only kept while the page is open: the browser tests cover it.
+- formula.js, how long a formula is in the last row of a sheet: a real gap. No test has a formula that is only too long there.
+
+What is left hasn't been gone through one by one.
+
+## Pivot planner
+
+`said.test.js` writes down what is found, the result and the steps for many tables, and `said.txt` has what was read and approved.
+
+- opened.js, the rows that are only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one.
+
+## Workbook checker
+
+`said.test.js` writes down everything that is found in many small workbooks, and `said.txt` has what was read and approved.
+
+- opened.js, the file that is only kept while the page is open: the browser tests cover it.
+
+What is left hasn't been gone through one by one.
+
+## Formula converter
+
+`said.test.js` writes down what every kind of formula becomes, and `said.txt` has what was read and approved. The SQL also runs in PostgreSQL, in the tests, and in MySQL on GitHub. For SQL Server, set `SQLSERVER` to a server of your own.
+
+What is left hasn't been gone through one by one.

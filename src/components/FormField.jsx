@@ -66,11 +66,12 @@ export function TextField({
 
 // A label above a dropdown. choices: { [value]: words }. empty: what it says until
 // something is chosen. It can go back to that only with canEmpty. Without it, that
-// line stays, out of sight.
+// line stays, out of sight. name: as in TextField.
 // Safari goes by the place of an option, so if the others moved up, it would take
 // the next choice for the last one and not tell the page.
 export function ChoiceField({
   label,
+  name,
   choices,
   value,
   fieldId,
@@ -97,6 +98,7 @@ export function ChoiceField({
           id={id}
           data-field-id={fieldId}
           className={styles.select}
+          aria-label={name}
           value={value}
           aria-describedby={hint ? hintId : undefined}
           onChange={(event) => onChange(event.target.value)}

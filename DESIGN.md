@@ -126,13 +126,13 @@ A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templ
    - Without pins, "Your work" is as wide as the page. With only pins, "Pinned" is, and has "All your work" at the end of its line.
 3. The groups.
 
-**The groups:** seven on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+**The groups:** eight on the left, and seven on the live site until the first tool under "Spreadsheets" opens, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
 
 - The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard. With work, Tab goes from the field to "All your work", the items, the pins, and then the groups.
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
 - While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 21 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all seven groups are in that screen, also when every title takes two lines.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 22, or 21 with seven headings, in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all eight groups are in that screen, also when every title takes two lines.
 - What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
 - Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 
@@ -292,16 +292,18 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Sidebar` | New. The frame above. It replaces `Header`, the footer and the items column. Lives in `src/components/`, and `Workspace` hands it the items |
 | `Workspace` | Places the page, the `NextBar` and the `Toast`, and under 700px switches between the list and the page. The focus follows, as now. The first screen has no bar |
 | `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
-| `ToolList` | The seven groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
+| `ToolList` | The eight groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
 | `FindTool` | A field with a `--field-line` border and `--radius-item`, `--press` tall. In the sidebar its prompt is "Find a tool". On the home page it has a label above it in 14px, 600, "What do you need to do?", and the prompt "compare two versions of a file". While typing, up to 5 tools take the place of what is under it, the best first: name in 600, description in 13px `--ink-3`. No tool stands out from the others, and nothing says that one is right. One that is not ready is plain text with "Coming soon" after its description. While only common words are typed, such as "I need", nothing changes yet. It never lies over the work. Enter opens the first, and does nothing when that one is not ready. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. On the home page its answers line up with the rest of the page, with the hover `--ground`, and the message is in 14px `--ink`. **When nothing fits:** "No tool fits those words. Try others, or look through the list.", under it `TellMissing`, and 24px lower what was there before, so there is a list to look through |
 | `WorkList` | New. Items of the visitor from any tool, on the home page and on "Your work". Each is a link as wide as the list, 8px above and below the words, `--ground` on hover, the focus ring 2px inside. The title is cut after two lines. **With the tool:** the title in 600, and under it in 13px `--ink-3` the name of the tool and when it was opened, 16px between them. **Without it,** under the heading of a tool: the title in 400, and when it was changed at the end of the line in 13px `--ink-3`. When is "Today", "Yesterday", "March 14", or "March 14, 2026" for another year. No line between rows |
 | `TellMissing` | New. The link "Tell me what's missing" in 600, `--press` tall, which opens in a new tab. Under it in 13px `--ink-3`, and read out with it: "Opens GitHub. You need an account there, and everyone can read what you write, so leave out anything from your work." Without internet that line starts with "This needs the internet, and there is none right now." On "Your work", at the end of About, and where `FindTool` finds nothing |
-| `DropLayer` | New. See A file over the page |
+| `DropLayer` | New. See A file over the page. A place on the page can read a file in its own way, and say why it refuses one |
 | `NextBar` | New. It replaces `Callout` and `CountBar`. Sticks to the bottom of the page on `--panel` with a `--line` on top, at least 52px tall. Left: a hollow dot, the one sentence from the tool's `nextStep`, at most 80ch wide and never cut, and its button, filled. When nothing is missing: a check and the item's status, and no button. Right: the counts in 13px `--ink-3` and "Read the guide". It grows upward, so nothing on the page moves, and says how tall it is in `--foot`, for the `Toast` and for what gets the focus. Section label "What is missing", without `aria-live`. **Under 1100px** two lines: the next step, then the privacy line, the counts and the guide. **Under 700px** the button is under the sentence, and the counts are the last line of the page instead |
-| `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts |
+| `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts. Before the first export a tool can say what is in it, in a `Notice` with the export and "Cancel". It says it again after a refresh, or when something new is in it |
 | `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
 | `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
 | `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
+| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it |
+| `FormulaPart` | A step of a formula: its number, 13px `--ink-3` in a 24px column, and its code, 13px, with a 1px `--field-line` underline. A press marks it in the `FormulaBox`, with the same mark on both. `useFormulaMark` keeps one marked at a time, and says so to a screen reader |
 
 ### Buttons and menus
 
@@ -311,7 +313,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader. A menu to choose one of several has a check before the one that is on, with `aria-pressed`, and its button shows the chosen words and an arrow down. A `--line` can set the last choices apart. A list taller than 320px scrolls |
 | Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them, such as the three downloads of the timeline builder. What copies or saves one result stays beside that result |
 | Item menu | Three dots beside "Export", named "More for this log": "Duplicate log", "Delete log" |
-| `FileButton` | A plain `Button` or a choice in a `Menu` that asks for a file and hands over its text. Can refuse files over a size |
+| `FileButton` | A plain `Button` or a choice in a `Menu` that asks for a file and hands over its text. Can refuse files over a size. It can hand over the file itself, for one that isn't text |
 
 ### Fields
 
@@ -323,7 +325,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once" |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once". A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number. On a phone, a `question` can wait until no field of that row is being typed in, so nothing moves under the hands. `startsOpenId` is a row that is open at first on a phone. `fixed` is for rows that somebody didn't make and can't delete: its name stands in the place of the number, with a check when it is done. `hidesHead` leaves out the line with the names of the columns, under another table that has them. A column with `instead` shows another field when a row needs one, `isShort` keeps a dropdown to the width of its words, and `isQuiet` writes an answer that nobody gave yet in `--ink-3` |
 | `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
@@ -333,12 +335,13 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 
 | Component | Notes |
 |---|---|
-| `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading |
-| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus |
+| `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
+| `copyFound` | "Copy what was found", a plain button at "What was found" in four tools: lookup builder, date and number fixer, pivot planner and workbook checker. A 13px `--ink-3` line under the heading says if the copy has values, also while it is folded, and describes the button. It isn't there while there is nothing to copy. With two buttons there is a line for each, in the same order, 4px apart |
+| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted. `totals` is for a pivot table: its last row and last column are 600 and stay in view while the rest scrolls, with a `--line` edge when the table is wider than its box. It is at most 60vh tall, 292px on a phone, where the last column doesn't stay |
 | `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
-| `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available |
-| `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable |
+| `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes the focus only when it is taller than 320px. Of several like it, the button is 13px and names which one it copies. Code that was cut has no button to copy it |
+| `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable. With more to choose from than a file, its button is a `Menu` |
 | `Drawing` | Lines, boxes and text in a box with a `--line` border that scrolls, also by keyboard. Boxes to read are `--panel` with a `--line` edge and 8px corners, as they are large, text and arrows `--ink`, what stands out `--pick`. Things differ in shape and words, never only in color. Keeps its size on a phone. `src/lib/picture.js` saves the same shapes |
 | `BesideSteps` | In the folder of the process map, the only tool that uses it. **With at least 1000px for both,** the diagram is to the right of the rows, 24px between them. The rows get at least 560px, and the diagram the rest, up to 45 percent. It stays in view while the rows scroll, is as tall as the window less the `NextBar`, and scrolls inside. Its place is there from the first step on, so nothing moves when the drawing starts. The step the visitor is in has a 2px `--accent` ring with `--pick` in it, and the diagram scrolls to show it. The ring is not in the picture. **With less room,** the diagram is under the rows as any other result, without the ring |
 
@@ -389,7 +392,7 @@ They sit in a `ResultBox`, and use hairlines and space, no fills.
 
 ### Pages
 
-Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+Guides and Templates are lists under the eight headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
 
 ## The timeline builder
 
@@ -558,6 +561,172 @@ Each of the three takes the place of the page and its bar, as the `ImportPanel` 
 - **A slide** is the paper with 96px on all sides. A 28px mark, the dates at 36px in the quiet color, the title at 72px, 600, the detail at 40px, and the lane at the foot at 32px. The title goes down to 40px, the rest to 28px, the detail first. The cover has the title at 96px, down to 56px, the first and last date and the number of events.
 
 **The web page** has the title at 22px, the same controls with "Show today" in place of "Look" and a dropdown of the device for the layout, and the paper with its legend and the lines under it, without "Not on the timeline". The paper is as tall as the window allows, at least 400px. It uses the values above, and the font of the device, so it measures the text again when it opens. There is no table, so the box has only "Close", and in the layouts with the details in view events are plain text. "Show today" is left out when today is outside the dates. On paper, and without scripts, it is a list on white: the dates at 160px, then the title, lane and detail, with a 3px line in the color of the event before each and the eras as headings on their color.
+
+## The formula explainer
+
+The formula on the left, and what the tool makes of it on the right. What to notice: first the formula, then what it does, then the one thing that is next.
+
+| Room for the page | Sides |
+|---|---|
+| 900px and up | Two, 9 and 11 parts, 32px between them. The formula and its fields stay in view, 16px from the top |
+| Less | One column, 24px between the parts. Only the box with the formula stays at the top, above the steps |
+
+| Part | How it looks |
+|---|---|
+| "The formula" | A 16px heading with "Copy" at its end, a `FormulaBox`, and under it "It stays in this browser, and is never calculated." Then "For" and "Version" side by side, also at 390px, and "Will you copy it to other cells?" under them. For Google Sheets the place of "Version" stays empty, so nothing moves |
+| "What it does" | A `ResultBox`: one sentence, then a numbered list of `FormulaPart`s with their words under them, 24px in. A press anywhere on a step marks its part. More than 60 steps show after "Show the other 14 steps" |
+| "What was found" | A `ResultBox` with each part once in code, and under it each finding: its name, 14px, 600, `--warn-ink`, why it matters, what to check and "Why that's fine". With a reason, all of it but the reason is `--ink-3`. Nothing folds or moves |
+
+| State | What shows |
+|---|---|
+| No formula | The example in the box. On the right: "Paste a formula, and read here what it does." |
+| It can't be read | "Nothing is explained until the formula can be read." The reason is said once, in the `NextBar`, and its place has the box around it. "What was found" isn't there |
+| Several formulas, or too long | A line in `--warn-ink` under the box |
+| Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
+
+## The formula error helper
+
+What someone sees and the formula on the left, and where to look on the right. What to notice: first what to check now, then the formula, then the other causes. The sides, the formula box and the phone are those of the formula explainer.
+
+| Part | How it looks |
+|---|---|
+| "What you see" | "Error" with its meaning under it, then "For" and "In cell" side by side. "In cell" is only there for a circular reference, or when it is filled in. Its place stays empty |
+| "Likely causes" | A `ResultBox` with a line for each cause, `--press` tall, that opens. The next one to check is open, on `--ground`, its name 600. In it: what to check, how to fix it in `--ink-3`, then "This is it", "Not this" and "Show in the formula" on one line |
+| An answered cause | "Not this" folds it, in `--ink-3`. "This is it" keeps it open with a check sign, and its fix in `--ink`. "What you saw" comes only after an answer. Folded, it is one 13px line |
+| "What it was" | A heading with "The cause" and "What fixed it" |
+
+| State | What shows |
+|---|---|
+| No error, or no formula | One line that says what to give first |
+| It can't be read | The causes, and a line in `--warn-ink` that says where it stops. The first cause says it for #NAME?, #ERROR! and a formula that shows as text |
+| No cause fits | "The tool knows no cause that fits this formula." |
+| Solved | Every cause folded |
+
+## The lookup builder
+
+What someone gives on the left, what they get on the right. What to notice: first the one next step, then what was found, then the formula. The two sides and the phone are those of the formula explainer.
+
+| Part | How it looks |
+|---|---|
+| "The two tables" | For each its name, 14px, 600, and a box of 4 lines to paste in. Pasting reads at once. Then the box is gone, and one 13px line says how much it was, with "Paste it again" at the end of the name. Under it, where the table is in the sheet |
+| "What to match" | A dropdown for each table side by side, also at 390px. A question about numbers or dates is a field right under the column it is about. "Bring back" is a list of checkboxes. More than 8 wait behind "Show the other 4 columns" |
+| "What was found" | A list with a "!" and the words in `--warn-ink`. One "Keep it because" for all of it. With a reason, the words are `--ink-3` and the "!" is gone. Its place stays |
+| "The result" | A long `ResultTable`. "Match" is its second column, because the last one is out of view on a phone. What isn't in the list shows in `--ink-3` |
+| "The formula" | One line for each kind, with where it works. XLOOKUP is open, the others are folded, so 5 columns show 5 formulas and not 15 |
+
+| State | What shows |
+|---|---|
+| Something is missing | "The result" says in one line what to paste or choose |
+| The first row looks like data | It asks before it reads it, because headings are saved |
+| The rows are gone after a refresh | The choices, the formula and the counts as they were. What was found is there as numbers, without values |
+| Everything chosen, in one column | "The two tables" and "What to match" start folded, so what was found is in the first screen |
+
+## The conditional formula builder
+
+Rules that read as words, and what they do. What to notice: first the one next step, then the rules, then what no rule covers. With one column there are two sides, as in the lookup builder. With two or three, the rules have the whole width, with "Try it" and "The formula" side by side under them.
+
+| Part | How it looks |
+|---|---|
+| "The columns" | Name, kind and first cell. Folded once they are complete, with one line that says it |
+| "The rules" | A condition is a dropdown and its values in one cell, as in "between 100 and 500". "anything" is `--ink-3`. What waits in a row is how the answer is read, its place, and "Delete". "Otherwise" is the last line, without a number. On a phone a rule is "under 100" with "gets Small" under it |
+| A line under a rule | `--ink-3` for how an answer was read, such as "The answer is: a cell". With a "!" and `--warn-ink` for a rule that is never reached, or a value that isn't a number |
+| "Empty cells" | Only there when an empty cell gets an answer nobody chose. With a reason, it is `--ink-3` |
+| "Not covered" | The first case with a "!", up to 9 more under it, and then how many more. One line about two rules that fit the same |
+| "Try it" | A long `ResultTable` with narrow columns. What isn't typed, such as "empty" or "a text", is `--ink-3`. Under it a row of your own, which isn't saved |
+| "The formula" | IFS is open, IF in IF is folded. Without a formula, one line says what it waits for |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The first column, open, and "Add a rule" |
+| An unfinished rule | The rest works without it, and a line says which rule isn't in it yet |
+| A total | One rule without a number, an answer or "Otherwise" |
+
+## The date and number fixer
+
+How the column was read on the left, what you get on the right. What to notice: first the one question, or the value that proves it. Then what is left and why, then "Copy the clean values". The two sides and the phone are those of the lookup builder.
+
+| Part | How it looks |
+|---|---|
+| "The column" | The box to paste in, as in the lookup builder. Always under it, that no value is saved. Then "These are", and a dropdown for each question that was answered |
+| The question | One at a time, on `--ground` with `--radius-item`, 14px, 600, a 13px line, and two or three plain buttons that look the same, because none is the better answer. With three, the heading is short and the answers have the dates. Once answered it is a dropdown in the same place |
+| "What was found" | One line on how it was read, with the value that proves it in 600. Then findings with a "!" in `--warn-ink`. Then a long `ResultTable`. What is left has its reason in `--ink-3`, and what waits shows both, as in "2027-03-04 or 2027-04-03" |
+| "Left as they are" | For each reason a "!", its name in 600 and `--warn-ink`, how many, and up to 5 values. With a reason of the visitor, all of it is `--ink-3`. The place of the "!" stays |
+| "The clean values" | How many are clean. What to know before pasting comes under it after a copy, never above the button |
+| "The formula" | One `CodeBox`, with how many of the values it does above it |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The box, and one line on the right |
+| Refused | A `--warn-ink` line under the box. What was there stays |
+| A question is open | No formula, because it would have to be copied again. The values can be copied, and a line says how many aren't clean |
+| Both orders | Nothing to choose. The two values that prove it, with their lines |
+| The values are gone after a refresh | The choices, the counts, the reasons and the formula. No value |
+| Nothing missing, in one column | "The column" starts folded |
+
+## The pivot planner
+
+Your rows and your question on the left, and what you get on the right. What to notice: first the one next step or what was found, then the result, then the steps. The two sides and the phone are those of the lookup builder.
+
+| Part | How it looks |
+|---|---|
+| "Your rows" | `OpenCsv`, with a box to paste in under it. With rows, one line with the file and its size, and "Open other rows" is a menu. Always under it, that no row is saved |
+| "What is this column?" | A folded line that says what the columns of numbers are, such as "1 amount, 2 IDs and 1 year". Open, a dropdown for each, 8 at first |
+| "Your question" | The four kinds are a block on `--ground`, each with an example under it that has the visitor's own columns. Once chosen, the dropdowns read as a sentence, from left to right: "Show the Total, of Amount, for each Region". Under them the question in words, with the visitor's words in 600 |
+| The question about 3/4/2027 | As in the date and number fixer, right under the date. What moves up after an answer ignores the second half of a double click. The one about 1.234 is the same, in the same place, after it. Once answered it is a dropdown on a line of its own |
+| "What was found" | For each a "!" and its words in `--warn-ink`. "That's fine because" is a small button first, and then the field. With a reason, the site's words are `--ink-3` and the place of the "!" stays |
+| "The result" | Four 13px labels with what goes in Rows, Columns, Values and Filters. Then a `ResultTable` with `totals`, "Largest first", and at most three 13px lines |
+| "How to make it" | "For", then a numbered list with `--ink-3` numbers. The names of columns are 600. The last step is the total to compare with |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The button and the box, and one line in the other parts |
+| Not finished, or a question about the dates or the period | What it waits for, in the place of the table |
+| The rows are gone after a refresh | The plan and the steps. What was found, without its numbers |
+| Finished, in one column | "Your rows" and "Your question" start folded, with one line each |
+
+## The workbook checker
+
+"The file" and "What is kept" beside each other, and under them what was found over the whole width: the list on the left, the open finding on the right. What to notice: first how many findings are left to look at, then the open one, then its two answers. The two sides and the phone are those of the lookup builder, and a window under 600px tall has one side. On a phone a finding opens under its own line.
+
+| Part | How it looks |
+|---|---|
+| "The file" | A `FileButton` and, with a file, one line with its name, its sheets and its formulas, and under it the day it was checked. Before the first file it says that the file is never changed |
+| "What is kept" | One line that the file isn't saved and the formulas are, and a check box for the values of cells. Open next to "The file". In one column it is folded once there are findings. The first export asks once, because formulas go along |
+| "What was found" | A 14px, 600 heading for each kind with its number, and one line for each finding with only its own cell, what tells it from the others in 13px `--ink-3`, and its answer at the end. With an answer the cell is `--ink-3` too. The open one is on `--pick` in 600. No orange here, because a list full of it says nothing. From 11 findings on there are two dropdowns to filter |
+| The open finding | Its name, what is wrong and why it matters, the formula it should be going by the cells around it, and how to get there. What is in the cell only shows when values are kept. Then "It's fine" and "Has to be fixed", which look the same, because neither is the better answer. "Why is it fine?" comes after the first one |
+| "All 6 like this" | A `Menu` under the answers, with the same two |
+| After an answer | The next one opens in the same place, so the pointer can stay where it is. The second half of a double click does nothing. After a reason there is "Next finding". After the last answer the focus goes to the finding itself, so one Enter too many takes nothing back. The line under that heading always has words, so nothing moves up at the first answer |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The button, and one line where the findings come |
+| Reading | "Reading your workbook..." and "Stop" in the place of the button. The page still works |
+| Refused | A `--warn-ink` line under the button. What was there stays |
+| Partly read | A "!" with what wasn't read, in "The file" |
+| A newer version | What is new comes first with "New". What was fixed leaves the list for a folded "Gone in this version" at the end. One with an answer that wasn't found has "not found again", and "It was fixed" beside its answers |
+| Another workbook | A question with three plain buttons, under the button |
+| Nothing found | "The tool found none of its 12 things. That doesn't mean that the numbers are right.", and the folded list of the 12. A filter that gives nothing has "Show all 60" |
+
+## The formula converter
+
+What somebody gives is on the left, and what they get on the right, from a part of 920px on. Below that, one column in the same order. What to notice: first the result, then what differs, and the cells that still need a name.
+
+| Part | How it looks |
+|---|---|
+| "The formula" | The field with a formula of the formula explainer, and under it "From" and "To". The cell somebody types about is marked in it with `--pick` |
+| "What each cell is" | "Table", and a `ChecksTable` with one fixed row for each cell. A lookup has "The table it looks in" with rows of its own. It only shows when the cells matter: not from one sheet program to another. With all cells named it starts folded where there is one column |
+| "The result" | Code, with "Copy" and the line that nobody ran it. "I tried it" and "How" are under it |
+| "What differs" | One paragraph for each difference, with its name in 600 and an example under it in 13px `--ink-3`. No sign and no color, because these aren't mistakes. Nothing folds. After "I have looked at these" it is all in `--ink-3` |
+
+| State | What shows |
+|---|---|
+| Nothing yet | The field with its example, and one quiet line where the result comes |
+| It can't be read | The place in the formula, a `--warn-ink` line under it, and no result |
+| No equal | A "!" with the part and the reason, and what can be done. Also there, no half result |
+| Cells without a name | Which one is asked for, in the bar. The result comes when all have one |
+| While somebody types | The result follows after a short rest. What goes away on the right leaves its room until the focus leaves the left, so no field moves |
+
+On a phone the first cell without an answer is open, and Enter goes to the next one.
 
 ## The SQL translator
 

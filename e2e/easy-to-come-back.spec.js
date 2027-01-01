@@ -9,7 +9,7 @@ import { remover } from '../scripts/offline/write.js';
 import { countScreen } from '../scripts/count-screen.js';
 import { contentsOf } from '../src/lib/back/contents.js';
 import { needs } from '../src/tools/needs.js';
-import { tools } from '../src/tools/registry.js';
+import { tools, withPages } from '../src/tools/registry.js';
 import {
   everything,
   HOME_KEY,
@@ -21,6 +21,7 @@ import {
   storedIn,
 } from './allWork.js';
 import { drag, layer } from './drop.js';
+import { LIVE, PREVIEW } from './live.js';
 import {
   copies,
   hasCopy,
@@ -97,7 +98,7 @@ test('AC-1 one file has the work of every tool, and the day in its name', async 
     0,
   );
   await expect(page.getByRole('main')).toContainText(
-    `${count.toLocaleString('en-US')} things in ${tools.length} tools.`,
+    `${count.toLocaleString('en-US')} things in ${withPages.length} tools.`,
   );
   const { name, data } = await getBackup(page);
   const today = await page.evaluate(() => {
@@ -552,9 +553,9 @@ test('AC-18 every tool in the registry has its work on the page', async ({
   await saveWork(page, everything());
   await page.goto(PAGE);
   const headings = page.getByRole('main').getByRole('heading', { level: 2 });
-  await expect(headings).toHaveCount(tools.length);
+  await expect(headings).toHaveCount(withPages.length);
   expect((await headings.allTextContents()).sort()).toEqual(
-    tools.map(({ name }) => name).sort(),
+    withPages.map(({ name }) => name).sort(),
   );
 });
 
@@ -740,54 +741,67 @@ test('AC-20 only what was on the page counts as opened', async ({ page }) => {
   expect(await openedLater(page)).toEqual([]);
 });
 
-test('AC-21 with a lot of work, the home page is as calm and has the headings in view', async ({
-  page,
-  browserName,
-}) => {
-  const ids = ['risk-log', 'kpi-cards', 'story-map', 'decision-table'];
-  const work = Object.fromEntries(ids.map((id) => [id, some(id, 0, 3)]));
-  const pins = tools.slice(0, 8).map(({ id }) => id);
-  await saveWork(page, {
-    ...work,
-    home: {
-      pins,
-      opened: opened(...ids.map((id) => [id, 0]), ['risk-log', 1]),
-    },
+// The live site has seven headings. The eighth is in previews only.
+for (const [where, baseURL, limit] of [
+  ['the home page', PREVIEW, 22],
+  ['the home page of the live site', LIVE, 21],
+]) {
+  test.describe(() => {
+    test.use({ baseURL });
+    test(`AC-21 with a lot of work, ${where} is as calm and has the headings in view`, async ({
+      page,
+      browserName,
+    }) => {
+      const ids = ['risk-log', 'kpi-cards', 'story-map', 'decision-table'];
+      const work = Object.fromEntries(ids.map((id) => [id, some(id, 0, 3)]));
+      const pins = tools.slice(0, 8).map(({ id }) => id);
+      await saveWork(page, {
+        ...work,
+        home: {
+          pins,
+          opened: opened(...ids.map((id) => [id, 0]), ['risk-log', 1]),
+        },
+      });
+      await page.goto('/');
+      await expect(pinned(page).getByRole('listitem')).toHaveText(
+        tools.slice(0, 8).map(({ name }) => name),
+      );
+      await expect(yours(page).getByRole('listitem')).toHaveCount(
+        isPhone(page) ? 3 : 5,
+      );
+      await expect(
+        page.getByRole('link', { name: 'All your work' }),
+      ).toBeVisible();
+      if (page.viewportSize().width < 1280) return;
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(
+        page.getByRole('textbox', {
+          name: /Find a tool|What do you need to do/,
+        }),
+      ).toBeInViewport();
+      await expect(page.getByRole('tab').last()).toBeInViewport({ ratio: 1 });
+      if (browserName !== 'chromium') return;
+      // In every group, and with as little work as can be.
+      const count = async () => (await countScreen(page, [])).site;
+      const most = async (what) => {
+        for (const tab of await page.getByRole('tab').all()) {
+          await tab.click();
+          const name = await tab.textContent();
+          expect(await count(), `${what}, ${name}`).toBeLessThanOrEqual(limit);
+        }
+      };
+      await most('a lot');
+      for (const home of [
+        { pins: ['risk-log'], opened: [] },
+        { pins: [], opened: opened(['risk-log', 0]) },
+      ]) {
+        await saveWork(page, { home });
+        await page.goto('/');
+        await most(JSON.stringify(home));
+      }
+    });
   });
-  await page.goto('/');
-  await expect(pinned(page).getByRole('listitem')).toHaveText(
-    tools.slice(0, 8).map(({ name }) => name),
-  );
-  await expect(yours(page).getByRole('listitem')).toHaveCount(
-    isPhone(page) ? 3 : 5,
-  );
-  await expect(page.getByRole('link', { name: 'All your work' })).toBeVisible();
-  if (page.viewportSize().width < 1280) return;
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(
-    page.getByRole('textbox', { name: /Find a tool|What do you need to do/ }),
-  ).toBeInViewport();
-  await expect(page.getByRole('tab').last()).toBeInViewport({ ratio: 1 });
-  if (browserName !== 'chromium') return;
-  // In every group, and with as little work as can be.
-  const count = async () => (await countScreen(page, [])).site;
-  const most = async (what) => {
-    for (const tab of await page.getByRole('tab').all()) {
-      await tab.click();
-      const name = await tab.textContent();
-      expect(await count(), `${what}, ${name}`).toBeLessThanOrEqual(21);
-    }
-  };
-  await most('a lot');
-  for (const home of [
-    { pins: ['risk-log'], opened: [] },
-    { pins: [], opened: opened(['risk-log', 0]) },
-  ]) {
-    await saveWork(page, { home });
-    await page.goto('/');
-    await most(JSON.stringify(home));
-  }
-});
+}
 
 test('AC-22 a new title shows at once, and a deleted item is gone', async ({
   page,
@@ -884,7 +898,7 @@ test('AC-26 AC-29 every item of every tool is on "Your work", and opens', async 
   const work = everything();
   await saveWork(page, work);
   await page.goto(PAGE);
-  for (const { id, name } of tools) {
+  for (const { id, name } of withPages) {
     const titles = page
       .getByRole('list', { name, exact: true })
       .getByRole('link');
@@ -1164,13 +1178,19 @@ async function openFirst(page, id) {
 const titlesOf = async (page, id) =>
   listIn(await readWork(page, id)).map(contentsOf);
 
-for (const { id, name } of tools) {
+for (const { id, name } of withPages) {
   test(`AC-40 AC-42 ${name}: its own CSV can be dropped, and a backup can not`, async ({
     page,
   }) => {
     await openFirst(page, id);
     const asked = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
+    // The workbook checker first says what is in it.
+    if (id === 'workbook-checker')
+      await page
+        .locator('[data-tells]')
+        .getByRole('button', { name: 'Download CSV' })
+        .click();
     const text = readFileSync(await (await asked).path(), 'utf8');
     const before = await titlesOf(page, id);
 
