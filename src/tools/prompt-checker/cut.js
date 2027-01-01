@@ -208,7 +208,7 @@ class Cutter {
   addWithPlaces(from, to, what) {
     const text = this.prompt.slice(from, to);
     let at = from;
-    if (what.kind !== 'example')
+    if (what.kind !== 'example' && /[[{<$]/.test(text))
       for (const match of text.matchAll(PLACE)) {
         const [whole, ...groups] = match;
         const start = from + match.index;
@@ -286,7 +286,7 @@ class Cutter {
     const lines = linesOf(prompt, from, to);
     // Where the next code mark, rule or triple quote is, from the end up.
     const nextOf = (pattern) => {
-      const next = [];
+      const next = new Array(lines.length).fill(-1);
       for (let at = lines.length - 1, found = -1; at >= 0; at -= 1) {
         next[at] = found;
         if (pattern.test(lines[at].text)) found = at;

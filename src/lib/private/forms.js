@@ -78,6 +78,8 @@ function findCards(text) {
 // The last group of a card that starts at this one, or -1. All groups of a row count as
 // one number, and otherwise only groups as they are on a card.
 function lastOfCard(groups, first) {
+  // Every card in groups starts with four digits.
+  if (first > 0 && groups[first].digits.length < 4) return -1;
   let digits = '';
   const sizes = [];
   let found = -1;
