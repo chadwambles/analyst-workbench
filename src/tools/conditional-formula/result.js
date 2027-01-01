@@ -35,15 +35,16 @@ function limitsOf(kind, { op, a, b }) {
       ? { value: at(text) + 1, isIn: false }
       : { value: at(text), isIn: true };
   const before = (text) => ({ value: at(text), isIn: false });
+  // Only the one that is asked for is worked out, because "Try it" asks very often.
   return {
-    is: { from: from(a), to: until(a) },
-    not: { from: from(a), to: until(a) },
-    under: { to: before(a) },
-    most: { to: until(a) },
-    over: { from: past(a) },
-    least: { from: from(a) },
-    between: { from: from(a), to: until(b) },
-  }[op];
+    is: () => ({ from: from(a), to: until(a) }),
+    not: () => ({ from: from(a), to: until(a) }),
+    under: () => ({ to: before(a) }),
+    most: () => ({ to: until(a) }),
+    over: () => ({ from: past(a) }),
+    least: () => ({ from: from(a) }),
+    between: () => ({ from: from(a), to: until(b) }),
+  }[op]();
 }
 const isWithin = (number, { from, to }) =>
   (!from || number > from.value || (from.isIn && number === from.value)) &&

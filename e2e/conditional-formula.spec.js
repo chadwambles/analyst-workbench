@@ -897,7 +897,13 @@ test('"Copy" right after typing gives the formula of what was typed', async ({
       return Promise.resolve();
     };
   });
-  await page.getByLabel('Answer, rule 1', { exact: true }).fill('tiny');
+  const answer = field(page, 'Answer, rule 1');
+  // On a phone, a rule is folded until it is pressed.
+  if (isPhone(page))
+    await rules(page)
+      .getByRole('button', { name: 'Rule 1', exact: true })
+      .click();
+  await answer.fill('tiny');
   await formula(page).getByRole('button', { name: /^Copy/ }).first().click();
   expect(await page.evaluate(() => window.copied)).toContain('"tiny"');
 });
