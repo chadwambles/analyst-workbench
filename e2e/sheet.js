@@ -147,7 +147,12 @@ export function toolFor(sheet, t) {
   const filled = sheet.required ? `,${t.filled ?? '=1'}` : '';
   // The same for a file that already has the column of the first part.
   const isOther = sheet.required && sheet.required !== firstColumn;
-  const [alsoNeeded, alsoFilled] = isOther ? [needed, filled] : ['', ''];
+  // With a column for what kind of row it is, a text alone doesn't say where it goes.
+  const [alsoNeeded, alsoFilled] = sheet.rowKind
+    ? [`,${sheet.rowKind}`, `,${row}`]
+    : isOther
+      ? [needed, filled]
+      : ['', ''];
   const path = `/tools/${t.id}`;
   const saved = `aw:${t.id}:v1`;
   const Start = `Start your first ${item}`;

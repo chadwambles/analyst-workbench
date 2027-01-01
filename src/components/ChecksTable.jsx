@@ -849,11 +849,14 @@ export default function ChecksTable({
         const row = bodyRef.current.querySelector(
           `[data-row="${CSS.escape(id)}"]`,
         );
-        (
+        const field =
           row.querySelector(
             `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
-          ) ?? row.querySelector('[data-number]')
-        ).focus();
+          ) ?? row.querySelector('[data-number]');
+        field.focus();
+        // A field that was folded away starts with the cursor in front of its words.
+        if (value && field.matches('textarea'))
+          field.setSelectionRange(field.value.length, field.value.length);
       },
       act(id, words) {
         rowActions.find((one) => one.words === words).run(id);
