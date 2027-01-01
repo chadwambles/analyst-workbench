@@ -145,6 +145,27 @@ const orderIn = ({ day, month, unclear }) => {
   return unclear ? 'open' : '';
 };
 
+// 27-03-14 can be March 14, 2027 too, and 3/4/50 is 1950 in one sheet and 2050 in another.
+const SHORT = /^(\d{1,2})[-/](\d{1,2})[-/](\d{2})$/;
+// 14-Mar-65 has its year at the end.
+const NAMED = /^(?=.*[a-z]{3}).*\D(\d{2})$/i;
+const isOld = (year) => Number(year) >= 30 && Number(year) < 80;
+const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function yearSays(text) {
+  const [all, first, second, last] = SHORT.exec(text) ?? [];
+  const named = NAMED.exec(text);
+  if (named) return isOld(named[1]) ? 'century' : 'end';
+  if (!all) return '';
+  const canLead =
+    /^\d\d-\d\d-\d\d$/.test(all) &&
+    Number(last) >= 1 &&
+    Number(last) <= DAYS[Number(second) - 1];
+  // 12-12-12 is one date in every order.
+  if (canLead && !(first === second && second === last))
+    return isOld(last) ? 'either' : 'front';
+  return isOld(last) ? 'century' : 'end';
+}
+
 // ---- The table ----
 
 const count = (many, kind) => {
@@ -159,6 +180,8 @@ function createColumn(name) {
   let hasComma = false;
   let hasPeriod = false;
   let example = '';
+  // either: its year is in front, or at the end and then in an unknown century.
+  const years = { front: '', either: '', century: '', hasEnd: false };
   return {
     add(text) {
       let cell = cells.get(text);
@@ -170,6 +193,9 @@ function createColumn(name) {
       if (cell.kind === 'date') {
         count(orders, cell.order);
         if (cell.order === 'unclear' && !example) example = text.trim();
+        const says = yearSays(text.trim());
+        if (says === 'end') years.hasEnd = true;
+        else if (says) years[says] ||= text.trim();
       }
       if (cell.kind !== 'number') return;
       seen.filled += 1;
@@ -203,6 +229,9 @@ function createColumn(name) {
           codes: code,
           order: orderIn(orders),
           example,
+          // One with its year at the end shows where it is in the others.
+          openYear:
+            years.century || years.either || (years.hasEnd ? '' : years.front),
         },
       };
     },
@@ -278,9 +307,11 @@ export function openPeriod(table, at) {
 // { order, isOpen, example }. order: what the values prove. isOpen: nothing does. example:
 // the first value that can be two dates. isBoth: some have the day first and others the
 // month.
+// openYear: a date whose year nobody can be sure of, so there is nothing to ask either.
 export function dateOrder(table, name) {
   const at = placeOf(table, name);
-  const { order = '', example = '' } = table.info[at] ?? {};
+  const { order = '', example = '', openYear = '' } = table.info[at] ?? {};
+  if (openYear) return { order: '', isOpen: false, openYear };
   if (order === 'both') return { order: '', isOpen: false, isBoth: true };
   if (order === 'open') return { order: '', isOpen: true, example };
   return { order, isOpen: false };

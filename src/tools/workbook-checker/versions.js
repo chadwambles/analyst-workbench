@@ -19,7 +19,7 @@ export function sayUnread({ partly, sheets, left }) {
   if (!partly) return '';
   const { cells, sheet, isCut } = partly;
   const read =
-    cells >= LIMITS.cells
+    isCut || cells >= LIMITS.cells
       ? `The first ${thousands(cells)} cells were read.`
       : `The first ${thousands(sheets.length)} sheets were read.`;
   if (!isCut) return `${read} The sheets after ${sheet} weren't.`;

@@ -406,7 +406,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your errors" with
 - **AC-51 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-52 (allows)** Given only a keyboard, then I can make an error, copy it, delete it and bring it back.
 - **AC-53 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open an error, then the page does not scroll sideways.
-- **AC-54 (refuses)** Given the live site, while the date and number fixer waits, then no cause names it. In a preview two causes do: "The date and number fixer can help with a column."
+- **AC-54 (allows)** Given a cause that is about a whole column of texts, then two causes name the date and number fixer, also on the live site: "The date and number fixer can help with a column."
 
 ### Sample errors (step 71.4)
 

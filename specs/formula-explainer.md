@@ -406,7 +406,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your formulas" wi
 - **AC-57 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-58 (allows)** Given only a keyboard, then I can make a formula, copy it, delete it and bring it back.
 - **AC-59 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a formula, then the page does not scroll sideways.
-- **AC-60 (refuses)** Given the live site, while the date and number fixer, the pivot planner, the workbook checker and the formula converter wait, then their pages, names and words are not in any file of it, and the "Spreadsheets" heading counts only the tools that are open.
+- **AC-60 (allows)** Given the live site, then the "Spreadsheets" heading has all eight tools, and each of them opens.
 
 ### Sample formulas (step 70.7)
 

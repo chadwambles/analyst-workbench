@@ -209,6 +209,8 @@ function pass(setting, { mode, hasRow: wasRow }) {
   const totals = [];
   const joins = [];
   const aliases = new Map();
+  // The rows of the first range of each table.
+  const rowsByTable = new Map();
   const names = new Map();
   const taken = new Set();
   let hasRow = false;
@@ -1123,7 +1125,19 @@ function pass(setting, { mode, hasRow: wasRow }) {
       if (start.column !== end.column) refuse(node, manyColumns(node, one));
       if (!start.rowFixed && start.row !== null) moves = true;
     }
-    return { info: infoOf(one), node: one };
+    const info = infoOf(one);
+    checkOthers(one, info);
+    return { info, node: one };
+  }
+  // SUM(B2:B9)-SUM(B10:B20): both would be all rows of the table here.
+  function checkOthers(one, { table: own, isOpen }) {
+    if (one.type !== 'ref' || isOpen) return;
+    const rows = [one.start.row, one.end.row].sort((a, b) => a - b);
+    if (rows.includes(null)) return;
+    const name = own.trim().toLowerCase();
+    const were = rowsByTable.get(name) ?? rows;
+    rowsByTable.set(name, were);
+    if (were.join() !== rows.join()) later(one, WHY.otherRows);
   }
   function manyColumns(node, { start, end }) {
     const columns = Math.abs(end.column - start.column) + 1;

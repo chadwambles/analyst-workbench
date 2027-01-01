@@ -340,8 +340,13 @@ export const counts = (item) => {
 
 // ---- The formula ----
 
-export const isCell = (text) =>
-  /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/i.test(text.trim());
+// A sheet ends at XFD1048576.
+export function isCell(text) {
+  const [, column, row] =
+    /^\$?([A-Z]{1,3})\$?([1-9]\d{0,6})$/i.exec(text.trim()) ?? [];
+  if (!column || Number(row) > 1048576) return false;
+  return column.length < 3 || column.toUpperCase() <= 'XFD';
+}
 // The formula is copied down, so its row can't be fixed.
 export const cellIn = ({ cell }) =>
   cell

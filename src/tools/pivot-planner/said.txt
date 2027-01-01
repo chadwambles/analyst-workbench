@@ -1357,7 +1357,7 @@ Not a date | 2
 Total | 7
 line: Excel shows the year and the month under each other. Without Years it would put March of all years together.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 3 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1367,7 +1367,7 @@ counts: 3 rows, 3 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## one date that is text, Google Sheets
 columns: Day date full, Amount number amount full
@@ -1382,7 +1382,7 @@ Not a date | 2
 Total | 7
 line: Google Sheets writes 2027-03 as 2027-Mar.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 3 groups, 1 to look at
 1. Select all cells, with the headings. Choose Insert, Pivot table, and then Create.
 2. Next to Rows, choose Add, and then Day.
@@ -1392,7 +1392,7 @@ counts: 3 rows, 3 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## more dates that are text
 columns: Day date gaps, Amount number amount full
@@ -1409,7 +1409,7 @@ Not a date | 10
 Total | 127
 line: Excel shows the year and the quarter under each other. Without Years it would put the first quarter of all years together.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 7 rows, 4 groups, 2 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1419,7 +1419,7 @@ counts: 7 rows, 4 groups, 2 to look at
 -- without the rows
 counts: 7 rows, No result yet, 2 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 found: Some rows have no Day.
 
 ## a date before 1900, Excel
@@ -1434,7 +1434,7 @@ result of 3 []
 2027 | 4
 Total | 7
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 3 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1444,7 +1444,7 @@ counts: 3 rows, 3 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## a date before 1900, Google Sheets
 columns: Day date full, Amount number amount full
@@ -1481,7 +1481,7 @@ result of 3 []
 Total | 7
 line: Excel shows the year and the month under each other. Without Years it would put March of all years together.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 3 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1491,7 +1491,7 @@ counts: 3 rows, 3 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## an old date and a text
 columns: Day date full, Amount number amount full
@@ -1506,7 +1506,7 @@ Not a date | 2
 Total | 7
 line: Excel shows the year and the month under each other. Without Years it would put March of all years together.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 3 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1516,7 +1516,7 @@ counts: 3 rows, 3 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## a date with a time zone, Excel
 columns: Day date full, Amount number amount full
@@ -1530,7 +1530,7 @@ result of 3 []
 Total | 7
 line: Excel shows the year, the month and the day under each other. Without Years it would put March of all years together.
 status: Look at what was found
-next: "Day" has dates that can't be read. [Go to "What was found"] {"place":"found"}
+next: "Day" has dates that can't be read for sure. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Day to Rows.
@@ -1540,7 +1540,7 @@ counts: 3 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Day has dates that can't be read.
+found: Day has dates that can't be read for sure.
 
 ## a date with a time zone, Google Sheets
 columns: Day date full, Amount number amount full
@@ -1857,7 +1857,7 @@ North | 4
 South | 0
 Total | 4
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1866,7 +1866,7 @@ counts: 3 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## a few amounts that are text
 columns: Region text full, Amount number amount gaps
@@ -1878,9 +1878,10 @@ result of 7 []
 North | 3.00
 South | 4.00
 Total | 3.25
+line: 1 row has no Amount, so it isn't in these numbers.
 line: The total is the average of all rows, and not of the averages.
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 7 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1889,7 +1890,7 @@ counts: 7 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 7 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## only texts as amounts
 columns: Region text full, Amount text full
@@ -1902,7 +1903,7 @@ North | 0
 South | 0
 Total | 0
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1911,7 +1912,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## only texts, the highest
 columns: Region text full, Amount text full
@@ -1924,7 +1925,7 @@ North |
 South | 
 Total | 
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1933,7 +1934,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## only empty amounts
 columns: Region text full, Amount empty gaps, Other number amount full
@@ -1944,6 +1945,7 @@ result of 2 []
 North | 
 South | 
 Total | 
+line: 2 rows have no Amount, so they aren't in these numbers.
 status: Ready
 next: nothing
 counts: 2 rows, 2 groups, 0 to look at
@@ -1966,7 +1968,7 @@ North |
 South | 
 Total | 
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1975,7 +1977,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## the lowest date
 columns: Region text full, Amount date full
@@ -1988,7 +1990,7 @@ North |
 South | 
 Total | 
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -1997,7 +1999,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## the highest date
 columns: Region text full, Amount date full
@@ -2010,7 +2012,7 @@ North |
 South | 
 Total | 
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -2019,7 +2021,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## a share of dates
 columns: Region text full, Amount date full
@@ -2032,7 +2034,7 @@ North |
 South | 
 Total | 
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 2 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -2042,7 +2044,7 @@ counts: 2 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 2 rows, No result yet, 1 to look at
 5. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## one or a thousand
 columns: Region text full, Amount number amount full
@@ -2085,7 +2087,7 @@ North | 1,236.5
 South | 2.5
 Total | 1,239.0
 status: Look at what was found
-next: "Amount" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Amount" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 3 rows, 2 groups, 1 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Region to Rows.
@@ -2094,7 +2096,7 @@ counts: 3 rows, 2 groups, 1 to look at
 -- without the rows
 counts: 3 rows, No result yet, 1 to look at
 4. Check the grand total. Open the rows again, and the number to compare it with is here.
-found: Amount has values that aren't numbers.
+found: Amount has amounts that can't be read as one number.
 
 ## a comma for decimals
 columns: Region text full, Amount number amount full
@@ -2229,6 +2231,7 @@ result of 4 []
 North | 100.0%
 South | 
 Total | 100.0%
+line: 2 rows have no Amount, so they aren't in these numbers.
 status: Ready
 next: nothing
 counts: 4 rows, 2 groups, 0 to look at
@@ -4277,7 +4280,7 @@ result of 24 [code] side by side
 0023 | 59 | 23 | 82
 Total | 349 | 313 | 662
 status: Look at what was found
-next: "Pieces" has values that aren't numbers. [Go to "What was found"] {"place":"found"}
+next: "Pieces" has amounts that can't be read as one number. [Go to "What was found"] {"place":"found"}
 counts: 24 rows, 12 by 2, 2 to look at
 1. Click in your rows. Choose Insert, PivotTable, and then OK.
 2. Drag Product code to Rows.

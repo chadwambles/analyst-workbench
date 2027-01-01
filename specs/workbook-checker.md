@@ -131,6 +131,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | An .ods or a CSV file | "This is not an Excel file." For a CSV: "The CSV inspector reads that." |
 | Damaged, or a part is missing | "This file can't be read. Open it in Excel and save it again." |
 | Over 500,000 filled cells, or 200 sheets | The first part is read, and "Only partly read" stays on the page: "The first 500,000 cells were read. The sheets after Costs weren't." |
+| More than 60 million letters in all formulas together | The same, with the number of cells that were read. One shared formula can be in every cell, and a small file could hold the page for minutes |
+| A formula of more than 16,384 letters | "This file can't be read. Open it in Excel and save it again." Excel takes 8,192 |
 
 - An `.xls` and a file with a password both start with the same bytes. The tool looks in the file to tell them apart, and otherwise names both.
 - "Reading your workbook..." shows while it reads, with "Stop". The page can still be used. Opening another workbook stops the reading, and the first one then says: "The reading stopped when you left this workbook. Open the file again."
@@ -208,7 +210,7 @@ Next to the file it says: "The file isn't saved. Kept are the names of the file,
 
 - "Keep the values of cells too" is off. When it is on, the value of a cell in a finding is kept and is in the exports. Turning it off takes the values away again. After a refresh, the values come when the file is opened again. An import with values in it turns it on.
 - Before the first export of a workbook, the window says what is in it, with the names of the sheets. It asks again after a refresh, and when there is something else in it.
-- A folder in the address of a link, such as C:\Users\Dana, is never kept, because it has a name in it. Nor is a web address with a key in it. In a formula "…" is in its place, so a formula in a finding can differ from the one in the cell.
+- A folder in the address of a link, such as C:\Users\Dana, is never kept, because it has a name in it. Nor is a web address with a key in it. In a formula "…" is in its place, so a formula in a finding can differ from the one in the cell. That holds for every text in a formula with a folder in it, also without a drive in front (Staff\Dana, /srv/dana/Prices.pdf) or put together with &, and for a text with a key in it, such as ?key= or Pwd=. Only an ending that files have makes the last part a file, so dana.smith is taken out. When it isn't clear, too much is taken out sooner than too little. A format such as dd\.mm\.yyyy, a date and "and/or" stay.
 - `privacy-checker` runs on this tool.
 
 ### R14. The list for the owner
@@ -410,7 +412,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your workbooks" w
 - **AC-55 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-56 (allows)** Given only a keyboard, then I can make a workbook, copy it, delete it and bring it back.
 - **AC-57 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a workbook, then the page does not scroll sideways.
-- **AC-58 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
+- **AC-58 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample workbooks (step 76.5)
 

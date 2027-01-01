@@ -59,7 +59,7 @@ const LINES = [
   [
     'case',
     'Capital letters',
-    'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does',
+    'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same',
   ],
   [
     'empty',

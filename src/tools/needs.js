@@ -1,5 +1,3 @@
-import * as spreadsheets from './spreadsheets.previews.js';
-
 // The words people use for what each tool does, for "What do you need to do?". Rule R5
 // in specs/easy-to-come-back.md. Between commas is one word, or a few that belong
 // together. Endings don't matter: "compare" also finds "comparing". The words in a
@@ -126,5 +124,12 @@ export const needs = {
     'vlookup, xlookup, index match, find a value in another sheet, match two lists, lookup formula, bring a column over from another sheet, put the price next to each order, add a column from another table, look up a price in a list',
   'conditional-formula':
     'if formula, nested if, ifs, sumifs, countifs, if this then that in excel, count rows with a condition, add up rows with a condition, formula with several conditions, formula for shipping costs, discount by size of the order',
-  ...spreadsheets.needs,
+  'column-fixer':
+    'convert text to date, text to number, wrong date format, day and month swapped, numbers stored as text, decimal comma, remove currency sign, dates that excel does not see, fix dates in a column',
+  'pivot-planner':
+    'pivot table, how to make a pivot table, count unique in a pivot table, group by month, percent of total, summarize data, what goes in rows and columns of a pivot',
+  'workbook-checker':
+    'check an excel file, find errors in excel, hidden sheets, external links in excel, audit a spreadsheet, hard-coded numbers, number typed over a formula, workbook from a colleague',
+  'formula-converter':
+    'excel to sql, excel formula to google sheets, excel to dax, convert formula, sumifs in sql, vlookup in sql, power bi formula, google sheets formula to excel, formula to a query',
 };

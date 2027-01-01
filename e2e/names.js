@@ -280,6 +280,30 @@ const ALL = [
     'rules-template.xlsx',
   ],
   [
+    'Date and number fixer',
+    'Is that March or April?',
+    'column template',
+    'column-template.xlsx',
+  ],
+  [
+    'Pivot planner',
+    'What goes where in a pivot table?',
+    'pivot template',
+    'pivot-template.xlsx',
+  ],
+  [
+    'Workbook checker',
+    '"I only changed one number"',
+    'workbook check template',
+    'workbook-check-template.xlsx',
+  ],
+  [
+    'Formula converter',
+    'The query ran. The number was wrong',
+    'formula conversion template',
+    'formula-conversion-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -362,16 +386,7 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-// Those with a group come after all its links.
-export const SOON = [
-  { name: 'CSV masker', after: 'File comparer' },
-  ...[
-    'Date and number fixer',
-    'Pivot planner',
-    'Workbook checker',
-    'Formula converter',
-  ].map((name) => ({ name, group: 'Spreadsheets' })),
-];
+export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
 
 // The headings, each with how many of the tools above are under it.
 let before = 0;
@@ -381,7 +396,7 @@ export const GROUPS = [
   ['Planning', 11],
   ['Data files', 7],
   ['SQL', 6],
-  ['Spreadsheets', 4],
+  ['Spreadsheets', 8],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
@@ -394,9 +409,6 @@ export const GROUPS = [
     one,
     ...soon.filter(({ after }) => after === one).map((tool) => tool.name),
   ]);
-  shown.push(
-    ...SOON.filter(({ group }) => group === name).map((tool) => tool.name),
-  );
   return { name, start, tools: own, shown };
 });
 

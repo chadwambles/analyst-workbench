@@ -223,6 +223,19 @@ const dateColumns = [
     values,
     answers: { years: '2000' },
   })),
+  // A February 29 that isn't there proves nothing.
+  ...['ymd', 'dmy', 'mdy'].map((order) => ({
+    name: `short ${order} with 27-02-29`,
+    kind: 'date',
+    values: ['05-03-04', '27-02-29', '05-02-29'],
+    answers: { order, years: '2000' },
+  })),
+  ...['dmy', 'mdy'].map((order) => ({
+    name: `27-02-29 next to 3/4/2027, ${order}`,
+    kind: 'date',
+    values: ['3/4/2027', '27-02-29'],
+    answers: { order, years: '2000' },
+  })),
   // Next to a date with a slash or a period, the year is still only in front with hyphens.
   {
     name: 'short year in front, next to other signs',
@@ -357,6 +370,17 @@ const strange = [
       ['500-', [-500, CHECK]],
       ['€5', [5, CHECK]],
       ['14/3/2027', [CHECK]],
+    ],
+  },
+  {
+    name: 'two currencies in one value',
+    kind: 'number',
+    values: ['$5.50', 'USD 7.00', '€ 4.00'],
+    others: [
+      ['$1,200 USD', [CHECK]],
+      ['$€5.50', [CHECK]],
+      ['$5$', [CHECK]],
+      ['USD 5 USD', [CHECK]],
     ],
   },
   {

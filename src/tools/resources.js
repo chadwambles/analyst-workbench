@@ -57,6 +57,10 @@ import formulaExplainer from './formula-explainer/resources.js';
 import formulaError from './formula-error/resources.js';
 import lookupBuilder from './lookup-builder/resources.js';
 import conditionalFormula from './conditional-formula/resources.js';
+import columnFixer from './column-fixer/resources.js';
+import pivotPlanner from './pivot-planner/resources.js';
+import workbookChecker from './workbook-checker/resources.js';
+import formulaConverter from './formula-converter/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -120,4 +124,8 @@ export const resources = [
   formulaError,
   lookupBuilder,
   conditionalFormula,
+  columnFixer,
+  pivotPlanner,
+  workbookChecker,
+  formulaConverter,
 ];

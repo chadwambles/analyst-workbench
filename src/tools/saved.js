@@ -1,4 +1,4 @@
-import { savedFiles as files } from './files.previews.js';
+import { savedFiles as files } from './files.js';
 
 // How each tool describes its saved work, for the backup and for "Your work". Each
 // has a saved.js in its folder. A test fails when a tool has none.

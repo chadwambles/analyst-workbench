@@ -154,6 +154,7 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 - **A year of two digits** is asked once when there is one: "Is 3/4/31 in 1931 or in 2031?" The first answer means "Up to 29 in the 2000s, and the rest in the 1900s", as Excel usually does. The second means "All in the 2000s". When every year is up to 29, it asks: "The years have two digits. In which century are they?"
 - **A short year in front.** Only a date with two digits in all three places and hyphens between them, such as 27-03-14, can start with its year, when that makes a real date: March 14, 2027 or March 27, 2014. In 27/03/14, 27.03.14 and 14-3-27 the year is last.
   - When a short date that exists can't start with its year, such as 14-3-27 or 14/3/27, the year is last in all of them. When another one can only have it in front, the column has both, and those that can be read in two ways are "Unclear". A line says: "85-03-14 can only have the year in front, and in 14-3-27 it is last. So nobody can say where it is in the others. Ask where the column comes from."
+  - 27-02-29 can't start with its year, because 2027 has no February 29. One such date can be a mistake, so it never proves anything: not that the year is last, and not that the day comes first. Without another proof it asks what comes first, with the line: "27-02-29 only fits when the year is last, but one such date can be a mistake." After the answer "the year", or beside 85-03-14, it is left as "Doesn't exist". When the month comes first, it is "Unclear". Beside dates such as 14/3/2027 it is "Unclear", as the other short ones.
   - 27-03-14 only has its day first because the year is last in another value. So it is named as proof only when no other value proves the order, with the reason: "because the year is last in 01-02-31". When the others have the month first or both orders, it is left as "Unclear", and so are the others that can be read in two ways.
   - When a short date only exists with the year in front, such as 85-03-14 or 31-02-10, and all of them can start with their year, it proves that the year comes first: "85-03-14 on line 3 proves that the year comes first." A date that exists in no order proves nothing.
   - When nothing proves it, it asks once: "Is 27-03-14 March 14, 2027 or March 27, 2014?" With a third answer, for the month, it asks "Which date is 05-03-04?" The month is only offered when every short date can start with its month. It asks with the first value in which all answers differ and no year is above 29. If there is none, it uses 27-03-14 or 05-03-04. When there are only years above 29, the dates in the question have '31 for the year, because the century is asked next.
@@ -218,6 +219,7 @@ A date is read when it is written in one of these ways, with `/`, `-`, `.` or a 
 "The formula" gives a formula for the first cell, to copy down, with "First cell" (A2 for a new column).
 
 - It does the same as the page for a cell that is still text, for the ways of writing that are in the column. While a question is open, there is no formula.
+- A value with two currencies, such as $5 USD, is left on the page, and the formula says "check".
 - What the page reads and the formula doesn't says "check": a date in 1900, a time such as 2:30PM or 2:30 p.m., a number such as .5, one with a sign for thousands and more than 9 digits in front of the decimals, and one with more than 15 digits.
 - With both orders in the column, it only does dates such as 2027-03-04, 4 March 2027 and 3/3/2027. With two ways of writing decimals, it only does numbers without a comma or a period.
 - **It can't repair a cell that the sheet already changed.** 3/4/2027 that became March 4, and 1.234 that became a little more than one, are real dates and numbers there, so the formula leaves them. The page says how to see it: "It only fixes a cell that is still text. =ISTEXT(A2) says TRUE for those." A date such as 20270304 is a number in a sheet, and the formula has a part of its own for it. When one formula can't do them all, it covers the most common ones, and a line says: "The formula does 328 of the 340 values. The other 12 say "check", so you can find them." When numbers such as 45000 aren't dates, it adds: "A number such as 45000 stays a number in it." It never gives a wrong value for the others. An empty cell stays empty.
@@ -409,7 +411,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-55 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-56 (allows)** Given only a keyboard, then I can make a column, copy it, delete it and bring it back.
 - **AC-57 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a column, then the page does not scroll sideways.
-- **AC-58 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
+- **AC-58 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample columns (step 74.5)
 
@@ -428,6 +430,10 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your columns" wit
 - **AC-65 (allows)** Given a column with values that are left, when I choose "Copy what was found", then the text has how the column was read, the counts, each reason with up to 50 values and their lines, and my own reason.
 - **AC-66 (refuses)** Given the page was refreshed, then the copy has no values and says so, and the line beside the button says it before I press.
 - **AC-67 (refuses)** Given a title, a value or a reason that starts with "=" or has a tab or line break in it, then the copy has no tab, no line break inside a line, and no line that starts with "=", "+", "-" or "@".
+
+### A mistyped February 29 (step 80.2)
+
+- **AC-68 (refuses)** Given 27-03-14, 26-01-02 and 27-02-29, then nothing is clean until I say what comes first. Given the year, then the first two are 2027-03-14 and 2026-01-02, and the third is left as "Doesn't exist". Given the day, then all three are clean. Given 14-3-27 as well, then the year is last and nothing is asked about it.
 
 ## Known limits
 

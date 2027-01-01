@@ -133,7 +133,7 @@ const compareWords = (example, decimals) =>
 // ---- The result ----
 
 // At most three, or nobody reads them.
-export function linesUnder(item, { rows, notes, period }) {
+export function linesUnder(item, { rows, notes, period, skipped }) {
   const isExcel = item.program === 'excel';
   const has = (note) => notes.includes(note);
   const added = rows.reduce(
@@ -145,6 +145,10 @@ export function linesUnder(item, { rows, notes, period }) {
   )?.decimals;
   const lines = [
     period && decimals && compareWords(period, decimals),
+    skipped &&
+      (skipped === 1
+        ? `1 row has no ${item.value}, so it isn't in these numbers.`
+        : `${skipped.toLocaleString('en-US')} rows have no ${item.value}, so they aren't in these numbers.`),
     isOverTime(item) &&
       item.step !== 'year' &&
       isExcel &&

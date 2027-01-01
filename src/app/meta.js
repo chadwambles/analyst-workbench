@@ -1084,6 +1084,78 @@ export const pageMeta = [
       'Try the conditional formula builder with 14 sample rule sets already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/column-fixer',
+    title: titled('Date and number fixer'),
+    description:
+      'Paste a column of dates or numbers and get clean values, with a formula that does the same. It never guesses between March 4 and April 3. No account.',
+  },
+  {
+    path: '/tools/column-fixer/guide',
+    title: titled('Is that March or April?'),
+    description:
+      'A three-minute read on dates that can be two days, why your sheet can turn them around, and what a comma means in a number.',
+  },
+  {
+    path: '/tools/column-fixer/sample',
+    title: titled('Date and number fixer with sample columns'),
+    description:
+      'Try the date and number fixer with 12 sample columns already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/pivot-planner',
+    title: titled('Pivot planner'),
+    description:
+      'Say what you want to know, and get what goes in rows, columns and values, with the steps for Excel and Google Sheets. No account.',
+  },
+  {
+    path: '/tools/pivot-planner/guide',
+    title: titled('What goes where in a pivot table?'),
+    description:
+      'A three-minute read on the four empty boxes of a pivot table, and the totals that mean nothing.',
+  },
+  {
+    path: '/tools/pivot-planner/sample',
+    title: titled('Pivot planner with sample pivots'),
+    description:
+      'Try the pivot planner with 12 sample pivots already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/workbook-checker',
+    title: titled('Workbook checker'),
+    description:
+      'Open an Excel file and see what could be wrong in it, such as a number typed over a formula or a hidden sheet. The file stays on your device.',
+  },
+  {
+    path: '/tools/workbook-checker/guide',
+    title: titled('"I only changed one number"'),
+    description:
+      "A three-minute read on what you can't see in a workbook that someone else made, and what to ask its owner.",
+  },
+  {
+    path: '/tools/workbook-checker/sample',
+    title: titled('Workbook checker with sample workbooks'),
+    description:
+      'Try the workbook checker with 10 sample workbooks already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/formula-converter',
+    title: titled('Formula converter'),
+    description:
+      'Turn a formula from Excel or Google Sheets into the other one, SQL or DAX, and see what will give another answer. No account.',
+  },
+  {
+    path: '/tools/formula-converter/guide',
+    title: titled('The query ran. The number was wrong'),
+    description:
+      'A three-minute read on moving a formula to another program: what gives another answer, and what has no equal.',
+  },
+  {
+    path: '/tools/formula-converter/sample',
+    title: titled('Formula converter with sample formulas'),
+    description:
+      'Try the formula converter with 16 sample formulas already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/your-work',
     title: titled('Your work'),
     description:

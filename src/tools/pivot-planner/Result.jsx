@@ -8,6 +8,7 @@ import { BLANK } from './pivot.js';
 import { decimalsIn, showCell } from './numbers.js';
 import styles from './PivotPlanner.module.css';
 import { isOverTime, missingIn, rowsBy } from './question.js';
+import { dateOrder } from './rows.js';
 import { moreWords, shownOf } from './shown.js';
 import { planOf } from './steps.js';
 import { hasSides, linesUnder, NO_SHARES, resultCells } from './words.js';
@@ -31,6 +32,8 @@ function waitFor(item, table, result) {
     return Number(item.size) > 0
       ? 'The numbers are gone, because your rows are never saved. Open them again to see the numbers.'
       : 'Open your rows to see the numbers.';
+  if (!result && dateOrder(table, item.date).openYear)
+    return `The year isn't clear in some dates in ${item.date}, so there are no numbers yet.`;
   if (!result)
     return `The dates in ${item.date} can't be put in order, because some have the day first and others the month.`;
   return result.notes.includes('no-share') ? NO_SHARES : null;

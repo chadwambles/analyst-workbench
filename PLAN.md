@@ -853,12 +853,23 @@ Approved on 31 December 2026, and started when the product owner's three checks 
 | 79.5 ✅ | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass on GitHub, and the product owner approves the pictures |
 | 79.6 ✅ | The closing checks on the live build, `STATUS.md`, `README.md` and the full run | `npm run milestone` passes |
 
+## Milestone 80: Open the other four spreadsheet tools
+
+Approved on 1 January 2027, with the merge once the full run passes. The CSV masker and words to SQL stay closed. Saved work keeps its format, and there are no new packages.
+
+| # | Step | Done when |
+|---|---|---|
+| 80.1 ✅ | The specs: from "Coming soon" to live | The specs match this plan |
+| 80.2 ✅ | One mistyped date such as 27-02-29 no longer turns a column around in the date and number fixer. The pivot planner already asks what the period in 1.234 means, since milestone 78 | It has a test that failed first |
+| 80.3 ✅ | Open the date and number fixer, pivot planner, workbook checker and formula converter, with their guides, templates, search words, page titles, sitemap and counts. The error helper names the fixer everywhere | A live build has all their pages, and says that 63 tools are ready |
+| 80.4 ✅ | The closing checks, the full run, the merge and a check of the live site | `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |
 |---|---|
 | Name | Analyst Workbench |
-| Structure | Separate tools under eight headings. The eighth, Spreadsheets, only shows on the live site when its first tool opens. The headings only help to find a tool. No phases, no shared project |
+| Structure | Separate tools under eight headings. The eighth is Spreadsheets. The headings only help to find a tool. No phases, no shared project |
 | Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
 | AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |

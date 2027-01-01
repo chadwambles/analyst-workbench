@@ -1,6 +1,6 @@
 // What the page says about a column. No React.
 import { cutText } from '../../lib/cutText.js';
-import { fromDays, readDate, readingsOf } from './dates.js';
+import { fromDays, isLeapSlip, readDate, readingsOf } from './dates.js';
 import { CURRENCIES, readNumber } from './numbers.js';
 import { tidy } from './read.js';
 
@@ -39,7 +39,13 @@ function exampleFor(id, rows) {
     serial: (text) => /^\d{5}$/.test(text),
     order(text) {
       const date = readDate(text);
-      return date?.way === 'dm' && date.a <= 12 && date.b <= 12;
+      return (
+        date?.way === 'dm' &&
+        date.a <= 12 &&
+        date.b <= 12 &&
+        // 03-03-03 is March 3 both ways.
+        date.a !== date.b
+      );
     },
     mark: (text) => Boolean(readNumber(text)?.digits?.either),
     // Up to 29, both answers are the same.
@@ -56,7 +62,7 @@ const fullWords = ({ year, month, day }, isNew = Number(year) <= 29) =>
   `${dayWords(month, day)}, ${isNew ? `20${year}` : `'${year}`}`;
 // The question where the year is in dates such as 27-03-14, or null when it is another one.
 function askYear(rows, answers) {
-  const all = (rows ?? []).flatMap(({ value, reason }) => {
+  const all = (rows ?? []).flatMap(({ value, reason, isYearUnclear }) => {
     const text = tidy(value);
     const date = readDate(text);
     return reason === 'unclear' && date?.way === 'dm' && !date.isWrongTime
@@ -64,16 +70,26 @@ function askYear(rows, answers) {
           {
             text,
             date,
+            isYearUnclear,
             reads: date.year.length === 2 && readingsOf(text, date),
           },
         ]
       : [];
   });
-  if (rows && !(all.length > 0 && all.every(({ reads }) => reads?.ymd)))
+  const isSlip = ({ text, date }) => isLeapSlip(text, date);
+  const slips = all.filter((one) => isSlip(one) && one.isYearUnclear);
+  const others = all.filter((one) => !isSlip(one));
+  if (
+    rows &&
+    !(
+      others.length + slips.length > 0 &&
+      others.every(({ reads }) => reads?.ymd)
+    )
+  )
     return null;
   if (!rows && answers === 0) return null;
   const isMonthFine = rows
-    ? all.every(({ reads }) => reads.mdy)
+    ? (others.length > 0 ? others : slips).every(({ reads }) => reads.mdy)
     : answers === 3;
   const orders = ORDERS.filter((order) => order !== 'mdy' || isMonthFine);
   const datesOf = ({ reads }) =>
@@ -82,10 +98,10 @@ function askYear(rows, answers) {
     new Set(datesOf(one).map((date) => fullWords(date))).size === orders.length;
   const isNew = (one) => datesOf(one).every(({ year }) => Number(year) <= 29);
   const text = isMonthFine ? '05-03-04' : '27-03-14';
-  const { text: value, reads } = all.find(
+  const { text: value, reads } = others.find(
     (one) => isClear(one) && isNew(one),
   ) ??
-    all.find(isClear) ?? { text, reads: readingsOf(text, readDate(text)) };
+    others.find(isClear) ?? { text, reads: readingsOf(text, readDate(text)) };
   // One way of writing the years, for all answers of one question.
   const isAllNew = isNew({ reads });
   const words = orders.map((order) => fullWords(reads[order], isAllNew));
@@ -93,7 +109,10 @@ function askYear(rows, answers) {
     words: isMonthFine
       ? `Which date is ${value}?`
       : `Is ${value} ${words.join(' or ')}?`,
-    about: NO_PROOF,
+    about:
+      slips.length > 0
+        ? `${slips[0].text} only fits when the year is last, but one such date can be a mistake.`
+        : NO_PROOF,
     answers: orders.map((order, at) => [order, words[at]]),
   };
 }
@@ -334,7 +353,9 @@ export function findsFor({ finds, rows, asks, yearSays: year = {} }) {
       reason === 'unclear' &&
       date?.way === 'dm' &&
       date.year.length === 2 &&
-      Boolean(readingsOf(tidy(value), date).ymd)
+      Boolean(
+        readingsOf(tidy(value), date).ymd || isLeapSlip(tidy(value), date),
+      )
     );
   };
   const open = finds.includes('year-open')

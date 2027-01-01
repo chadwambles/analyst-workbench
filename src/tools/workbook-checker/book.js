@@ -20,6 +20,10 @@ export const LIMITS = {
   unpacked: 50 * MB,
   cells: 500000,
   sheets: 200,
+  // Excel takes 8,192 letters, and a file can hold a few more for the same formula.
+  formula: 16384,
+  // Of all formulas together. One shared formula can be in every cell.
+  letters: 60_000_000,
 };
 
 export const PROBLEMS = {
@@ -146,6 +150,7 @@ const OWN_NAME = /(?<![\w.\]])\[0\]!/g;
 const FROM_FILE =
   /'\[(\d+)\]((?:[^']|'')*)'!|\[(\d+)\]([^\s!'"()+*/,;=<>&^[\]{}-]*)!/g;
 function shown(formula, links) {
+  if (formula.length > LIMITS.formula) throw new FileProblem('damaged');
   return formula
     .split(QUOTED)
     .map((part, index) => {
@@ -468,7 +473,12 @@ async function readSheet(file, path, sheet, about) {
     if (hasFormula) counted.formulas += 1;
     if (hasFormula && saved === undefined) counted.unsaved += 1;
     if (saved === undefined && !hasFormula) return;
-    if (counted.cells >= LIMITS.cells) {
+    counted.letters += (cell.shared ?? cell).formula?.length ?? 0;
+    if (
+      counted.isCut ||
+      counted.cells >= LIMITS.cells ||
+      counted.letters > LIMITS.letters
+    ) {
       counted.isCut = true;
       return;
     }
@@ -538,7 +548,13 @@ async function readBook(file, onTurn) {
   const texts = await readTexts(file, pathTo('sharedStrings'));
   const dates = await readDateStyles(file, pathTo('styles'));
   const marks = await readMarks(file, links);
-  const counted = { cells: 0, formulas: 0, unsaved: 0, isCut: false };
+  const counted = {
+    cells: 0,
+    formulas: 0,
+    letters: 0,
+    unsaved: 0,
+    isCut: false,
+  };
   const shared = { texts, marks, dates, outside, counted, onTurn };
 
   const sheets = [];

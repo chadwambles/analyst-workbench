@@ -141,6 +141,10 @@ export function readingsOf(text, { a, b, year }) {
     mdy: real(year, a, b),
   };
 }
+// 27-02-29 with its year in front would be a February 29 that isn't there. That is an easy
+// mistake to make, so it never proves that the year is last, or that the day comes first.
+export const isLeapSlip = (text, date) =>
+  /^\d{2}-02-29(?!\d)/.test(text) && !readingsOf(text, date).ymd;
 export const isSameDay = (one, other) =>
   ['year', 'month', 'day'].every((part) => one[part] === other[part]);
 

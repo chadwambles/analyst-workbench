@@ -115,6 +115,13 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     const count = await rows.count();
     if (count === 0) return;
     const number = rows.first().locator('[data-number]');
+    // The converter makes its rows from the formula, so nobody can delete one.
+    if ((await number.count()) === 0) {
+      await expect(
+        editor.getByRole('button', { name: /^Delete .+ 1$/ }),
+      ).toHaveCount(0);
+      return;
+    }
     await number.click();
     await expect(number).toHaveAttribute('aria-expanded', 'true');
     const own = editor.getByRole('button', { name: /^Delete .+ 1$/ });

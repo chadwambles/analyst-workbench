@@ -18,6 +18,8 @@ const isManyCells = (node) => {
   return (
     (one.type === 'ref' && one.kind !== 'cell') ||
     (one.type === 'table' && !one.thisRow) ||
+    // A1:INDEX(A:A,9)
+    (one.type === 'sign' && one.sign === ':') ||
     one.type === 'list'
   );
 };
@@ -30,7 +32,7 @@ const TAKES_ONE =
   SEARCH SUBSTITUTE REPLACE TEXT VALUE REPT EXACT CHAR DATE DATEVALUE TIME YEAR MONTH
   DAY HOUR MINUTE WEEKDAY WEEKNUM ISOWEEKNUM EDATE EOMONTH DATEDIF DAYS ISBLANK
   ISNUMBER ISTEXT ISERROR ISNA TEXTBEFORE TEXTAFTER REGEXMATCH REGEXEXTRACT
-  REGEXREPLACE`.split(/\s+/);
+  REGEXREPLACE CHOOSE RANDBETWEEN`.split(/\s+/);
 // The part with one value to find, or with one condition.
 const ONE_PART = {
   VLOOKUP: [0, 2],
@@ -40,6 +42,11 @@ const ONE_PART = {
   XMATCH: [0],
   LARGE: [1],
   SMALL: [1],
+  RANK: [0],
+  'RANK.EQ': [0],
+  'PERCENTILE.INC': [1],
+  LOOKUP: [0],
+  SUBTOTAL: [0],
   COUNTIF: [1],
   SUMIF: [1],
   AVERAGEIF: [1],
@@ -50,14 +57,36 @@ const GIVES_LIST =
   CHOOSECOLS CHOOSEROWS WRAPCOLS WRAPROWS TAKE DROP TEXTSPLIT SPLIT ARRAYFORMULA`.split(
     /\s+/,
   );
-const givesList = ({ type, name, parts }) =>
-  type === 'call' &&
-  (GIVES_LIST.includes(name) ||
-    (name === 'OFFSET' && parts.length > 3) ||
-    (name === 'INDEX' &&
-      parts
-        .slice(1, 3)
-        .some((one) => bare(one).type === 'empty' || typedValue(one) === 0)));
+// ROW(A2:A9) gives eight numbers, and ROW(A2) and COLUMN(B:B) one.
+const ONE_LINE = { ROW: 'row', COLUMN: 'column' };
+function countsPlaces({ type, name, parts }) {
+  if (type !== 'call' || !ONE_LINE[name] || parts.length === 0) return false;
+  const one = bare(parts[0]);
+  const line = ONE_LINE[name];
+  // COLUMN(Sales[Price]) is one column.
+  if (one.type === 'table')
+    return !one.thisRow && (line === 'row' || one.columns.length !== 1);
+  if (one.type === 'call' && one.name === 'INDIRECT')
+    return namesRange(one.parts[0]);
+  if (one.type !== 'ref') return true;
+  return (
+    one.kind !== 'cell' &&
+    (!one.end || one.start[line] === null || one.start[line] !== one.end[line])
+  );
+}
+// INDIRECT("1:"&LEN(A1)). INDIRECT("A"&ROW()) is one cell.
+const namesRange = (node) =>
+  allNodes(node).some(({ type, value }) => type === 'text' && /:/.test(value));
+const givesList = (node) =>
+  node.type === 'call' && (countsPlaces(node) || givesMany(node));
+const givesMany = ({ name, parts }) =>
+  GIVES_LIST.includes(name) ||
+  (name === 'INDIRECT' && parts.length > 0 && namesRange(parts[0])) ||
+  (name === 'OFFSET' && parts.length > 3) ||
+  (name === 'INDEX' &&
+    parts
+      .slice(1, 3)
+      .some((one) => bare(one).type === 'empty' || typedValue(one) === 0));
 const CALCULATES = [
   ...['+', '-', '*', '/', '^', '&'],
   ...['=', '<>', '<', '>', '<=', '>='],
@@ -120,7 +149,7 @@ function hasListCalculation(tree, isMany) {
   while (left.length > 0) {
     const node = left.pop();
     if (node.type === 'call' && TAKES_RANGES.includes(node.name)) continue;
-    if (onesOf(node).some(isMany)) return true;
+    if (countsPlaces(node) || onesOf(node).some(isMany)) return true;
     left.push(...inside(node));
   }
   return false;
@@ -174,6 +203,117 @@ const inner = (node) => {
     one = bare(one.parts[0]);
   return one;
 };
+// COLUMN(Price): nobody knows whether that name is more than one column.
+function isUnsure(node) {
+  const one = bare(node);
+  return (
+    one.type === 'call' &&
+    Boolean(ONE_LINE[one.name]) &&
+    bare(one.parts[0]).type === 'name'
+  );
+}
+// The parts of a function that can be its answer.
+function answersOf({ type, name, parts }) {
+  if (type !== 'call') return [];
+  const last = parts.length - 1;
+  switch (name) {
+    case 'IF':
+      return parts.slice(1);
+    case 'IFERROR':
+    case 'IFNA':
+      return parts;
+    case 'CHOOSE':
+      return parts.slice(1);
+    case 'IFS':
+      return parts.filter((_, at) => at % 2 === 1);
+    case 'SWITCH':
+      return parts.filter(
+        (_, at) => at > 0 && (at % 2 === 0 || (at === last && last % 2 === 1)),
+      );
+    case 'LET':
+      return parts.slice(-1);
+    case 'ARRAYFORMULA':
+      return parts;
+    default:
+      return [];
+  }
+}
+// Functions that give cells as they are.
+const GIVES_CELLS =
+  `VLOOKUP HLOOKUP XLOOKUP LOOKUP INDEX OFFSET INDIRECT FILTER SORT SORTBY UNIQUE
+  TRANSPOSE`.split(/\s+/);
+// Whether an empty cell can be the answer.
+function canShowCell(tree) {
+  const left = [tree];
+  // The names of LET. Each is looked at once.
+  const names = new Map();
+  while (left.length > 0) {
+    const one = bare(left.pop());
+    if (one.type === 'call' && one.name === 'LET')
+      for (let at = 0; at + 1 < one.parts.length; at += 2)
+        names.set(bare(one.parts[at]).name?.toLowerCase(), one.parts[at + 1]);
+    const own = one.type === 'name' && names.get(one.name.toLowerCase());
+    if (own) {
+      names.delete(one.name.toLowerCase());
+      left.push(own);
+    }
+    if (one.type === 'ref' || one.type === 'table') return true;
+    if (one.type === 'call' && GIVES_CELLS.includes(one.name)) return true;
+    left.push(...answersOf(one));
+  }
+  return false;
+}
+const DATE_PARTS = ['YEAR', 'MONTH', 'DAY', 'EOMONTH', 'WEEKNUM', 'ISOWEEKNUM'];
+// MONTH(A1), and not MONTH(TODAY()).
+function takesDate({ name, parts }) {
+  const isText =
+    name === 'TEXT' &&
+    // The m of minutes is no month.
+    /[dmy]/i.test(
+      String(typedValue(parts[1]) ?? 'd').replace(
+        /am\/pm|h+\]?\W?m+|m+\W?s+/gi,
+        '',
+      ),
+    );
+  return (
+    (isText || DATE_PARTS.includes(name)) &&
+    allNodes(parts[0]).some(({ type }) =>
+      ['ref', 'table', 'name'].includes(type),
+    )
+  );
+}
+const TRUE_OR_FALSE = `NOT AND OR XOR ISNUMBER ISBLANK ISTEXT ISERROR ISNA EXACT
+  REGEXMATCH REGEXTEST`.split(/\s+/);
+const isTrueOrFalse = (node) => {
+  const one = bare(node);
+  return one.type === 'sign'
+    ? ['=', '<>', '<', '>', '<=', '>='].includes(one.sign)
+    : one.type === 'call' && TRUE_OR_FALSE.includes(one.name);
+};
+// What Windows has at 128 to 159. 0 is a place without a sign.
+const WINDOWS = [
+  ...[8364, 0, 8218, 402, 8222, 8230, 8224, 8225, 710, 8240, 352, 8249, 338],
+  ...[0, 381, 0, 0, 8216, 8217, 8220, 8221, 8226, 8211, 8212, 732, 8482, 353],
+  ...[8250, 339, 0, 382, 376],
+];
+// Whether all cells of a range are next to each other, such as A2:E2.
+const isOneRow = ({ type, kind, start, end }) =>
+  type === 'ref' &&
+  kind !== 'cell' &&
+  Boolean(end) &&
+  start.row !== null &&
+  start.row === end.row &&
+  (start.column === null || start.column !== end.column);
+
+// Whether what it sorts by is next to each other. MATCH(B2:B9,F1:H1,0) is not.
+function isSideways(by) {
+  const ranges = allNodes(by).filter(
+    (one) =>
+      one.type === 'table' || (one.type === 'ref' && one.kind !== 'cell'),
+  );
+  return ranges.length > 0 && ranges.every(isOneRow);
+}
+
 const has = (node, name) =>
   allNodes(node).some((one) => one.type === 'call' && one.name === name);
 
@@ -243,6 +383,43 @@ export function toSheet({ tree, text, to, decimalComma }) {
     return `SORTBY(${join(get(range), ...words)})`;
   }
 
+  // What both programs do in another way, whichever it goes to.
+  function inBoth(node) {
+    const { name, parts } = node;
+    if (
+      ['INDEX', 'OFFSET'].includes(name) &&
+      parts.slice(1).some((one) => isMany(one) && !isUnsure(one))
+    )
+      refuse(
+        node,
+        `With a list of places, Excel gives a value for each, and Google Sheets only the first. Write one ${name} for each place, or look each one up with XLOOKUP.`,
+      );
+    if (name === 'SEARCH') {
+      const typed = typedValue(parts[0]);
+      if (/[*?~]/.test(String(typed ?? '')))
+        refuse(
+          node,
+          'Excel takes * and ? in SEARCH for any letters, and Google Sheets may look for the sign itself. Use FIND to look for the sign.',
+        );
+      if (typed === undefined) found.add('searchsigns');
+    }
+    if (takesDate(node)) found.add('emptydate');
+    if (name === 'SUMPRODUCT' && parts.some(isTrueOrFalse)) found.add('trues');
+    // IF(A1>1,"a",) is 0 in Excel and an empty cell in Google Sheets.
+    for (const part of answersOf(node))
+      if (part.type === 'empty')
+        made.set(
+          part,
+          to === 'sheets'
+            ? '0'
+            : emptyFor(
+                node,
+                'An answer that is left out is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IF(A1>1,B1,0).',
+                ['SUM'],
+              ),
+        );
+  }
+
   function toSheets(node) {
     const { name, parts } = node;
     const all = parts.map(get);
@@ -289,7 +466,20 @@ export function toSheet({ tree, text, to, decimalComma }) {
       }
       case 'SORT':
         return sort(node);
+      case 'CHAR': {
+        const code = typedValue(parts[0]);
+        if (code === undefined) found.add('signcodes');
+        if (code >= 256)
+          refuse(node, 'CHAR goes up to 255 in Excel, so this is an error.');
+        const sign = WINDOWS[Math.trunc(code) - 128];
+        return sign ? `UNICHAR(${sign})` : asTyped(node);
+      }
       case 'SORTBY': {
+        if (parts.filter((_, at) => at % 2 === 1).some(isSideways))
+          refuse(
+            node,
+            'Google Sheets only sorts the rows, and not the columns.',
+          );
         const words = [];
         for (let at = 1; at < parts.length; at += 2)
           words.push(all[at], orderOf(parts[at + 1]));
@@ -442,6 +632,10 @@ export function toSheet({ tree, text, to, decimalComma }) {
       case 'REGEXREPLACE':
         found.add('patterns');
         break;
+      case 'CHAR':
+        return typedValue(parts[0]) <= 127
+          ? asTyped(node)
+          : renamed(node, 'UNICHAR');
       case 'ARRAYFORMULA':
         return all[0];
       case 'CONCATENATE':
@@ -553,8 +747,19 @@ export function toSheet({ tree, text, to, decimalComma }) {
     if (node.type === 'call' && !node.isOwn) {
       if (!known(node.name))
         refuse(node, `There is no rule for ${node.name} yet.`, { name: true });
+      inBoth(node);
       return to === 'sheets' ? toSheets(node) : toExcel(node);
     }
+    if (to === 'sheets' && node.type === 'sign' && node.sign === ' ')
+      refuse(
+        node,
+        'Google Sheets has no sign for the cells where two ranges cross. Type those cells.',
+      );
+    if (to === 'sheets' && node.type === 'sign' && node.sign === ',')
+      refuse(
+        node,
+        'Google Sheets has no sign that joins two ranges into one. Take them one at a time.',
+      );
     if (['sign', 'before', 'percent'].includes(node.type)) {
       // 2*ARRAYFORMULA(A1:A3+1): what was inside it belongs together.
       for (const part of inside(node)) {
@@ -579,7 +784,11 @@ export function toSheet({ tree, text, to, decimalComma }) {
   );
   // The empty answer of IFERROR without a second part: 0 in a calculation, "" as the whole
   // answer or in a text. Anywhere else Excel sees a text where Google Sheets sees nothing.
-  function emptyFor(node) {
+  function emptyFor(
+    node,
+    why = 'With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).',
+    skipping = [],
+  ) {
     let part = node;
     for (;;) {
       const outer = around.get(part);
@@ -594,13 +803,11 @@ export function toSheet({ tree, text, to, decimalComma }) {
         part = outer;
         continue;
       }
-      if (type === 'percent' || SUMS.includes(sign)) return '0';
+      if (type === 'percent' || SUMS.includes(sign) || skipping.includes(name))
+        return '0';
       if (sign === '&' || ['CONCATENATE', 'TEXTJOIN'].includes(name))
         return '""';
-      return refuse(
-        node,
-        'With an error this is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IFERROR(A1/B1,0).',
-      );
+      return refuse(node, why);
     }
   }
   // What is refused is named from left to right.
@@ -625,6 +832,7 @@ export function toSheet({ tree, text, to, decimalComma }) {
     const [year, month] = parts.map(typedValue);
     if (year === 1900 && month <= 2) found.add('olddates');
   }
+  if (canShowCell(start)) found.add('blankanswer');
   if (decimalComma) found.add('signsbetween');
 
   let version = null;

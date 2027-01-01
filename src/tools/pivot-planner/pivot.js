@@ -178,8 +178,8 @@ export const roundedShare = (share) => Math.round(share * 1000) / 10;
 
 // The order of the dates, by proof or by the answer. null: it isn't known.
 function orderFor(table, item, name) {
-  const { order, isOpen, isBoth } = dateOrder(table, name);
-  if (isBoth) return null;
+  const { order, isOpen, isBoth, openYear } = dateOrder(table, name);
+  if (isBoth || openYear) return null;
   if (!isOpen) return order;
   return name === item.date && item.order ? item.order : null;
 }
@@ -209,6 +209,7 @@ export function pivotOf(
   const order = orderFor(table, item, rowName);
   // The year is the same in both orders.
   if (step && order === null && step !== 'year') return null;
+  if (step && dateOrder(table, rowName).openYear) return null;
   const group = (name, own = {}) =>
     groupsOf(table, name, {
       order: orderFor(table, item, name),
@@ -323,6 +324,9 @@ export function pivotOf(
     code: isCode(rowName) || (sideAt !== -1 && isCode(side)),
   }).flatMap(([id, isThere]) => (isThere ? [id] : []));
   const period = usesAmounts(item) ? openPeriod(table, valueAt) : '';
+  const skipped = usesAmounts(item)
+    ? whole.rows - whole.amounts - whole.texts - whole.dates
+    : 0;
   return {
     rows: found,
     across: sides.map(({ label }) => label),
@@ -331,6 +335,8 @@ export function pivotOf(
     size: whole.rows,
     notes,
     ...(period && { period }),
+    // The rows with an empty amount, which a pivot table leaves out without a word.
+    ...(skipped > 0 && { skipped }),
   };
 }
 
