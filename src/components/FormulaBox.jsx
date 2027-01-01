@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './FormulaBox.module.css';
 
 // The text in pieces, with a kind for each that is marked: [{ text, kind, isFirst }].
@@ -48,6 +48,22 @@ export default function FormulaBox({
 }) {
   const boxRef = useRef(null);
   const wrongId = useId();
+  // When a button changes the text, what the browser can undo is about another text, and it
+  // would mix the two. A new field has nothing to undo. It gets the focus and the cursor of
+  // the one before it.
+  const [known, setKnown] = useState({ text: value, round: 0 });
+  if (isText && known.text !== value)
+    setKnown({ text: value, round: known.round + 1 });
+  const cursor = useRef(null);
+  useLayoutEffect(() => {
+    if (known.round === 0 || !cursor.current) return;
+    const field = boxRef.current.querySelector('textarea');
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(...cursor.current);
+  }, [known.round]);
+  const keepCursor = ({ target }) => {
+    cursor.current = [target.selectionStart, target.selectionEnd];
+  };
   // The visitor's own page doesn't move, only what is in the box.
   useLayoutEffect(() => {
     if (!show) return;
@@ -99,6 +115,7 @@ export default function FormulaBox({
           {'\u200b'}
         </div>
         <textarea
+          key={known.round}
           id={id}
           data-field-id={fieldId}
           className={styles.field}
@@ -114,8 +131,14 @@ export default function FormulaBox({
             [wrong && wrongId, describedBy].filter(Boolean).join(' ') ||
             undefined
           }
+          onSelect={keepCursor}
+          onFocus={keepCursor}
+          onBlur={() => {
+            cursor.current = null;
+          }}
           onChange={({ target }) => {
             const isTooLong = target.value.length > limit;
+            if (isText) setKnown((own) => ({ ...own, text: target.value }));
             onTooLong(isTooLong);
             if (!isTooLong) onChange(target.value);
           }}

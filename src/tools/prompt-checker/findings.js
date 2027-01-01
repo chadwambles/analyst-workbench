@@ -1,5 +1,6 @@
 // What is vague, missing or contradictory in a prompt. Rule R9 in specs/prompt-checker.md.
 // When a rule isn't sure, it stays quiet.
+import { onOneLine } from '../../lib/foundText.js';
 import { findForms } from '../../lib/private/forms.js';
 import { isEnglish } from './cut.js';
 import { brokenBy, clashesIn } from './pairs.js';
@@ -166,6 +167,13 @@ function absentIn({ sure, own, prompt, parts, whole }) {
     kind === 'place' ||
     (kind === 'material' && count(prompt.slice(from, to)) > 0);
   const blocks = parts.filter(isBlock);
+  // "Complaints: the bus was late", on one line after it.
+  const isNamed = (noun, to) =>
+    /^[a-z]+$/.test(noun) &&
+    new RegExp(
+      `^\\W*(?:the )?${noun}:[ \\t]*\\S+(?:[ \\t]+\\S+){2}`,
+      'im',
+    ).test(prompt.slice(to));
   // Whether one of them can be the text that is meant, by its name or its side.
   const isGiven = (sign, noun, from) =>
     blocks.some(
@@ -201,6 +209,7 @@ function absentIn({ sure, own, prompt, parts, whole }) {
             sure.slice(0, from),
           ));
       if (isGiven(sign, noun.toLowerCase(), from)) continue;
+      if (isNamed(noun.toLowerCase(), to)) continue;
       if (!isThere && !isOwn)
         found.push({ from, to, sign, noun: noun.toLowerCase() });
     }
@@ -406,17 +415,45 @@ const privateIn = (prompt) =>
 
 // A text with the name of each private thing in its place, also of what is only almost one,
 // and of what the prompt itself has.
+// Each is looked for on one line, because that is how it is copied: a line break in a number
+// doesn't hide it. Only once, or the name of one could be read as another.
 export function hidePrivate(text, prompt) {
-  const own = privateIn(prompt).reduce(
-    (rest, { kind, from, to }) =>
-      rest.replaceAll(prompt.slice(from, to), `(${PRIVATE_NAMES[kind]})`),
-    text,
+  const line = onOneLine(text);
+  const own = [prompt, onOneLine(prompt)].flatMap((whole) =>
+    findForms(whole, FORMS)
+      .map(({ kind, from, to }) => ({ kind, words: whole.slice(from, to) }))
+      .filter(
+        ({ kind, words }) =>
+          words.length >= 4 && (kind !== 'password' || isSecret(words)),
+      ),
   );
-  return findForms(own, FORMS).reduceRight(
-    (rest, { kind, from, to }) =>
-      `${rest.slice(0, from)}(${PRIVATE_NAMES[kind]})${rest.slice(to)}`,
-    own,
-  );
+  const places = [
+    ...own.flatMap(({ kind, words }) => placesIn(line, words, kind)),
+    ...findForms(line, FORMS),
+  ].sort((a, b) => a.from - b.from || b.to - a.to);
+  let hidden = '';
+  let at = 0;
+  for (const { kind, from, to } of places) {
+    if (from >= at) hidden += `${line.slice(at, from)}(${PRIVATE_NAMES[kind]})`;
+    at = Math.max(at, to);
+  }
+  return hidden + line.slice(at);
+}
+// In any letter case.
+function placesIn(line, words, kind) {
+  const found = [];
+  const whole = line.toLowerCase();
+  const wanted = onOneLine(words).toLowerCase();
+  // Some letters get longer in lower case. Then the places would be wrong.
+  const [where, what] =
+    whole.length === line.length ? [whole, wanted] : [line, onOneLine(words)];
+  for (
+    let at = where.indexOf(what);
+    at !== -1;
+    at = where.indexOf(what, at + 1)
+  )
+    found.push({ kind, from: at, to: at + what.length });
+  return found;
 }
 
 // What each private thing is called, also where its words may not be shown.

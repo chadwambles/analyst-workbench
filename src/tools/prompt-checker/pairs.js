@@ -70,6 +70,9 @@ export function limitsIn(sentences) {
       if (piece && !isWholeAnswer(sentences, piece)) continue;
       if (/^\s+(?:in|for) (?:a|an)\b/i.test(text.slice(index + words.length)))
         continue;
+      // "Start with one sentence that sums it up."
+      if (/\b(?:start|begin|open|end|finish|close)s? with\s+$/i.test(before))
+        continue;
       if (isDenied(text, index) && !sign) continue;
       found.push({
         isLeast: IS_LEAST.test(sign),
@@ -103,6 +106,8 @@ function placesOf(sentences, pattern, { isInAnyCase = false, skip } = {}) {
 
 const DETAIL =
   /\bin (?:great |full |more )?detail\b|\b(?:comprehensive|thorough|extensive|exhaustive)\b(?=[^.]*\b(?:answer|reply|update|summary|report|text|explanation|overview)\b)|(?<=\b(?:answer|reply|update|summary|report|text|explanation|overview)\b[^.]{0,40})\b(?:comprehensive|thorough|extensive|exhaustive)\b/gi;
+const DETAIL_BUT_SHORT =
+  /\b(in (?:great |full |more )?detail)\b[^.]{0,20}\bbut (?:keep|use|write|limit) [^.]{0,16}\b((?:one|a single|1) sentence)\b/i;
 const HOW_TO_READ =
   /^\W*(?:read|think|check|look|study|go through|consider|analy[sz]e)\b/i;
 const ONLY_FORM =
@@ -172,6 +177,17 @@ export function clashesIn(sentences) {
       add([most], least);
       break;
     }
+  }
+  // In one sentence: "in detail, but keep it to one sentence per point".
+  for (const { text, from } of sentences) {
+    const both = DETAIL_BUT_SHORT.exec(text);
+    if (!both || found.length > 0) continue;
+    const at = from + both.index;
+    const end = at + both[0].length;
+    add(
+      [{ from: at, to: at + both[1].length }],
+      [{ from: end - both[2].length, to: end }],
+    );
   }
   const more = placesOf(sentences, AND_MORE, {
     skip: IN_A_FIELD,

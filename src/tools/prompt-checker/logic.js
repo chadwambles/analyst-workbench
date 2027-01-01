@@ -78,10 +78,16 @@ export function setReason(item, found, why) {
 export const isFullOfReasons = ({ keeps }) =>
   keeps.length >= shape.tables.keeps.limit;
 
-// Without the reasons for what isn't in the prompt any more, to make room for a new one.
+// Without the reasons for what isn't in the prompt any more. They have its words, and who
+// takes something private out expects it to be gone. Another answer to "What is it for?"
+// drops none: "again" looks for all there is.
 export const withoutOldReasons = (item) => {
-  const used = findingsOf(item).map((found) => reasonFor(item, found));
-  return { ...item, keeps: item.keeps.filter((one) => used.includes(one)) };
+  if (item.keeps.length === 0) return item;
+  const used = findingsOf({ ...item, use: 'again' }).map((found) =>
+    reasonFor(item, found),
+  );
+  const keeps = item.keeps.filter((one) => used.includes(one));
+  return keeps.length === item.keeps.length ? item : { ...item, keeps };
 };
 
 const openOf = (item) => findingsOf(item).filter(({ isKept }) => !isKept);
@@ -145,7 +151,14 @@ const lineOf = (hide) => (found) => {
   const copied = (text) => `"${onOneLine(cutText(hide(text), 300))}"`;
   const { id, kind, name, words, other, add, reason, isKept } = found;
   const said = [words, other?.words].filter(Boolean).map(copied).join(' and ');
-  const about = id === 'private' ? PRIVATE_NAMES[kind] : said;
+  // Material is somebody's text, and can have more in it than the rules know.
+  const size = id === 'unmarked' && characters(words.length);
+  const about =
+    id === 'private'
+      ? PRIVATE_NAMES[kind]
+      : size
+        ? `${size.count} ${size.words}`
+        : said;
   const under = isKept
     ? `Fine because: ${hide(reason)}`
     : add && `To add: ${add}`;
@@ -162,7 +175,13 @@ export function wasFound(item) {
         all.length > 0 ? all.map(lineOf(hide)) : ['The rules found nothing.'],
       last: 'These are written rules, not AI.',
     }),
-    line: all.some(({ id, words }) => words && id !== 'private')
+    line: all.some(
+      ({ id, words, isKept }) =>
+        isKept ||
+        // What to add has the name of the material in it.
+        id === 'unsure' ||
+        (words && !['private', 'unmarked'].includes(id)),
+    )
       ? LINE
       : NO_WORDS,
   };
@@ -171,6 +190,7 @@ export function wasFound(item) {
 export const sheet = {
   ...shape,
   status: rules.status,
+  forFiles: withoutOldReasons,
   nothing: {
     words: 'No prompt yet.',
     when: ({ use, prompt }) => use === '' && !isFilled(prompt),

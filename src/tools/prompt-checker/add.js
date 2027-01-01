@@ -1,10 +1,23 @@
 // Puts words in a prompt: on a line of their own after the last instruction, or marks
 // around the material. Rule R11 in specs/prompt-checker.md.
 import { cut } from './cut.js';
+import { startsWithVerb } from './words.js';
 
 const isCode = (text) => /^\s*(?:```|~~~)/.test(text);
 const isList = (line) => /^\s*(?:[-*+\u2022]|\d{1,2}[.)])\s/.test(line);
 const breakOf = (prompt) => (prompt.includes('\r\n') ? '\r\n' : '\n');
+
+// Where a code block or a tag starts that is never closed, or Infinity. Nobody can tell where
+// it ends, so nothing goes after it.
+function neverClosed(prompt) {
+  const fences = [...prompt.matchAll(/^[ \t]*(?:`{3,}|~{3,})/gm)];
+  const tags = [...prompt.matchAll(/^[ \t]*<([a-z][\w-]*)>[ \t]*$/gim)].filter(
+    ({ 1: name, index }) =>
+      !prompt.toLowerCase().includes(`</${name.toLowerCase()}>`, index),
+  );
+  const open = fences.length % 2 === 1 ? [fences.at(-1), ...tags] : tags;
+  return Math.min(Infinity, ...open.map(({ index }) => index));
+}
 
 // The end of the last line with an instruction, or -1 when nobody can tell. Words such as
 // "Time:" in front of a place are no instruction.
@@ -33,7 +46,7 @@ function lastInstruction(prompt) {
   }
   // All of it was read as instructions, because nothing else was one.
   const isBlock = /^\s*(?:["\u201c<`]|(?:-{3}|={3}))/.test(prompt);
-  return isOnly && isBlock ? -1 : found;
+  return (isOnly && isBlock) || found > neverClosed(prompt) ? -1 : found;
 }
 
 export function addTo(prompt, words) {
@@ -53,8 +66,13 @@ export function addTo(prompt, words) {
   return `${prompt.slice(0, to)}${space}${added}${prompt.slice(to)}`;
 }
 
-export function putMarks(prompt, { from, to, material }) {
+export function putMarks(prompt, { from, to: end, material }) {
   const line = breakOf(prompt);
+  // A request on the very last line of it stays outside.
+  const at = prompt.lastIndexOf('\n', end - 1);
+  const last = prompt.slice(at + 1, end);
+  const isRequest = at > from && last.length <= 200 && startsWithVerb(last);
+  const to = isRequest ? at - (prompt[at - 1] === '\r' ? 1 : 0) : end;
   const word = (material ?? '').replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
   let tag = word || 'text';
   while (prompt.includes(`<${tag}>`) || prompt.includes(`</${tag}>`))

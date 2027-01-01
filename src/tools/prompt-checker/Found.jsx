@@ -106,7 +106,13 @@ export default function Found({
 
   function handlePrompt(index, prompt, added, message, place) {
     if (prompt.length > longest) return sayFailed(NO_ROOM);
-    flushSync(() => changeAll((own) => ({ ...own, prompt }), message, place));
+    const [named] = (added && /\{\{[^}]+\}\}/.exec(added)) || [];
+    const said = named
+      ? `${message} Your text goes in the place of ${named} each time.`
+      : message;
+    flushSync(() =>
+      changeAll((own) => withoutOldReasons({ ...own, prompt }), said, place),
+    );
     const gap = added && gapIn(prompt, added);
     if (!gap) return goNext(index);
     // The next key takes the place of the whole gap.

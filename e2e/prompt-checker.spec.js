@@ -484,6 +484,67 @@ test('AC-22, AC-23: the copy has the findings and reasons, and nothing private',
   expect(text).not.toContain('jamie');
 });
 
+test('Ctrl+Z never mixes the text with one from before a button', async ({
+  page,
+}) => {
+  await start(page, '');
+  await box(page).focus();
+  const over = async (text) => {
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.insertText(text);
+  };
+  await over('Write a short summary for nurses.');
+  await named(page, /^Add to the prompt/).click();
+  await page.keyboard.insertText('two');
+  const LAST = 'Write a short letter for a neighbour.';
+  await over(LAST);
+  await named(page, /^Add to the prompt/).click();
+  await undo(page).click();
+  await expect(box(page)).toHaveValue(LAST);
+  await box(page).focus();
+  for (let count = 0; count < 3; count += 1) {
+    await page.keyboard.press('ControlOrMeta+z');
+    expect(await box(page).inputValue()).not.toMatch(/neighbour[^]*nurses/);
+    expect(await box(page).inputValue()).not.toMatch(/nurses[^]*neighbour/);
+  }
+});
+
+test('a text that is too long leaves the focus and the cursor', async ({
+  page,
+}) => {
+  await start(page, LETTER);
+  await box(page).focus();
+  await box(page).evaluate((field) => field.setSelectionRange(5, 5));
+  await page.keyboard.insertText('x'.repeat(20001));
+  await expect(page.getByRole('alert')).toContainText("That's too long.");
+  await expect(box(page)).toBeFocused();
+  await expect(box(page)).toHaveValue(LETTER);
+});
+
+test('words that are taken out are gone from what is saved', async ({
+  page,
+}) => {
+  await start(page, 'Write a reply of 50 words. password: Kestrel!88');
+  await named(page, new RegExp(`^${FINE}`)).click();
+  await page.keyboard.type('test');
+  await page.keyboard.press('Enter');
+  const saved = () =>
+    page.evaluate(() => localStorage.getItem('aw:prompt-checker:v1'));
+  await expect.poll(saved).toContain('"why":"test"');
+  await box(page).fill('Write a reply of 50 words.');
+  await box(page).press('Tab');
+  await expect.poll(saved).not.toContain('Kestrel');
+});
+
+test('a double click opens the reason, and it stays open', async ({ page }) => {
+  await start(page, LETTER);
+  await named(page, new RegExp(`^${FINE}`)).dblclick({ delay: 50 });
+  await page.keyboard.type('the style guide says it');
+  await expect(page.locator('textarea:focus')).toHaveValue(
+    'the style guide says it',
+  );
+});
+
 test('The prompt can be copied as it is', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await start(page, LETTER);

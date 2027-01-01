@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import Folded from '../../components/Folded.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
@@ -10,7 +10,7 @@ import { useFormulaMark } from '../../lib/useFormulaMark.js';
 import { useRest } from '../../lib/useRest.js';
 import { cut } from './cut.js';
 import Found from './Found.jsx';
-import { findingsOf, sheet } from './logic.js';
+import { findingsOf, sheet, withoutOldReasons } from './logic.js';
 import styles from './PromptChecker.module.css';
 
 const USES = {
@@ -108,11 +108,23 @@ export default function Checker({
           .filter(Boolean)
           .map(({ from, to }) => ({ from, to, isQuiet: true })),
       ];
+  // Words that were taken out go from the reasons too, as soon as the typing is over. What a
+  // closed page left goes when the prompt is opened again.
+  const forget = () => {
+    if (withoutOldReasons(item) !== item) change(withoutOldReasons);
+  };
+  const forgetFirst = useEffectEvent(forget);
+  useEffect(() => forgetFirst(), [item.id]);
   const field = () =>
     partsRef.current.querySelector(`[data-field-id="${item.id}-prompt"]`);
 
   return (
-    <div ref={partsRef}>
+    <div
+      ref={partsRef}
+      onBlur={({ target }) =>
+        target === field() && document.hasFocus() && forget()
+      }
+    >
       <TwoSides
         label="The prompt"
         before={

@@ -9,7 +9,7 @@ const isLetterOrDigit = (sign) => /[\p{L}\p{N}]/u.test(sign ?? '');
 
 // An address is looked for from its @ to both sides. A pattern that starts at the name
 // would try every letter of a long text again and again.
-const NAME_SIGN = /[\p{L}\p{N}._%+'-]/u;
+const NAME_SIGN = /[\p{L}\p{N}._%+'\u2019-]/u;
 const DOMAIN = /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})\.)+\p{L}{2,24}/uy;
 function findEmails(text) {
   const found = [];
@@ -17,7 +17,7 @@ function findEmails(text) {
     let from = at;
     while (from > 0 && at - from < 64 && NAME_SIGN.test(text[from - 1]))
       from -= 1;
-    while (from < at && /[.'%+-]/.test(text[from])) from += 1;
+    while (from < at && /[.'\u2019%+-]/.test(text[from])) from += 1;
     DOMAIN.lastIndex = at + 1;
     const domain = DOMAIN.exec(text);
     if (from < at && domain)
@@ -143,7 +143,7 @@ const needsDigit = new Set(
 );
 const publicStarts = new Set(PUBLIC_STARTS.map(({ start }) => start));
 const AFTER_WORDS =
-  /(?:(?<![A-Za-z])(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))["']? ?[:=] ?["'`]?(?:Bearer )?([^\s"'`,;]+)/gi;
+  /(?:(?<![A-Za-z])(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))(?:["']|\*\*|__)? ?[:=](?:\*\*|__)? ?["'`]?(?:Bearer )?([^\s"'`,;]+)/gi;
 const BEARER = /\bBearer +([A-Za-z0-9_.~+/=-]{12,})/gi;
 // A place for a key in an example is no key.
 const isPlace = (words) => /^(?:[[{<$%]|process\.|env\.|os\.)/.test(words);
@@ -177,11 +177,19 @@ function findKeys(text) {
 }
 
 const PASSWORD =
-  /(?:(?<![A-Za-z])(?:password|passwd|pwd|pw|passphrase|passcode|pass|pin)|(?<=[a-z])(?:Password|Passphrase|Passcode))(["']?[ \t]*[:=][ \t]*|[ \t]+is:?[ \t]+)/gi;
+  /(?:(?<![A-Za-z])(?:password|passwd|pwd|pw|passphrase|passcode|pass|pin)|(?<=[a-z])(?:Password|Passphrase|Passcode))((?:["']|\*\*|__)?[ \t]*[:=](?:\*\*|__)?[ \t]*|[ \t]+is:?[ \t]+)/gi;
 function findPasswords(text) {
   const found = [];
   for (const { 0: words, 1: link, index } of text.matchAll(PASSWORD)) {
-    const from = index + words.length;
+    let from = index + words.length;
+    const isSure = /[:=]/.test(link);
+    // On the line under it, when that has nothing else.
+    const under =
+      isSure &&
+      /^\r?\n[ \t]*(?=\S{6,}[ \t]*(?:\r?\n|$))/.exec(
+        text.slice(from, from + 200),
+      );
+    if (under) from += under[0].length;
     const end = text.indexOf('\n', from);
     const line = text
       .slice(from, Math.min(end === -1 ? text.length : end, from + 200))
@@ -189,7 +197,6 @@ function findPasswords(text) {
     const quoted = /^(["'`])(.+?)\1/.exec(line);
     const isRow = /[:=][^;=]*;[^;]*=/.test(line) || line.endsWith(';');
     const isPhrase = /^passphrase/i.test(words);
-    const isSure = /[:=]/.test(link);
     let value;
     if (quoted) [, , value] = quoted;
     else if (isSure && isPhrase) value = line;
@@ -198,7 +205,9 @@ function findPasswords(text) {
     if (!isSure) value = value.replace(/[.,!?]+$/, '');
     if (value === '') continue;
     const start = quoted ? from + 1 : from;
-    found.push(match('password', start, start + value.length, isSure));
+    found.push(
+      match('password', start, start + value.length, isSure && !under),
+    );
   }
   return found;
 }
@@ -235,9 +244,14 @@ function withoutOverlap(all) {
 }
 
 // [{ kind, from, to, isSure }] in the order of the text. Almost one of these isn't sure.
-export const findForms = (text, kinds) =>
-  withoutOverlap(
+export function findForms(text, kinds) {
+  const spaced = withSpaces(text);
+  return withoutOverlap(
     ORDER.filter((kind) => kinds.includes(kind)).flatMap((kind) =>
-      FINDERS[kind](text),
+      FINDERS[kind](spaced),
     ),
   );
+}
+// Every space that a page or a PDF gives is a space. The places stay the same.
+const withSpaces = (text) =>
+  text.replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ');
