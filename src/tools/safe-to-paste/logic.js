@@ -42,7 +42,7 @@ const shape = {
       items: 'words',
       limit: 200,
       parts: {
-        word: { name: 'word', limit: 80, isNeeded: true },
+        word: { name: 'word', limit: 80 },
         kind: { name: 'kind', choices: OWN_KINDS, start: 'other' },
       },
     },
@@ -93,10 +93,12 @@ export const sheet = {
   ...shape,
   status: rules.status,
   savedOf,
+  leftOut: (item) => (hidesWords(item) ? NOT_KEPT : ''),
   withUnsaved: withWordsOf,
   nothing: {
     words: 'No words yet.',
     when: ({ words }) => words.length === 0,
+    also: [NOT_KEPT],
   },
   // A list that forgets its words at once would be no import.
   settle: (item) => ({

@@ -651,7 +651,12 @@ function itemFromLines(sheet, heading, lines) {
           problem ??= `"${toLabel(sheet.fields[part].name)}" appears more than once.`;
         }
         if (part) fields[part] = toPlainText(match[2] ?? '');
-      } else if (isSameText(line, noRows(sheet))) isPart = true;
+      } else if (
+        [noRows(sheet), ...(sheet.nothing?.also ?? [])].some((words) =>
+          isSameText(line, words),
+        )
+      )
+        isPart = true;
       // The steps that the tool worked out, which come before the tables or under them.
       else if (
         sheet.worked?.steps &&

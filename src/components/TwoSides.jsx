@@ -11,7 +11,7 @@ export default function TwoSides({ label, before, box, after, children }) {
   const [isTyping, setIsTyping] = useState(false);
   const afterPress = useAfterPress(boxRef);
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} data-two-sides>
       <div className={`${styles.sides} ${isTyping ? styles.typing : ''}`}>
         <section className={styles.left} aria-label={label}>
           {before}

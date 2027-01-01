@@ -8,7 +8,7 @@ export const KINDS = {
   iban: ['Account', 'IBAN', 'IBANs'],
   account: ['Account', 'account number', 'account numbers'],
   ssn: ['ID', 'Social Security number', 'Social Security numbers'],
-  itin: ['ID', 'ITIN', 'ITINs'],
+  itin: ['ID', 'tax number', 'tax numbers'],
   ip: ['IP address', 'IP address', 'IP addresses'],
   link: ['Link', 'link with a key', 'links with a key'],
   privatekey: ['Key', 'private key', 'private keys'],
@@ -54,10 +54,10 @@ export const wordsIn = (text) =>
 
 // What an AI can make of a label in another language. Without accents, in small letters.
 const TRANSLATED = {
-  Email: 'e-mail|correo|courriel|mail',
-  Phone: 'telefono|telefon|telephone|telefoon|telefone',
-  Card: 'tarjeta|karte|carte|kaart|carta|cartao',
-  Account: 'cuenta|konto|compte|rekening|conto|conta',
+  Email: 'email address|e-mail|correo|courriel|mail',
+  Phone: 'phone number|telefono|telefon|telephone|telefoon|telefone',
+  Card: 'card number|tarjeta|karte|carte|kaart|carta|cartao',
+  Account: 'account number|cuenta|konto|compte|rekening|conto|conta',
   ID: 'id',
   Address: 'direccion|adresse|adres|indirizzo|endereco',
   'IP address': 'direccion ip|ip-adresse|ip-adres|adresse ip|ip address|ip',
@@ -69,7 +69,7 @@ const TRANSLATED = {
   Key: 'clave|schlussel|cle|sleutel|chiave|chave',
   Password: 'contrasena|passwort|wachtwoord|mot de passe|senha',
   Other: 'otro|andere|autre|overig|altro|outro',
-  Person: 'persona|persoon|personne|pessoa|people',
+  Person: 'name|persona|persoon|personne|pessoa|people',
 };
 const plain = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -83,7 +83,7 @@ const NAMES = new Map(
 const COUNTED =
   'one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const ALMOST =
-  /([[(])?[ \t]?(?<![\p{L}\p{N}])((?:\p{L}[\p{L}\p{M}-]{1,14})(?: (?:IP|address|de passe))?)([ _-]?)(?:(\d{1,4})|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))(?![\p{L}\p{N}])((?:,? ?(?:and|&|,|-) ?\d{1,4})*)[ \t]?([\])])?/giu;
+  /([[(])?[ \t]?(?<![\p{L}\p{N}])((?:\p{L}[\p{L}\p{M}-]{1,14})(?: (?:IP|address|number|de passe))?)([\s_:#-]{0,3})(?:(\d{1,4})|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))(?![\p{L}\p{N}])((?:,? ?(?:and|&|,|-) ?\d{1,4})*)[ \t]?([\])])?/giu;
 
 // What looks like a made-up word and isn't exact: [{ from, to, words, word }], with the
 // word that it fits, or ''. given: the words that this page gave.

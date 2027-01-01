@@ -42,7 +42,9 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
   const isEmpty = text === '';
   const hasAny = !isEmpty || state.answer !== '' || state.session.copied;
 
-  const act = (change) =>
+  const act = (change) => {
+    // What "Show it" marked can be gone or something else now.
+    mark.clear();
     page.set((old) => {
       const now = settled(old);
       return {
@@ -51,6 +53,7 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
         session: change(sessionFor(now, item)),
       };
     });
+  };
 
   const { draft } = state;
   useEffect(() => {
@@ -93,7 +96,15 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
     const now = sessionFor(page.get(), item);
     const key = keyOf({ kind: 'own' }, now.text.slice(place.from, place.to));
     const value = valuesOf(now).find((one) => one.key === key);
-    setSaid(value?.word ? `Becomes ${value.word}.` : 'It is hidden now.');
+    const isIn = (one) =>
+      one.choice === 'replace' &&
+      one.places.some(({ from, to }) => from <= place.from && place.to <= to);
+    const isHidden = value
+      ? value.choice === 'replace'
+      : valuesOf(now).some(isIn);
+    if (value?.word) setSaid(`Becomes ${value.word}.`);
+    else if (isHidden) setSaid('It is hidden now.');
+    else setSaid("It isn't hidden yet. Mark a little more of the text.");
   }
   function goTo(value) {
     const line = ref.current.querySelector(
@@ -146,7 +157,7 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
               <Notice
                 isQuestion
                 takeFocus
-                message="This takes away the text, the real values and the answer. It can't be undone."
+                message="This takes away the text, the real values and the answer. It can't be undone. Your own words and the title stay."
               >
                 <Button
                   variant="quiet"
@@ -155,7 +166,9 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
                     flushSync(() => {
                       page.clear();
                       setIsAsking(false);
-                      setSaid('Everything is cleared.');
+                      setSaid(
+                        'The text, the real values and the answer are gone.',
+                      );
                     });
                     field().focus();
                   }}
@@ -186,10 +199,6 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
               onTooLong={setIsTooLong}
               onChange={handleText}
             />
-          </div>
-        }
-        after={
-          <>
             {isTooLong && (
               <p role="alert" className={styles.problem}>
                 {TOO_LONG}
@@ -205,6 +214,10 @@ export default function Checker({ item, change, copy, sayFailed, went }) {
                 onGoTo={goTo}
               />
             )}
+          </div>
+        }
+        after={
+          <>
             <p id={noteId} className={styles.small}>
               {LANGUAGE}
             </p>

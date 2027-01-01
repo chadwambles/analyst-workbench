@@ -1,15 +1,19 @@
 // What looks private in a text: the forms of R8, the suggestions of R9 and the visitor's
 // own words, in specs/safe-to-paste.md.
+import { clean } from '../../lib/private/clean.js';
 import { findForms } from '../../lib/private/forms.js';
 import { DATE } from '../../lib/private/numbers.js';
 import { KEY_STARTS, PUBLIC_STARTS } from '../../lib/private/starts.js';
 import { namesIn } from './names.js';
 
-const WORD = "\\p{Lu}[\\p{L}\\p{N}'\\u2019&.-]*";
 const ENDS =
   '(?:Inc|Incorporated|Ltd|Limited|LLC|LLP|GmbH|AG|KG|B\\.?V|N\\.?V|S\\.?A|S\\.?L|S\\.?r\\.?l|S\\.?p\\.?A|SAS|SARL|Corp|Corporation|PLC|plc|Pty|Oy|AB|A\\/S|ApS)';
+const IN_WORD = "[\\p{L}\\p{N}'\\u2019&-]";
+// A period only inside a word or after a short one, so that it never goes on in the next
+// sentence. "Inc" ends the name.
+const WORD = `(?!${ENDS}(?![\\p{L}\\p{N}]))\\p{Lu}(?:${IN_WORD}{0,2}\\.(?= )|${IN_WORD}*(?:\\.${IN_WORD}+)*)`;
 const COMPANY = new RegExp(
-  `(?<![\\p{L}\\p{N}'\\u2019.&-])(${WORD}(?: (?:${WORD}|&|and|of)){0,5}),? ${ENDS}(?![\\p{L}\\p{N}])`,
+  `(?<![\\p{L}\\p{N}'\\u2019.&-])(${WORD}(?: (?:${WORD}|(?:&|and|of)(?= ${WORD}))){0,5}),? ${ENDS}(?![\\p{L}\\p{N}])`,
   'gu',
 );
 const BEFORE_COMPANY =
@@ -50,24 +54,36 @@ const WHYS = {
   link: 'It can also be an ordinary link.',
   password: 'It can also be an ordinary word.',
 };
-function whyOf({ kind, isSure }, words) {
+function whyOf({ kind, isSure, isApart }, words) {
   if (isSure) return '';
+  if (isApart) return "It isn't written in the usual way.";
   if (kind !== 'key') return WHYS[kind] ?? '';
   const has = ({ start }) => words.startsWith(start);
   if (PUBLIC_STARTS.some(has)) return 'This kind of key is made to be public.';
   return KEY_STARTS.some(has)
     ? 'Looks like the start of a key.'
-    : 'It is short for a key.';
+    : words.length < 16
+      ? 'It is short for a key.'
+      : 'It can be a key, or a part of one.';
 }
 
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const LETTER = '[\\p{L}\\p{N}\\p{M}]';
-// As whole words, in any letter case. Spaces in it can be any.
-export const wholeWord = (word) =>
-  new RegExp(
-    `(?<!${LETTER})${word.trim().split(/\s+/).map(escaped).join('\\s+')}(?!${LETTER})`,
-    'giu',
-  );
+const IS_LETTER = new RegExp(LETTER, 'u');
+// As whole words, in any letter case. Spaces in it can be any, and so can the kind of
+// apostrophe and dash.
+export const wholeWord = (word) => {
+  const own = word.trim();
+  const signs = own
+    .split(/\s+/)
+    .map(escaped)
+    .join('\\s+')
+    .replace(/['`\u2018\u2019\u02bc]/g, "['`\u2018\u2019\u02bc]")
+    .replace(/[-\u2010-\u2013\u2212]/g, '[-\u2010-\u2013\u2212]');
+  const start = IS_LETTER.test(own[0] ?? '') ? `(?<!${LETTER})` : '';
+  const end = IS_LETTER.test(own.at(-1) ?? '') ? `(?!${LETTER})` : '';
+  return new RegExp(`${start}${signs}${end}`, 'giu');
+};
 
 function findSuggestions(text) {
   const found = [];
@@ -125,10 +141,10 @@ function around(text, one, own) {
   let { from } = one;
   const pieces = [];
   for (const { from: start, to } of own) {
-    pieces.push([from, start]);
-    from = to;
+    if (start > from) pieces.push([from, start]);
+    from = Math.max(from, to);
   }
-  pieces.push([from, one.to]);
+  if (from < one.to) pieces.push([from, one.to]);
   return pieces.flatMap(([start, end]) => {
     const words = text.slice(start, end);
     const trimmed = words.trim();
@@ -147,10 +163,20 @@ const ORDER =
 export function candidatesIn(text, words) {
   // All at once, so that one kind can't hide another before the visitor chose.
   const forms = ORDER.slice(1, 13).flatMap((kind) => findForms(text, [kind]));
-  const own = findOwn(text, words).sort((a, b) => a.from - b.from);
-  const isInside = (one, other) => one.from >= other.from && one.to <= other.to;
-  const suggested = findSuggestions(text).flatMap((one) => {
-    const inIt = own.filter((other) => isInside(other, one));
+  // Names and words are looked for without the signs that nobody sees.
+  const plain = clean(text);
+  const placed = (found) =>
+    found.map((one) => ({
+      ...one,
+      from: plain.placeOf(one.from),
+      to: plain.endOf(one.to),
+    }));
+  const own = placed(findOwn(plain.text, words)).sort(
+    (a, b) => a.from - b.from,
+  );
+  const overlaps = (one, other) => one.from < other.to && other.from < one.to;
+  const suggested = placed(findSuggestions(plain.text)).flatMap((one) => {
+    const inIt = own.filter((other) => overlaps(other, one));
     return inIt.length > 0 ? around(text, one, inIt) : [one];
   });
   return [
@@ -161,6 +187,19 @@ export function candidatesIn(text, words) {
     })),
     ...suggested,
   ];
+}
+
+// The parts of an own word that nothing else took.
+function leftOf(one, places) {
+  const left = [];
+  for (let at = one.from; at < one.to; at += 1) {
+    if (places.has(at)) continue;
+    const last = left.at(-1);
+    if (last?.to === at) last.to += 1;
+    else left.push({ ...one, from: at, to: at + 1 });
+    places.add(at);
+  }
+  return left;
 }
 
 // The longest one wins, and with the same length the first kind. isLeft: what the visitor
@@ -182,7 +221,12 @@ export function resolve(all, isLeft = () => false) {
       isFree = !places.has(at);
     // The same place once, also when it is left.
     const place = `${one.from}-${one.to}`;
-    if (!isFree || seen.has(place)) continue;
+    if (seen.has(place)) continue;
+    if (!isFree) {
+      // A word of the visitor's own is never half hidden.
+      if (one.kind === 'own') taken.push(...leftOf(one, places));
+      continue;
+    }
     seen.add(place);
     if (!isLeft(one))
       for (let at = one.from; at < one.to; at += 1) places.add(at);

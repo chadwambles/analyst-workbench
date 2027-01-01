@@ -9,6 +9,8 @@ const empty = () => ({
   // What is being typed in a long text, until it rests.
   draft: null,
   answer: '',
+  // Whether the answer was here before any made-up word was given, as after a refresh.
+  isLost: false,
   // Whether the visitor did something, so leaving the page asks first.
   isTouched: false,
   // The sample list whose own text is in the box.
@@ -89,6 +91,18 @@ export const settled = (state) =>
         session: withText(state.session, state.draft),
         draft: null,
       };
+
+export const withAnswer = (state, typed) => {
+  const now = settled(state);
+  const hasNothing =
+    now.session.text === '' && Object.keys(now.session.meanings).length === 0;
+  return {
+    ...now,
+    isTouched: true,
+    answer: typed,
+    isLost: typed.trim() !== '' && (now.isLost || hasNothing),
+  };
+};
 
 export const PageContext = createContext(null);
 export function usePage(name) {

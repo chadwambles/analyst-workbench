@@ -2,7 +2,7 @@
 import { cutText } from '../../lib/cutText.js';
 import { countOf } from '../../lib/sheet/gaps.js';
 import * as lists from './logic.js';
-import { hasChangedSince, valuesOf, wasCopied } from './session.js';
+import { hasChangedSince, putBack, valuesOf, wasCopied } from './session.js';
 import { KINDS, staysHidden } from './words.js';
 
 const MOST = 40;
@@ -10,9 +10,11 @@ const short = (text) => {
   const line = text.replace(/\s+/g, ' ');
   return line.length > MOST ? `${cutText(line, MOST)}...` : line;
 };
-// What a value is called where others can read along. A key is never named.
+// What a value is called where others can read along. A key or a link with one is never named.
 export const calledOf = (value) =>
-  staysHidden(value) ? `the ${KINDS[value.kind][1]}` : `"${short(value.text)}"`;
+  staysHidden(value) || value.kind === 'link'
+    ? `the ${KINDS[value.kind][1]}`
+    : `"${short(value.text)}"`;
 export const openIn = (session) =>
   valuesOf(session).filter(({ choice }) => choice === '');
 
@@ -39,6 +41,15 @@ export function nextStep(item, session, answer) {
       message: 'When the AI has answered, put the real values back here.',
       action: 'Go to "Put them back"',
       goTo: { place: 'back' },
+    };
+  const isBack =
+    answer.trim() !== '' && Object.keys(session.meanings).length > 0;
+  const waiting = isBack ? putBack(session, answer).unsure.length : 0;
+  if (waiting > 0)
+    return {
+      message: `${waiting === 1 ? '1 word is' : `${waiting} words are`} not put back yet.`,
+      action: 'Go to what was not put back',
+      goTo: { place: 'not-back' },
     };
   return lists.nextStep(item);
 }

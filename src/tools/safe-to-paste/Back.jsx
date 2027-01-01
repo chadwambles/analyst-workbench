@@ -10,7 +10,7 @@ import { useFormulaMark } from '../../lib/useFormulaMark.js';
 import { showWhole } from '../../lib/useWholeFocus.js';
 import { TOO_LONG } from './Checker.jsx';
 import { MOST_CHARACTERS } from './logic.js';
-import { PageContext, sessionFor, settled } from './page.js';
+import { PageContext, sessionFor, settled, withAnswer } from './page.js';
 import { namesFor, putBack, putHere, useFor as chooseName } from './session.js';
 import { wordsIn } from './words.js';
 import styles from './SafeToPaste.module.css';
@@ -18,6 +18,8 @@ import styles from './SafeToPaste.module.css';
 const MOST_SHOWN = 30;
 const GONE =
   'The real values are gone, so nothing can be put back here. If you paste the first text again, the numbers can come out differently. Check every name before you use the result.';
+const WAS_HERE =
+  'This answer was here before the text. Its numbers can stand for other values now. Check every name before you use the result.';
 const HOW =
   'Copy the answer with the copy button of the chat. Marking it with the mouse can lose the brackets, or a whole line that starts with a word such as [Person 1].';
 
@@ -28,7 +30,7 @@ function Result({ session, answer, act, setAnswer, copy, mark }) {
   const warnId = useId();
   const [isAll, setIsAll] = useState(false);
   const back = useMemo(() => putBack(session, answer), [session, answer]);
-  const { text, places, unsure, absent, notes } = back;
+  const { text, places, unsure, absent, notes, isAll: hasAll } = back;
   const shown = isAll ? unsure : unsure.slice(0, MOST_SHOWN);
   const joined = [...new Set(wordsIn(answer).map(({ word }) => word))].filter(
     (word) => namesFor(session, word).length > 1,
@@ -59,14 +61,20 @@ function Result({ session, answer, act, setAnswer, copy, mark }) {
           Copy the answer
         </Button>
       </div>
-      <p>This has the real values again. Don&apos;t paste it into an AI.</p>
-      <p id={warnId} className={styles.small}>
-        This copies the real values. They can stay in the clipboard history of
-        your computer.
-      </p>
+      {places.length > 0 ? (
+        <>
+          <p>This has the real values again. Don&apos;t paste it into an AI.</p>
+          <p id={warnId} className={styles.small}>
+            This copies the real values. They can stay in the clipboard history
+            of your computer.
+          </p>
+        </>
+      ) : (
+        <p id={warnId}>Nothing was put back in this answer.</p>
+      )}
       {unsure.length > 0 && (
         <div>
-          <h4 className={styles.sub}>
+          <h4 className={styles.sub} tabIndex={-1} data-place="not-back">
             What it couldn&apos;t put back{' '}
             <span>{unsure.length.toLocaleString('en-US')}</span>
           </h4>
@@ -81,24 +89,26 @@ function Result({ session, answer, act, setAnswer, copy, mark }) {
                 <span className={styles.small}>
                   line {lineAt(answer, place.from)}
                 </span>
-                {place.word && (
+                <div>
+                  {place.word && (
+                    <Button
+                      variant="small"
+                      once
+                      data-here={index}
+                      aria-label={`Put it back here: ${place.words}, as ${place.word}`}
+                      onClick={() => handleHere(index, place)}
+                    >
+                      Put it back here
+                    </Button>
+                  )}
                   <Button
                     variant="small"
-                    once
-                    data-here={index}
-                    aria-label={`Put it back here: ${place.words}, as ${place.word}`}
-                    onClick={() => handleHere(index, place)}
+                    aria-label={`Show it: ${place.words}, line ${lineAt(answer, place.from)}`}
+                    onClick={() => mark.set(`at-${place.from}`, [place])}
                   >
-                    Put it back here
+                    Show it
                   </Button>
-                )}
-                <Button
-                  variant="small"
-                  aria-label={`Show it: ${place.words}, line ${lineAt(answer, place.from)}`}
-                  onClick={() => mark.set(`at-${place.from}`, [place])}
-                >
-                  Show it
-                </Button>
+                </div>
               </li>
             ))}
           </ul>
@@ -143,9 +153,12 @@ function Result({ session, answer, act, setAnswer, copy, mark }) {
             />
           </div>
         ))}
-        {unsure.length === 0 && absent.length === 0 && places.length > 0 && (
-          <p className={styles.small}>Every made-up word was put back.</p>
-        )}
+        {unsure.length === 0 &&
+          absent.length === 0 &&
+          places.length > 0 &&
+          hasAll && (
+            <p className={styles.small}>Every made-up word was put back.</p>
+          )}
         <p>
           If the AI mixed up two words, such as [Person 1] and [Person 2], this
           page can&apos;t see it. Read who does what.
@@ -165,8 +178,7 @@ export default function Back({ item, copy }) {
   const { answer } = state;
   const mark = useFormulaMark(null, answer, 'answer');
   const hasWords = Object.keys(session.meanings).length > 0;
-  const setAnswer = (typed) =>
-    page.set((old) => ({ ...settled(old), isTouched: true, answer: typed }));
+  const setAnswer = (typed) => page.set((old) => withAnswer(old, typed));
   const act = (change) =>
     page.set((old) => {
       const now = settled(old);
@@ -186,13 +198,14 @@ export default function Back({ item, copy }) {
             <h3 className={styles.heading}>
               <label htmlFor={answerId}>The AI&apos;s answer</label>
             </h3>
-            {hasWords || isEmpty ? (
+            {hasWords || isEmpty || session.text.trim() !== '' ? (
               <p id={howId} className={styles.small}>
                 {HOW}
               </p>
             ) : (
               <p id={howId}>{GONE}</p>
             )}
+            {hasWords && state.isLost && <p>{WAS_HERE}</p>}
           </>
         }
         box={

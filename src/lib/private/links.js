@@ -8,18 +8,30 @@ const HAS_LOGIN = /^[^/?#@]*:[^/@]+@/;
 const SECRET_PART =
   /(?:token|secret|password|passwd|pwd|sig|signature|auth|credentials?)$/i;
 // These are in ordinary links too.
-const KEY_PART = /key$|^code$/i;
+const KEY_PART =
+  /^session(?:_?id)?$|^sid$|(?:^|[_.-]|api|access|secret|private)key$|^code$/i;
+// "?page_token=3", "?auth=none" and "?sort_key=name" say nothing secret.
+const IS_PLAIN = /^(?:\d{1,3}|true|false|none|null|yes|no|basic|oauth2?)$/i;
+const OF_A_PAGE =
+  /(?:page|cursor|sort|order|group|next|issue|category|cache|primary|object|partition)[_-]?(?:token|key)$/i;
+// A link that lets somebody in, with its secret in the path.
+const LETS_IN =
+  /\/(?:reset|password-reset|reset-password|verify|confirm|invite|invitation|magic|magic-link|activate|unsubscribe|login|signin|token|share|s)\/(?=[\w.~-]*\d)(?=[\w.~-]*[A-Za-z])[\w.~-]{16,}/i;
 const LONG = 12;
 // Whether the link has something secret in it: 'sure', 'maybe' or null.
 function secretIn(link) {
   const after = link.slice(link.indexOf('://') + 3);
   if (HAS_LOGIN.test(after)) return 'sure';
   if (SECRET_PATHS.some(({ form }) => form.test(link))) return 'sure';
-  let found = null;
+  let found = LETS_IN.test(after) ? 'maybe' : null;
   for (const part of after.split(/[?&#;]/).slice(1)) {
     const at = part.indexOf('=');
     if (at < 1 || at === part.length - 1) continue;
     const name = part.slice(0, at);
+    const value = part.slice(at + 1);
+    if (OF_A_PAGE.test(name) && value.length < 40) continue;
+    const isPlain = !/pass|pwd/i.test(name) && IS_PLAIN.test(value);
+    if (isPlain) continue;
     if (SECRET_PART.test(name)) return 'sure';
     if (!KEY_PART.test(name)) continue;
     if (part.length - at - 1 >= LONG) return 'sure';

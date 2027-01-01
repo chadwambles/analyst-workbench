@@ -3,14 +3,25 @@
 const match = (kind, from, to, isSure) => ({ kind, from, to, isSure });
 
 // What can stand between two digits of a phone number: one sign, and brackets.
-const BETWEEN = '(?:[ .\\-/\\u00a0\\u2010-\\u2013]|[ .\\-]?\\(|\\)[ .\\-]?)?';
-const RUN = new RegExp(`(?<![\\p{L}\\d_])\\+?\\(?\\d(?:${BETWEEN}\\d)*`, 'gu');
+const BETWEEN = '(?: - |[ .\\-/]|[ .\\-]?\\(|\\)(?: - |[ .\\-])?)?';
+const RUN = new RegExp(
+  `(?<![\\p{L}\\d_])(?:\\+(?: (?=\\d{1,3} ))?)?\\(?\\d(?:${BETWEEN}\\d)*`,
+  'gu',
+);
 const IN_AMERICA = new RegExp(
   `(?<![\\p{L}\\d_]|\\d[-./])(?:1(?=\\D)${BETWEEN})?\\(?[2-9]\\d{2}(?=\\D)${BETWEEN}[2-9]\\d{2}(?=\\D)${BETWEEN}\\d{4}(?![\\d_]|[-./]\\d)`,
   'gu',
 );
 const SAYS_PHONE =
-  /(?<!\p{L})(?:phones?|telephone|tel|mobile|cell|calls?|fax|whatsapp)(?:[ _-]?(?:number|no|nr))?["'.]{0,2}[ \t]*(?:is[ \t]+|[:#=][ \t]*)?["']?$/iu;
+  /(?<!\p{L})(?:phones?|ph|telephone|tel|mobile|mob|cell|calls?(?: me)?(?: (?:on|at))?|fax|whatsapp)(?:[ _-]?(?:number|no|nr))?["'.]{0,2}[ \t]*(?:is[ \t]+|[:#=][ \t]*)?["']?$/iu;
+// "call 1000000 times", "on account 100000 dollars"
+const COUNTED =
+  /^ (?:times|units|dollars?|euros?|pounds?|usd|eur|gbp|users?|customers?|people|pieces|items?|calls?|minutes?|hours?|days|percent|records?|rows|tokens?|requests?)\b/i;
+const isCounted = (text, before, to) =>
+  !/[:#=]["']?[ \t]*$/.test(before) && COUNTED.test(text.slice(to, to + 16));
+// The time of a computer, in seconds, and the largest number of one.
+const IS_TIME =
+  /(?:time(?:stamp)?|epoch|unix|created|updated|expires?|iat|exp|int|max)[a-z_]*["']?[ \t]*(?:[:=][ \t]*)?$/i;
 // A date with a period, dash or slash, with or without a time after it.
 export const DATE =
   /^(?:\d{4}([-./])\d{1,2}\1\d{1,2}|\d{1,2}([-./])\d{1,2}\2(?:\d{4}|\d{2}))(?!\d|\1\d|\2\d)/;
@@ -28,10 +39,15 @@ function upTo(run, most) {
   return last;
 }
 
+// With more space in it, or broken over a line.
+const APART =
+  /(?<![\p{L}\d_]|\d[-./])(?:\+?1[ \t\r\n.-]{1,3})?\(?[2-9]\d{2}\)?[ \t\r\n.-]{1,3}[2-9]\d{2}[ \t\r\n.-]{1,3}\d{4}(?![\d_]|[-./]\d)/gu;
 export function findPhones(text) {
   const found = [];
   for (const { 0: words, index } of text.matchAll(IN_AMERICA))
     found.push(match('phone', index, index + words.length, true));
+  for (const { 0: words, index } of text.matchAll(APART))
+    found.push(match('phone', index, index + words.length, false));
   for (const { 0: run, index } of text.matchAll(RUN)) {
     const add = (words, isSure) =>
       found.push(match('phone', index, index + words.length, isSure));
@@ -44,22 +60,29 @@ export function findPhones(text) {
     if (DATE.test(run) || DECIMALS.test(run)) continue;
     // "1250000,50" is an amount.
     if (/^[.,]\d/.test(text.slice(index + run.length))) continue;
-    if (SAYS_PHONE.test(text.slice(Math.max(0, index - 32), index))) {
+    const before = text.slice(Math.max(0, index - 32), index);
+    if (SAYS_PHONE.test(before)) {
       const own = upTo(run, 15);
-      if (own && countDigits(own) >= 7) add(own, true);
+      const isCount = own && isCounted(text, before, index + own.length);
+      if (own && countDigits(own) >= 7 && !isCount) add(own, true);
+      if (isCount) continue;
     }
     const groups = run.match(/\d+/g).length;
     if (/^\(?0/.test(run) && groups > 1 && digits >= 9 && digits <= 11)
       add(run, false);
-    if (/^\d{10}$/.test(run)) add(run, false);
+    // With 00 in place of the +.
+    if (/^\(?00\D?[1-9]/.test(run) && digits >= 11 && digits <= 17)
+      add(run, false);
+    if (/^\d{10}$/.test(run) && !IS_TIME.test(before) && run !== '2147483647')
+      add(run, false);
   }
   return found;
 }
 
 const NUMBER_OF =
-  '(?:[ _-]?(?:number|num|no\\.?|nr\\.?|#))?["\']?[ \\t]*(?:is[ \\t]+|[:#=][ \\t]*)?["\']?';
+  '(?:[ _-]?(?:number|num|no\\.?|nr\\.?|#))?(?: ?\\([^()\\n]{1,12}\\))?["\']?[ \\t]*(?:is[ \\t]+|[:#=|-][ \\t]*(?:\\r?\\n[ \\t]*)?)?["\']?';
 const ACCOUNT = new RegExp(
-  `(?<![\\p{L}])(?:account|acct\\.?|a/c|routing|aba|sort[ _-]?code)${NUMBER_OF}(\\d(?:[ -]?\\d)*)(?![.,]?\\d|\\p{L})`,
+  `(?<![\\p{L}])(?:account|acct\\.?|acc\\.?(?= ?(?:no|num|nr|#|:))|a/c|routing|aba|sort[ _-]?code)${NUMBER_OF}(\\d(?:[ -]?\\d)*)(?![.,]?\\d|\\p{L})`,
   'giu',
 );
 const ENDS_WITH =
@@ -75,7 +98,11 @@ export function findAccounts(text) {
     // "20-00-00" after "sort code" is no date.
     if (DATE.test(number) && !/^sort/i.test(one[0])) continue;
     const own = upTo(number, 17);
-    if (own && countDigits(own) >= 6) add(one, own, true);
+    const from = one.index + one[0].length - number.length;
+    if (!own || countDigits(own) < 6) continue;
+    if (isCounted(text, text.slice(one.index, from), from + own.length))
+      continue;
+    add(one, own, true);
   }
   for (const one of text.matchAll(ENDS_WITH)) add(one, one[1], false);
   return found;
@@ -83,8 +110,11 @@ export function findAccounts(text) {
 
 const SOCIAL =
   /(?<![\p{L}\d]|\d[-.])(\d{3})([- ])(\d{2})\2(\d{4})(?![\p{L}\d]|[-.]\d)/gu;
+// With periods, more space, or broken over a line.
+const SOCIAL_APART =
+  /(?<![\p{L}\d]|\d[-.])\d{3}(?:\.\d{2}\.|(?: - |-\r?\n)\d{2}(?: - |-)|-\d{2}(?: - |-\r?\n))\d{4}(?![\p{L}\d]|[-.]\d)/gu;
 const SAYS_SOCIAL = new RegExp(
-  `(?<![\\p{L}])(?:ssn|social security|itin|tin|tax[ _-]?id)${NUMBER_OF}(\\d(?:[ -]?\\d){8})(?![\\p{L}\\d]|[-.]\\d)`,
+  `(?<![\\p{L}])(?:ssn|social security|itin|tin|tax[ _-]?id)${NUMBER_OF}(\\d(?:[ .-]?\\d){8})(?![\\p{L}\\d]|[-.]\\d)`,
   'giu',
 );
 const isGivenOut = (first, middle, last) =>
@@ -112,7 +142,18 @@ export function findSocials(text) {
   };
   for (const { 0: words, 1: a, 3: b, 4: c, index } of text.matchAll(SOCIAL))
     add(index, words, [a, b, c], false);
+  for (const { 0: words, index } of text.matchAll(SOCIAL_APART))
+    found.push({
+      ...match('ssn', index, index + words.length, false),
+      isApart: true,
+    });
   for (const { 0: all, 1: words, index } of text.matchAll(SAYS_SOCIAL)) {
+    // "12-3456789" is the tax number of a company.
+    if (/^\d{2}-\d{7}$/.test(words)) {
+      const from = index + all.length - words.length;
+      found.push(match('itin', from, from + words.length, true));
+      continue;
+    }
     const [, ...parts] = /^(\d{3})(\d{2})(\d{4})$/.exec(
       words.replace(/\D/g, ''),
     );
@@ -127,7 +168,7 @@ const FOUR = new RegExp(
   'gu',
 );
 const SAYS_VERSION =
-  /(?<!\p{L})(?:versions?|ver|v|release|build)[.:]?[ \t]{0,3}$/iu;
+  /(?<!\p{L})(?:versions?|ver|v|release|build|firmware|software|section|chapter|paragraph|clause|article|step|firefox|chrome|edge|safari|\.net|oracle|java|windows|android|ios|macos|node|python|postgres(?:ql)?|mysql|server 20\d\d)[.:]?[ \t]{0,3}$/iu;
 const WITH_COLONS =
   /(?<![\p{L}\d:_.])(?=[\p{L}\d]{0,4}:)[\da-f:]{2,39}(?:\.\d{1,3}){0,3}(?![\p{L}\d_:])/giu;
 function isLongAddress(words) {

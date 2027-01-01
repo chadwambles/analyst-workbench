@@ -7,7 +7,8 @@ import { almostIn, KINDS, labelOf, staysHidden, wordsIn } from './words.js';
 
 // words: the visitor's own, from the open list. hidden: what they marked in the text, as
 // { word, kind }. choices and joins: by the key of a value. given: the word of each key.
-// meanings: what each given word stands for, { key, kind, text, ways }. foreign: words
+// meanings: what each given word stands for, { key, kind, text, ways, names }, with the names
+// that were joined under it in the last copy, as { key, text }. foreign: words
 // that were in a text by themselves. uses: which name comes back for a word, when several
 // were joined. copied: the text that was copied last, as { text, result, words }.
 export const newSession = () => ({
@@ -118,8 +119,14 @@ const isInWord = (sign) => /[\p{L}\p{N}\p{M}]/u.test(sign ?? '');
 export function wholeWords(text, { from, to }) {
   let start = from;
   let end = to;
-  while (start < end && /\s/.test(text[start])) start += 1;
-  while (end > start && /\s/.test(text[end - 1])) end -= 1;
+  // The comma after a name is no part of it.
+  for (const sign of [/\s/, /[\s.,;:!?]/]) {
+    let [first, last] = [start, end];
+    while (first < last && sign.test(text[first])) first += 1;
+    while (last > first && sign.test(text[last - 1])) last -= 1;
+    if (first === last) break;
+    [start, end] = [first, last];
+  }
   if (isInWord(text[start])) while (isInWord(text[start - 1])) start -= 1;
   if (isInWord(text[end - 1])) while (isInWord(text[end])) end += 1;
   return { from: start, to: end };
@@ -216,7 +223,7 @@ function write(session) {
   const places = replaced
     .flatMap((value) => value.places.map((place) => ({ ...place, value })))
     .sort((a, b) => a.from - b.from);
-  const used = new Set();
+  const used = new Map();
   let result = '';
   let at = 0;
   for (const { from, to, value } of places) {
@@ -226,24 +233,60 @@ function write(session) {
       count({ label, number: (highest[label] ?? 0) + 1 });
       given[owner.key] = `[${label} ${highest[label]}]`;
       const { key, kind, text: own } = owner;
-      meanings[given[owner.key]] = { key, kind, text: own, ways: [] };
+      meanings[given[owner.key]] = {
+        key,
+        kind,
+        text: own,
+        ways: [],
+        names: [],
+      };
     }
     const word = given[owner.key];
     const written = text.slice(from, to);
     const { ways } = meanings[word];
     if (value.key === owner.key && !ways.includes(written))
       meanings[word] = { ...meanings[word], ways: [...ways, written] };
-    used.add(word);
+    used.set(word, (used.get(word) ?? new Map()).set(value.key, value.text));
     result += text.slice(at, from) + word;
     at = to;
   }
   result += text.slice(at);
-  return { result, given, meanings, foreign: [...foreign], words: [...used] };
+  for (const [word, names] of used)
+    meanings[word] = {
+      ...meanings[word],
+      names:
+        names.size > 1
+          ? [...names].map(([key, own]) => ({ key, text: own }))
+          : [],
+    };
+  return {
+    result,
+    given,
+    meanings,
+    foreign: [...foreign],
+    words: [...used.keys()],
+  };
 }
 const written = new WeakMap();
 function writeOnce(session) {
   if (!written.has(session)) written.set(session, write(session));
   return written.get(session);
+}
+
+// The word that each value gets, also before the text is copied: key to word.
+export function wordsOf(session) {
+  const { given } = writeOnce(session);
+  const owners = ownersOf(session, valuesOf(session));
+  return new Map(
+    valuesOf(session)
+      .filter(({ choice }) => choice === 'replace')
+      .map(({ key }) => [key, given[owners.get(key).key]]),
+  );
+}
+// What left the page keeps its words: the list of what was found, for one.
+export function keepWords(session) {
+  const { given, meanings, foreign } = writeOnce(session);
+  return { ...session, given, meanings, foreign };
 }
 
 export function copyText(session) {
@@ -322,16 +365,9 @@ export const useFor = (session, word, key) => ({
   ...session,
   uses: { ...session.uses, [word]: key },
 });
-// The names that were joined under a word: [{ key, text }], or [] with only one.
-export function namesFor(session, word) {
-  const meaning = get(session.meanings, word);
-  if (!meaning) return [];
-  const root = rootOf(session, meaning.key);
-  const names = valuesOf(session)
-    .filter(({ key }) => rootOf(session, key) === root)
-    .map(({ key, text }) => ({ key, text }));
-  return names.length > 1 ? names : [];
-}
+// The names that were joined under a word when it was copied, or [] with only one.
+export const namesFor = (session, word) =>
+  get(session.meanings, word)?.names ?? [];
 function textFor(session, word) {
   const { text } = session.meanings[word];
   const chosen = get(session.uses, word);
@@ -386,6 +422,9 @@ export function putBack(session, answer) {
     ...(words.some((word) => staysHidden(meanings[word]))
       ? ["Keys and passwords aren't put back."]
       : []),
+    ...(words.some((word) => meanings[word].kind === 'link')
+      ? ['A link with a key or password in it was put back too.']
+      : []),
     ...(own.size > 0
       ? [`Not put back, because it was in your text: ${[...own].join(', ')}.`]
       : []),
@@ -398,6 +437,8 @@ export function putBack(session, answer) {
       (word) => !there.has(word) && !fits.has(word),
     ),
     notes,
+    // Whether a key or a password stays hidden.
+    isAll: !words.some((word) => staysHidden(meanings[word])),
   };
 }
 export const putHere = (session, answer, { from, to }, word) =>

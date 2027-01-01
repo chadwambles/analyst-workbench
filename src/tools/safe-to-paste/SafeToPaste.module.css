@@ -29,6 +29,11 @@
   line-height: var(--text-small-line);
 }
 
+/* Right under the title. */
+.note {
+  margin-top: calc(var(--space-1) - var(--space-3));
+}
+
 .problem {
   color: var(--warn-ink);
 }
@@ -107,7 +112,9 @@
   margin-left: -10px;
 }
 
+/* The sign stands a little low beside small letters. */
 .buttons button svg {
+  transform: translateY(-1px);
   margin-right: var(--space-1);
 }
 
@@ -149,13 +156,27 @@
 }
 
 .unsure > li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px auto;
   align-items: center;
   gap: 0 var(--space-3);
   min-height: var(--press);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
+}
+
+.unsure > li > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 699.98px) {
+  .unsure > li > div {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    margin-left: -10px;
+  }
 }
 
 .value {

@@ -235,7 +235,8 @@ function stepText(step) {
 }
 
 // One item, for the clipboard, also when it is not ready.
-export function toMarkdown(given, saved) {
+// leftOut: what to say in place of the rows, when they stay on the page.
+export function toMarkdown(given, saved, leftOut = '') {
   const sheet = inFormat(given, 'text');
   const item = forFiles(sheet, saved);
   const all = Object.entries(sheet.fields);
@@ -286,7 +287,7 @@ export function toMarkdown(given, saved) {
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&
-      noRows(sheet),
+      (leftOut || noRows(sheet)),
   ];
   return `${blocks.filter(Boolean).join('\n\n')}\n`;
 }

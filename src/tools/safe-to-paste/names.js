@@ -20,6 +20,9 @@ const NOBODY = set(
   privacy legal portal events training planning operations facilities reception procurement
   monday tuesday wednesday thursday friday saturday sunday january february march april may june
   july august september october november december
+  dear hi hello hey best cheers regards sincerely greetings parent resident tenant neighbor
+  president product products recruiter management warehouse diary world kitty valued prof
+  claude gemini alexa siri teacher teachers shareholder shareholders investor investors
   the a an this that these those it we you they he she i my our your his her their if when what
   who why where how can could would should do did does is are was were have has had please
   thank thanks just here as at in on for from with and or but not no yes so to of by be
@@ -73,7 +76,7 @@ function nameAt(words, at, text) {
 }
 
 const AFTER_TITLE = new RegExp(
-  `(?<!\\p{L})(?:${TITLE})\\b\\.?[ \\u00a0]+(?=\\p{Lu})`,
+  `(?<!\\p{L})(?:${TITLE})\\b\\.?[ \\u00a0]+((?:(?:van|von|de|der|den|del|della|di|da|dos|du|la|le|ten|ter|zu) ){0,3})(?=\\p{Lu})`,
   'gu',
 );
 const AFTER_GREETING = new RegExp(
@@ -103,8 +106,12 @@ export function namesIn(text) {
   const after = (pattern) =>
     [...text.matchAll(pattern)].map(({ 0: all, index }) => index + all.length);
 
-  for (const from of after(AFTER_TITLE))
-    add(nameAt(words, starts.get(from), text));
+  for (const { 0: all, 1: link, index } of text.matchAll(AFTER_TITLE)) {
+    const to = index + all.length;
+    const own = nameAt(words, starts.get(to), text);
+    // "Ms. van der Linden"
+    if (own) add({ from: to - link.length, to: own.to });
+  }
   for (const from of after(AFTER_GREETING)) {
     // "Dear Maria, Tom and Ann,"
     let own = add(nameAt(words, starts.get(from), text));

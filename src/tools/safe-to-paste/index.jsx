@@ -1,9 +1,11 @@
 import { use, useLayoutEffect, useMemo } from 'react';
+import { flushSync } from 'react-dom';
 import SheetTool from '../../components/SheetTool.jsx';
 import Back from './Back.jsx';
 import Checker from './Checker.jsx';
 import Keep from './Keep.jsx';
-import { hidesWords, NOT_KEPT, sheet } from './logic.js';
+import { TITLE_LIMIT } from '../../lib/sheet/work.js';
+import { hidesWords, MOST_CHARACTERS, NOT_KEPT, sheet } from './logic.js';
 import { PageContext, sessionFor, usePage } from './page.js';
 import { newSession, withText } from './session.js';
 import skill from './SKILL.md?raw';
@@ -12,7 +14,7 @@ import ToCopy from './ToCopy.jsx';
 import styles from './SafeToPaste.module.css';
 
 const TitleNote = () => (
-  <p className={styles.small}>
+  <p className={`${styles.small} ${styles.note}`}>
     The title is saved, also when the words are not. Use one that gives nothing
     away.
   </p>
@@ -42,6 +44,7 @@ function SampleText({ item }) {
 
 const VIEW = {
   name: 'Safe to paste',
+  isPrivate: true,
   titleLabel: 'Name of the word list',
   csvName: 'word-lists.csv',
   pasteHint:
@@ -84,6 +87,27 @@ const VIEW = {
   ],
 };
 
+// The title is saved, and a text never is. A text that is pasted in the title, which has
+// the focus in a new list, goes to its own box.
+function moveText(event, page) {
+  if (!event.target.matches('[data-title]')) return;
+  const typed = event.clipboardData.getData('text/plain');
+  if (typed.length <= TITLE_LIMIT && !/[\r\n]/.test(typed.trim())) return;
+  event.preventDefault();
+  const isFree = page.get().session.text === '' && !page.get().draft;
+  const fits = typed.length <= MOST_CHARACTERS;
+  const text = typed.replace(/\r\n?/g, '\n');
+  if (isFree && fits)
+    flushSync(() =>
+      page.set((old) => ({
+        ...old,
+        isTouched: true,
+        session: withText(old.session, text),
+      })),
+    );
+  document.querySelector('[data-box="text"] textarea')?.focus();
+}
+
 // The browser can send a page away to translate it or to check its spelling.
 const PRIVATE = { translate: 'no', spellCheck: false };
 
@@ -104,6 +128,7 @@ export default function SafeToPaste({ texts, saveAs, samples }) {
       <div
         className={styles.all}
         data-safe
+        onPasteCapture={(event) => moveText(event, page)}
         {...PRIVATE}
         writingsuggestions="false"
       >

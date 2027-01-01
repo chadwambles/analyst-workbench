@@ -66,6 +66,11 @@ export const KEY_STARTS = [
     needsDigit: true,
   }),
   ...maker('https://developers.notion.com/page/changelog', ['ntn_']),
+  ...maker('https://developer.hashicorp.com/vault/docs/concepts/tokens', [
+    'hvs.',
+    'hvb.',
+  ]),
+  ...maker('https://supabase.com/docs/guides/api/api-keys', ['sb_secret_']),
   ...others([
     'dop_v1_',
     'shpat_',
@@ -92,6 +97,12 @@ export const PRIVATE_KEY = {
 
 // Addresses with their secret in the path, without a name in front of it.
 export const SECRET_PATHS = [
+  {
+    form: /^https?:\/\/[\w-]+\.webhook\.office\.com\/webhookb2\/./i,
+    by: 'maker',
+    address:
+      'https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook',
+  },
   {
     form: /^https?:\/\/hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/./i,
     by: 'maker',

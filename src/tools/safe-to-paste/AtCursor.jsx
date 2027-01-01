@@ -44,13 +44,17 @@ export default function AtCursor({ text, values, field, onHide, onGoTo }) {
   const marked =
     at && at.to > at.from && at.to <= text.length ? wholeWords(text, at) : null;
   const isMarked = marked && marked.to > marked.from;
+  // What is marked can be hidden already.
   const value =
     at &&
-    !isMarked &&
     values.find(({ places }) =>
-      places.some(({ from, to }) => from <= at.from && at.from <= to),
+      places.some(({ from, to }) =>
+        isMarked
+          ? from <= marked.from && marked.to <= to
+          : from <= at.from && at.from <= to,
+      ),
     );
-  if (isMarked)
+  if (isMarked && !value)
     return (
       <div className={styles.atCursor}>
         <Menu

@@ -752,14 +752,16 @@ Two sides, as in `TwoSides`, and under them "The text to copy" and "Put them bac
 
 | Part | Look |
 |---|---|
-| "Your text" | A 16px heading with "Clear everything" at its end, 13px `--ink-3` that it is never saved, and the box. Marked words get "Hide this too" under the box |
-| "What was found" | Two `OpenLines` of values: "To choose", with its first line open, and "Replaced and left", all closed. In an open line: "Replace", "Leave it", "Same as" and "Show it", as plain buttons. Two buttons answer all that is open |
-| "The text to copy" | "Copy the text" is there, and off, until everything has a choice. Then the text in a `CodeBox` in the body font, what was replaced in one line, and always the line to read it yourself |
-| "Put them back" | Folded until the text was copied. The answer at the left, and the real values at the right, with a line for each word that couldn't be put back |
+| "Your text" | A 16px heading with "Clear everything" at its end, 13px `--ink-3` that it is never saved, and the box. Under the box, in the part that stays in view, one line for where the cursor is: "Hide this too" for marked words, or what is marked there and "Change it". Then the language, 13px `--ink-3` |
+| "What was found" | Two `OpenLines` of values: "To choose", with its first line open, and "Replaced and left", all closed. In an open line: "Replace", "Leave it", "Same as" and "Show it", as plain buttons. The end of a row has its made-up word from the start, or "Left". Two buttons answer all that is open. Under them how many names the rules find, 13px `--ink-3`, and "Add a word to hide" |
+| "The text to copy" | "Copy the text" is there, and off, until everything has a choice. Then the text in a `CodeBox` in the body font, what was replaced in one line, and always the line to read it yourself. With a key or password in it, a line in normal ink on making a new one. Last, folded, "What this doesn't look for" |
+| "Put them back" | Folded, also after copying, because the answer comes later. The bar at the bottom opens it. The answer at the left, and the real values at the right, with a line for each word that couldn't be put back: the words, 64px for the line number, and its buttons at the end. Under 700px the buttons go under the words |
 | "Words of your own" | A `SheetTable` and the checkbox "Keep these words on this device" |
 
 - After a choice the next open line has the focus, and after the last one "The text to copy".
-- The whole tool asks the browser not to translate it.
+- The note about the title stands 4px under it.
+- A text that is pasted in the title goes to "Your text", because the title is saved and the text never is.
+- The whole tool asks the browser not to translate it and not to check the spelling.
 
 ## The SQL translator
 

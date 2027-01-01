@@ -19,8 +19,10 @@ import {
   found,
   join,
   joinable,
+  keepWords,
   part,
   valuesOf,
+  wordsOf,
 } from './session.js';
 import { calledOf } from './steps.js';
 import { keyOf } from './values.js';
@@ -72,7 +74,17 @@ function AddWord({ text, onHide }) {
       </div>
     );
   return (
-    <div ref={ref} className={styles.add} data-fields>
+    <div
+      ref={ref}
+      className={styles.add}
+      data-fields
+      onKeyDown={(event) => {
+        // Enter goes on to what kind of word it is.
+        if (event.key !== 'Enter' || !event.target.matches('textarea')) return;
+        event.preventDefault();
+        ref.current.querySelector('[aria-expanded]').click();
+      }}
+    >
       <TextField
         label="Word to hide"
         value={word}
@@ -127,9 +139,18 @@ function KeepWord({ value, item, session, change, sayFailed }) {
         <span>Keep it in my words</span>
       </label>
       {row && item.keep !== 'yes' && (
-        <p className={styles.small}>
-          It&apos;s in your words now, until a refresh.
-        </p>
+        <div className={styles.buttons}>
+          <p className={styles.small}>
+            It&apos;s in your words now, until a refresh.
+          </p>
+          <Button
+            variant="small"
+            once
+            onClick={() => change((own) => ({ ...own, keep: 'yes' }))}
+          >
+            Keep your words on this device
+          </Button>
+        </div>
       )}
     </>
   );
@@ -197,6 +218,7 @@ export default function Values({
   const open = values.filter(({ choice }) => choice === '');
   const rest = values.filter(({ choice }) => choice !== '');
   const pairs = joinable(session);
+  const words = wordsOf(session);
   const byKey = new Map(values.map((value) => [value.key, value]));
   const people = values.filter(isPerson);
 
@@ -278,11 +300,11 @@ export default function Values({
       return {
         key: value.key,
         name: value.text,
-        words: `${kindOf(value)}${times(value)}`,
+        words: `${kindOf(value)}${times(value)}${value.choice === 'replace' && pair ? ', maybe the same person as another' : ''}`,
         end:
           value.choice === 'leave'
             ? 'Left'
-            : value.choice === 'replace' && (value.word || 'Replace'),
+            : value.choice === 'replace' && words.get(value.key),
         isPicked: show.key === value.key,
         isAlways: value.choice === '' || staysHidden(value),
 
@@ -321,7 +343,10 @@ export default function Values({
             variant="quiet"
             once
             aria-describedby={lineId}
-            onClick={() => copy(found(session), 'list of what was found')}
+            onClick={() => {
+              act(keepWords);
+              copy(found(session), 'list of what was found');
+            }}
           >
             Copy what was found
           </Button>

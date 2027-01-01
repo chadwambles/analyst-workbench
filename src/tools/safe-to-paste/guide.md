@@ -8,13 +8,13 @@ You took out the name. You left the person.
 
 ## Why it matters where you paste
 
-What you paste into an AI leaves your computer. Somebody runs that AI. What happens to your text there depends on the account you have and on what your work agreed with them, and mostly you can't see it.
+Most AIs run on somebody else's computer, so what you paste leaves yours. What happens to your text there depends on the account you have and on what your work agreed with them. Look in the settings and the terms, or ask at work.
 
 Your work may allow one AI and not another. Ask that first. No tool can answer it for you.
 
 ## What this tool does
 
-It looks for what has a fixed form: email addresses, phone numbers, cards, IBANs, keys. Each one becomes a made-up word, such as `[Email 1]`. The AI doesn't need the real one to fix your sentence.
+It looks for what has a fixed form: email addresses, phone numbers, cards, IBANs, keys. Of a password it only knows that it stands after a word such as "password:". Each one becomes a made-up word, such as `[Email 1]`. The AI doesn't need the real one to fix your sentence.
 
 Then it suggests what looks like a name, a company or a street. Those you decide yourself. Is "Will" a colleague, or what will happen on Friday?
 

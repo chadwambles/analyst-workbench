@@ -219,8 +219,8 @@ test('AC-7, AC-8, AC-9: what has a form is replaced, and what looks private wait
     /4111 1111 1111 1112/,
   ]);
   await expect(lines(page, 'Replaced and left')).toHaveText([
-    /tomas\.reed@brightfen\.net.*Email address.*Replace/,
-    /212-555-0147.*Phone number.*Replace/,
+    /tomas\.reed@brightfen\.net.*Email address.*\[Email 1\]/,
+    /212-555-0147.*Phone number.*\[Phone 1\]/,
   ]);
   await lines(page, 'To choose').last().click();
   await expect(found(page)).toContainText(
@@ -334,7 +334,9 @@ test('AC-16: nothing calls a text safe, and the line to read it is there', async
 
 test('a key gets its own advice', async ({ page }) => {
   await start(page, { text: 'password: harbor-Lamp-42' });
-  await expect(toCopy(page)).toContainText('Was this key ever in an email');
+  await expect(toCopy(page)).toContainText(
+    'Was this key or password ever in an email',
+  );
   await expect(callout(page)).not.toContainText('Lamp');
 });
 
@@ -616,6 +618,139 @@ test('AC-58: neither do a long text and a long word in an answer', async ({
   await answer(page).fill(`[Person 9] ${long}`);
   await expect(back(page)).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+// What the checkers of the finished tool found.
+test('a text that is pasted in the title goes to its own box, and is not saved', async ({
+  page,
+}) => {
+  await start(page, { text: '' });
+  const title = page.getByRole('textbox', { name: 'Name of the word list' });
+  const paste = (text) =>
+    title.evaluate((own, typed) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', typed);
+      own.focus();
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      // Firefox leaves out what a page puts in it.
+      Object.defineProperty(event, 'clipboardData', { value: data });
+      own.dispatchEvent(event);
+    }, text);
+  await paste(MAIL);
+  await expect(box(page)).toHaveValue(MAIL);
+  await expect(box(page)).toBeFocused();
+  await expect(title).not.toHaveValue(/Lopez/);
+  // With a text there, nothing is added to it.
+  await paste(`${MAIL}\nMore`);
+  await expect(box(page)).toHaveValue(MAIL);
+  await expect(title).not.toHaveValue(/Lopez/);
+  await page.waitForTimeout(700);
+  const saved = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(saved).not.toContain('Lopez');
+});
+
+test('what is copied by hand keeps its words, as with the button', async ({
+  page,
+}) => {
+  await start(page, { text: 'Mail tomas.reed@brightfen.net' });
+  await toCopy(page)
+    .getByText('Mail [Email 1]')
+    .evaluate((own) => {
+      getSelection().selectAllChildren(own);
+      own.dispatchEvent(new ClipboardEvent('copy', { bubbles: true }));
+    });
+  await expect(callout(page)).toContainText('When the AI has answered');
+  await box(page).fill('Mail maria@brightfen.net');
+  await expect(toCopy(page)).toContainText('Mail [Email 2]');
+});
+
+test('a blocked clipboard still keeps the words', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: () => Promise.reject(new Error('blocked')),
+        write: () => Promise.reject(new Error('blocked')),
+      },
+    }),
+  );
+  await start(page, { text: 'Mail tomas.reed@brightfen.net' });
+  await press(page, 'Copy the text');
+  await page
+    .getByRole('button', { name: 'Put them back', exact: true })
+    .click();
+  await answer(page).fill('To [Email 1]');
+  await expect(back(page)).toContainText('To tomas.reed@brightfen.net');
+});
+
+test('an answer that was here before the text keeps its warning', async ({
+  page,
+}) => {
+  await allow(page);
+  await start(page, { text: '' });
+  await page
+    .getByRole('button', { name: 'Put them back', exact: true })
+    .click();
+  await answer(page).fill('To [Email 1]');
+  await expect(page.getByText('The real values are gone')).toBeVisible();
+  await box(page).fill('Mail tomas.reed@brightfen.net');
+  await expect(page.getByText('The real values are gone')).toHaveCount(0);
+  await copied(page, 'Copy the text');
+  await expect(
+    page.getByText('This answer was here before the text.'),
+  ).toBeVisible();
+  await answer(page).fill('');
+  await answer(page).fill('To [Email 1]');
+  await expect(
+    page.getByText('This answer was here before the text.'),
+  ).toHaveCount(0);
+});
+
+test('the bar goes to what was not put back', async ({ page }) => {
+  await allow(page);
+  await start(page, { text: 'Mail tomas.reed@brightfen.net' });
+  await copyAndOpen(page);
+  await answer(page).fill('To (Email 1)');
+  await expect(callout(page)).toContainText('1 word is not put back yet.');
+  await press(page, 'Go to what was not put back');
+  await expect(
+    page.getByRole('heading', { name: /^What it couldn't put back/ }),
+  ).toBeFocused();
+});
+
+test('Enter after a word to hide opens its kinds, and the word can be kept', async ({
+  page,
+}) => {
+  await start(page, { text: 'Ask about Kestrel', keep: '' });
+  await press(page, 'Add a word to hide');
+  await field(page, 'Word to hide').fill('Kestrel');
+  await field(page, 'Word to hide').press('Enter');
+  await press(page, 'A project');
+  const line = lines(page, 'Replaced and left').filter({ hasText: 'Kestrel' });
+  await expect(line).toContainText('[Project 1]');
+  await line.click();
+  await page.getByLabel('Keep it in my words').check();
+  await press(page, 'Keep your words on this device');
+  await expect(
+    page.getByLabel('Keep these words on this device'),
+  ).toBeChecked();
+});
+
+test('no field for my own words asks the browser to check the spelling', async ({
+  page,
+}) => {
+  await start(page);
+  const checked = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-safe] textarea, [data-safe] input')]
+        // The search for a tool and the text for an agent hold none of them.
+        .filter(
+          (own) =>
+            !own.readOnly && own.getAttribute('aria-label') !== 'Find a tool',
+        )
+        .filter((own) => own.type !== 'checkbox' && own.spellcheck)
+        .map((own) => own.getAttribute('aria-label') ?? own.id),
+    );
+  expect(await checked()).toEqual([]);
 });
 
 test.describe('the live site', () => {

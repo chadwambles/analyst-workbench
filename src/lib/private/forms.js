@@ -1,13 +1,18 @@
 // What is private and has a fixed form: an address, a card, an IBAN, a key or a password.
 // Rule R8 in specs/safe-to-paste.md. The forms of keys and the lengths of IBANs can change,
 // so they are in starts.js and countries.js, with the day and where they come from.
+import { clean, withoutMarks } from './clean.js';
 import { IBAN_LENGTHS } from './countries.js';
+import { findKeys } from './keys.js';
 import { findLinks, findPrivateKeys } from './links.js';
 import { findAccounts, findIps, findPhones, findSocials } from './numbers.js';
-import { KEY_FORMS, KEY_STARTS, PUBLIC_STARTS } from './starts.js';
+import { findPasswords } from './passwords.js';
 
 const match = (kind, from, to, isSure) => ({ kind, from, to, isSure });
 const isLetterOrDigit = (sign) => /[\p{L}\p{N}]/u.test(sign ?? '');
+const SPELLED = new Set(
+  'email iban card ssn itin account phone ip key'.split(' '),
+);
 
 // An address is looked for from its @ to both sides. A pattern that starts at the name
 // would try every letter of a long text again and again.
@@ -22,15 +27,28 @@ function findEmails(text) {
     while (from < at && /[.'\u2019%+-]/.test(text[from])) from += 1;
     DOMAIN.lastIndex = at + 1;
     const domain = DOMAIN.exec(text);
-    if (from < at && domain)
+    // "git@github.com:acme/app" is the address of code.
+    const isCode =
+      domain &&
+      /^(?:git|hg|svn)$/i.test(text.slice(from, at)) &&
+      text[DOMAIN.lastIndex] === ':';
+    if (from < at && domain && !isCode)
       found.push(match('email', from, at + 1 + domain[0].length, true));
   }
-  const spoken =
-    /(?<![\p{L}\p{N}._+@-])[\p{L}\p{N}][\p{L}\p{N}._+-]{0,63} ?(?: at |\[at\]|\(at\)) ?(?:[\p{L}\p{N}-]{1,63}\.){1,4}\p{L}{2,24}/giu;
-  for (const { 0: words, index } of text.matchAll(spoken))
+  for (const { 0: words, 1: name, 2: end, index } of text.matchAll(SPOKEN)) {
+    // "Look at README.md", "I work at booking.com"
+    if (/ at /i.test(words) && (NO_NAME.test(name) || FILES.test(end)))
+      continue;
     found.push(match('email', index, index + words.length, false));
+  }
   return found;
 }
+const SPOKEN =
+  /(?<![\p{L}\p{N}._+@-])([\p{L}\p{N}][\p{L}\p{N}._+-]{0,63}) ?(?: at |\[at\]|\(at\)|@ | @) ?(?:[\p{L}\p{N}-]{1,63}(?:\.| dot | ?\[dot\] ?| ?\(dot\) ?)){1,4}(\p{L}{2,24})(?![\p{L}\p{N}])/giu;
+const NO_NAME =
+  /^(?:look|looks|looked|work|works|worked|working|docs?|documentation|error|errors|fail|failed|fails|line|stop|stops|stopped|start|starts|see|read|find|found|available|hosted|is|are|was|were|be|us|me|them|it|live|here|there|page|site|website|team|stay|booked|ordered|bought|shop|visit|up|down|more|point|points|aim|arrive|sign|signup|login|register|start|online|published|served|runs|running|crash|crashed)$/i;
+const FILES =
+  /^(?:md|mdx|js|jsx|ts|tsx|mjs|cjs|py|css|scss|html?|json|txt|csv|xml|ya?ml|xlsx?|docx?|pptx?|pdf|png|jpe?g|gif|svg|exe|sh|bat|ps|sql|java|rb|go|rs|php|cpp|log|zip|ini|toml|lock)$/i;
 
 // The check of Luhn.
 function hasCheckDigit(digits) {
@@ -45,11 +63,13 @@ const isCardLong = (digits) => /^[2-6]\d{12,18}$/.test(digits);
 const ON_A_CARD = /^(?:4,4,4,4(?:,[1-3])?|4,6,[45]|4,4,4,1)$/;
 const SAYS_CARD =
   /\b(?:card|visa|mastercard|amex)(?: (?:number|no\.?|nr\.?))?[ :#=]{0,3}$/i;
+// Between its groups stands a space or a dash, or what a table or a PDF makes of that.
+// "0.4111" is a fraction, and "1,5213118088684933,0929" a line of a CSV.
+const CARDS =
+  /(?<!\d)(?<!\d\.)\d+(?:(?:[ \t]{1,3}|-|(?: \| |[./]|\r?\n)(?=\d{4}(?!\d)))\d+)*(?!\d|\.\d)/g;
 function findCards(text) {
   const found = [];
-  for (const { 0: run, index } of text.matchAll(
-    /(?<![\d.,])\d+(?:[ -]\d+)*(?![\d]|[.,]\d)/g,
-  )) {
+  for (const { 0: run, index } of text.matchAll(CARDS)) {
     const groups = [...run.matchAll(/\d+/g)].map(
       ({ 0: digits, index: at }) => ({
         digits,
@@ -67,6 +87,10 @@ function findCards(text) {
       const to = groups[last].from + groups[last].digits.length;
       const digits = used.map((one) => one.digits).join('');
       const isRight = hasCheckDigit(digits);
+      // A column of years can have the right check digit by chance.
+      const isApart = /[^\d -]| {2}/.test(text.slice(from, to));
+      const sizes = used.map((one) => one.digits.length).join(',');
+      const isOdd = isApart && !ON_A_CARD.test(sizes);
       const says = SAYS_CARD.test(text.slice(Math.max(0, from - 24), from));
       // "ZZ12 3456 7890 1234 5678" is some other code.
       const isOfCode = /[A-Z]\d{2} $/.test(
@@ -74,8 +98,12 @@ function findCards(text) {
       );
       const isLong =
         isLetterOrDigit(text[from - 1]) || isLetterOrDigit(text[to]);
-      if (!isLong && (isRight || (used.length > 1 && !isOfCode) || says))
-        found.push(match('card', from, to, isRight));
+      const isAlmost = (used.length > 1 && !isOfCode && !isApart) || says;
+      if (!isLong && !isOdd && (isRight || isAlmost))
+        found.push({
+          ...match('card', from, to, isRight && (!isApart || says)),
+          ...(isRight && isApart && { isApart }),
+        });
       first = last + 1;
     }
   }
@@ -89,13 +117,19 @@ function lastOfCard(groups, first) {
   let digits = '';
   const sizes = [];
   let found = -1;
+  let isRight = false;
   for (let at = first; at < groups.length && digits.length < 20; at += 1) {
     digits += groups[at].digits;
     sizes.push(groups[at].digits.length);
     if (!isCardLong(digits)) continue;
     const isWhole = first === 0 && at === groups.length - 1;
     const isForm = sizes.length === 1 || ON_A_CARD.test(sizes.join(','));
-    if (isForm || (isWhole && hasCheckDigit(digits))) found = at;
+    const isOwnRight = hasCheckDigit(digits);
+    if (!isForm && !(isWhole && isOwnRight)) continue;
+    // "4111 1111 1111 1111 12" is a card with something else after it.
+    if (isRight && !isOwnRight) continue;
+    found = at;
+    isRight = isOwnRight;
   }
   return found;
 }
@@ -109,118 +143,54 @@ function hasCheckNumber(signs) {
   return rest === 1;
 }
 const IBANS =
-  /(?<![\p{L}\p{N}])([A-Z]{2})\d{2}(?:[A-Z\d]{11,40}|(?: [A-Z\d]{4}){2,8}(?: [A-Z\d]{1,4})?)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])([A-Z]{2})\d{2}(?:[A-Z\d]{11,40}|(?:[ .-][A-Z\d]{4}){2,8}(?:[ .-][A-Z\d]{1,4})?)(?![\p{L}\p{N}])/giu;
+// Broken over a line, with more space in it, or in other groups: only with the right
+// check number. It is read up to the length of its country.
+const IBAN_START = /(?:(?<![\p{L}\p{N}])|(?<=iban))[A-Z]{2} ?\d{2}/giu;
+const IBAN_SIGN = /(?: {1,2}|\t|\r?\n|[.-])?[A-Z\d]/iy;
+function openIbanAt(text, { 0: start, index }) {
+  let signs = start.replace(' ', '').toUpperCase();
+  const length = IBAN_LENGTHS[signs.slice(0, 2)];
+  IBAN_SIGN.lastIndex = index + start.length;
+  let to = index + start.length;
+  while (signs.length < length) {
+    const next = IBAN_SIGN.exec(text);
+    if (!next) return null;
+    signs += next[0].at(-1).toUpperCase();
+    to = IBAN_SIGN.lastIndex;
+  }
+  const isRight = length && !isLetterOrDigit(text[to]) && hasCheckNumber(signs);
+  return isRight ? match('iban', index, to, true) : null;
+}
 function findIbans(text) {
   const found = [];
   for (const { 0: words, 1: country, index } of text.matchAll(IBANS)) {
     const length = IBAN_LENGTHS[country.toUpperCase()];
     if (!length) continue;
     // In groups of four, the words of the sentence after it can look like one more group.
-    const isInGroups = words.includes(' ');
+    const isInGroups = /[ .-]/.test(words);
     const signsIn = isInGroups ? length + Math.ceil(length / 4) - 1 : length;
     const own = words.slice(0, signsIn);
     const ends =
       own.length === signsIn && !isLetterOrDigit(text[index + signsIn]);
-    const signs = own.replaceAll(' ', '').toUpperCase();
+    const signs = own.replace(/[ .-]/g, '').toUpperCase();
     if (ends && signs.length === length && hasCheckNumber(signs)) {
       found.push(match('iban', index, index + signsIn, true));
       continue;
     }
     // Almost one. Of groups, only those with a digit, so that words after it stay out.
     const almost = isInGroups
-      ? /^\S+(?: (?=\S*\d)\S+| [A-Z]{4}(?= \S*\d))*/.exec(words)[0]
+      ? /^[A-Z\d]+(?:[ .-](?=[A-Z]*\d)[A-Z\d]+|[ .-][A-Z]{4}(?=[ .-][A-Z]*\d))*/i.exec(
+          words,
+        )[0]
       : words;
-    const count = almost.replaceAll(' ', '').length;
+    const count = almost.replace(/[ .-]/g, '').length;
     if (count >= 15 && count <= 34 && /\d{3}/.test(almost.slice(4)))
       found.push(match('iban', index, index + almost.length, false));
   }
-  return found;
-}
-
-const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const STARTS = new RegExp(
-  `(?<![A-Za-z0-9])(${[...KEY_STARTS, ...PUBLIC_STARTS]
-    .map(({ start }) => start)
-    .sort((a, b) => b.length - a.length)
-    .map(escaped)
-    .join('|')})([A-Za-z0-9_.-]+)`,
-  'g',
-);
-const needsDigit = new Set(
-  KEY_STARTS.filter((one) => one.needsDigit).map(({ start }) => start),
-);
-const publicStarts = new Set(PUBLIC_STARTS.map(({ start }) => start));
-const AFTER_WORDS =
-  /(?:(?<![A-Za-z])(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))(?:["']|\*\*|__)? ?[:=](?:\*\*|__)? ?["'`]?(?:Bearer )?([^\s"'`,;]+)/gi;
-// A piece of a key of npm, and not npm_config_registry or npm_execpath.
-const CUT_NPM =
-  /(?<![A-Za-z0-9])npm_(?=[a-z]{0,35}[A-Z\d])[A-Za-z\d]{4,35}(?![A-Za-z\d_])/g;
-const BEARER = /\bBearer +([A-Za-z0-9_.~+/=-]{12,})/gi;
-// A place for a key in an example is no key.
-const isPlace = (words) => /^(?:[[{<$%]|process\.|env\.|os\.)/.test(words);
-
-function findKeys(text) {
-  const found = [];
-  const add = (from, words, isSure) =>
-    found.push(match('key', from, from + words.length, isSure));
-  for (const { 0: all, 1: start, 2: after, index } of text.matchAll(STARTS)) {
-    const rest = after.replace(/[.-]+$/, '');
-    if (rest === '') continue;
-    if (needsDigit.has(start) && !/\d/.test(rest)) continue;
-    const words = all.slice(0, start.length + rest.length);
-    add(index, words, rest.length >= 16 && !publicStarts.has(start));
-  }
-  for (const { form } of KEY_FORMS)
-    for (const { 0: words, index } of text.matchAll(form))
-      add(index, words, true);
-  for (const { 0: words, index } of text.matchAll(CUT_NPM))
-    add(index, words, false);
-  for (const { 0: all, 1: words, index } of text.matchAll(AFTER_WORDS)) {
-    if (isPlace(words) || words.length < 4) continue;
-    const value = words.replace(/[.)]+$/, '');
-    add(
-      index + all.length - words.length,
-      value,
-      value.length >= 12 && /\d/.test(value),
-    );
-  }
-  for (const { 0: all, 1: words, index } of text.matchAll(BEARER))
-    if (/\d/.test(words)) add(index + all.length - words.length, words, true);
-  return found;
-}
-
-const PASSWORD =
-  /(?:(?<![A-Za-z])(?:password|passwd|pwd|pw|passphrase|passcode|pass|pin)|(?<=[a-z])(?:Password|Passphrase|Passcode))((?:["']|\*\*|__)?[ \t]*[:=](?:\*\*|__)?[ \t]*|[ \t]+is:?[ \t]+)/gi;
-function findPasswords(text) {
-  const found = [];
-  for (const { 0: words, 1: link, index } of text.matchAll(PASSWORD)) {
-    let from = index + words.length;
-    const isSure = /[:=]/.test(link);
-    // On the line under it, when that has nothing else.
-    const under =
-      isSure &&
-      /^\r?\n[ \t]*(?=\S{6,}[ \t]*(?:\r?\n|$))/.exec(
-        text.slice(from, from + 200),
-      );
-    if (under) from += under[0].length;
-    const end = text.indexOf('\n', from);
-    const line = text
-      .slice(from, Math.min(end === -1 ? text.length : end, from + 200))
-      .replace(/\s+$/, '');
-    const quoted = /^(["'`])(.+?)\1/.exec(line);
-    const isRow = /[:=][^;=]*;[^;]*=/.test(line) || line.endsWith(';');
-    const isPhrase = /^passphrase/i.test(words);
-    let value;
-    if (quoted) [, , value] = quoted;
-    else if (isSure && isPhrase) value = line;
-    else if (isRow || /;[^;\s]+=/.test(line)) [value] = line.split(';');
-    else [value] = line.split(/\s/);
-    if (!isSure) value = value.replace(/[.,!?]+$/, '');
-    if (value === '') continue;
-    const start = quoted ? from + 1 : from;
-    found.push(
-      match('password', start, start + value.length, isSure && !under),
-    );
+  for (const start of text.matchAll(IBAN_START)) {
+    const own = openIbanAt(text, start);
+    if (own) found.push(own);
   }
   return found;
 }
@@ -266,11 +236,24 @@ export function withoutOverlap(all, order = ORDER) {
 
 // [{ kind, from, to, isSure }] in the order of the text. Almost one of these isn't sure.
 export function findForms(text, kinds = ORDER) {
-  const spaced = withSpaces(text);
-  const finders = new Set(kinds.map((kind) => FINDERS[kind]));
-  const all = [...finders].flatMap((find) => find(spaced));
+  const own = clean(text);
+  const finders = [...new Set(kinds.map((kind) => FINDERS[kind]))];
+  const all = placed(own, finders);
+  // A number or an address can also have marks in it: "**4111** 1111", "jan\\@werk.nl".
+  const plain = withoutMarks(own);
+  if (plain.text !== own.text) {
+    const more = finders.filter((find) =>
+      [...SPELLED].some((kind) => FINDERS[kind] === find),
+    );
+    all.push(...placed(plain, more));
+  }
   return withoutOverlap(all.filter(({ kind }) => kinds.includes(kind)));
 }
-// Every space that a page or a PDF gives is a space. The places stay the same.
-const withSpaces = (text) =>
-  text.replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ');
+const placed = ({ text, placeOf, endOf }, finders) =>
+  finders.flatMap((find) =>
+    find(text).map((one) => ({
+      ...one,
+      from: placeOf(one.from),
+      to: endOf(one.to),
+    })),
+  );

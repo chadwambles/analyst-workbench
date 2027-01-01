@@ -26,6 +26,8 @@
 //     different in a CSV, or in Markdown. Each takes the place of the same ones here.
 //     In text, header(cells, rows) finds the parts of a table by its headings: { table,
 //     places }, { problem }, or nothing when it is one to find by the names
+//   leftOut(item): what the Markdown says in place of rows that stay on the page, or ''.
+//     nothing.also: the same words, so that an import knows them
 //   savedOf(item): the item as it may be saved and exported, when a part of it stays in
 //     the memory of the page. withUnsaved(item, was): a saved one with that part as it was
 //   about(item): what the preview of an import says about it, or nothing

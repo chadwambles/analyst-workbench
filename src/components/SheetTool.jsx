@@ -69,6 +69,7 @@ const countWords = ({ item, items }, number) =>
 //
 // {
 //   name, titleLabel, csvName, pasteHint
+//   isPrivate: the title isn't checked for spelling, see TitleField
 //   empty: { heading, text }
 //   skill: { text, task, item }, see AgentInstructions
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
@@ -104,6 +105,7 @@ const countWords = ({ item, items }, number) =>
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
+//     isSaved, whether the last save worked,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does, and start(make), which opens a new item: what
 //     make gives for an empty one.
@@ -779,6 +781,7 @@ export default function SheetTool({
             remove: handleDeleteRow,
           }}
           goTo={(goTo) => handleNextStep({ goTo })}
+          isSaved={work.problem === null}
         />
       );
     }
@@ -879,6 +882,7 @@ export default function SheetTool({
               key={item.id}
               label={view.titleLabel}
               autoFocus={item.id === createdId}
+              isPrivate={view.isPrivate}
               limit={sheets.TITLE_LIMIT}
               title={item.title}
               renamed={item.title !== sheet.untitled}
@@ -903,7 +907,11 @@ export default function SheetTool({
                           view.tells?.item(item),
                           () =>
                             handleCopy(
-                              toMarkdown(sheet, sheet.savedOf?.(item) ?? item),
+                              toMarkdown(
+                                sheet,
+                                sheet.savedOf?.(item) ?? item,
+                                sheet.leftOut?.(item),
+                              ),
                               one,
                               view.copiedNote?.(item),
                             ),
