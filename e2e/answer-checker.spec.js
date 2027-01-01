@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { sheet, STATUS } from '../src/tools/answer-checker/logic.js';
 import {
   callout,
