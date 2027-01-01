@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { sheet, STATUS } from '../src/tools/workbook-checker/logic.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import {
   callout,
   choice,
@@ -908,7 +908,7 @@ test('AC-53: when copying is blocked, the text is selected', ({ page }) =>
   check.blockedCopy(page));
 test('AC-54: the skill is one file in a zip', ({ page }) => check.zip(page));
 test('AC-55: Tab reaches everything', ({ page }) => check.tabOrder(page));
-test('AC-56: everything works with only a keyboard', async ({ page }) => {
+async function byKeyboard({ page }) {
   const { keyboard } = page;
   await mine(page, [finding('text', 'Prices', 'B4'), HIDDEN]);
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -927,7 +927,8 @@ test('AC-56: everything works with only a keyboard', async ({ page }) => {
   await page.waitForTimeout(200); // Nobody presses the next key sooner.
   await press1(button('Undo'));
   await expect(field(page, 'Name of the workbook')).toHaveValue('Copy of Mine');
-});
+}
+test('AC-56: everything works with only a keyboard', byKeyboard);
 test('AC-57: the longest texts never scroll the page sideways', ({ page }) =>
   check.narrow(page));
 test('AC-57: neither do the longest names, cells and formulas', async ({
@@ -954,13 +955,27 @@ test('AC-57: neither do the longest names, cells and formulas', async ({
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
 });
 
-// spreadsheets.spec.js looks through every file of the live site.
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-58: it has no page for this tool', async ({ page }) => {
-    const reply = await page.goto('/tools/workbook-checker');
-    expect(reply.status()).toBe(404);
-  });
+  test('AC-58: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'workbook-checker',
+      name: 'Workbook checker',
+      need: 'hidden sheets',
+    }));
+  test('AC-58: the samples open', ({ page }) => check.samples(page));
+  test('AC-58: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-58: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-58: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-58: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-58: everything works with only a keyboard', byKeyboard);
+  test('AC-58: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });
 
 test('AC-59: the samples show every status', ({ page }) => check.samples(page));

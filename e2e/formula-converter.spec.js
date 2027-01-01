@@ -10,7 +10,7 @@ import {
   press,
   toolFor,
 } from './sheet.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/formula-converter.md has a test here or in the tool's own
@@ -626,10 +626,26 @@ test('AC-54: the samples show every status', ({ page }) => check.samples(page));
 test('AC-55: samples and own conversions stay apart', ({ page }) =>
   check.ownApart(page));
 
-test.describe('on the live site', () => {
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
+test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-53: it has no page for this tool', async ({ page }) => {
-    const answer = await page.goto('/tools/formula-converter');
-    expect(answer.status()).toBe(404);
-  });
+  test('AC-53: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'formula-converter',
+      name: 'Formula converter',
+      need: 'excel to sql',
+    }));
+  test('AC-53: the samples open', ({ page }) => check.samples(page));
+  test('AC-53: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-53: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-53: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-53: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-53: everything works with only a keyboard', ({ page }) =>
+    check.keyboard(page));
+  test('AC-53: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });

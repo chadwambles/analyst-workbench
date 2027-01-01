@@ -1,5 +1,3 @@
-import * as spreadsheets from './spreadsheets.previews.js';
-
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
 // Set available to true to turn a tool into a link. One with inPreviews has its pages
 // in previews and in the browser tests, and is still "Coming soon" everywhere.
@@ -417,7 +415,34 @@ export const tools = [
       'Fill in a small table of rules, and get one formula that covers them all',
     available: true,
   },
-  ...spreadsheets.tools,
+  {
+    id: 'column-fixer',
+    name: 'Date and number fixer',
+    description:
+      'Turn a messy column of dates or numbers into clean values, without guessing',
+    available: true,
+  },
+  {
+    id: 'pivot-planner',
+    name: 'Pivot planner',
+    description:
+      'Get from a question to the rows, columns and values of a pivot table',
+    available: true,
+  },
+  {
+    id: 'workbook-checker',
+    name: 'Workbook checker',
+    description:
+      'Open an Excel file and see what could be wrong in it, without changing it',
+    available: true,
+  },
+  {
+    id: 'formula-converter',
+    name: 'Formula converter',
+    description:
+      'Turn a formula into SQL, DAX or Google Sheets, and see what will differ',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -519,7 +544,10 @@ export const groups = [
       'formula-error',
       'lookup-builder',
       'conditional-formula',
-      ...spreadsheets.tools.map(({ id }) => id),
+      'column-fixer',
+      'pivot-planner',
+      'workbook-checker',
+      'formula-converter',
     ],
   },
   {

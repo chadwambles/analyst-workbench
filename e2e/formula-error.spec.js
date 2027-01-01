@@ -695,11 +695,12 @@ test.describe('the live site', () => {
       name: 'Formula error helper',
       need: 'vlookup not working',
     }));
-  test('AC-54: no cause names a tool that waits', async ({ page }) => {
+  test('AC-54: a cause names the date and number fixer', async ({ page }) => {
     await startError(page, 'value', '=A2+1');
     await line(page, CAUSES['date-text']).click();
-    await expect(causes(page)).toContainText('make it a real date.');
-    await expect(causes(page)).not.toContainText('fixer');
+    await expect(causes(page)).toContainText(
+      'The date and number fixer can help with a column.',
+    );
   });
   test('AC-57: the samples open', ({ page }) => check.samples(page));
   test('AC-57: a CSV comes back whole', ({ page }) => check.csvBack(page));

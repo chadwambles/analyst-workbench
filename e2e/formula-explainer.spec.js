@@ -663,17 +663,22 @@ test.describe('the live site', () => {
       name: 'Formula explainer',
       need: 'understand a formula',
     }));
-  // spreadsheets.spec.js looks for them in every file.
-  test('AC-60: a need that only a tool that waits meets finds none of them', async ({
-    page,
-  }) => {
+  test('AC-60: what the other tools do finds them too', async ({ page }) => {
     await page.goto('/');
     const need = page.getByRole('textbox', { name: 'What do you need to do?' });
-    for (const words of ['pivot table', 'excel to sql', 'text to number']) {
+    for (const [words, name] of [
+      ['pivot table', 'Pivot planner'],
+      ['excel to sql', 'Formula converter'],
+      ['text to number', 'Date and number fixer'],
+      ['hidden sheets', 'Workbook checker'],
+    ]) {
       await need.fill(words);
-      await expect(page.getByRole('main')).not.toContainText(
-        /pivot planner|workbook checker|formula converter|number fixer/i,
-      );
+      await expect(
+        page
+          .getByRole('main')
+          .getByRole('list', { name: 'Matching tools' })
+          .getByRole('link', { name }),
+      ).toBeVisible();
     }
   });
   test('AC-63: the samples open', ({ page }) => check.samples(page));

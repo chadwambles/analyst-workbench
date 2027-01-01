@@ -73,8 +73,12 @@ Each link opens the tool with sample data in it.
 | [Formula error helper](https://www.analystworkbench.app/tools/formula-error/sample) | Takes the error you see and the formula, and says what to check first, before you hide the error |
 | [Lookup builder](https://www.analystworkbench.app/tools/lookup-builder/sample) | Writes the formula that finds a value in another table, and shows what has no match or is there twice |
 | [Conditional formula builder](https://www.analystworkbench.app/tools/conditional-formula/sample) | Turns a small table of rules into one formula, and flags the case that no rule covers |
+| [Date and number fixer](https://www.analystworkbench.app/tools/column-fixer/sample) | Turns a messy column of dates or numbers into clean values, and asks when nothing proves whether 3/4 is March or April |
+| [Pivot planner](https://www.analystworkbench.app/tools/pivot-planner/sample) | Turns a question into the steps for a pivot table, and flags a total that means nothing |
+| [Workbook checker](https://www.analystworkbench.app/tools/workbook-checker/sample) | Opens an Excel file in the browser and lists what could be wrong in it, such as a number typed over a formula |
+| [Formula converter](https://www.analystworkbench.app/tools/formula-converter/sample) | Takes a formula to Excel, Google Sheets, SQL or DAX, and names what will give another answer |
 
-A 60th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
+A 64th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
@@ -82,7 +86,7 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,701 of them for the 59 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine and the last six before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,956 of them for the 63 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine and the last ten before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).

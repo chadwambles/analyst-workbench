@@ -3,7 +3,6 @@
 import { known, likelyMeant } from '../../lib/formula/functions.js';
 import { sayProblem } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
-import { IN_A_COLUMN } from './fixer.previews.js';
 import { cellOf, factsOf, holds, isWhole } from './facts.js';
 import {
   DATES,
@@ -32,6 +31,8 @@ import {
   placesIn,
   whyNotThere,
 } from './parts.js';
+
+const IN_A_COLUMN = ' The date and number fixer can help with a column.';
 
 // Where a formula that can't be read stops.
 export function whereItStops(problem) {
