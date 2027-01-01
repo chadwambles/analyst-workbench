@@ -887,7 +887,7 @@ Paste a prompt, and see what is vague, missing or contradictory before you send 
 
 | # | Step | Done when |
 |---|---|---|
-| 81.1 | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
+| 81.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
 | 81.2 ✅ | The group "Working with AI" after "Spreadsheets", in development and previews only, with the eight tools as "Coming soon". The live build leaves out the heading, the names and every file of the group | A test makes the live build and finds nothing of the group in any file of it. The counts on the live site stay the same |
 | 81.3 | Cutting a prompt into instructions, material and examples, and the forms of private things in `src/lib/private/`, tests first, by `spec-tester` | A vague word in a pasted text is never a finding. 20,000 characters take under a tenth of a second |
 | 81.4 | The 12 findings, tests first, by `spec-tester` | Each has three prompts that it flags and three that it leaves alone |
