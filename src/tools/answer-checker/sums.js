@@ -50,19 +50,21 @@ const listed = (all) =>
   `${all.slice(0, -1).map(short).join(', ')} and ${short(all.at(-1))}`;
 const END = 'Is something missing, or is a number wrong?';
 
-function sumOf(parts, total) {
+function sumOf(all, total) {
+  // "120 people came: 70 by bus and 50 by car, which makes 120." says the total twice.
+  const parts = all.filter(({ value }) => value !== total.value);
   if (parts.length < 2) return null;
   const isOneKind =
     new Set(
       [...parts, total].map(({ isPercent, sign }) => `${isPercent}${sign}`),
     ).size === 1;
   if (!isOneKind) return null;
-  const add = (all, sign) =>
-    all.reduce((sum, { value, half }) => sum + value + sign * half, 0);
-  const isWrong = (all) =>
+  const add = (some, sign) =>
+    some.reduce((sum, { value, half }) => sum + value + sign * half, 0);
+  const isWrong = (some) =>
     isApart(
-      add(all, -1),
-      add(all, 1),
+      add(some, -1),
+      add(some, 1),
       total.value - total.half,
       total.value + total.half,
     );

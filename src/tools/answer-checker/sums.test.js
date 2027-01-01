@@ -187,6 +187,15 @@ describe('AC-10: a sum that is wrong', () => {
     expect(wrongSum(text).words).toMatch(/\d/);
   });
 
+  test('AC-10 a total that is said twice is no part', () => {
+    const text = (last) =>
+      `120 people answered: 70 by email, 30 by phone and ${last} in the shop, which makes 120 in total.`;
+    expect(wrongSum(text(40)).words).toContain(
+      '70, 30 and 40 make 140, and it says 120.',
+    );
+    expect(wrongSum(text(20))).toBeNull();
+  });
+
   test('AC-10 it says what the parts make, and what the text says', () => {
     expect(
       wrongSum('40 adults and 35 children make 80 visitors in total.').words,

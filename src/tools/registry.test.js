@@ -33,6 +33,7 @@ test('every tool is listed, in its place, and available', () => {
     'csv-masker',
     'prompt-checker',
     'safe-to-paste',
+    'answer-checker',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',

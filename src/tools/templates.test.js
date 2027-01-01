@@ -900,6 +900,22 @@ test.each([
     'Person,Company,Project,Place,Other',
   ],
   [
+    'answer-checker',
+    [
+      'answer',
+      'text',
+      'claim',
+      "if it's wrong",
+      'how you checked it',
+      'where you found it',
+      'compared word for word',
+      'result',
+      'what you did with it',
+      "why it's fine",
+    ],
+    'Yes',
+  ],
+  [
     'workbook-checker',
     [
       'name',

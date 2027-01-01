@@ -55,6 +55,9 @@ const choicesOf = ({ options }, check) => {
 // Where a column says so, start is a function of the row.
 const startOf = ({ start = '' }, check) =>
   typeof start === 'function' ? start(check) : start;
+// An answer to a question can be only its words, which go in the field then.
+const answerOf = (answer) =>
+  typeof answer === 'string' ? { words: answer, value: answer } : answer;
 // A condition has a dropdown and one or two values, each a part of the row.
 const partsIn = ({ part, condition }) =>
   condition ? [condition.op, condition.a, condition.b] : [part];
@@ -80,7 +83,8 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
         column={column.instead.column}
       />
     );
-  const { part, label, prompt, limit, onLeave, lineBreak, exact } = column;
+  const { part, label, prompt, limit, onLeave, lineBreak, exact, isPrivate } =
+    column;
   const shared = {
     'aria-label': `${label}, ${name}`,
     autoFocus: isNew,
@@ -127,6 +131,7 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
       autoFocus={isNew}
       lineBreak={lineBreak}
       exact={exact}
+      isPrivate={isPrivate}
       onChange={change}
       onLeave={onLeave && change}
     />
@@ -284,6 +289,7 @@ const Row = memo(function Row({
   focusPart,
   isNew,
   canDelete,
+  actions,
   asked,
   brief,
   isSingle,
@@ -350,28 +356,32 @@ const Row = memo(function Row({
   // On a phone it comes under the conditions, so the field above it never moves.
   const isUnder =
     isStacked && isOpen && line.some(({ condition }) => condition);
-  const asks = questions.map(({ part, ask, answers = [], isWrong }) => (
-    <div
-      key={part}
-      role={isUnder ? undefined : 'cell'}
-      className={styles.question}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <span className={`${styles.ask} ${isWrong ? styles.wrong : ''}`}>
-        {ask}
-      </span>
-      {answers.map((answer) => (
-        <Button
-          key={answer}
-          variant="quiet"
-          once
-          onClick={() => on.current.answer(check.id, part, answer)}
+  const asks = questions.map(
+    ({ part, ask, answers = [], isWrong, isStrong }) => (
+      <div
+        key={`${part}-${ask}`}
+        role={isUnder ? undefined : 'cell'}
+        className={styles.question}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <span
+          className={`${styles.ask} ${isWrong ? styles.wrong : ''} ${isStrong ? styles.strongAsk : ''}`}
         >
-          {answer}
-        </Button>
-      ))}
-    </div>
-  ));
+          {ask}
+        </span>
+        {answers.map(answerOf).map((answer) => (
+          <Button
+            key={answer.words}
+            variant="quiet"
+            once
+            onClick={() => on.current.answer(check.id, part, answer)}
+          >
+            {answer.words}
+          </Button>
+        ))}
+      </div>
+    ),
+  );
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -547,6 +557,18 @@ const Row = memo(function Row({
                     {cell(column)}
                   </span>
                 ))}
+              {actions &&
+                actions.split('\n').map((words) => (
+                  <Button
+                    key={words}
+                    variant="quiet"
+                    once
+                    aria-label={`${words}, ${name}`}
+                    onClick={() => on.current.act(check.id, words)}
+                  >
+                    {words}
+                  </Button>
+                ))}
               {canDelete && (
                 <Button
                   variant="quiet"
@@ -640,12 +662,17 @@ const PHONE = '(max-width: 699.98px)';
 // many values as count says, which are the parts op, a and b. part is the same as op.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
-// lineBreak: what a pasted line break turns into. exact: see GrowingField.
+// lineBreak: what a pasted line break turns into. exact and isPrivate: see GrowingField.
 // main: the column that a closed row shows on a phone, if that isn't the first.
 // question(check): what has to be asked about a row, as [{ part, ask, answers }], or
 // nothing. An answer goes in that part. Without answers it only says something, and with
 // isWrong that is a warning. While they type in it, that waits until the visitor has left the
-// field, and with waits until they have left any field of the row.
+// field, and with waits until they have left any field of the row. isStrong: it stands out
+// from a line that only says something. An answer is its words, or { words, value } for
+// another value in that part, { words, goTo } to only go to a field of the row, or { words,
+// act } for onAct(id, act). With staysClosed the row isn't unfolded for it.
+// rowActions: [{ words, isShown(row, index), run(id) }], more buttons beside "Delete" in an
+// unfolded row.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -686,9 +713,11 @@ export default function ChecksTable({
   isSingle = false,
   fixed,
   hidesHead = false,
+  rowActions = [],
   children,
   onAdd,
   onChange,
+  onAct,
   onDelete,
 }) {
   const boxRef = useRef(null);
@@ -798,14 +827,17 @@ export default function ChecksTable({
         onChange(id, part, select.value);
       },
       // The pressed button is about to go.
-      answer(id, part, value) {
+      answer(id, ownPart, { value, goTo, act, staysClosed }) {
+        const part = goTo ?? ownPart;
         const isFolded = !bodyRef.current.querySelector(
           `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
         );
         flushSync(() => {
-          onChange(id, part, value);
+          if (act) onAct(id, act);
+          if (value !== undefined) onChange(id, ownPart, value);
           // The field it goes in may be folded away.
-          if (isFolded) setOpened((all) => ({ ...all, [id]: true }));
+          if (isFolded && !staysClosed)
+            setOpened((all) => ({ ...all, [id]: true }));
         });
         const row = bodyRef.current.querySelector(
           `[data-row="${CSS.escape(id)}"]`,
@@ -815,6 +847,9 @@ export default function ChecksTable({
             `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
           ) ?? row.querySelector('[data-number]')
         ).focus();
+      },
+      act(id, words) {
+        rowActions.find((one) => one.words === words).run(id);
       },
       remove(id, index, event) {
         skipSecondClick(event.nativeEvent);
@@ -942,6 +977,10 @@ export default function ChecksTable({
                   focusPart={focusPart}
                   isNew={check.id === newId}
                   canDelete={Boolean(onDelete)}
+                  actions={rowActions
+                    .filter(({ isShown }) => isShown(check, index))
+                    .map(({ words }) => words)
+                    .join('\n')}
                   asked={JSON.stringify(asked)}
                   on={on}
                 />

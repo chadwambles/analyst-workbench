@@ -25,6 +25,7 @@ export const tools = [
     description:
       'Split an answer into claims, and keep track of which ones you checked',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'agent-instructions',

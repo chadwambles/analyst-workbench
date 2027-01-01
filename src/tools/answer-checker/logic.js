@@ -42,7 +42,13 @@ const shape = {
       items: 'claims',
       limit: 200,
       parts: {
-        claim: { name: 'claim', limit: 1000, isNeeded: true },
+        // The reason was for the old words.
+        claim: {
+          name: 'claim',
+          limit: 1000,
+          isNeeded: true,
+          clears: ['keep'],
+        },
         matters: {
           name: "if it's wrong",
           choices: {
@@ -258,7 +264,7 @@ const rules = fromGaps(
       when: ({ claims }) => claims.length === 0,
       ask: 'Which sentences say something that can be wrong?',
       action: 'Find the claims',
-      goTo: { find: true },
+      goTo: { press: 'find' },
     },
     claimGap(
       STATUS.words,
@@ -359,7 +365,7 @@ export function addClaims(item, newId) {
 }
 export const findClaims = (item, newId) => addClaims(item, newId).item;
 
-// R9
+// R9. { item, says: a line about what has to be done again, problem: why it can't be }
 export const AGAIN = "Check this again. Part of it wasn't checked.";
 export const TOO_LONG = "Together they're too long for one claim.";
 const ORDER = ['', 'little', 'work', 'harm'];
@@ -374,7 +380,7 @@ export function joinWithNext(item, claimId) {
   const claim = [first.claim, next.claim].filter(isFilled).join(' ');
   const where = both(first.where, next.where, '; ');
   if (claim.length > PARTS.claim.limit || where.length > PARTS.where.limit)
-    return { item, says: TOO_LONG };
+    return { item, says: '', problem: TOO_LONG };
   const isSame = first.result === next.result && first.how === next.how;
   const joined = {
     ...first,

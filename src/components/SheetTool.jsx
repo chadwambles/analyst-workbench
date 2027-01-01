@@ -90,6 +90,7 @@ const countWords = ({ item, items }, number) =>
 //   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
 //   downloadNote(items): the same for a file with all of them
 //   parts: { [part]: ... }, see SheetFields
+//   importAsks: see asks in ImportPanel
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
 //     such a file, and read: the same as fromCsv
@@ -101,7 +102,9 @@ const countWords = ({ item, items }, number) =>
 //     onClose and onDone
 //   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
-//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message, place), for a
+//     isShown(item) and onChanged(item, id, part, value), about a row before it changes, or
+//     { fold, place, parts, summary(item), startsOpen(item) } for a section that folds.
+//     startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message, place), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
@@ -655,6 +658,7 @@ export default function SheetTool({
       }
       file={view.file}
       readText={(text) => fromText(sheet, text)}
+      asks={view.importAsks}
       dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
@@ -739,7 +743,7 @@ export default function SheetTool({
     if (fold) {
       return (
         <Folded
-          key={fold}
+          key={`${fold}-${part.startsAgain?.(item) ?? ''}`}
           heading={fold}
           place={part.place}
           summary={part.summary?.(item)}
@@ -814,7 +818,15 @@ export default function SheetTool({
                 }
               : toast,
           );
+          part.onChanged?.(item, id, name, value);
           edit((own) => sheets.changeRow(sheet, own, table, id, name, value));
+        }}
+        // A button of a row that changes more than that row. See rowActions in SheetTable.
+        onAct={(act) => {
+          const { item: after, message, goTo, problem } = act(item);
+          if (problem) return sayFailed(problem);
+          flushSync(() => changeAll(() => after, message));
+          handleNextStep({ goTo });
         }}
         onMove={(id, place) => handleMoveRow(table, id, place)}
         onDelete={(id) => handleDeleteRow(table, id)}

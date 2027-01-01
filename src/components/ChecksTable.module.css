@@ -533,6 +533,10 @@
   pointer-events: none;
 }
 
+.question .strongAsk {
+  color: var(--ink);
+}
+
 .question .wrong {
   color: var(--warn-ink);
 }

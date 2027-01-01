@@ -6,6 +6,7 @@ import styles from './GrowingField.module.css';
 // fieldId lets a tool find the field to put the cursor in it.
 // lineBreak: what a pasted line break turns into.
 // exact: for a name from another system. The phone's keyboard leaves it alone.
+// isPrivate: the browser doesn't check the spelling, because that can send the text away.
 // describedBy: the id of a hint for the field.
 // invalid: whether something is wrong with the text.
 // onLeave: for a field that changes only when the visitor leaves it or presses
@@ -22,6 +23,7 @@ export default function GrowingField({
   lineBreak = ' ',
   autoFocus,
   exact,
+  isPrivate,
   invalid,
   className,
 }) {
@@ -84,7 +86,7 @@ export default function GrowingField({
         autoComplete="off"
         autoCapitalize={exact ? 'none' : undefined}
         autoCorrect={exact ? 'off' : undefined}
-        spellCheck={exact ? false : undefined}
+        spellCheck={exact || isPrivate ? false : undefined}
         enterKeyHint="next"
         autoFocus={autoFocus}
         value={shown}
