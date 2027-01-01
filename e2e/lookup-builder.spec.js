@@ -957,3 +957,19 @@ test('AC-62: nothing in the copy can run in a sheet', async ({ page }) => {
   for (const own of text.split('\n').filter(Boolean))
     expect(own).toMatch(/^(•|[A-Z])/);
 });
+
+test('"Copy" right after typing gives the formula of what was typed', async ({
+  page,
+}) => {
+  await startPrices(page);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = (text) => {
+      window.copied = text;
+      return Promise.resolve();
+    };
+  });
+  await field(page, 'When nothing is found, show').fill('not there');
+  await formula(page).getByRole('button', { name: /^Copy/ }).first().click();
+  expect(await page.evaluate(() => window.copied)).toContain('"not there"');
+});

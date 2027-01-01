@@ -1,6 +1,7 @@
 // What somebody who used the tool for the first time ran into: shipping costs with one
 // country that always pays the same.
 import { describe, expect, test } from 'vitest';
+import { dayWords } from './conditions.js';
 import { uncoveredCount } from './cover.js';
 import { coveredWords } from './notes.js';
 import { toMarkdown } from '../../lib/sheet/out.js';
@@ -175,4 +176,19 @@ test('a formula in the copied text stays one piece of code', () => {
   const text = toMarkdown(sheet, { ...first, rules });
   expect(text).toContain('example.com/q.png');
   expect(text).not.toMatch(/^(?:!\[|<script)/m);
+});
+
+// Excel has a 29 February 1900, which never was. Google Sheets doesn't.
+test.each([
+  ['excel', ['1900-02-27', '1900-02-28', '1900-02-29']],
+  ['sheets', ['1900-02-27', '1900-02-28']],
+])('no day is there twice in %s', (program, days) => {
+  const own = set(
+    [{ id: 'd', name: 'Day', kind: 'date', cell: 'A2' }],
+    [rule('old', ['most', '1900-02-28']), rule('new', ['over', '1900-02-28'])],
+  );
+  const cells = tryRows({ ...own, program })
+    .map(({ cells: [cell] }) => cell)
+    .filter((cell) => typeof cell === 'object' && cell !== null);
+  expect(cells.map(({ date }) => dayWords(date))).toEqual(days);
 });

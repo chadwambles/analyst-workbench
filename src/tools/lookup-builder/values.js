@@ -19,11 +19,22 @@ const withoutSpaces = (text) =>
     ? text.replace(/\s/g, '')
     : text;
 
+// 1.23457E+11, as Excel shows and copies a long number. The other digits are gone.
+const SHORTENED = /^(-?\d(?:[.,]\d+)?)E([+-]?\d{1,3})$/i;
+export const isShortened = (text) => SHORTENED.test(text);
+// .5 as 0.5.
+const withZero = (text) => text.replace(/^(-?)([.,]\d+%?)$/, '$10$2');
+
 // hasComma: whether a comma starts the decimals.
 function numberOf(typed, hasComma) {
   if (typed !== typed.trim()) return null;
   if (isTime(typed)) return timeIn(typed);
-  const text = withoutSpaces(typed);
+  const short = SHORTENED.exec(typed);
+  if (short) {
+    const number = Number(`${short[1].replace(',', '.')}e${short[2]}`);
+    return Number.isFinite(number) ? number : null;
+  }
+  const text = withZero(withoutSpaces(typed));
   const read = readValue(hasComma ? turned(text) : text);
   if (read.kind !== 'number') return null;
   if (text.replace(/\D/g, '').length > MOST_DIGITS) return null;
@@ -47,10 +58,12 @@ export function signsIn(values) {
   };
 }
 
-const dateIn = (text) => {
+const dateIn = (text, program) => {
   if (text !== text.trim()) return null;
   const read = readValue(text);
-  return read.kind === 'date' ? read : null;
+  // Excel has no dates before 1900. There it is a text.
+  const isNone = program === 'excel' && read.year < 1900;
+  return read.kind === 'date' && !isNone ? read : null;
 };
 // The part of a day behind a date, as a number: 0.5 is noon.
 function timeIn(text) {
@@ -69,9 +82,9 @@ const dayOf = (text, { year, month, day, order }, comesFirst) => {
 
 // What a column looks like: 'number', 'date', 'text', or 'empty'. One number or date between
 // words is enough to ask, because 101 beside A3 can be a number or a text.
-function shapeOf(values, hasComma) {
+function shapeOf(values, hasComma, program) {
   if (values.length === 0) return 'empty';
-  const dates = values.filter(dateIn).length;
+  const dates = values.filter((text) => dateIn(text, program)).length;
   const numbers = values.filter(
     (text) => numberOf(text, hasComma) !== null,
   ).length;
@@ -92,11 +105,11 @@ function orderIn(dates) {
 // no answer yet. kind: 'number', 'date', 'text' or 'empty', and null without an answer.
 // others: how many of a column of numbers or dates are something else. askAt: the place of
 // the first cell that the question is about. read(text): { type, key }.
-export function columnOf(cells, said, first, hasComma) {
+export function columnOf(cells, said, first, hasComma, program) {
   const values = cells.filter((text) => isFilled(text) && !isError(text));
-  const shape = shapeOf(values, hasComma);
+  const shape = shapeOf(values, hasComma, program);
   const isDate = (text) => {
-    const order = dateIn(text)?.order;
+    const order = dateIn(text, program)?.order;
     // 13/04/2027 is only a text where the month comes first.
     const isOther = ['day', 'month'].includes(order) && comesFirst;
     return order !== undefined && (!isOther || order === comesFirst);
@@ -105,7 +118,10 @@ export function columnOf(cells, said, first, hasComma) {
     shape === 'date' ? isDate(text) : numberOf(text, hasComma) !== null;
   const canBe = { number: ['number', 'text'], date: ['date', 'text'] }[shape];
   const kind = canBe ? (canBe.includes(said) ? said : null) : shape;
-  const dates = kind === 'date' ? values.map(dateIn).filter(Boolean) : [];
+  const dates =
+    kind === 'date'
+      ? values.map((text) => dateIn(text, program)).filter(Boolean)
+      : [];
   const isUnclear =
     dates.some(({ order }) => ['unclear', 'day', 'month'].includes(order)) &&
     !orderIn(dates);
@@ -114,7 +130,7 @@ export function columnOf(cells, said, first, hasComma) {
   // The type of a cell without anything in it is null.
   const read = (text) => {
     if (!isFilled(text) || isError(text)) return { type: null, key: '' };
-    const date = kind === 'date' && isDate(text) ? dateIn(text) : null;
+    const date = kind === 'date' && isDate(text) ? dateIn(text, program) : null;
     if (date) return { type: 'date', key: dayOf(text, date, comesFirst) };
     const isRead = kind === 'number' || kind === 'date';
     const value = isRead ? numberOf(text, hasComma) : null;
@@ -132,6 +148,7 @@ export function columnOf(cells, said, first, hasComma) {
       kind === 'number' || kind === 'date'
         ? values.filter((text) => !isIt(text)).length
         : 0,
+    shortened: kind === 'number' ? values.filter(isShortened) : [],
     read,
   };
 }

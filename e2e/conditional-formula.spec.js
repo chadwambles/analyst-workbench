@@ -885,3 +885,19 @@ test.describe('the live site', () => {
 test('AC-57: the samples show every status', ({ page }) => check.samples(page));
 test('AC-58: samples and own rule sets stay apart', ({ page }) =>
   check.ownApart(page));
+
+test('"Copy" right after typing gives the formula of what was typed', async ({
+  page,
+}) => {
+  await label(page);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = (text) => {
+      window.copied = text;
+      return Promise.resolve();
+    };
+  });
+  await page.getByLabel('Answer, rule 1', { exact: true }).fill('tiny');
+  await formula(page).getByRole('button', { name: /^Copy/ }).first().click();
+  expect(await page.evaluate(() => window.copied)).toContain('"tiny"');
+});

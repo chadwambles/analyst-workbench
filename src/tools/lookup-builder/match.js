@@ -38,7 +38,7 @@ export function columnsToMatch(item, { first, second }) {
   const isShown = signs.comma !== signs.point;
   const hasComma = isShown ? signs.comma : item.semicolon === 'yes';
   const read = (cells, kind, order) =>
-    cells && { cells, ...columnOf(cells, kind, order, hasComma) };
+    cells && { cells, ...columnOf(cells, kind, order, hasComma, item.program) };
   return {
     first: read(own[0], item.findKind, item.findOrder),
     second: read(own[1], item.matchKind, item.matchOrder),
@@ -226,6 +226,8 @@ export function workOut(item, pasted) {
     (first.kind === 'number' || second.kind === 'number')
   )
     findings.push(say.pointOrThousand(unclear));
+  const shortened = new Set([...first.shortened, ...second.shortened]);
+  if (shortened.size > 0) findings.push(say.shortened([...shortened]));
   const wrong = isSteps ? stepsWrong(inList) : null;
   if (wrong) findings.push(wrong);
 

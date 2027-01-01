@@ -199,7 +199,11 @@ function valuesToTry(set, at) {
     if (kind === 'date') {
       const day = daysOf(text);
       return [day - 1, day, day + 1].filter(
-        (one) => one > 0 && one <= LAST_DAY,
+        (one) =>
+          one > 0 &&
+          one <= LAST_DAY &&
+          // Only Excel has a 29 February 1900.
+          (one !== 60 || set.program !== 'sheets'),
       );
     }
     const places = decimalsOf(text);

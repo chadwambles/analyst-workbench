@@ -4,9 +4,9 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import {
-  dateOf,
   dateProblem,
   daysOf,
+  dayWords,
   digitsOf,
   isDate,
   isNumber,
@@ -29,7 +29,8 @@ const short = (text) => (text.length > 40 ? `${text.slice(0, 40)}...` : text);
 // A cell of the table in words: { words, isQuiet }.
 function sayCell(cell, kind, named) {
   if (cell === null) return { words: 'empty', isQuiet: true };
-  if (typeof cell === 'object') return { words: dateOf(Math.floor(cell.date)) };
+  if (typeof cell === 'object')
+    return { words: dayWords(Math.floor(cell.date)) };
   if (typeof cell === 'number') return { words: digitsOf(cell) };
   if (kind !== 'text')
     return {
