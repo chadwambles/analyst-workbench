@@ -57,6 +57,10 @@ export function wordsOnlyIn(isTheirs) {
     ...all.filter((path) => !isTheirs(path)),
     // sw.js is made of these.
     ...filesIn('scripts/offline'),
+    // Its message "caught the following error" is in every build.
+    ...filesIn('node_modules/react-router/dist/production').filter((path) =>
+      path.endsWith('.js'),
+    ),
   ]);
   const preview = textIn(textFiles('dist-e2e'));
   const theirs = textIn(all.filter(isTheirs));
