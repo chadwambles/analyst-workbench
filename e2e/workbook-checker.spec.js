@@ -112,7 +112,7 @@ const tool = toolFor(sheet, {
     'Copy what was found',
     'Prices, D14 Fine',
     'Copy, Going by the cells around it, it should be, Prices, D14',
-    'Copy Prices!D14',
+    'Copy the cell Prices!D14',
     "It's fine, Prices, D14: a number was typed over a formula",
     'Has to be fixed, Prices, D14: a number was typed over a formula',
     'Why is it fine? Prices, D14',
@@ -226,7 +226,9 @@ test('AC-6, AC-13, AC-14, AC-15, AC-18: a file of a real Excel is read, with wha
   await expect(open(page)).toContainText('set Visible to xlSheetVisible');
   await line(page, 'Totals 2027, C2').click();
   await expect(open(page)).toContainText("type 'Totals 2027'!C2:C9.");
-  expect(await copied(page, "Copy 'Totals 2027'!C2")).toBe("'Totals 2027'!C2");
+  expect(await copied(page, "Copy the cell 'Totals 2027'!C2")).toBe(
+    "'Totals 2027'!C2",
+  );
 });
 
 test('a workbook without a name gets the name of its file', async ({

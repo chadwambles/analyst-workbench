@@ -1174,6 +1174,25 @@ describe('AC-11: a file that is only partly read', () => {
     });
   }, 60_000);
 
+  const long = (length, text) =>
+    `<row><c><f t="shared" ref="A1:XFD1" si="0">${text}</f><v>1</v></c>${'<c><f t="shared" si="0"/><v>1</v></c>'.repeat(length - 1)}</row>`;
+  test('a shared long formula in many cells stops at a number of letters', async () => {
+    const text = `1${'+1'.repeat(7499)}`;
+    const book = await openRows(long(4000, text));
+    expect(book.partly).toBeNull();
+    const cut = await openRows(long(4001, text));
+    expect(cut.partly).toEqual({ cells: 4000, sheet: 'Prices', isCut: true });
+    expect(cut.sheets[0].size).toBe(4000);
+  });
+  test('a file with a formula that Excel never makes is not read', async () => {
+    const text = (length) => `"${'a'.repeat(length - 2)}"`;
+    expect((await openRows(long(1, text(16_384)))).partly).toBeNull();
+    const { problem } = await openBytes(
+      zipOf(partsOf([{ name: 'Prices', rows: long(1, text(16_385)) }])),
+    );
+    expect(problem).toContain("can't be read");
+  });
+
   const sheets = (length) =>
     partsOf(Array.from({ length }, (_, index) => ({ name: `S${index + 1}` })));
 

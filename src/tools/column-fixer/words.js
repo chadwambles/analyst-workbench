@@ -39,7 +39,13 @@ function exampleFor(id, rows) {
     serial: (text) => /^\d{5}$/.test(text),
     order(text) {
       const date = readDate(text);
-      return date?.way === 'dm' && date.a <= 12 && date.b <= 12;
+      return (
+        date?.way === 'dm' &&
+        date.a <= 12 &&
+        date.b <= 12 &&
+        // 03-03-03 is March 3 both ways.
+        date.a !== date.b
+      );
     },
     mark: (text) => Boolean(readNumber(text)?.digits?.either),
     // Up to 29, both answers are the same.

@@ -167,10 +167,10 @@ class Finder {
     this.owners = new Map();
     this.count = 0;
   }
-  // The page gets a turn now and then.
+  // The page gets a turn now and then. A long formula takes long too, so it is often.
   isTurn() {
     this.count += 1;
-    return this.count % 500 === 0;
+    return this.count % 10 === 0;
   }
   // The cells from top to bottom, one column after the other.
   *start() {

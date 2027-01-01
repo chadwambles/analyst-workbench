@@ -373,6 +373,17 @@ const strange = [
     ],
   },
   {
+    name: 'two currencies in one value',
+    kind: 'number',
+    values: ['$5.50', 'USD 7.00', '€ 4.00'],
+    others: [
+      ['$1,200 USD', [CHECK]],
+      ['$€5.50', [CHECK]],
+      ['$5$', [CHECK]],
+      ['USD 5 USD', [CHECK]],
+    ],
+  },
+  {
     name: 'other numbers, with a comma for decimals',
     kind: 'number',
     values: ['1.234,56'],

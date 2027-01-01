@@ -5,6 +5,7 @@ import { isSame, runAll } from './engines.js';
 
 // Lines that no question knows, because they came later.
 const LATER = [
+  'blankanswer',
   ...['truth', 'moving', 'version', 'signsbetween', 'texts', 'slow'],
   'likehidden',
   // Found by checking the finished converter.

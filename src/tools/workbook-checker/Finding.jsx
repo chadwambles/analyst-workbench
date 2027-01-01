@@ -82,7 +82,7 @@ export default function Finding(props) {
           {address && (
             <Button
               variant="small"
-              aria-label={`Copy ${address}`}
+              aria-label={`Copy the cell ${address}`}
               onClick={() => copy(address, 'cell')}
             >
               Copy the cell

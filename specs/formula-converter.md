@@ -179,6 +179,15 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 | IFNA around something with a FILTER in it | Same | Refused: "Excel gives #CALC! when nothing is found, and IFNA doesn't catch that." |
 | Ranges put together in `{ }` | Not in question | Refused: "Excel can't put ranges together in { }. Use HSTACK or VSTACK, in Excel 2024 or newer." |
 | INDEX of more columns with one number, such as INDEX(A:C,2) | Same | INDEX(A:C,2,0) |
+| INDEX or OFFSET with a list of places | Refused, because Google Sheets only gives the first | Refused |
+| ROW or COLUMN of a range, such as ROW(1:3) | ARRAYFORMULA around it | Same, for Excel 2021 or newer |
+| Two ranges that cross (a space), or that are joined by a comma | Refused | Not in question |
+| SORTBY of cells next to each other | Refused with sorting by column | Not in question |
+| SEARCH for a typed text with `*`, `?` or `~` | Refused: Excel takes them for any letters, and Google Sheets may look for the sign itself | Refused |
+| CHAR of a typed number | UNICHAR of the sign that Windows has from 128 to 159. Over 255 is refused | UNICHAR from 128 on, and for a cell |
+| An answer that is left out, such as `=IF(A1>1,5,)` | 0 in its place | 0 in a calculation, "" as the answer or in a text, refused anywhere else |
+
+To SQL and DAX, ranges of one table with other rows, such as `=SUM(B2:B9)-SUM(B10:B20)`, are refused: each of them would be about all rows.
 
 To SQL and DAX, for one row.
 
@@ -292,7 +301,7 @@ These are refused too, though an answer may exist:
 | Difference | Shown when | Words |
 | --- | --- | --- |
 | A hidden sign | The formula, a name or a value has a sign without a width, or one that turns the direction of the letters | The formula or a name has a sign that you can't see, and the result has it too. It can also show letters in another order than they are in. Type that part again |
-| Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does |
+| Capital letters | Texts are compared | Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same |
 | Empty cells | A cell can be empty | In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0. The two sentences about COALESCE only show when it is in the result |
 | Many rows | COUNTUNIQUE of a range, to Excel | This works in every version of Excel, also with empty cells, but it is slow for more than some thousands of rows |
 | More is hidden | FILTER with a value for "nothing found", to Google Sheets | IFNA shows your text when nothing is found, and also when there is a #N/A inside the range |
@@ -320,6 +329,11 @@ These are refused too, though an answer may exist:
 | A lookup that finds an empty cell | A lookup of a column that can be empty, for DAX | In a sheet it counts as 0, or as an empty text behind &. This gives BLANK, the same as when nothing is found, and a calculation with only BLANKs stays BLANK |
 | Spaces at the end | Texts are compared, for SQL Server, MySQL and DAX | "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data |
 | Dates before March 1900 | A typed DATE in January or February 1900, between Excel and Google Sheets, or from Excel to SQL or DAX | Excel thinks that 1900 was a leap year, so older dates are one day apart |
+| Empty dates | YEAR, MONTH, DAY, EOMONTH, WEEKNUM, ISOWEEKNUM, or TEXT as a date, of a cell, between Excel and Google Sheets | An empty cell counts as day 0. That is in January 1900 in Excel, and December 30, 1899 in Google Sheets. So rows without a date count in another month and year. Leave them out with a condition such as A2:A9<>"" |
+| TRUE in SUMPRODUCT | A part of it is a comparison or another yes or no, between Excel and Google Sheets | Excel counts TRUE as 0 there, and Google Sheets as 1. Write `--` in front of that part, so that both count it as 1 |
+| Signs in SEARCH | It looks for the text of a cell, between Excel and Google Sheets | In Excel, `*` and `?` in the text to find stand for any letters. Google Sheets may look for the sign itself. The tool can't see your cells |
+| The numbers of signs | CHAR of a cell, to Google Sheets | From 128 to 159, CHAR gives other signs in the two programs. The tool can't see the number |
+| An empty cell as the answer | A cell, a lookup or a list of cells can be the whole answer, between Excel and Google Sheets | When the answer is an empty cell, Excel shows 0, and Google Sheets shows nothing |
 | Today | TODAY | A server can be in another time zone. In a calculated column of Power BI it is the day of the last refresh |
 | Filters in the report | A measure, for DAX | A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not BLANK, a table in the report can show every name, also those without rows |
 

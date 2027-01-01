@@ -187,7 +187,8 @@ function cleanDates(counted, { order, years, serial }) {
   const all = read.map((own) => {
     const one = {
       ...own,
-      isSlip: isYearLast(own) && isLeapSlip(own.text, own.date),
+      // 99-02-29 is no date in any order.
+      isSlip: isYearLast(own) && isReal(own) && isLeapSlip(own.text, own.date),
     };
     if (year.place === 'front' && year.inFront.has(one.line)) {
       const date = {

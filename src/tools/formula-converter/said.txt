@@ -3287,6 +3287,9 @@ dax: COALESCE(SUM(sales[price]), 0)
 ~ postgresql, sqlserver, mysql: empty rows
 ~ dax: empty rows filters
 
+# =SUM(C2:C9)-SUM(C10:C20)
+all: x C10:C20 | These ranges have other rows of the same table. A table in a database has no rows 2 to 9, so each of them would be about all rows. Which rows do you mean? Use a condition, such as SUMIFS. | C10:C20: These ranges have other rows of the same table. A table in a database has no rows 2 to 9, so each of them would be about all rows. Which rows do you mean? Use a condition, such as SUMIFS.
+
 # =SUM(C$2:C$500)
 postgresql, sqlserver, mysql: COALESCE(SUM(price), 0)
 dax: COALESCE(SUM(sales[price]), 0)
@@ -7712,9 +7715,11 @@ sheets: =ARRAYFORMULA(SUM(LEN(A1:A9)))
 
 # =INDEX(A1:A9,MATCH(1,(B1:B9="x")*(C1:C9="y"),0))
 sheets: =ARRAYFORMULA(INDEX(A1:A9,MATCH(1,(B1:B9="x")*(C1:C9="y"),0)))
+~ blankanswer
 
 # =XLOOKUP(E1:E3,A1:A9,B1:B9)
 sheets: =ARRAYFORMULA(XLOOKUP(E1:E3,A1:A9,B1:B9))
+~ blankanswer
 
 # =SUM(SUMIF(A1:A9,{"x","y"},B1:B9))
 sheets: =ARRAYFORMULA(SUM(SUMIF(A1:A9,{"x","y"},B1:B9)))
@@ -7767,14 +7772,15 @@ sheets: the same
 
 # =FILTER(A1:B9,C1:C9>1)
 sheets: the same
+~ blankanswer
 
 # =FILTER(A1:B9,C1:C9>1,"none")
 sheets: =IFNA(FILTER(A1:B9,C1:C9>1),"none")
-~ likehidden
+~ likehidden blankanswer
 
 # =FILTER(A1:B9,(C1:C9>1)*(B1:B9="x"),"")
 sheets: =IFNA(FILTER(A1:B9,(C1:C9>1)*(B1:B9="x")),"")
-~ likehidden
+~ likehidden blankanswer
 
 # =SUM(FILTER(A1:A9,B1:B9="x",0))
 sheets: =SUM(IFNA(FILTER(A1:A9,B1:B9="x"),0))
@@ -7782,24 +7788,31 @@ sheets: =SUM(IFNA(FILTER(A1:A9,B1:B9="x"),0))
 
 # =SORT(A1:B9)
 sheets: the same
+~ blankanswer
 
 # =SORT(A1:B9,2)
 sheets: =SORT(A1:B9,2,TRUE)
+~ blankanswer
 
 # =SORT(A1:B9,2,1)
 sheets: =SORT(A1:B9,2,TRUE)
+~ blankanswer
 
 # =SORT(A1:B9,2,-1)
 sheets: =SORT(A1:B9,2,FALSE)
+~ blankanswer
 
 # =SORT(A1:B9,,-1)
 sheets: =SORT(A1:B9,1,FALSE)
+~ blankanswer
 
 # =SORT(A1:B9,2,D1)
 sheets: =SORT(A1:B9,2,D1=1)
+~ blankanswer
 
 # =SORT(A1:B9,2,1,FALSE)
 sheets: =SORT(A1:B9,2,TRUE)
+~ blankanswer
 
 # =SORT(A1:B9,2,-1,TRUE)
 sheets: x SORT(A1:B9,2,-1,TRUE) | Google Sheets only sorts the rows, and not the columns. | SORT(A1:B9,2,-1,TRUE): Google Sheets only sorts the rows, and not the columns.
@@ -7809,19 +7822,23 @@ sheets: x SORT(A1:B9,{1,2},{1,-1}) | SORT takes other parts in Google Sheets. | 
 
 # =SORTBY(A1:B9,B1:B9)
 sheets: =SORT(A1:B9,B1:B9,TRUE)
+~ blankanswer
 
 # =SORTBY(A1:B9,B1:B9,-1)
 sheets: =SORT(A1:B9,B1:B9,FALSE)
+~ blankanswer
 
 # =SORTBY(A1:B9,B1:B9,1,A1:A9,-1)
 sheets: =SORT(A1:B9,B1:B9,TRUE,A1:A9,FALSE)
+~ blankanswer
 
 # =SORTBY(A1:B9,LEN(A1:A9),-1)
 sheets: =ARRAYFORMULA(SORT(A1:B9,LEN(A1:A9),FALSE))
+~ blankanswer
 
 # =UNIQUE(A1:A9)
 sheets: the same
-~ case
+~ case blankanswer
 
 # =ROWS(UNIQUE(A1:A9))
 sheets: the same
@@ -7841,6 +7858,7 @@ sheets: =MID(A1,FIND(B1,A1)+LEN(B1),LEN(A1))
 
 # =IFNA(TEXTBEFORE(A1,"-"),A1)
 sheets: =IFERROR(LEFT(A1,FIND("-",A1)-1),A1)
+~ blankanswer
 
 # =IFNA(TEXTAFTER(A1&"x","-"),"")
 sheets: =IFERROR(MID(A1&"x",FIND("-",A1&"x")+1,LEN(A1&"x")),"")
@@ -7935,21 +7953,26 @@ sheets: the same
 
 # =INDEX(A1:C9,2,0)
 sheets: the same
+~ blankanswer
 
 # =INDEX(A1:C9,2)
 sheets: the same
+~ blankanswer
 
 # =INDEX(A1:C9,2,3,1)
 sheets: x INDEX(A1:C9,2,3,1) | INDEX takes other parts in Google Sheets. | INDEX(A1:C9,2,3,1): INDEX takes other parts in Google Sheets.
 
 # =VLOOKUP(A1,B:D,2,FALSE)
 sheets: the same
+~ blankanswer
 
 # =VLOOKUP(A1:A3,B:D,2,FALSE)
 sheets: =ARRAYFORMULA(VLOOKUP(A1:A3,B:D,2,FALSE))
+~ blankanswer
 
 # =XLOOKUP(A1,B:B,C:C,"none",0,-1)
 sheets: the same
+~ blankanswer
 
 # =LET(x,A1*2,x+1)
 sheets: the same
@@ -7968,6 +7991,7 @@ sheets: the same
 
 # =TRANSPOSE(A1:B9)
 sheets: the same
+~ blankanswer
 
 # =DATE(1900,1,31)
 sheets: the same
@@ -7994,6 +8018,7 @@ sheets: the same
 
 # =TEXT(A1,"yyyy-mm-dd")
 sheets: the same
+~ emptydate
 
 # =ROUND(A1,2)
 sheets: the same
@@ -8057,6 +8082,49 @@ sheets: the same
 # =SUM(NUMBERVALUE(A1),A2#)
 sheets: x NUMBERVALUE | What VALUE gives depends on the country of the sheet. The date and number fixer makes a formula for this. | NUMBERVALUE: What VALUE gives depends on the country of the sheet. The date and number fixer makes a formula for this.
 
+# =SUM(LARGE(B2:B9,ROW(1:3)))
+sheets: =ARRAYFORMULA(SUM(LARGE(B2:B9,ROW(1:3))))
+
+# =SUM(INDEX(B1:B9,{1,3}))
+sheets: x INDEX(B1:B9,{1,3}) | With a list of places, Excel gives a value for each, and Google Sheets only the first. Write one INDEX for each place, or look each one up with XLOOKUP. | INDEX(B1:B9,{1,3}): With a list of places, Excel gives a value for each, and Google Sheets only the first. Write one INDEX for each place, or look each one up with XLOOKUP.
+
+# =SUMPRODUCT((MONTH(A2:A9)=1)*B2:B9)
+sheets: the same
+~ emptydate
+
+# =SUMPRODUCT(A1:A9="x")
+sheets: the same
+~ trues
+
+# =SEARCH("n*h",A1)
+sheets: x SEARCH("n*h",A1) | Excel takes * and ? in SEARCH for any letters, and Google Sheets may look for the sign itself. Use FIND to look for the sign. | SEARCH("n*h",A1): Excel takes * and ? in SEARCH for any letters, and Google Sheets may look for the sign itself. Use FIND to look for the sign.
+
+# =SEARCH(B1,A1)
+sheets: the same
+~ searchsigns
+
+# =CHAR(149)
+sheets: =UNICHAR(8226)
+
+# =CHAR(A1)
+sheets: the same
+~ signcodes
+
+# =CHAR(300)
+sheets: x CHAR(300) | CHAR goes up to 255 in Excel, so this is an error. | CHAR(300): CHAR goes up to 255 in Excel, so this is an error.
+
+# =SORTBY(A1:E1,A2:E2)
+sheets: x SORTBY(A1:E1,A2:E2) | Google Sheets only sorts the rows, and not the columns. | SORTBY(A1:E1,A2:E2): Google Sheets only sorts the rows, and not the columns.
+
+# =SUM(A1:C3 B2:B9)
+sheets: x A1:C3 B2:B9 | Google Sheets has no sign for the cells where two ranges cross. Type those cells. | A1:C3 B2:B9: Google Sheets has no sign for the cells where two ranges cross. Type those cells.
+
+# =RANK(A1,(A1:A3,C1:C3))
+sheets: x A1:A3,C1:C3 | Google Sheets has no sign that joins two ranges into one. Take them one at a time. | A1:A3,C1:C3: Google Sheets has no sign that joins two ranges into one. Take them one at a time.
+
+# =IF(A1>1,"a",)
+sheets: =IF(A1>1,"a",0)
+
 # =TEXTBEFORE(A1,"-")& / TEXTAFTER(A1,"+")
 sheets: =LEFT(A1,FIND("-",A1)-1)& / MID(A1,FIND("+",A1)+1,LEN(A1))
 
@@ -8115,27 +8183,27 @@ excel: =SUM(Sheet2!A2:B1048576)
 
 # =FILTER(A1:B9,C1:C9>1)
 excel: the same
-~ version
+~ version blankanswer
 
 # =FILTER(A1:B9,C1:C9>1,B1:B9="x")
 excel: =FILTER(A1:B9,(C1:C9>1)*(B1:B9="x"))
-~ version
+~ version blankanswer
 
 # =FILTER(A1:B9,C1:C9>1,B1:B9="x",A1:A9<>"")
 excel: =FILTER(A1:B9,(C1:C9>1)*(B1:B9="x")*(A1:A9<>""))
-~ version
+~ version blankanswer
 
 # =IFNA(FILTER(A1:B9,C1:C9>1),"none")
 excel: =FILTER(A1:B9,C1:C9>1,"none")
-~ version
+~ version blankanswer
 
 # =IFNA(FILTER(A1:B9,C1:C9>1,B1:B9="x"),"none")
 excel: =FILTER(A1:B9,(C1:C9>1)*(B1:B9="x"),"none")
-~ version
+~ version blankanswer
 
 # =IFNA(ARRAYFORMULA(FILTER(A1:B9,C1:C9>1)),"none")
 excel: =FILTER(A1:B9,C1:C9>1,"none")
-~ version
+~ version blankanswer
 
 # =IFNA(SORT(FILTER(A1:B9,C1:C9>1)),"none")
 excel: x IFNA(SORT(FILTER(A1:B9,C1:C9>1)),"none") | Excel gives #CALC! when nothing is found, and IFNA doesn't catch that. | IFNA(SORT(FILTER(A1:B9,C1:C9>1)),"none"): Excel gives #CALC! when nothing is found, and IFNA doesn't catch that.
@@ -8146,7 +8214,7 @@ excel: =IFNA(SUM(FILTER(A1:A9,C1:C9>1,0)),"none")
 
 # =IFERROR(FILTER(A1:B9,C1:C9>1),"none")
 excel: the same
-~ version
+~ version blankanswer
 
 # =IFERROR(A1/B1)
 excel: =IFERROR(A1/B1,"")
@@ -8171,6 +8239,7 @@ excel: x IFERROR(A1/B1) | With an error this is an empty cell in Google Sheets, 
 
 # =INDEX(A2:C,2)
 excel: =INDEX(A2:C1048576,2,0)
+~ blankanswer
 
 # =CONCATENATE(A1,B1)
 excel: the same
@@ -8184,55 +8253,55 @@ excel: the same
 
 # =SORT(A1:B9)
 excel: the same
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,2,TRUE)
 excel: =SORT(A1:B9,2,1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,2,FALSE)
 excel: =SORT(A1:B9,2,-1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,2,D1)
 excel: =SORT(A1:B9,2,IF(D1,1,-1))
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,D1,TRUE)
 excel: =SORT(A1:B9,D1,1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,1,TRUE,2,FALSE)
 excel: =SORTBY(A1:B9,A1:A9,1,B1:B9,-1)
-~ version
+~ version blankanswer
 
 # =SORT($A$1:$C$9,3,TRUE,1,FALSE)
 excel: =SORTBY($A$1:$C$9,$C$1:$C$9,1,$A$1:$A$9,-1)
-~ version
+~ version blankanswer
 
 # =SORT(Data!A1:C9,3,TRUE,1,FALSE)
 excel: =SORTBY(Data!A1:C9,Data!C1:C9,1,Data!A1:A9,-1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,3,TRUE,1,FALSE)
 excel: =SORTBY(A1:B9,INDEX(A1:B9,,3),1,A1:A9,-1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,B1:B9,FALSE)
 excel: =SORTBY(A1:B9,B1:B9,-1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,B1:B9,FALSE,1,TRUE)
 excel: =SORTBY(A1:B9,B1:B9,-1,A1:A9,1)
-~ version
+~ version blankanswer
 
 # =SORT(FILTER(A1:B9,C1:C9>1),1,TRUE,2,FALSE)
 excel: =SORTBY(FILTER(A1:B9,C1:C9>1),INDEX(FILTER(A1:B9,C1:C9>1),,1),1,INDEX(FILTER(A1:B9,C1:C9>1),,2),-1)
-~ version
+~ version blankanswer
 
 # =UNIQUE(A1:A9)
 excel: the same
-~ case version
+~ case version blankanswer
 
 # =COUNTUNIQUE(A1:A9)
 excel: =SUMPRODUCT((A1:A9<>"")/COUNTIF(A1:A9,A1:A9&""))
@@ -8281,11 +8350,11 @@ excel: x SPLIT(A1,"-",FALSE) | SPLIT takes other parts in Excel. | SPLIT(A1,"-",
 
 # =INDEX(SPLIT(A1,"-"),2)
 excel: =INDEX(TEXTSPLIT(A1,"-",,TRUE),2)
-~ texts version
+~ texts version blankanswer
 
 # =INDEX(SPLIT(A1,"-"),1,2)
 excel: =INDEX(TEXTSPLIT(A1,"-",,TRUE),1,2)
-~ texts version
+~ texts version blankanswer
 
 # =REGEXMATCH(A1,"x")
 excel: =REGEXTEST(A1,"x")
@@ -8325,18 +8394,23 @@ excel: x IMPORTRANGE | Excel can't read a Google Sheets file. Copy the rows into
 
 # =INDEX(A1:C9,2)
 excel: =INDEX(A1:C9,2,0)
+~ blankanswer
 
 # =INDEX(A1:C9,2,1)
 excel: the same
+~ blankanswer
 
 # =INDEX(A1:A9,2)
 excel: the same
+~ blankanswer
 
 # =INDEX(A1:C1,2)
 excel: the same
+~ blankanswer
 
 # =INDEX(A:C,2)
 excel: =INDEX(A:C,2,0)
+~ blankanswer
 
 # =INDEX(A1:C9)
 excel: x INDEX(A1:C9) | INDEX takes other parts in Excel. | INDEX(A1:C9): INDEX takes other parts in Excel.
@@ -8394,7 +8468,7 @@ excel: x COUNTBLANK(A1:A3,C1:C3) | COUNTBLANK takes other parts in Excel. | COUN
 
 # =XLOOKUP(A1,B:B,C:C)
 excel: the same
-~ version
+~ version blankanswer
 
 # =LET(x,A1,x*2)
 excel: the same
@@ -8460,15 +8534,15 @@ excel: x COUNTUNIQUE(Sales[[A]:[B]]) | This counts in more than one column. Coun
 
 # =SORT(A1:B9,2,)
 excel: =SORT(A1:B9,2,1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,0,TRUE)
 excel: =SORT(A1:B9,0,1)
-~ version
+~ version blankanswer
 
 # =SORT(A1:B9,2)
 excel: =SORT(A1:B9,2,1)
-~ version
+~ version blankanswer
 
 # =DATE(1900,1,31)*2
 excel: the same
@@ -8503,6 +8577,21 @@ excel: =TEXTSPLIT(A1;{"-"\"+"};;TRUE)
 
 # =ROUND(1,5)
 excel: the same
+
+# =CHAR(8364)
+excel: =UNICHAR(8364)
+
+# =SEARCH("?",A1)
+excel: x SEARCH("?",A1) | Excel takes * and ? in SEARCH for any letters, and Google Sheets may look for the sign itself. Use FIND to look for the sign. | SEARCH("?",A1): Excel takes * and ? in SEARCH for any letters, and Google Sheets may look for the sign itself. Use FIND to look for the sign.
+
+# =IF(A1>1,"a",)
+excel: =IF(A1>1,"a","")
+
+# =COUNTA(IF(A1>1,5,))
+excel: x IF(A1>1,5,) | An answer that is left out is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IF(A1>1,B1,0). | IF(A1>1,5,): An answer that is left out is an empty cell in Google Sheets, and Excel has none. Write what it should be, such as IF(A1>1,B1,0).
+
+# =INDEX(B1:B9,{1,3})
+excel: x INDEX(B1:B9,{1,3}) | With a list of places, Excel gives a value for each, and Google Sheets only the first. Write one INDEX for each place, or look each one up with XLOOKUP. | INDEX(B1:B9,{1,3}): With a list of places, Excel gives a value for each, and Google Sheets only the first. Write one INDEX for each place, or look each one up with XLOOKUP.
 
 # =SUM(Sales[Amount])
 excel: the same
@@ -8808,7 +8897,7 @@ markdown:
 | A2:A500 | sales | region | Text | No |
 
 1. Result for PostgreSQL: `SELECT COALESCE(SUM(price), 0) AS result FROM sales WHERE region = 'North'`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 csv:
@@ -8848,7 +8937,7 @@ markdown:
 | A2:A500 | Sales 2027 | region | Text | No |
 
 1. Result for DAX: `COALESCE(CALCULATE(SUM('Sales 2027'[price]), KEEPFILTERS('Sales 2027'[region] = "North")), 0)`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 5. Spaces at the end: "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data.
@@ -8885,7 +8974,7 @@ markdown:
 | A2:A500 | sales | region | Text | No |
 
 1. Result for PostgreSQL: `SELECT COALESCE(SUM(price), 0) AS result FROM sales WHERE region = 'North'`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 csv:
@@ -8926,7 +9015,7 @@ markdown:
 | A2:A500 | sales | region | Text | No |
 
 1. Result for PostgreSQL: `SELECT COALESCE(SUM(price), 0) AS result FROM sales WHERE region = 'North'`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 csv:
@@ -8968,7 +9057,7 @@ markdown:
 | A2:A500 | sales | region | Text | No |
 
 1. Result for MySQL: `SELECT COALESCE(SUM(price), 0) AS result FROM sales WHERE region = 'North'`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Which rows: A range has the rows that you typed, such as 2 to 500. This takes all rows of the table. ROWS(A2:A500) is 499, also when only 300 are filled in.
 5. Spaces at the end: "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data.
@@ -9101,7 +9190,7 @@ markdown:
 | A2 | sales | region | Text | No |
 
 1. Result for DAX: `sales[region] = "North"`
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Spaces at the end: "North " and "North" are the same in SQL Server, and in many MySQL databases. Power BI takes them off when it loads the data.
 csv:
 name,from,to,formula,main table,cell,table,column,kind,value,can be empty,looked at,tried,how,result,differences,missing,conversion number
@@ -9196,7 +9285,7 @@ markdown:
 | The third column of Products!A:C | products | Weight in "kg" | Whole number |  |
 
 1. Result for MySQL: ``SELECT CASE WHEN p.code IS NULL THEN NULL ELSE COALESCE(p.`Weight in "kg"`, 0) END AS result FROM sales LEFT JOIN products AS p ON p.code = sales.code``
-2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+2. Capital letters: Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
 3. Empty cells: In a sheet an empty cell counts as 0 or as an empty text. In SQL it is NULL, and anything added to it is NULL. In DAX it is BLANK, and a calculation with only BLANKs stays BLANK. The tool wrote COALESCE to get the answer of the sheet. Take it off when an empty value shouldn't count as 0. When an empty text is the whole answer, a sheet shows 0.
 4. Signs with a meaning: In a sheet, a cell to find with \*, ? or ~ finds more than itself. Here it doesn't. The tool can't see your cells.
 5. A lookup that finds two: A sheet takes the first one. A JOIN gives two rows, so totals can double. LOOKUPVALUE gives an error when they differ, or your text for "not found" when there is one. The join checker shows how to count them.
@@ -9503,7 +9592,7 @@ csv back: the same
 # between two sheets, with something new
 status: Look at what differs
 bar: This needs a newer version of Excel. Read what differs before you use it. [Go to "What differs"] {"place":"differs"}
-counts: 1 difference
+counts: 2 differences
 result: =XLOOKUP(A1,B:B,C:C)
 about: sheet
 cells: 
@@ -9519,9 +9608,10 @@ markdown:
 
 1. Result for Excel: `=XLOOKUP(A1,B:B,C:C)`
 2. Which Excel: This works in Excel 2021 or newer, and in Microsoft 365.
+3. An empty cell as the answer: When the answer is an empty cell, Excel shows 0, and Google Sheets shows nothing.
 csv:
 name,from,to,formula,main table,cell,table,column,kind,value,can be empty,looked at,tried,how,result,differences,missing,conversion number
-Mine,Google Sheets,Excel,"'=XLOOKUP(A1,B:B,C:C)",,,,,,,,,No,,"'=XLOOKUP(A1,B:B,C:C)",Which Excel,Look at what differs,1
+Mine,Google Sheets,Excel,"'=XLOOKUP(A1,B:B,C:C)",,,,,,,,,No,,"'=XLOOKUP(A1,B:B,C:C)",Which Excel; An empty cell as the answer,Look at what differs,1
 markdown back: the same
 csv back: the same
 
@@ -9599,8 +9689,13 @@ AND and OR of empty cells [onlyempty]
   AND of two empty cells is #VALUE! in a sheet.
   AND of only empty cells is true here, and an error in a sheet.
 
+An empty cell as the answer [blankanswer]
+  When the answer is an empty cell, Excel shows 0, and Google Sheets shows nothing.
+  A lookup that finds an empty price gives 0 in Excel.
+  An empty cell as the answer is 0 in Excel, and nothing in Google Sheets.
+
 Capital letters [case]
-  Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does.
+  Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same.
   "north" = "North" is TRUE in a sheet, and false in PostgreSQL.
   Capital letters can count in a text here.
 
@@ -9634,9 +9729,14 @@ Empty cells [empty]
   5 plus an empty cell is 5 in a sheet. 5 + NULL is NULL.
   Empty cells count here as they do in the sheet.
 
+Empty dates [emptydate]
+  An empty cell counts as day 0. That is in January 1900 in Excel, and December 30, 1899 in Google Sheets. So rows without a date count in another month and year. Leave them out with a condition such as A2:A9<>"".
+  MONTH of an empty cell is 1 in Excel, and 12 in Google Sheets.
+  An empty date is in January in Excel, and in December in Google Sheets.
+
 Filters in the report [filters]
   A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not `BLANK`, a table in the report can show every name, also those without rows.
-  Next to each region in a table, it is the total of that region.
+  In a table with a row for each region, it only works with the rows of that region.
   A measure changes with the filters of the report.
 
 Many rows [slow]
@@ -9679,6 +9779,11 @@ Rounding [rounding]
   Without that, 2.5 can become 2.
   The result makes an exact number before it rounds.
 
+Signs in SEARCH [searchsigns]
+  In Excel, `*` and `?` in the text to find stand for any letters. Google Sheets may look for the sign itself. The tool can't see your cells.
+  A cell with n*h finds "north" in Excel.
+  SEARCH can read a * or ? in that cell in another way.
+
 Signs with a meaning [signs]
   In a sheet, a cell to find with `*`, `?` or `~` finds more than itself. Here it doesn't. The tool can't see your cells.
   A cell with P* finds P-01 in a sheet, and only P* here.
@@ -9694,6 +9799,11 @@ TRUE and FALSE [truth]
   5 > 3 is TRUE in a sheet, and 1 here.
   TRUE and FALSE are 1 and 0 here.
 
+TRUE in SUMPRODUCT [trues]
+  Excel counts TRUE as 0 there, and Google Sheets as 1. Write `--` in front of that part, so that both count it as 1.
+  SUMPRODUCT(A1:A9="x") is 0 in Excel. SUMPRODUCT(--(A1:A9="x")) counts them in both.
+  SUMPRODUCT counts TRUE as 0 in Excel, and as 1 in Google Sheets.
+
 The heading [heading]
   This range starts in the first row, so a sheet can count the heading too, and with a whole column also every empty cell under the list. Here only the rows of the table count. Was there a "-1" for the heading? Take it off.
   =COUNTA(A:A)-1 is 8 for 8 orders in a sheet, and 7 here.
@@ -9703,6 +9813,11 @@ The number of a weekday [weekday]
   Each program starts at another day. The result was made to start as in the sheet.
   Sunday is 1 in WEEKDAY of a sheet, and 0 in PostgreSQL.
   The number of a weekday was made to start as in the sheet.
+
+The numbers of signs [signcodes]
+  From 128 to 159, CHAR gives other signs in the two programs. The tool can't see the number.
+  CHAR(149) is a bullet in Excel on Windows, and nothing you can see in Google Sheets.
+  CHAR gives other signs from 128 to 159.
 
 The root of less than 0 [root]
   A sheet shows #NUM!. MySQL gives `NULL`, and an IF then goes on, often to its last answer. In DAX it is an error.

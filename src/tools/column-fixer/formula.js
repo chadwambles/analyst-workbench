@@ -356,6 +356,16 @@ function numberFormula({ cell, forms, mark, program }, chosen) {
     `LEN(${digits})<16`,
     ways.length > 1 ? `OR(${ways.join(',')})` : ways[0],
   ];
+  // Two currencies in one value, such as $5 USD, are left on the page.
+  if (money.length > 0)
+    checks.push(
+      `${money
+        .map(
+          (sign) =>
+            `(LEN(${cell})-LEN(SUBSTITUTE(${cell},${quoted(sign)},"")))${sign.length > 1 ? `/${sign.length}` : ''}`,
+        )
+        .join('+')}<2`,
+    );
   if (mark)
     checks.push(
       `TEXT(("1"&${part})*1,"0")="1"&${part}`,

@@ -372,6 +372,7 @@ export const TO_DATABASES = {
   Totals: linesOf(`
     =SUM(B:B)
     =SUM(C2:C500)
+    =SUM(C2:C9)-SUM(C10:C20)
     =SUM(C$2:C$500)
     =SUM(C1:C500)
     =SUM(-C2:C500)
@@ -1009,6 +1010,19 @@ export const BETWEEN_SHEETS = {
       =LET(a,A1:A3,b,a*2,SUM(b))
       =LET(a,A1,a*2)
       =SUM(NUMBERVALUE(A1),A2#)
+      =SUM(LARGE(B2:B9,ROW(1:3)))
+      =SUM(INDEX(B1:B9,{1,3}))
+      =SUMPRODUCT((MONTH(A2:A9)=1)*B2:B9)
+      =SUMPRODUCT(A1:A9="x")
+      =SEARCH("n*h",A1)
+      =SEARCH(B1,A1)
+      =CHAR(149)
+      =CHAR(A1)
+      =CHAR(300)
+      =SORTBY(A1:E1,A2:E2)
+      =SUM(A1:C3 B2:B9)
+      =RANK(A1,(A1:A3,C1:C3))
+      =IF(A1>1,"a",)
     `),
     '=TEXTBEFORE(A1,"-")&\n  TEXTAFTER(A1,"+")',
     '=A1&"a\u200bb"',
@@ -1138,6 +1152,11 @@ export const BETWEEN_SHEETS = {
     =ROUND(A1/B1;2)
     =SPLIT(A1;"-+")
     =ROUND(1,5)
+    =CHAR(8364)
+    =SEARCH("?",A1)
+    =IF(A1>1,"a",)
+    =COUNTA(IF(A1>1,5,))
+    =INDEX(B1:B9,{1,3})
     =SUM(Sales[Amount])
   `),
 };

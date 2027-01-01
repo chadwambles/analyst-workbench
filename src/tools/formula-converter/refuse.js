@@ -73,6 +73,8 @@ export const WHY = {
     'The condition comes from the row. That has an equal only when the cell and the range are the same column, and it is never empty.',
   sizes:
     "These ranges don't start and end at the same row, so a sheet gives an error or takes other rows.",
+  otherRows:
+    'These ranges have other rows of the same table. A table in a database has no rows 2 to 9, so each of them would be about all rows. Which rows do you mean? Use a condition, such as SUMIFS.',
   // SUM(B2:B9*C2:C9)
   byColumn:
     'This calculates with whole columns first. For the total of two columns, use SUMPRODUCT(B2:B9,C2:C9).',

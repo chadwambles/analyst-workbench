@@ -39,6 +39,8 @@ const SHARED = Object.entries(FUNCTIONS).filter(
 const WITH_NAMES = {
   LET: '=LET(x,A1,x+1)',
   LAMBDA: '=LAMBDA(x,x+1)(A1)',
+  // From 128 on the two differ, and of a cell nobody knows. See silent.test.js.
+  CHAR: '=CHAR(65)',
 };
 // Such as =SUMIFS(A1,B1,C1), with only the parts that it needs.
 const smallest = (name, parts) =>

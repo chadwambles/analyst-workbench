@@ -3,7 +3,12 @@ import { createItem } from '../../lib/sheet/work.js';
 import { findIn } from './find.js';
 import { sheet as shape } from './logic.js';
 import { bookFrom } from './testBook.js';
-import { looksLikeAnother, withFile, withNewer } from './versions.js';
+import {
+  looksLikeAnother,
+  sayUnread,
+  withFile,
+  withNewer,
+} from './versions.js';
 
 const FIRST = '2027-03-04T12:00:00.000Z';
 const LATER = '2027-03-11T12:00:00.000Z';
@@ -36,6 +41,15 @@ const raised = (from, to = from) =>
     ),
   );
 const WHY = 'The rise that we agreed on';
+
+test('a sheet that stops at its long formulas says how many cells were read', () =>
+  expect(
+    sayUnread({
+      partly: { cells: 4000, sheet: 'Costs', isCut: true },
+      sheets: [{}, {}],
+      left: 0,
+    }),
+  ).toBe("The first 4,000 cells were read. The rest of Costs wasn't."));
 
 describe('withFile: the first file of a workbook', () => {
   const item = firstOf(

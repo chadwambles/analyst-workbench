@@ -45,6 +45,9 @@ const usedAs = (item, name) =>
 // A name that is in quotes in the bar at the bottom.
 const bare = (name) => (/^"[^]*"$/.test(name) ? name.slice(1, -1) : name);
 const NOTHING = 'gives a number that means nothing.';
+// Behind 27-03-14 or 3/4/50.
+const YEAR_OPEN =
+  'can be in two different years, and nothing in the column proves which one. Write the years with four digits, and open the file again. The date and number fixer can help.';
 const CALM = {
   ids: (name, item) =>
     usedAs(item, bare(name)) === 'category'
@@ -54,10 +57,10 @@ const CALM = {
     `${name} is worked out for each row. ${measureOf(item) === 'average' ? 'Its average counts a small row as much as a large one.' : `Adding those up ${NOTHING}`}`,
   twice: (name) =>
     `This counts rows, and ${name} has values that are there more than once.`,
-  dates: (name) => `${name} has dates that can't be read.`,
+  dates: (name) => `${name} has dates that can't be read for sure.`,
   orders: (name) =>
     `${name} has the day first in some dates, and the month in others.`,
-  numbers: (name) => `${name} has values that aren't numbers.`,
+  numbers: (name) => `${name} has amounts that can't be read as one number.`,
   empty: (name) => `Some rows have no ${name}.`,
   code: (name) => `${name} has codes that a sheet changes.`,
   space: (name) => `${name} has a value twice, once with a space too many.`,
@@ -194,19 +197,21 @@ export function findingsFor(table, item, result = pivotOf(table, item)) {
         item.date,
         `${CALM.orders(item.date)} So no ${item.step} is sure. The date and number fixer can help.`,
       );
-    if (wrong === 0 && old > 0)
+    const { openYear } = dateOrder(table, item.date);
+    if (openYear) add('dates', item.date, `${openYear} ${YEAR_OPEN}`);
+    else if (wrong === 0 && old > 0)
       add(
         'dates',
         item.date,
         `${many(old, 'date')} ${old === 1 ? 'is' : 'are'} before 1900. Excel reads ${old === 1 ? 'it' : 'them'} as text, and then it refuses to group by ${item.step}.`,
       );
-    if (wrong === 0 && old === 0 && asText)
+    if (!openYear && wrong === 0 && old === 0 && asText)
       add(
         'dates',
         item.date,
         `Excel reads ${asText} as text, and then it refuses to group by ${item.step}. The date and number fixer can help.`,
       );
-    if (wrong > 0)
+    if (!openYear && wrong > 0)
       add(
         'dates',
         item.date,

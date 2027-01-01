@@ -16,7 +16,7 @@ const LINES = [
     id: 'case',
     name: 'Capital letters',
     words:
-      'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always does. MySQL can also see é and e as the same. SQL Server and MySQL usually do, depending on how the database was set up. DAX does',
+      'Excel and Google Sheets see "north" and "North" as the same, also when they count or look up. UNIQUE and COUNTUNIQUE of Google Sheets may see two. PostgreSQL always sees two. SQL Server and MySQL usually see them as the same, depending on how the database was set up, and MySQL can also see é and e as the same. DAX sees them as the same',
     example: '"north" = "North" is TRUE in a sheet, and false in PostgreSQL.',
     says: 'Capital letters can count in a text here.',
     // The bar doesn't say it there.
@@ -238,6 +238,40 @@ const LINES = [
     says: 'Dates before March 1900 are one day apart.',
   },
   {
+    id: 'emptydate',
+    name: 'Empty dates',
+    words:
+      'An empty cell counts as day 0. That is in January 1900 in Excel, and December 30, 1899 in Google Sheets. So rows without a date count in another month and year. Leave them out with a condition such as A2:A9<>""',
+    example: 'MONTH of an empty cell is 1 in Excel, and 12 in Google Sheets.',
+    says: 'An empty date is in January in Excel, and in December in Google Sheets.',
+  },
+  {
+    id: 'trues',
+    name: 'TRUE in SUMPRODUCT',
+    words:
+      'Excel counts TRUE as 0 there, and Google Sheets as 1. Write `--` in front of that part, so that both count it as 1',
+    example:
+      'SUMPRODUCT(A1:A9="x") is 0 in Excel. SUMPRODUCT(--(A1:A9="x")) counts them in both.',
+    says: 'SUMPRODUCT counts TRUE as 0 in Excel, and as 1 in Google Sheets.',
+  },
+  {
+    id: 'searchsigns',
+    name: 'Signs in SEARCH',
+    words:
+      "In Excel, `*` and `?` in the text to find stand for any letters. Google Sheets may look for the sign itself. The tool can't see your cells",
+    example: 'A cell with n*h finds "north" in Excel.',
+    says: 'SEARCH can read a * or ? in that cell in another way.',
+  },
+  {
+    id: 'signcodes',
+    name: 'The numbers of signs',
+    words:
+      "From 128 to 159, CHAR gives other signs in the two programs. The tool can't see the number",
+    example:
+      'CHAR(149) is a bullet in Excel on Windows, and nothing you can see in Google Sheets.',
+    says: 'CHAR gives other signs from 128 to 159.',
+  },
+  {
     id: 'today',
     name: 'Today',
     words:
@@ -250,7 +284,8 @@ const LINES = [
     name: 'Filters in the report',
     words:
       "A measure changes with the filters of the report, and a cell in a sheet doesn't. The conditions of this one come on top of those filters. Because it gives 0 and not `BLANK`, a table in the report can show every name, also those without rows",
-    example: 'Next to each region in a table, it is the total of that region.',
+    example:
+      'In a table with a row for each region, it only works with the rows of that region.',
     says: 'A measure changes with the filters of the report.',
   },
   {
@@ -267,6 +302,15 @@ const LINES = [
       'This formula has ";" between its parts and a comma in its numbers. That only works when the other file has a country that writes them so',
     example: 'With United States as the country, write =ROUND(A1,2).',
     says: 'The ";" between the parts depends on the country of the file.',
+  },
+  // Last, because every lookup has it.
+  {
+    id: 'blankanswer',
+    name: 'An empty cell as the answer',
+    words:
+      'When the answer is an empty cell, Excel shows 0, and Google Sheets shows nothing',
+    example: 'A lookup that finds an empty price gives 0 in Excel.',
+    says: 'An empty cell as the answer is 0 in Excel, and nothing in Google Sheets.',
   },
 ];
 

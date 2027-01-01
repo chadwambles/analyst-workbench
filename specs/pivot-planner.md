@@ -92,6 +92,8 @@ Worked out in this order. The first rule that matches wins.
 | 6 | Something of R11 is found, and there is no reason | "Look at what was found" |
 | 7 | Otherwise | "Ready" |
 
+A date whose year can be read in two ways gives no result, also by year: 27-03-14 when no other short date has its year at the end for sure, and a short year from 30 to 79, which is 1950 in one sheet and 2050 in another. It is the finding "Dates that are text" of R11, and asks to write the years with four digits.
+
 Text that is only spaces counts as empty.
 
 ### R2. Title
@@ -188,7 +190,7 @@ A year counts as a category: it can be in rows and columns, and not be added up.
 
 "The result" is worked out in the page, in the way of a pivot table.
 
-- Empty cells are a group of their own, "(blank)", in rows and columns. In an amount they are skipped: not in a total, not in an average. "Count" counts the rows. A line says that a count of a column in a pivot table skips its empty cells, so the steps use a column without any.
+- Empty cells are a group of their own, "(blank)", in rows and columns. In an amount they are skipped: not in a total, not in an average. A line by the result says how many: "1 row has no Amount, so it isn't in these numbers." "Count" counts the rows. A line says that a count of a column in a pivot table skips its empty cells, so the steps use a column without any.
 - A text in a column of amounts is skipped, and is a finding. A group with only texts has a total of 0 and no average.
 - A cell with only spaces counts as empty here, in "(blank)". A pivot table makes a group of its own of it, and the finding says so.
 - A total, an average, a lowest and a highest have no number when there is a date among the amounts, because a sheet has a date as a large number.
@@ -371,7 +373,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-12 (allows)** Given dates in two years by month, then each month of each year is a row of its own.
 - **AC-13 (allows)** Given an average, then its total is the average of all rows. Given different ones, then the total counts each once, and a line says so.
 - **AC-14 (allows)** Given shares, then they are of the rows that the filter keeps.
-- **AC-15 (edge)** Given empty cells, then they are together in "(blank)" and aren't in a total or average.
+- **AC-15 (edge)** Given empty cells, then they are together in "(blank)" and aren't in a total or average, and a line by the result says how many have no amount.
 - **AC-16 (edge)** Given "north" and "North", then they are one group, and a line says that Google Sheets makes two.
 - **AC-17 (edge)** Given 100,000 rows, then the result shows within 2 seconds.
 - **AC-18 (refuses)** Given 3/4/2027 without proof, then the tool asks which comes first, and shows no result by month until then.

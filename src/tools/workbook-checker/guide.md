@@ -42,7 +42,7 @@ Sometimes it says "Not found again". Then the tool isn't sure if it was fixed or
 
 ## What stays, and what doesn't
 
-The file isn't saved. Not in this browser, not anywhere. What stays is the name of the file, the names of the sheets, the cells and the formulas that were found.
+The file isn't saved. Not in this browser, not anywhere. What stays is the name of the file, the names of its sheets and of the files it links to, and the cells and the formulas that were found.
 
 Read that last one again. A formula can have a name in it, or a price. So look at the list before you send it.
 
