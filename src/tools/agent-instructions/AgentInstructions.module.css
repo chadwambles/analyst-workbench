@@ -1,0 +1,46 @@
+.hint,
+.problem,
+.about {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--read);
+}
+
+.files {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.files button {
+  /* The words of a plain button line up with the text. */
+  margin-left: -10px;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.lock {
+  max-width: var(--read);
+}
+
+@media (width >= 700px) {
+  .files {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -21,13 +21,14 @@ import {
 // Two small things that an agent can't know by itself.
 const MOST_CHARACTERS = 13000;
 
-// Every text of a set, in the order of the page: [{ at, row, text }]. The reasons come last.
+// Every text of a set, in the order of the page: [{ at, row, field, text }]. The reasons
+// come last.
 export function textsOf(item) {
   const own = (...parts) =>
-    parts.map((at) => ({ at, row: '', text: item[at] }));
+    parts.map((at) => ({ at, row: '', field: at, text: item[at] }));
   const rows = (at, ...parts) =>
     item[at].flatMap((one) =>
-      parts.map((part) => ({ at, row: one.id, text: one[part] })),
+      parts.map((field) => ({ at, row: one.id, field, text: one[field] })),
     );
   return [
     ...own('title', 'name', 'does', 'when', 'whenNot', 'needs', 'tools'),
@@ -183,19 +184,19 @@ export function findingsIn(item) {
       { part: item.when.trim() },
     );
   const places = new Map();
-  for (const { at, row, text } of textsOf(item)) {
+  for (const { at, row, field, text } of textsOf(item)) {
     const kind = keyIn(text);
     const place = `${at} ${row}`;
     if (kind && places.get(place)?.kind !== 'known')
-      places.set(place, { at, row, kind });
+      places.set(place, { at, row, field, kind });
   }
-  for (const { at, row, kind } of places.values())
+  for (const { at, row, field, kind } of places.values())
     add(
       'key',
       at,
       row,
       'Anybody who gets these instructions can read it. Take it out. If you sent or shared it before, replace it too.',
-      { canKeep: kind === 'maybe' },
+      { canKeep: kind === 'maybe', field },
     );
   const file = write(item, 'skill');
   if (

@@ -916,6 +916,28 @@ test.each([
     'Yes',
   ],
   [
+    'agent-instructions',
+    [
+      'instruction set',
+      'name',
+      'what it does',
+      'when to use it',
+      'when not to use it',
+      'what it needs',
+      'what it can use',
+      'reads text from others',
+      'what the result looks like',
+      'example',
+      'row kind',
+      'text',
+      'how you see that it worked',
+      'can it be undone',
+      'stop first',
+      'why',
+    ],
+    'Yes,No',
+  ],
+  [
     'workbook-checker',
     [
       'name',

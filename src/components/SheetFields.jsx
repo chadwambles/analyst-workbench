@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { flushSync } from 'react-dom';
+import Button from './Button.jsx';
 import { ChoiceField, TextField } from './FormField.jsx';
 import Sign from './Sign.jsx';
 import styles from './SheetTool.module.css';
@@ -7,7 +8,8 @@ import styles from './SheetTool.module.css';
 // A group of fields of an item. view: { heading, hint, rows: [[part, ...]] }, where
 // a row of two sits side by side when there is room. parts: { [part]: { label,
 // hint, prompt, problem(item), settle(text), isShown(item),
-// applies(item) } }. isShown hides a field with what is in it, and applies only an empty one. A choice can have
+// applies(item) } }. isShown hides a field with what is in it, and applies only an empty one.
+// offer(item): { words, value } or null, a button under the field that fills it. A choice can have
 // empty, the words for nothing chosen, canEmpty to go back to that, and choices, for
 // longer words than the files have. view.folds: once all is filled in but what is optional,
 // the section is one line that opens. When something else is needed later, it stays folded,
@@ -41,7 +43,8 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
           hint={hint}
         />
       );
-    return (
+    const offer = parts[part].offer?.(item);
+    const field = (
       <TextField
         key={part}
         {...shared}
@@ -55,6 +58,26 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
           if (settled !== item[part]) onChange(part, settled);
         }}
       />
+    );
+    if (!parts[part].offer) return field;
+    return (
+      <div key={part}>
+        {field}
+        {offer && (
+          <Button
+            variant="small"
+            onClick={({ currentTarget }) => {
+              const input =
+                currentTarget.parentElement.querySelector('textarea');
+              flushSync(() => onChange(part, offer.value));
+              input.focus();
+              input.setSelectionRange(offer.value.length, offer.value.length);
+            }}
+          >
+            {offer.words}
+          </Button>
+        )}
+      </div>
     );
   };
   const rows = view.rows

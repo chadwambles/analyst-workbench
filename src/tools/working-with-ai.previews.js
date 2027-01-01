@@ -33,6 +33,7 @@ export const tools = [
     description:
       "Write a skill or instructions for an agent, with a stop before what can't be undone",
     available: false,
+    inPreviews: true,
   },
   {
     id: 'ai-fit',

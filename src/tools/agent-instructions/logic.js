@@ -42,14 +42,19 @@ const reasonFor = (item, found) =>
 
 // The page asks for the same ones many times at each key.
 const known = new WeakMap();
-// Every finding, with its reason and whether that closes it.
+// Every finding, with its reason and whether that closes it. key: which one it is.
 export function findingsOf(item) {
   if (!known.has(item))
     known.set(
       item,
       findingsIn(item).map((found) => {
         const reason = reasonFor(item, found)?.why ?? '';
-        return { ...found, reason, isKept: found.canKeep && isFilled(reason) };
+        return {
+          ...found,
+          key: `${found.id}-${found.row || found.at}`,
+          reason,
+          isKept: found.canKeep && isFilled(reason),
+        };
       }),
     );
   return known.get(item);
@@ -70,6 +75,15 @@ export function setReason(item, found, why) {
   if (isFullOfReasons(item)) return item;
   const parts = { finding: found.id, part: partOf(found, item), why };
   return { ...item, keeps: [...keeps, newRow(shape, 'keeps', newId(), parts)] };
+}
+
+// Without the reasons for what isn't there any more. They can have the words of a text that
+// somebody took out.
+export function withoutOldReasons(item) {
+  if (item.keeps.length === 0) return item;
+  const used = findingsOf(item).map((found) => reasonFor(item, found));
+  const keeps = item.keeps.filter((one) => used.includes(one));
+  return keeps.length === item.keeps.length ? item : { ...item, keeps };
 }
 
 const openOf = (item) => findingsOf(item).filter(({ isKept }) => !isKept);
@@ -97,10 +111,12 @@ export const placeOf = (item, found) =>
     : `${shape.tables[found.at].item} ${numberOf(item, found)}`;
 const FIRST_PART = { steps: 'step', nevers: 'never', stops: 'when' };
 export function goToFound(found) {
-  const { id, at, row } = found;
-  if (row === '') return at === '' ? { part: 'result' } : { part: at };
-  if (at === 'keeps') return { press: 'found' };
-  return { row, part: id === 'check' ? 'check' : FIRST_PART[at] };
+  const { id, at, row, field } = found;
+  if (at === '') return { place: 'files' };
+  if (at === 'title') return 'title';
+  if (row === '') return { part: at };
+  if (at === 'keeps') return { place: 'kept' };
+  return { row, part: id === 'check' ? 'check' : (field ?? FIRST_PART[at]) };
 }
 
 const ASKS = {
