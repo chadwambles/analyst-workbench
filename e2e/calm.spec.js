@@ -25,6 +25,7 @@ const SCREENS = [
   { path: '/tools/pivot-planner/sample', most: 25 },
   { path: '/tools/workbook-checker/sample', most: 25 },
   { path: '/tools/formula-converter/sample', most: 22 },
+  { path: '/tools/prompt-checker/sample', most: 22 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];

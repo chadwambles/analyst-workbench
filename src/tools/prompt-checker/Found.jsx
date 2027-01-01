@@ -10,6 +10,7 @@ import OpenLines from '../../components/OpenLines.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { cutText } from '../../lib/cutText.js';
 import { isFilled } from '../../lib/sheet/work.js';
+import { showWhole } from '../../lib/useWholeFocus.js';
 import { useAfterPress } from '../../lib/useAfterPress.js';
 import { addTo, gapIn, putMarks } from './add.js';
 import { isEnglish } from './cut.js';
@@ -44,12 +45,10 @@ const INSTEAD = {
   example: 'Change the example or the rule.',
 };
 
-// R9 and R11. field: gives the box with the prompt. isBusy: somebody is typing, and the
-// findings are those of a moment ago.
+// R9 and R11. field: gives the box with the prompt.
 export default function Found({
   item,
   findings,
-  isBusy,
   mark,
   field,
   change,
@@ -88,10 +87,16 @@ export default function Found({
     const lines = [...ref.current.querySelectorAll('li > [data-fold]')];
     const next = lines[Math.min(index, lines.length - 1)];
     if (next?.getAttribute('aria-expanded') === 'false') next.click();
-    (next ?? ref.current.querySelector('[data-place="found"]')).focus();
+    const target = next ?? ref.current.querySelector('[data-place="found"]');
+    target.focus();
+    // On a phone the box with the prompt stays on top.
+    showWhole(target);
   }
 
   function handleReason(found, why) {
+    // The bar comes back, and can lie over the field.
+    if (why === '')
+      requestAnimationFrame(() => showWhole(document.activeElement));
     if (setReason(item, found, why) !== item || why === '')
       return change((own) => setReason(own, found, why));
     // Reasons for what isn't in the prompt any more make room.
@@ -143,7 +148,6 @@ export default function Found({
               variant="quiet"
               once
               aria-label={`Add to the prompt: ${called}`}
-              disabled={isBusy}
               onClick={() =>
                 handlePrompt(index, longer, add, 'Added to the prompt.', key)
               }
@@ -156,7 +160,6 @@ export default function Found({
               variant="quiet"
               once
               aria-label={`Put marks around it: ${called}`}
-              disabled={isBusy}
               onClick={() =>
                 handlePrompt(
                   index,
@@ -175,7 +178,6 @@ export default function Found({
               variant="quiet"
               aria-label={`Show it: ${called}`}
               aria-pressed={mark.id === key}
-              disabled={isBusy}
               onClick={() => mark.press(key, places)}
             >
               Show it

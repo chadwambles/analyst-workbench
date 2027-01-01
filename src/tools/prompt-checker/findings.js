@@ -27,16 +27,32 @@ const isShort = ({ prompt, hasMaterial }) =>
 export const isShortRequest = (prompt) => isShort(viewOf(prompt));
 
 const ASKS =
-  /\?|\b(?:help me|let's|let\u2019s|give me|i'd like|i\u2019d like|i would like|i need|i want|looking for)\b|^\s*(?:who|what|when|where|why|how|which)\b/im;
+  /\?|\b(?:help me|let's|let\u2019s|give me|i'd like|i\u2019d like|i would like|i need|i want|looking for)\b|^\s*(?:who|what|when|where|why|how|which)(?:['\u2019]?(?:s|re|d))?\b|^\s*(?:is|are|does|do|did|was|were|can|should) (?:this|these|it|there|the|my|our)\b/im;
 const ALSO_ASKS =
   /\b(?:sum up|think of|think up|come up with|work out|put together|look at|go through|turn into)\b/i;
 const RESULT =
-  /^\W*\d+ \p{L}+|\b(?:summary|translation|pros and cons|ideas|tips|recipe|outline|synonyms?|checklist|overview of|definition of|meaning of|difference between)\b/imu;
-const hasTask = ({ own, sure }) =>
-  ASKS.test(own) ||
-  ALSO_ASKS.test(sure) ||
-  RESULT.test(own) ||
-  hasTaskVerb(sure);
+  /^\W*\d+ \p{L}+|\b(?:summary|translation|pros and cons|ideas|tips|recipe|outline|synonyms?|checklist|overview of|definition of|meaning of|diff(?:erence)? between|formula|regex)\b/imu;
+// "vlookup returns #N/A" is how somebody types in a search box. A sentence with a period can
+// be a text that was pasted alone.
+const IS_ROLE =
+  /^\W*(?:you(?:'re|\u2019re| are)|act|pretend|imagine|as an?|i|we|my|our)\b/i;
+const isSearch = ({ prompt, hasMaterial }) =>
+  !hasMaterial &&
+  count(prompt) >= 3 &&
+  count(prompt) <= 12 &&
+  !/[.\n:]/.test(prompt.trim()) &&
+  /^[a-z\d]/.test(prompt.trim()) &&
+  !IS_ROLE.test(prompt);
+const hasTask = (view) => {
+  const { own, sure } = view;
+  return (
+    ASKS.test(own) ||
+    ALSO_ASKS.test(sure) ||
+    RESULT.test(own) ||
+    hasTaskVerb(sure) ||
+    isSearch(view)
+  );
+};
 
 // The name of the material, as it goes in the words to add.
 function materialName({ prompt, parts, own }) {
@@ -121,7 +137,7 @@ const hasNoReader = ({ sentences, whole, parts }) =>
   });
 
 const FORM_FOLLOWS =
-  /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the following|them)|find the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
+  /\b(?:translate|correct|fix|rewrite|rephrase|reword|shorten|proofread|classify|categori[sz]e|pick|choose|calculate|count|convert|summari[sz]e|sort|rank|list|yes or no|one of (?:these|the following|them)|(?:find|extract) the (?:\w+ )?(?:date|day|time|name|number|price|amount|total|address|author)|(?:write|draft|compose|create|design|make|prepare|plan|generate|put|build)\s+(?:me\s+|us\s+)?(?:a|an|the|our|my|one|two|three|four|five|\d+|acceptance|release|user|test)\b)/i;
 const FIXED_ANSWER =
   /\b(?:and nothing else|nothing but|(?:answer|reply|respond) with (?:only )?the (?:name|number|word|date|team|group|title))\b/i;
 const YES_OR_NO =
@@ -174,12 +190,16 @@ function absentIn({ sure, own, prompt, parts, whole }) {
         .split(/\s+/)
         .filter((word) => word !== sign)
         .at(-1);
-      // The text that is being written, in a sentence after the one that asks for it.
+      // The text that is being written, in a sentence after the one that asks for it, or
+      // "in this report I want to show ...".
       const isOwn =
         sign === 'this' &&
-        /\b(?:write|draft|create|make|compose)\b[^]*[.!?\n][^.!?\n]*$/i.test(
-          sure.slice(0, from),
-        );
+        (/^,?\s+(?:i|we)\s+(?:want|need|have to|would like|will|plan)\b/i.test(
+          sure.slice(to),
+        ) ||
+          /\b(?:write|draft|create|make|compose)\b[^]*[.!?\n][^.!?\n]*$/i.test(
+            sure.slice(0, from),
+          ));
       if (isGiven(sign, noun.toLowerCase(), from)) continue;
       if (!isThere && !isOwn)
         found.push({ from, to, sign, noun: noun.toLowerCase() });
@@ -190,6 +210,12 @@ function absentIn({ sure, own, prompt, parts, whole }) {
 function hasTextAfter(own, to) {
   const rest = own.slice(to);
   const line = rest.split('\n')[0];
+  // "Is this email too direct? "Send me the numbers today.""
+  const quote =
+    /^[^.!?:]{0,80}[.!?:]\s*(?:["\u201c]([^"\u201d]+)["\u201d]|'(.+)'\s*$)/.exec(
+      line,
+    );
+  if (quote && count(quote[1] ?? quote[2]) >= 3) return true;
   const colon = /^[^.!?]{0,60}:/.exec(line);
   if (colon && count(rest.slice(colon[0].length)) >= 2) return true;
   return rest
@@ -221,6 +247,8 @@ const KNOWS_WHAT_TO_DO = new RegExp(
     '\\bn/a\\b|\\bnull\\b|\\bsay so\\b|\\bask me\\b',
     "\\b(?:don't|don\u2019t|do not|never) (?:guess|make (?:anything |things |something )?up|invent)\\b",
     '\\bonly use\\b|\\buse only\\b|\\bonly what\\b',
+    '\\bno (?:\\w+ ){0,2}\\w+\\?|\\bempty list\\b|\\bstays? (?:empty|blank)\\b',
+    "\\b(?:doesn't|doesn\u2019t|does not|don't|don\u2019t|do not) (?:mention|answer|say|contain|cover|have)\\b",
     '["\u201c](?:not |no |none|unknown|nobody|unclear|missing|open\\b)',
   ].join('|'),
   'i',
@@ -271,6 +299,10 @@ function onlyNotIn({ sentences, whole, sure, hasExample }) {
       text,
     );
   const rest = without(whole);
+  // "No markdown" with a pattern, or where the form is the one of the text.
+  const hasOwnForm =
+    /\b[YMDHS]{2,4}(?:[-/:.][YMDHS]{2,4})+\b/.test(whole) ||
+    /\b(?:translate|proofread|classify|categori[sz]e)\b/i.test(sure);
   const isSaid =
     LENGTH.test(rest) || SAYS_FORM.test(without(sure)) || SAYS_TONE.test(rest);
   if (isSaid) return [];
@@ -278,7 +310,7 @@ function onlyNotIn({ sentences, whole, sure, hasExample }) {
   return [true, false]
     .map((isForm) =>
       found
-        .filter((one) => one.isForm === isForm)
+        .filter((one) => one.isForm === isForm && !(isForm && hasOwnForm))
         .sort((a, b) => a.from - b.from),
     )
     .filter((same) => same.length > 0)
@@ -349,7 +381,7 @@ const unmarkedIn = (view) =>
 
 const FORMS = ['email', 'card', 'iban', 'key', 'password'];
 const PUBLIC_ADDRESS =
-  /^(?:info|support|sales|help|contact|press|no-?reply)\b|@(?:[\w.-]+\.)?example(?:\.(?:com|org|net))?$/i;
+  /^(?:info|support|sales|help|contact|press|no-?reply|service|service-?desk|help-?desk)\b|@(?:[\w.-]+\.)?example(?:\.(?:com|org|net))?$/i;
 // "password: string," and "password: process.env.DB" are code.
 const isSecret = (value) => {
   const words = value.replace(/[,;)]+$/, '');
@@ -363,6 +395,11 @@ const privateIn = (prompt) =>
   findForms(prompt, FORMS).filter(({ kind, from, to, isSure }) => {
     const words = prompt.slice(from, to);
     if (!isSure) return false;
+    // A long order number can have the right check digit.
+    if (kind === 'card')
+      return !/\b(?:order|invoice|ticket|case|tracking)(?: (?:number|no\.?|id))?:? $/i.test(
+        prompt.slice(Math.max(0, from - 20), from),
+      );
     if (kind === 'email') return !PUBLIC_ADDRESS.test(words);
     return kind !== 'password' || isSecret(words);
   });
@@ -399,6 +436,8 @@ const quoted = (words) => {
   const line = words.replace(/\s+/g, ' ').trim();
   return `"${line.length > 60 ? `${line.slice(0, 57).trimEnd()}...` : line}"`;
 };
+const IS_FILE =
+  /^(?:files?|pdfs?|spreadsheets?|sheets?|images?|screenshots?|pictures?|attachments?)$/;
 const isMany = (name) => /(?:[^s]s|data)$/.test(name);
 
 // id: how a reason knows it. isOnce: also for a one-time question. isLong: left out of a
@@ -467,7 +506,9 @@ const KINDS = [
     isOnce: true,
     find: absentIn,
     why: 'The AI can make up what it says, and not tell you.',
-    add: ({ noun }, use) => {
+    add: ({ sign, noun }, use) => {
+      // A file goes along with the prompt, and not in it.
+      if (sign === 'attached' && IS_FILE.test(noun)) return '';
       const tag = noun.replace(/[^a-z]/g, '') || 'text';
       const place = use === 'again' ? `{{${tag}}}` : `[paste the ${noun} here]`;
       return `<${tag}>\n${place}\n</${tag}>`;

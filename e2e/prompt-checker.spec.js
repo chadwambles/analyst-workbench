@@ -381,6 +381,48 @@ test('a reason is under what was kept when its line is folded', async ({
   await expect(page.getByText('You kept all that was found.')).toBeVisible();
 });
 
+test('the place for the text is ready to paste over', async ({ page }) => {
+  await start(page, 'Summarize the report above in 5 bullets for the board.', {
+    use: 'once',
+  });
+  await named(page, /^Add to the prompt/).click();
+  await expect(box(page)).toBeFocused();
+  await page.keyboard.type('Sales went up.');
+  await expect(box(page)).toHaveValue(/\nSales went up\.\n/);
+  await expect(box(page)).not.toHaveValue(/paste/);
+});
+
+test('a press right after typing works', async ({ page }) => {
+  await start(page, LETTER);
+  await box(page).focus();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' ');
+  await named(page, /^Show it/).click({ delay: 0 });
+  await expect(named(page, /^Show it/)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('AC-24: the page shows what the accuracy test expects, and nothing else', async ({
+  page,
+}) => {
+  const questions = JSON.parse(
+    readFileSync('src/tools/prompt-checker/accuracy/open.json', 'utf8'),
+  );
+  // One of each finding, and two with nothing wrong.
+  const fine = questions.filter(({ expect: wanted }) => wanted.length === 0);
+  const kinds = new Map(
+    questions
+      .filter(({ expect: wanted }) => wanted.length === 1)
+      .map((one) => [one.expect[0].finding, one]),
+  );
+  for (const { prompt, use, expect: wanted } of [
+    ...kinds.values(),
+    ...fine.slice(0, 2),
+  ]) {
+    await start(page, prompt, { use });
+    await expect(lines(page)).toHaveCount(wanted.length);
+  }
+});
+
 test('Undo goes back to the finding, open', async ({ page }) => {
   await start(page, LETTER);
   await named(page, /^Add to the prompt/).click();

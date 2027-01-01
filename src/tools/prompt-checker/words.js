@@ -14,7 +14,7 @@ const TASKS = list(`
   split rephrase paraphrase transcribe transform update highlight quiz teach determine
   verify validate judge group define discuss compose reformat pull categorize categorise
   label tag interpret condense polish adapt reword invent imagine rework match map schedule
-  troubleshoot optimize optimise refactor implement develop name analyse detect spot`);
+  troubleshoot optimize optimise refactor implement develop name analyse detect spot change`);
 // Verbs that say how.
 const HOW = list(`
   use keep add remove delete replace put go begin start end note format act pretend play think
@@ -129,7 +129,7 @@ const FOR_PEOPLE = new RegExp(
   'i',
 );
 const IS_READER =
-  /\bfor (?:\w+ ){0,2}\w+s who\b|\bfor passengers\b|\b(?:my team|our team|aimed at|written for|audience|readers?\s+(?:is|are|has|have|will|who|knows?|don't|doesn't)|for a reader|who reads? it)\b|\b(?:write|writing) for (?!our (?:web)?site|the (?:web)?site)/i;
+  /\bfor (?:\w+ ){0,2}\w+s who\b|\bfor passengers\b|\b(?:my team|our team|aimed at|written for|audience|readers?\s+(?:is|are|has|have|will|who|knows?|don't|doesn't)|for a reader|who reads? it|screen readers?|(?:reading )?level [ABC][12]|that (?:i|we) can|\d{1,2}[- ]years?[- ]olds?)\b|\b(?:so|that)\b[^.!?\n]{0,60}\b(?:can|could|will)\s+(?:follow|understand|read)\b|\b(?:write|writing) for (?!our (?:web)?site|the (?:web)?site)/i;
 export const hasReader = (text) =>
   [FOR_PEOPLE, IS_READER, BY_NAME, OWN_PEOPLE].some((one) => one.test(text));
 

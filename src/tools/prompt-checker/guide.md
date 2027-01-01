@@ -4,7 +4,7 @@ You ask an AI for a short summary, and you get a page. So you ask again, in capi
 
 It isn't being difficult. "Short" was in your head, with a number next to it. You sent only the word.
 
-A colleague would have asked: how short? For whom? An AI mostly doesn't ask. It fills in what you left out, and it fills in something else every time.
+A colleague would have asked: how short? For whom? An AI mostly doesn't ask. It fills in what you left out, and it often fills in something else the next time.
 
 ## What you left out
 
@@ -15,7 +15,7 @@ Most of what goes wrong is one of these:
 - **What a word means.** Friendly, professional, brief. Say how you would see it: "at most 80 words", "no abbreviations".
 - **What to do without an answer.** Ask for a date that isn't in the report, and you can get a date anyway. Write: "If the report doesn't say it, write "Not in the report"."
 
-That last one is the most useful line there is. It doesn't stop an AI from making things up. It happens less.
+That last one is easy to forget. It doesn't stop an AI from making things up. It happens less.
 
 ## Show where the text starts
 

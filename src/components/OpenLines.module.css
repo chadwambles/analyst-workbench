@@ -45,6 +45,11 @@
   clip-path: inset(50%);
 }
 
+.line.open {
+  align-items: flex-start;
+  padding-top: calc((var(--press) - var(--text-body-line)) / 2);
+}
+
 .open .name {
   font-weight: 600;
 }

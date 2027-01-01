@@ -82,7 +82,16 @@ export default function OpenLines({ name, items, lines }) {
         <button
           type="button"
           className={styles.more}
-          onClick={() => setIsAll(true)}
+          onClick={({ currentTarget }) => {
+            const list = currentTarget.previousElementSibling;
+            const before = [...list.children];
+            flushSync(() => setIsAll(true));
+            // The button is gone. The first line that it brought has the focus.
+            [...list.children]
+              .find((line) => !before.includes(line))
+              ?.querySelector('button')
+              .focus();
+          }}
         >
           Show the other {more} {items}
         </button>

@@ -96,3 +96,7 @@
   flex-basis: 100%;
   margin-left: 10px;
 }
+
+.buttons > div > button {
+  margin-left: -10px;
+}

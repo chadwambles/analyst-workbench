@@ -183,7 +183,6 @@ export default function Checker({
           key={item.id}
           item={item}
           findings={findings}
-          isBusy={isBusy}
           mark={mark}
           field={field}
           change={change}

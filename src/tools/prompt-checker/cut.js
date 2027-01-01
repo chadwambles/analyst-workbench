@@ -109,10 +109,20 @@ function tagBlocks(text) {
       if (!ends.has(name)) ends.set(name, { list: [], next: 0 });
       ends.get(name).list.push(tag);
     }
+  // "With the text in <manual>" only names a tag when the block itself comes later.
+  const seen = new Map();
+  const onlyNamed = new Set();
+  for (const tag of [...tags].reverse()) {
+    const name = tag[2].toLowerCase();
+    const line = text.slice(text.lastIndexOf('\n', tag.index) + 1, tag.index);
+    if (!tag[1] && seen.get(name) === 'open' && line.trim() !== '')
+      onlyNamed.add(tag);
+    seen.set(name, tag[1] ? 'end' : 'open');
+  }
   const blocks = [];
   let from = 0;
   for (const tag of tags) {
-    if (tag[1] || tag.index < from) continue;
+    if (tag[1] || tag.index < from || onlyNamed.has(tag)) continue;
     const own = ends.get(tag[2].toLowerCase());
     if (!own) continue;
     const start = tag.index + tag[0].length;
@@ -239,7 +249,11 @@ class Cutter {
   // Between two marks of an example. With an input, only the output is the example.
   example(from, to) {
     const lines = linesOf(this.prompt, from, to);
-    const labels = lines.map(({ text }) => labelOf(text)?.kind);
+    // "Email:" is the input when an "Answer:" comes after it.
+    const labels = lines.map(({ text }) => {
+      const kind = labelOf(text)?.kind;
+      return kind === 'material' ? 'input' : kind;
+    });
     if (!labels.includes('input') || !labels.includes('output')) {
       this.fenced(from, to, plain('example'));
       return;
@@ -389,6 +403,9 @@ class Cutter {
 
       const isOwnPart = by === 'rule' && what.kind === 'material';
       let label = isOwnPart ? null : labelOf(text);
+      // "Email:" and "Answer:" under "Example:".
+      if (label?.kind === 'material' && what.kind === 'example' && hasPair(at))
+        label = { ...label, kind: 'input' };
       if (label?.kind === 'input' && !(isAfterPair || hasPair(at)))
         // A question by itself is what somebody wants to know.
         label = {
