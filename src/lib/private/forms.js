@@ -2,6 +2,8 @@
 // Rule R8 in specs/safe-to-paste.md. The forms of keys and the lengths of IBANs can change,
 // so they are in starts.js and countries.js, with the day and where they come from.
 import { IBAN_LENGTHS } from './countries.js';
+import { findLinks, findPrivateKeys } from './links.js';
+import { findAccounts, findIps, findPhones, findSocials } from './numbers.js';
 import { KEY_FORMS, KEY_STARTS, PUBLIC_STARTS } from './starts.js';
 
 const match = (kind, from, to, isSure) => ({ kind, from, to, isSure });
@@ -66,9 +68,13 @@ function findCards(text) {
       const digits = used.map((one) => one.digits).join('');
       const isRight = hasCheckDigit(digits);
       const says = SAYS_CARD.test(text.slice(Math.max(0, from - 24), from));
+      // "ZZ12 3456 7890 1234 5678" is some other code.
+      const isOfCode = /[A-Z]\d{2} $/.test(
+        text.slice(Math.max(0, from - 5), from),
+      );
       const isLong =
         isLetterOrDigit(text[from - 1]) || isLetterOrDigit(text[to]);
-      if (!isLong && (isRight || used.length > 1 || says))
+      if (!isLong && (isRight || (used.length > 1 && !isOfCode) || says))
         found.push(match('card', from, to, isRight));
       first = last + 1;
     }
@@ -214,21 +220,29 @@ function findPasswords(text) {
   return found;
 }
 
+// With the same length, the first one wins.
 const FINDERS = {
   key: findKeys,
   password: findPasswords,
+  privatekey: findPrivateKeys,
+  link: findLinks,
   email: findEmails,
   iban: findIbans,
   card: findCards,
+  ssn: findSocials,
+  itin: findSocials,
+  account: findAccounts,
+  phone: findPhones,
+  ip: findIps,
 };
 const ORDER = Object.keys(FINDERS);
 
 // Matches never overlap. The longest one wins, and with the same length the first kind.
-function withoutOverlap(all) {
+export function withoutOverlap(all, order = ORDER) {
   const first = all.toSorted(
     (a, b) =>
       b.to - b.from - (a.to - a.from) ||
-      ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) ||
+      order.indexOf(a.kind) - order.indexOf(b.kind) ||
       b.isSure - a.isSure ||
       a.from - b.from,
   );
@@ -246,13 +260,11 @@ function withoutOverlap(all) {
 }
 
 // [{ kind, from, to, isSure }] in the order of the text. Almost one of these isn't sure.
-export function findForms(text, kinds) {
+export function findForms(text, kinds = ORDER) {
   const spaced = withSpaces(text);
-  return withoutOverlap(
-    ORDER.filter((kind) => kinds.includes(kind)).flatMap((kind) =>
-      FINDERS[kind](spaced),
-    ),
-  );
+  const finders = new Set(kinds.map((kind) => FINDERS[kind]));
+  const all = [...finders].flatMap((find) => find(spaced));
+  return withoutOverlap(all.filter(({ kind }) => kinds.includes(kind)));
 }
 // Every space that a page or a PDF gives is a space. The places stay the same.
 const withSpaces = (text) =>

@@ -14,6 +14,8 @@ it('says for each start and form of a key where it comes from', () => {
     ...starts.KEY_STARTS,
     ...starts.PUBLIC_STARTS,
     ...starts.KEY_FORMS,
+    ...starts.SECRET_PATHS,
+    starts.PRIVATE_KEY,
   ];
   expect(all.length).toBeGreaterThan(20);
   for (const one of all)

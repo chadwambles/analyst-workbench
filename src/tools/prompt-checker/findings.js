@@ -414,7 +414,7 @@ const unmarkedIn = (view) =>
       kind === 'material' && !isMarked && name !== 'example',
   ).filter(({ from, to }) => to - from > LONG_MATERIAL);
 
-const FORMS = ['email', 'card', 'iban', 'key', 'password'];
+const FORMS = ['email', 'card', 'iban', 'key', 'privatekey', 'password'];
 const PUBLIC_ADDRESS =
   /^(?:info|support|sales|help|contact|press|no-?reply|service|service-?desk|help-?desk)\b|@(?:[\w.-]+\.)?example(?:\.(?:com|org|net))?$/i;
 // "password: string," and "password: process.env.DB" are code.
@@ -498,6 +498,7 @@ export const PRIVATE_NAMES = {
   card: 'a card number',
   iban: 'an IBAN',
   key: 'a key',
+  privatekey: 'a private key',
   password: 'a password',
 };
 const TO_ALL =

@@ -83,14 +83,30 @@ export const PUBLIC_STARTS = maker('https://docs.stripe.com/keys', [
   'pk_test_',
 ]);
 
+// A private key starts with this line. It ends at the line with END and the same words.
+export const PRIVATE_KEY = {
+  form: /-{5}BEGIN ((?:[A-Z0-9]+ ){0,4}PRIVATE KEY(?: BLOCK)?)-{5}/g,
+  by: 'maker',
+  address: 'https://www.rfc-editor.org/rfc/rfc7468.html',
+};
+
+// Addresses with their secret in the path, without a name in front of it.
+export const SECRET_PATHS = [
+  {
+    form: /^https?:\/\/hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/./i,
+    by: 'maker',
+    address:
+      'https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks',
+  },
+  {
+    form: /^https?:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/./i,
+    by: 'maker',
+    address: 'https://docs.discord.com/developers/resources/webhook',
+  },
+];
+
 // The start is an ordinary word or a name too, so these need their whole form.
 export const KEY_FORMS = [
-  {
-    // A private key, up to its end or the first empty line.
-    form: /-----BEGIN [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----(?:[^]*?-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----|[^]*?(?=\n\s*\n|$))/g,
-    by: 'maker',
-    address: 'https://www.rfc-editor.org/rfc/rfc7468.html',
-  },
   {
     form: /(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])/g,
     by: 'maker',
