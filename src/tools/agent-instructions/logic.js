@@ -9,7 +9,7 @@ import { findingsIn } from './findings.js';
 import { canBeName } from './limits.js';
 import { FINDINGS } from './names.js';
 import { shape } from './sheet.js';
-import { needsStop, saysOf } from './undo.js';
+import { asksOf, needsStop, saysOf } from './undo.js';
 
 export const STATUS = {
   key: 'Take out the key',
@@ -186,6 +186,9 @@ const rules = fromGaps(
       table: 'steps',
       when: (row, _, __, item) => needsStop(item, row),
       ask: (row, number) => {
+        // Only the visitor knows if it does that.
+        if (row.undo === '')
+          return `Does step ${number} ${asksOf(row.step)}? If so, say what the agent shows you first.`;
         if (row.undo === 'agreed')
           return `What exactly was agreed for step ${number}?`;
         const does = saysOf(row.step, true);

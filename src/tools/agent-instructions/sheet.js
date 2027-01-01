@@ -52,8 +52,8 @@ export const shape = {
       },
     },
     nevers: {
-      item: 'never',
-      items: 'things it may never do',
+      item: 'limit',
+      items: 'limits',
       limit: 30,
       parts: { never: text('it may never', 300, { column: 'text' }) },
     },

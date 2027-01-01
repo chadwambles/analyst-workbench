@@ -119,7 +119,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Say what it does | What does the agent do, in one or two sentences? | Go to "What it does" |
 | Say when to use it | When should the agent use this? Name the words that people say when they want it. | Go to "When to use it" |
 | Write the steps | What does the agent do first? | Add a step |
-| Add a stop | Step 4 sends something, and that can't be undone. What should the agent show you before it does that? | Go to step 4 |
+| Add a stop | Step 4 sends something, and that can't be undone. What should the agent show you before it does that? Before there is an answer, the question of R8 | Go to step 4 |
 | Say if it reads text from others | Does it read emails, web pages or files from others? They can hold text that looks like an instruction. | Go to that question |
 | Say what the result looks like | How do you see that it is done? | Go to "What the result looks like" |
 | Look at what was found | Step 2 deletes files "as you see fit". Say which ones, or when to ask. | Go to step 2 |

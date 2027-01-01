@@ -47,7 +47,7 @@ function aboutStop(row, item) {
     say(`"${words}"`, { answers: [{ words: 'Use this', value: words }] }),
   ];
   // Ten steps don't all need the same four buttons.
-  const isFirst = item.steps.find((one) => needsStop(item, one)) === row;
+  const isFirst = item.steps.find((one) => needsStop(item, one))?.id === row.id;
   if (undo === '' && isFirst)
     lines.push({ ...say('Or say:'), part: 'undo', answers: ANSWERS });
   return lines;

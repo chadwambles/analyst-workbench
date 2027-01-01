@@ -25,7 +25,9 @@ export function OnlyWords() {
 
 // R9: findings 2 to 8. The first one is under its step and in the bar.
 export default function Found({ item, change, goTo, sayFailed }) {
-  const findings = findingsOf(item)
+  const all = findingsOf(item);
+  const isStopMissing = all.some(({ id }) => id === 'stop');
+  const findings = all
     .filter(({ id }) => id !== 'stop')
     .map((found) => {
       const { id, at, words, canKeep } = found;
@@ -49,7 +51,11 @@ export default function Found({ item, change, goTo, sayFailed }) {
       key={item.id}
       id={item.id}
       findings={findings}
-      whenEmpty="These rules found nothing. Try it with something that can't go wrong first."
+      whenEmpty={
+        isStopMissing
+          ? 'A step has no stop yet. See "The steps". These rules found nothing else.'
+          : "These rules found nothing. Try it with something that can't go wrong first."
+      }
       note="These are written rules, not AI. Nothing here is sent anywhere."
       example="such as the step before it says which ones"
       limit={parts.why.limit}
