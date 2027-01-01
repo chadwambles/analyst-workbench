@@ -152,6 +152,9 @@ const needsDigit = new Set(
 const publicStarts = new Set(PUBLIC_STARTS.map(({ start }) => start));
 const AFTER_WORDS =
   /(?:(?<![A-Za-z])(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))(?:["']|\*\*|__)? ?[:=](?:\*\*|__)? ?["'`]?(?:Bearer )?([^\s"'`,;]+)/gi;
+// A piece of a key of npm, and not npm_config_registry or npm_execpath.
+const CUT_NPM =
+  /(?<![A-Za-z0-9])npm_(?=[a-z]{0,35}[A-Z\d])[A-Za-z\d]{4,35}(?![A-Za-z\d_])/g;
 const BEARER = /\bBearer +([A-Za-z0-9_.~+/=-]{12,})/gi;
 // A place for a key in an example is no key.
 const isPlace = (words) => /^(?:[[{<$%]|process\.|env\.|os\.)/.test(words);
@@ -170,6 +173,8 @@ function findKeys(text) {
   for (const { form } of KEY_FORMS)
     for (const { 0: words, index } of text.matchAll(form))
       add(index, words, true);
+  for (const { 0: words, index } of text.matchAll(CUT_NPM))
+    add(index, words, false);
   for (const { 0: all, 1: words, index } of text.matchAll(AFTER_WORDS)) {
     if (isPlace(words) || words.length < 4) continue;
     const value = words.replace(/[.)]+$/, '');

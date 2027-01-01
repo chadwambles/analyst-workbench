@@ -555,6 +555,13 @@ test('words that I mark are hidden, and can be kept', async ({ page }) => {
   );
 });
 
+test('AC-28: the page says how many names were found', async ({ page }) => {
+  await start(page);
+  await expect(found(page)).toContainText(
+    'In our test with made-up English texts it found 42 of 76 names, on January 1, 2027.',
+  );
+});
+
 test('AC-29: each status has its words, and its button goes there', async ({
   page,
 }) => {

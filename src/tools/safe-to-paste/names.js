@@ -23,6 +23,7 @@ const NOBODY = set(
   the a an this that these those it we you they he she i my our your his her their if when what
   who why where how can could would should do did does is are was were have has had please
   thank thanks just here as at in on for from with and or but not no yes so to of by be
+  ai chatgpt copilot assistant chatbot
   date subject re fwd sent phone ssn dob start number name street company department`,
 );
 const TITLE = 'Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor|Sir|Madam|Doctor';

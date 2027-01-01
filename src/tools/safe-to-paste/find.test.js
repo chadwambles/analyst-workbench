@@ -340,3 +340,22 @@ test.each([
   expect(more).toEqual([]);
   expect(text.slice(found.from, found.to)).toBe(word);
 });
+
+test('a date in front of the words that say what it is', () => {
+  const found = (text) =>
+    findAll(text, [])
+      .filter(({ kind }) => kind === 'birth')
+      .map(({ from, to }) => text.slice(from, to));
+  expect(found('We have 3 March 1968 as your date of birth.')).toEqual([
+    '3 March 1968',
+  ]);
+  expect(found('1968-03-03 is her birthday, I think.')).toEqual(['1968-03-03']);
+  expect(found('We have 3 March 1968 as the day it opened.')).toEqual([]);
+});
+
+test.each(['npm_config_registry', 'npm_execpath', 'npm_package_version'])(
+  '%s is a setting and no key',
+  (word) => {
+    expect(findAll(`Set ${word} first.`, [])).toEqual([]);
+  },
+);

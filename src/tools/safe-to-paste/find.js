@@ -29,6 +29,11 @@ const BORN = new RegExp(
   `(?<!\\p{L})(?:born(?: on)?|d\\.?o\\.?b\\.?|(?:date[ _]of[ _]birth|birth[ _]?da(?:te|y))(?: (?:is|was))?)["']?[ \\t]*[:=]?[ \\t]*["']?((?:\\d{4}([-/.])\\d{1,2}\\2\\d{1,2}|\\d{1,2}([-/.])\\d{1,2}\\3(?:\\d{4}|\\d{2})|${DAY}(?: of)? ${MONTH},?(?: \\d{4})?|${MONTH} ${DAY}(?:,? \\d{4})?))(?![\\p{L}\\p{N}])`,
   'giu',
 );
+// "We have 3 March 1968 as your date of birth."
+const BORN_AFTER = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${DAY}(?: of)? ${MONTH},? \\d{4}|${MONTH} ${DAY},? \\d{4}|\\d{1,4}([-/.])\\d{1,2}\\1\\d{1,4})(?= (?:as|is) (?:(?:my|your|his|her|their|the) )?(?:date of birth|birth ?da(?:te|y)))`,
+  'giu',
+);
 const NUMBER = new RegExp(
   '(?<!\\p{L})(?:customer|client|patient|employee|policy|invoice|order|case|ticket|claim)' +
     '(?:[ _-]?(?:number|num|no\\.?|nr\\.?|id|code|ref(?:erence)?))?["\']?[ \\t]*(?:is[ \\t]+|[:#=][ \\t]*){0,2}["\']?' +
@@ -85,6 +90,8 @@ function findSuggestions(text) {
     const to = index + all.length;
     add('birth', to - date.length, to);
   }
+  for (const { 0: date, index } of text.matchAll(BORN_AFTER))
+    add('birth', index, index + date.length);
   for (const { 0: all, 1: code, index } of text.matchAll(NUMBER)) {
     const digits = code.replace(/\D/g, '').length;
     const isLong = digits >= 5 || (digits >= 3 && /\p{L}/u.test(code));
