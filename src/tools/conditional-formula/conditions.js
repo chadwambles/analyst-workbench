@@ -53,6 +53,9 @@ export const dateOf = (days) =>
     .toISOString()
     .slice(0, 10);
 
+// The same, with the 29 February 1900 of Excel.
+export const dayWords = (days) => (days === 60 ? '1900-02-29' : dateOf(days));
+
 export function isDate(text) {
   const own = text.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(own) || Number(own.slice(0, 4)) < 1900)
@@ -83,7 +86,7 @@ export function dateProblem(text) {
   const own = text.trim();
   if (isDate(own)) return null;
   return /^\d{4}-\d{2}-\d{2}$/.test(own) && Number(own.slice(0, 4)) < 1900
-    ? 'A sheet has no dates before 1900.'
+    ? 'This tool has no dates before 1900.'
     : `"${short(own)}" isn't a date. Write it as 2027-03-03.`;
 }
 

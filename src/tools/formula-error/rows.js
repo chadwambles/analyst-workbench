@@ -3,7 +3,8 @@
 import { known, likelyMeant } from '../../lib/formula/functions.js';
 import { sayProblem } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
-import { cellOf, factsOf, holds, isWhole, sizeOf } from './facts.js';
+import { IN_A_COLUMN } from './fixer.previews.js';
+import { cellOf, factsOf, holds, isWhole } from './facts.js';
 import {
   DATES,
   LISTS,
@@ -44,7 +45,6 @@ const manyAnswers =
   (...words) =>
   (facts) =>
     !facts.givesOne && always(...words)();
-const CHECK_COLUMN = 'The date and number fixer can help with a column.';
 
 // Behind a question where "no" points at the cause. Without it, yes looks like "This is it".
 const NOT = ' If not, this is it.';
@@ -90,7 +90,7 @@ export const ROWS = [
         about: [value.node],
         ask: `Does ${value.formula('ISNUMBER')} say the same as for that value in the list?`,
         check: `Put ${value.formula('ISNUMBER')} next to the value, and the same for that value in the list. Are both the same?${NOT}`,
-        fix: `Make them the same kind. ${CHECK_COLUMN}`,
+        fix: `Make them the same kind.${IN_A_COLUMN}`,
       },
   },
   {
@@ -136,7 +136,7 @@ export const ROWS = [
   {
     id: 'first-column',
     error: 'na',
-    name: "The value isn't in the first column of the range",
+    name: "The value isn't in the first column or row of the range",
     find({ calls, say }) {
       const all = calls('VLOOKUP', 'HLOOKUP');
       if (all.length === 0) return null;
@@ -216,7 +216,9 @@ export const ROWS = [
     error: 'na',
     name: "The ranges don't have the same size",
     find({ calculations, calls, say }, program) {
+      // Tried in Google Sheets on 31 December 2026. In Excel it is #VALUE!.
       const filters = program === 'sheets' ? calls('FILTER') : [];
+      const lookups = program === 'sheets' ? calls('XLOOKUP') : [];
       const pairs = [
         ...calculations
           .map(({ left, right }) => [bare(left), bare(right)])
@@ -228,6 +230,11 @@ export const ROWS = [
           )
           .filter((pair) => differ('FILTER', pair))
           .map((pair) => ['FILTER', pair]),
+        ...lookups
+          .filter(({ isLoose }) => !isLoose)
+          .map(({ parts }) => parts.slice(1, 3).map(rangeIn).filter(Boolean))
+          .filter((pair) => differ('XLOOKUP', pair))
+          .map((pair) => ['XLOOKUP', pair]),
       ];
       if (pairs.length === 0) return null;
       const [[name, first]] = pairs;
@@ -253,6 +260,18 @@ export const ROWS = [
       },
   },
   {
+    id: 'query-empty',
+    error: 'na',
+    name: 'QUERY found nothing',
+    program: 'sheets',
+    find: ({ calls }) =>
+      calls('QUERY').length > 0 && {
+        about: calls('QUERY'),
+        check: `Is there a row that fits the "where" of the question?${NOT}`,
+        fix: 'Change the question.',
+      },
+  },
+  {
     id: 'not-used',
     error: 'na',
     name: "The LAMBDA isn't used",
@@ -272,14 +291,16 @@ export const ROWS = [
     id: 'no-repeat',
     error: 'na',
     name: 'No number is there twice',
-    find({ calls, say }) {
+    find({ calls, say }, program) {
       const all = calls('MODE', 'MODE.SNGL', 'MODE.MULT');
       if (all.length === 0) return null;
       const [range] = all[0].parts;
+      // Entered over several cells, with Ctrl+Shift+Enter.
+      const isSpread = all[0].name === 'MODE.MULT' && program === 'excel';
       return {
         about: all,
-        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once?${NOT} ${all[0].name === 'MODE.MULT' ? 'MODE.MULT gives those that are' : 'MODE gives the one that is'} there most often.`,
-        fix: 'Correct the range, or use another function, such as MEDIAN.',
+        check: `Is there a number that is in ${range ? say(range) : 'the range'} more than once?${NOT} ${all[0].name === 'MODE.MULT' ? 'MODE.MULT gives those that are' : 'MODE gives the one that is'} there most often. Numbers that are text don't count.${isSpread ? ' Was it entered over several cells with Ctrl+Shift+Enter, and do only some of them show it? Then there are more cells than answers.' : ''}`,
+        fix: `Correct the range, or use another function, such as MEDIAN.${isSpread ? ' Or empty the cells that are too many.' : ''}`,
       };
     },
   },
@@ -298,8 +319,8 @@ export const ROWS = [
     id: 'too-large',
     error: 'ref',
     name: 'The number of the column or row is larger than the range',
-    find(facts, program) {
-      const all = typedPlaces(facts, program);
+    find(facts) {
+      const all = typedPlaces(facts);
       if (all.length === 0) return null;
       const told = cut3(all).map(({ node, asked, size, side }) => {
         const one = side.slice(0, -1);
@@ -449,6 +470,8 @@ export const ROWS = [
     id: 'real-date',
     error: 'value',
     name: 'It is a real date already',
+    // Google Sheets takes a real date here. Tried on 31 December 2026.
+    program: 'excel',
     find({ calls, oneCell }) {
       const all = calls('DATEVALUE').filter(
         ({ parts }) => parts[0] && isCells(inner(parts[0])),
@@ -466,7 +489,8 @@ export const ROWS = [
     id: 'date-text',
     error: 'value',
     name: 'A date is text',
-    find({ calls, inCalculations, plusZero }) {
+    find({ calls, inCalculations, plusZero }, program) {
+      const isTextOnly = program === 'excel' && calls('DATEVALUE').length > 0;
       const dates = calls(...DATES).flatMap(({ name, parts }) =>
         parts
           .slice(0, name === 'EDATE' || name === 'EOMONTH' ? 1 : 2)
@@ -479,7 +503,7 @@ export const ROWS = [
           about: all,
           ask: `Does ${plusZero(all[0])} show #VALUE! too?`,
           check: `Put ${plusZero(all[0])} next to it. Does it show #VALUE!? Then the date is written in a way that this sheet can't read.`,
-          fix: `Make it a real date${calls('DATEVALUE').length > 0 ? ', and leave DATEVALUE out' : ''}. ${CHECK_COLUMN}`,
+          fix: `Make it a real date${isTextOnly ? ', and leave DATEVALUE out' : ''}.${IN_A_COLUMN}`,
         }
       );
     },
@@ -521,7 +545,10 @@ export const ROWS = [
     error: 'value',
     name: "The ranges don't have the same size",
     find({ calls, say }, program) {
-      const all = calls(...Object.keys(SAME_SIZE))
+      const names = Object.keys(SAME_SIZE).filter(
+        (name) => program === 'excel' || !['FILTER', 'XLOOKUP'].includes(name),
+      );
+      const all = calls(...names)
         .filter(({ isLoose }) => !isLoose)
         .map(({ name, parts }) => [
           name,
@@ -537,7 +564,7 @@ export const ROWS = [
       return {
         about: all.flatMap(([, nodes]) => nodes),
         ask: `Do the ranges have ${words.same}?`,
-        check: `${words.count}${sizesOf(all[0][1], say, words.isColumns)}${program === 'sheets' ? ' In Google Sheets the error can be another one.' : ''}`,
+        check: `${words.count}${sizesOf(all[0][1], say, words.isColumns)}`,
         fix: words.fix,
       };
     },
@@ -557,23 +584,12 @@ export const ROWS = [
     id: 'below-one',
     error: 'value',
     name: 'The number of the column is below 1, or the value is too long',
-    find({ calls, oneCell, say }, program) {
+    find({ calls, oneCell }) {
       const all = calls('VLOOKUP', 'HLOOKUP', 'MATCH');
       if (all.length === 0) return null;
       const [{ parts }] = all;
       const withNumber = all.find(({ name }) => name !== 'MATCH');
       const side = withNumber?.name === 'HLOOKUP' ? 'row' : 'column';
-      // In Google Sheets a row that isn't there is #VALUE! too.
-      const [, range, asked] =
-        (program === 'sheets' && calls('HLOOKUP')[0]?.parts) || [];
-      const [number, rows] = [asked && typedValue(asked), sizeOf(range)?.rows];
-      if (typeof number === 'number' && rows && number > rows)
-        return {
-          about: [range],
-          ask: `Does ${say(range)} have a row ${number}?`,
-          check: `${say(range)} has ${count(rows, 'row')}, and the formula asks for row ${number}. Is that the row you want?${NOT}`,
-          fix: 'Make the range larger, or the number smaller.',
-        };
       return {
         about: all.map(({ parts: [value] }) => value),
         check: `${withNumber ? `Is the ${side} number 0 or negative? ` : ''}Does ${oneCell(parts[0], 'LEN')} give more than 255?`,
@@ -844,10 +860,23 @@ export const ROWS = [
     id: 'root',
     error: 'num',
     name: "The root or the power isn't possible",
-    find({ calls, signs, say }) {
+    find({ calls, signs, say }, program) {
+      // POWER(-8,1/3) is -2 in both. Excel takes every odd root, tried up to 1/101. In
+      // Google Sheets only 1/3 was tried.
+      const isOddRoot = (node) => {
+        const { type, sign, left, right } = inner(node);
+        const root = type === 'sign' ? typedValue(right) : undefined;
+        return (
+          type === 'sign' &&
+          sign === '/' &&
+          typedValue(left) === 1 &&
+          (program === 'sheets' ? root === 3 : root > 0 && root % 2 === 1)
+        );
+      };
       const isWholePower = (node) => {
-        const power = node && typedValue(node);
-        return Number.isInteger(power) && power !== 0;
+        if (!node) return false;
+        const power = typedValue(node);
+        return (Number.isInteger(power) && power !== 0) || isOddRoot(node);
       };
       const all = [
         ...calls('SQRT', 'LN', 'LOG', 'LOG10').map(({ parts }) => parts[0]),
@@ -928,6 +957,29 @@ export const ROWS = [
         about: all,
         check: `Is ${share ? say(share) : 'the second part'} ${between}?${NOT}`,
         fix: 'For 90 percent, write 0.9 or 90%.',
+      };
+    },
+  },
+  {
+    id: 'too-few',
+    error: 'num',
+    name: 'There are too few numbers for that percentile',
+    find({ calls, say }) {
+      const all = calls('PERCENTILE.EXC').filter(({ parts }) => {
+        const share = parts[1] && typedShare(parts[1]);
+        return share === undefined || (share > 0 && share < 1);
+      });
+      if (all.length === 0) return null;
+      const [range, part] = all[0].parts;
+      const share = part && typedShare(part);
+      // It works from 1/(n+1) up to n/(n+1). Tried in Excel.
+      const least =
+        typeof share === 'number' &&
+        Math.ceil(Number((1 / Math.min(share, 1 - share) - 1).toFixed(6)));
+      return {
+        about: all,
+        check: `How many numbers are in ${range ? say(range) : 'the range'}? ${least ? `For ${say(part)} it needs at least ${least.toLocaleString('en-US')}.` : 'The closer the part is to 0 or 1, the more it needs: 19 for 0.05 or 0.95.'}`,
+        fix: 'Take more numbers, or use PERCENTILE.INC.',
       };
     },
   },

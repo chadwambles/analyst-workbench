@@ -159,7 +159,7 @@ Each column has a name, a kind (number, date or text) and its cell. For a label 
 | is empty, is filled in | Yes | Yes | Yes |
 
 - Numbers are written as 1200.50. A sign for money or a comma for thousands is refused with a message. So is a percent sign: "Write 0.10 for 10%, because that is what the cell holds." A number of more than 15 digits is refused too: "A sheet keeps 15 digits of a number. Is it a code? Then the column is a text."
-- Dates are written as 2027-03-04, or chosen. In the formula they are DATE(2027,3,4), so they don't depend on the settings of the computer. A cell with a date and a time is later than that date at midnight. So every condition takes the whole day: "is 4 March" becomes "from 4 March and before 5 March", "after 4 March" becomes "from 5 March", and "up to and including 4 March" and the end of "between" become "before 5 March". The page says so. A year before 1900 is refused, because Excel makes 3750 of 1850: "A sheet has no dates before 1900."
+- Dates are written as 2027-03-04, or chosen. In the formula they are DATE(2027,3,4), so they don't depend on the settings of the computer. A cell with a date and a time is later than that date at midnight. So every condition takes the whole day: "is 4 March" becomes "from 4 March and before 5 March", "after 4 March" becomes "from 5 March", and "up to and including 4 March" and the end of "between" become "before 5 March". The page says so. A year before 1900 is refused, because Excel makes 3750 of 1850: "This tool has no dates before 1900."
 - "is not 4 March" is "before 4 March, or from 5 March" in a label. A total can't have that in one condition, so it is the total without that day: a second formula is taken off. With two such columns, a row that has both days would be taken off twice, so it is added back once. An average can't be made that way.
 - Text is compared without looking at capital letters, as a spreadsheet does. A `*` or `?` in a text for a total gets a `~` in front, so it means itself. A `~` gets one only when there is a `*` or `?` in the text too, because in Excel it means itself without them, as tried there. A text that starts with `=`, `<` or `>` gets a `=` in front in a total, for the same reason.
 - A space at the end of a cell makes it another text, so "North " isn't North. "Try it" says so when a condition is about a text.
@@ -183,7 +183,7 @@ Only for a label. The tool works out every kind of case from the limits in the r
 - The first case that no rule covers is named with an example: "No rule covers exactly 100." or "No rule covers a price over 500 with the region North." The others are in a list, up to 10, with "and 6 more".
 - "Otherwise" is what every other row gets: a text, a number or a cell. When it is empty and something isn't covered, IFS would give #N/A, and IF would give FALSE in Excel.
 - With "Otherwise": "Every other row gets "Check"."
-- When the rules cover every case: "Every number, and an empty cell, gets an answer." With more columns: "Every combination gets an answer." A text in a column of numbers is never covered by that sentence. A line says what it gets: "A text gets "Large", because it counts as larger than every number." or "A text fits no rule, so it gets #N/A."
+- When the rules cover every case: "Every number, and an empty cell, gets an answer." With more columns: "Every combination gets an answer." A text in a column of numbers is never covered by that sentence. A line says what it gets: "A text gets "Large", because it counts as larger than every number." or "A text fits no rule, so it gets #N/A." With more columns: "A text in "Total" can get 0, because it counts as larger than every number."
 - A rule that isn't finished is left out: "Rule 2 isn't in this yet, because it isn't finished."
 
 ### R10. A rule that is never reached
@@ -205,7 +205,7 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 
 ### R12. The answers on both sides
 
-"Try it" is a table with a value just below, exactly on and just above each limit, an empty cell and a text, with the rule that fits and the answer. For whole-looking limits, just below is 1 less and just above 1 more, and for others the last decimal. For dates it is the day before and after. With more columns, the others have a value that fits the first rule. A rule that fits none of these rows gets a row of its own when one can be found.
+"Try it" is a table with a value just below, exactly on and just above each limit, an empty cell and a text, with the rule that fits and the answer. For whole-looking limits, just below is 1 less and just above 1 more, and for others the last decimal. For dates it is the day before and after. With more columns, the others have a value that fits the first rule, or the one that shows more rules beside the limits of this column. So "Canada always pays 15" as the first rule doesn't hide what another country pays at each limit. A rule that fits none of these rows gets a row of its own when one can be found.
 
 - The visitor can type a row of their own under it, and see what it gets.
 - For a total, the table has invented rows, with "Counts" or "Doesn't count".
@@ -416,7 +416,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rule sets" w
 - **AC-53 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-54 (allows)** Given only a keyboard, then I can make a rule set, copy it, delete it and bring it back.
 - **AC-55 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a rule set, then the page does not scroll sideways.
-- **AC-56 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-56 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample rule sets (step 73.5)
 

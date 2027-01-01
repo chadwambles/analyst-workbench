@@ -15,15 +15,11 @@ test('every tool has a name and a one-line description', () => {
 });
 
 test('every tool is listed, in its place, and available', () => {
-  // These wait for the product owner. Those with pages have them in previews only, and
-  // the live site leaves out all but the CSV masker.
+  // These wait for the product owner. Their pages are in previews only, and the live
+  // site leaves out all but the CSV masker.
   const waiting = tools.filter(({ available }) => !available);
   expect(waiting.map(({ id }) => id)).toEqual([
     'csv-masker',
-    'formula-explainer',
-    'formula-error',
-    'lookup-builder',
-    'conditional-formula',
     'column-fixer',
     'pivot-planner',
     'workbook-checker',
@@ -31,10 +27,6 @@ test('every tool is listed, in its place, and available', () => {
   ]);
   expect(inPreviews.map(({ id }) => id)).toEqual([
     'csv-masker',
-    'formula-explainer',
-    'formula-error',
-    'lookup-builder',
-    'conditional-formula',
     'column-fixer',
     'pivot-planner',
     'workbook-checker',

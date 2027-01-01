@@ -118,5 +118,13 @@ export const needs = {
   // Not that it can write SQL. That is in previews only.
   'sql-translator':
     'explain this sql, what does this query do, plain english, translate sql, read a query, understand sql, sql in plain words, explain a query, what does this sql mean, colleague left a query, inherited a query, somebody sent me sql, query in plain words, read a query from a colleague, sql in words',
+  'formula-explainer':
+    'what does this formula do, explain formula, excel formula, google sheets formula, understand a formula, long formula of a colleague, read a formula, formula in plain words, formula somebody else made, inherited spreadsheet, what is this formula doing, formula step by step, nested formula',
+  'formula-error':
+    'vlookup not working, how to fix #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #SPILL!, formula error, circular reference, formula shows as text, formula does not work, formula gives an error, hash signs in a cell, why does my formula fail',
+  'lookup-builder':
+    'vlookup, xlookup, index match, find a value in another sheet, match two lists, lookup formula, bring a column over from another sheet, put the price next to each order, add a column from another table, look up a price in a list',
+  'conditional-formula':
+    'if formula, nested if, ifs, sumifs, countifs, if this then that in excel, count rows with a condition, add up rows with a condition, formula with several conditions, formula for shipping costs, discount by size of the order',
   ...spreadsheets.needs,
 };

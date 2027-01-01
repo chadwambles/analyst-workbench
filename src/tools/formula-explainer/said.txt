@@ -96,7 +96,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"})
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers. The values between the braces go in pairs: the first with the first, and the second with the second. Other combinations aren't counted.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p","q"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p","q"}, all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"})
 @ excel
@@ -106,7 +106,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"})
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 6 answers, one for each combination of the values between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,{"p";"q";"r"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 fits {"p";"q";"r"}, all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p")
 @ excel
@@ -116,7 +116,7 @@
 =SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p")
 @ sheets
 = Adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p") | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers, one for each value between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"},B2:B9,"p") | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"} and B2:B9 is "p", all at once. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 
 =SUMPRODUCT(A2:A9*B2:B9)
 @ excel, sheets
@@ -852,11 +852,18 @@
 2 IFERROR(step 1) | gives nothing when the answer of step 1 is an error, whatever the error is. Otherwise it gives the answer of step 1.
 
 =IFNA(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),"none")
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it, and gives "none" when nothing is found (#N/A).
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2 IFNA(step 1, "none") | gives "none" when the answer of step 1 is #N/A, which means that nothing was found. Any other error still shows. Otherwise it gives the answer of step 1.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=IFNA(VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE),"none")
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it, and gives "none" when nothing is found (#N/A).
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+2 IFNA(step 1, "none") | gives "none" when the answer of step 1 is #N/A, which means that nothing was found. Any other error still shows. Otherwise it gives the answer of step 1.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =LET(x,A2*2,x+1)
 @ excel, sheets
@@ -898,36 +905,68 @@
 1 CHOOSE(A2,"a","b","c") | gives one of these, and A2 says which, counted from 1: "a", "b" and "c". It gives #VALUE! for any other number.
 
 =VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP(A2,Prices!$A$2:$C$90,3,0)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3,0) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP(A2,Prices!$A$2:$C$90,3,0)
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3,0) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds. Because the last part is TRUE, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
 ? It can return a near match (VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)) When there is no exact match, it takes the row with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds.
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds. Because the last part is TRUE, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
+? It can return a near match (VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)) When there is no exact match, it takes the row with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,TRUE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP(A2,Prices!$A$2:$C$90,3)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds. Because the last part is left out, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
 ? It can return a near match (VLOOKUP(A2,Prices!$A$2:$C$90,3)) When there is no exact match, it takes the row with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP(A2,Prices!$A$2:$C$90,3)
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds.
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the row that it finds. Because the last part is left out, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
+? It can return a near match (VLOOKUP(A2,Prices!$A$2:$C$90,3)) When there is no exact match, it takes the row with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP(A2,Prices!$A$2:$C$90,3,)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,3,) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. The last part is there but empty, which counts as FALSE, so only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=VLOOKUP(A2,Prices!$A$2:$C$90,3,)
+@ sheets
+= Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it.
+1 VLOOKUP(A2,Prices!$A$2:$C$90,3,) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 3 of the first row where it finds it. The last part is there but empty, which counts as FALSE, so only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,3,)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =VLOOKUP(A2,Prices!$A$2:$C$90,B1,D1)
 @ excel, sheets
@@ -944,7 +983,7 @@
 @ sheets
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 4 of the first row where it finds it.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,4,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 4 of the first row where it finds it. But Prices!$A$2:$C$90 only has 3 columns, so it gives an error when it finds the value. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
-? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,4,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,4,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =VLOOKUP(A2,Prices!$A$2:$C$90,0,FALSE)
 @ excel
@@ -956,33 +995,59 @@
 @ sheets
 = Looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 0 of the first row where it finds it.
 1 VLOOKUP(A2,Prices!$A$2:$C$90,0,FALSE) | looks for the value of A2 in the first column of Prices!$A$2:$C$90, and gives what is in column 0 of the first row where it finds it. But there is no column 0, so it gives an error when it finds the value. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
-? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,0,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The column number is typed in (VLOOKUP(A2,Prices!$A$2:$C$90,0,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of "a*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The * in it stands for any text. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 ? The text has signs with a meaning ("a*") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
 
+=VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE)
+@ sheets
+= Looks for the value of "a*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The * in it stands for any text. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP("a*",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+? The text has signs with a meaning ("a*") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
+
 =VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of "a?" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a?" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The ? in it stands for any one sign. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 ? The text has signs with a meaning ("a?") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
 
+=VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE)
+@ sheets
+= Looks for the value of "a?" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a?" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The ? in it stands for any one sign. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP("a?",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+? The text has signs with a meaning ("a?") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
+
 =VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of "a~*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a~*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE)
+@ sheets
+= Looks for the value of "a~*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE) | looks for the value of "a~*" in the first column of Prices!$A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP("a~*",Prices!$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =HLOOKUP(A2,$B$1:$H$3,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the first column where it finds it.
 1 HLOOKUP(A2,$B$1:$H$3,2,FALSE) | looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.
+
+=HLOOKUP(A2,$B$1:$H$3,2,FALSE)
+@ sheets
+= Looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the first column where it finds it.
+1 HLOOKUP(A2,$B$1:$H$3,2,FALSE) | looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.
 
 =HLOOKUP(A2,$B$1:$H$3,5,FALSE)
 @ excel
@@ -994,14 +1059,21 @@
 @ sheets
 = Looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 5 of the first column where it finds it.
 1 HLOOKUP(A2,$B$1:$H$3,5,FALSE) | looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 5 of the first column where it finds it. But $B$1:$H$3 only has 3 rows, so it gives an error when it finds the value. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
-? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,5,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.
+? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,5,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.
 
 =HLOOKUP(A2,$B$1:$H$3,2)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the column that it finds.
 1 HLOOKUP(A2,$B$1:$H$3,2) | looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the column that it finds. Because the last part is left out, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
 ? It can return a near match (HLOOKUP(A2,$B$1:$H$3,2)) When there is no exact match, it takes the column with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
 ? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,2)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.
+
+=HLOOKUP(A2,$B$1:$H$3,2)
+@ sheets
+= Looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the column that it finds.
+1 HLOOKUP(A2,$B$1:$H$3,2) | looks for the value of A2 in the first row of $B$1:$H$3, and gives what is in row 2 of the column that it finds. Because the last part is left out, it takes the nearest smaller value when there is no exact match. The list has to go up from small to large for that. It gives #N/A when every value is larger. A number and a text never match, also when they look the same.
+? It can return a near match (HLOOKUP(A2,$B$1:$H$3,2)) When there is no exact match, it takes the column with the nearest smaller value, without an error. It only gives #N/A when there is none. When the list doesn't go up, it can also miss a value that is there. Put FALSE at the end, unless you look up a step, such as a tax band. Then the list has to go up.
+? The row number is typed in (HLOOKUP(A2,$B$1:$H$3,2)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.
 
 =XLOOKUP(A2,B2:B9,C2:C9)
 @ excel, sheets
@@ -1405,8 +1477,8 @@
 
 =SORT(A2:C9,2,-1)
 @ sheets
-= Gives the rows of A2:C9 in order of column 2 (-1, where Google Sheets asks for TRUE to go up or FALSE to go down).
-1 SORT(A2:C9,2,-1) | gives the rows of A2:C9 in order of column 2 (-1, where Google Sheets asks for TRUE to go up or FALSE to go down).
+= Gives the rows of A2:C9 in order of column 2 (going up, because Google Sheets takes -1 as TRUE, and FALSE goes down).
+1 SORT(A2:C9,2,-1) | gives the rows of A2:C9 in order of column 2 (going up, because Google Sheets takes -1 as TRUE, and FALSE goes down).
 
 =SORT(A2:C9,B1,C1)
 @ sheets
@@ -2383,10 +2455,16 @@
 2 step 1 ^ 2 | raises the answer of step 1 to the power 2.
 
 =2^3^2
-@ excel, sheets
+@ excel
 = Raises the answer of step 1 to the power 2.
 1 2^3 | raises 2 to the power 3.
 2 step 1 ^ 2 | raises the answer of step 1 to the power 2.
+
+=2^3^2
+@ sheets
+= Raises 2 to the power the answer of step 1.
+1 3^2 | raises 3 to the power 2.
+2 2 ^ step 1 | raises 2 to the power the answer of step 1.
 
 =(-A2)^2
 @ excel, sheets
@@ -2750,7 +2828,7 @@
 =IF(B2,A2/B2,0)
 @ excel, sheets
 = Gives the answer of step 1 when B2 is TRUE or a number other than 0, and otherwise 0.
-1 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
+1 A2/B2 | divides A2 by B2. B2 isn't 0 or empty here, because of the condition around it.
 2 IF(B2, step 1, 0) | when B2 is TRUE or a number other than 0, gives the answer of step 1. Otherwise it gives 0.
 
 =IF(ISNUMBER(B2),A2/B2,0)
@@ -2808,7 +2886,7 @@
 = Gives the answer of step 3 when the answer of step 2 is TRUE, and otherwise 0.
 1 B2=0 | gives TRUE when B2 is 0, and otherwise FALSE.
 2 NOT(step 1) | turns it around: gives FALSE when B2 is 0 (step 1), and otherwise TRUE.
-3 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
+3 A2/B2 | divides A2 by B2. B2 isn't 0 or empty here, because of the condition around it.
 4 IF(step 2, step 3, 0) | when the answer of step 2 is TRUE, gives the answer of step 3. Otherwise it gives 0.
 
 =IFERROR(A2/B2,0)+C2/D2
@@ -2821,15 +2899,23 @@
 ? It can divide by zero (D2) An empty cell counts as 0, so this gives #DIV/0!. Say what should show: =IF(B2=0,"",A2/B2).
 
 =IFERROR(VLOOKUP(A2,B:C,2,FALSE),"")
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it, and gives "" when there is an error.
 1 VLOOKUP(A2,B:C,2,FALSE) | looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2 IFERROR(step 1, "") | gives "" when the answer of step 1 is an error, whatever the error is. Otherwise it gives the answer of step 1.
 ? It hides every error (IFERROR(VLOOKUP(A2,B:C,2,FALSE),"")) It also hides a misspelled name, a deleted column and a number that is text. Take it off and look at what is behind it. For a lookup without a match, IFNA hides only #N/A.
 ? The column number is typed in (VLOOKUP(A2,B:C,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=IFERROR(VLOOKUP(A2,B:C,2,FALSE),"")
+@ sheets
+= Looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it, and gives "" when there is an error.
+1 VLOOKUP(A2,B:C,2,FALSE) | looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+2 IFERROR(step 1, "") | gives "" when the answer of step 1 is an error, whatever the error is. Otherwise it gives the answer of step 1.
+? It hides every error (IFERROR(VLOOKUP(A2,B:C,2,FALSE),"")) It also hides a misspelled name, a deleted column and a number that is text. Take it off and look at what is behind it. For a lookup without a match, IFNA hides only #N/A.
+? The column number is typed in (VLOOKUP(A2,B:C,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =IFERROR(A2/B2+VLOOKUP(A2,D:E,2,0),0)
-@ excel, sheets
+@ excel
 = Adds the answer of step 1 and the answer of step 2, and gives 0 when there is an error.
 1 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
 2 VLOOKUP(A2,D:E,2,0) | looks for the value of A2 in the first column of D:E, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
@@ -2837,6 +2923,16 @@
 4 IFERROR(step 3, 0) | gives 0 when the answer of step 3 is an error, whatever the error is. Otherwise it gives the answer of step 3.
 ? It hides every error (IFERROR(A2/B2+VLOOKUP(A2,D:E,2,0),0)) It also hides a misspelled name, a deleted column and a number that is text. Take it off and look at what is behind it. For a lookup without a match, IFNA hides only #N/A.
 ? The column number is typed in (VLOOKUP(A2,D:E,2,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=IFERROR(A2/B2+VLOOKUP(A2,D:E,2,0),0)
+@ sheets
+= Adds the answer of step 1 and the answer of step 2, and gives 0 when there is an error.
+1 A2/B2 | divides A2 by B2. It gives #DIV/0! when B2 is 0 or empty.
+2 VLOOKUP(A2,D:E,2,0) | looks for the value of A2 in the first column of D:E, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+3 step 1 + step 2 | adds the answer of step 1 and the answer of step 2.
+4 IFERROR(step 3, 0) | gives 0 when the answer of step 3 is an error, whatever the error is. Otherwise it gives the answer of step 3.
+? It hides every error (IFERROR(A2/B2+VLOOKUP(A2,D:E,2,0),0)) It also hides a misspelled name, a deleted column and a number that is text. Take it off and look at what is behind it. For a lookup without a match, IFNA hides only #N/A.
+? The column number is typed in (VLOOKUP(A2,D:E,2,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =IFERROR(SEARCH("x",A2),0)
 @ excel
@@ -2872,56 +2968,108 @@
 ? It can divide by zero (0) When it comes to 0, this gives #DIV/0!. An empty cell counts as 0. Say what should show: =IF(B2=0,"",A2/B2).
 
 =VLOOKUP(D2,A2:B90,2,FALSE)
-@ excel, sheets, down
+@ excel, down
 = Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 ? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
 
 =VLOOKUP(D2,A2:B90,2,FALSE)
-@ excel, sheets, no
+@ sheets, down
+= Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
+
+=VLOOKUP(D2,A2:B90,2,FALSE)
+@ excel, no
 = Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
 =VLOOKUP(D2,A2:B90,2,FALSE)
-@ excel, sheets, right
+@ sheets, no
+= Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
+=VLOOKUP(D2,A2:B90,2,FALSE)
+@ excel, right
 = Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 ? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
 
 =VLOOKUP(D2,A2:B90,2,FALSE)
-@ excel, sheets, both
+@ sheets, right
+= Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
+
+=VLOOKUP(D2,A2:B90,2,FALSE)
+@ excel, both
 = Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
+
+=VLOOKUP(D2,A2:B90,2,FALSE)
+@ sheets, both
+= Looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A2:B90,2,FALSE) | looks for the value of D2 in the first column of A2:B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A2:B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 ? The range moves when you copy it (A2:B90) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
 
 =VLOOKUP(D2,A$2:B$90,2,FALSE)
-@ excel, sheets, down
+@ excel, down
 = Looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A$2:B$90,2,FALSE) | looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A$2:B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
 =VLOOKUP(D2,A$2:B$90,2,FALSE)
-@ excel, sheets, right
+@ sheets, down
+= Looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A$2:B$90,2,FALSE) | looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A$2:B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
+=VLOOKUP(D2,A$2:B$90,2,FALSE)
+@ excel, right
 = Looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A$2:B$90,2,FALSE) | looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(D2,A$2:B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 ? The range moves when you copy it (A$2:B$90) One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
 
+=VLOOKUP(D2,A$2:B$90,2,FALSE)
+@ sheets, right
+= Looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP(D2,A$2:B$90,2,FALSE) | looks for the value of D2 in the first column of A$2:B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(D2,A$2:B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+? The range moves when you copy it (A$2:B$90) One column to the right, it looks in the next column. Write $A$2:$B$90. When you only copy down, whole columns or a table work too.
+
 =VLOOKUP($D2,$A2:$B90,2,FALSE)
-@ excel, sheets, right
+@ excel, right
 = Looks for the value of $D2 in the first column of $A2:$B90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP($D2,$A2:$B90,2,FALSE) | looks for the value of $D2 in the first column of $A2:$B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP($D2,$A2:$B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP($D2,$A2:$B90,2,FALSE)
+@ sheets, right
+= Looks for the value of $D2 in the first column of $A2:$B90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP($D2,$A2:$B90,2,FALSE) | looks for the value of $D2 in the first column of $A2:$B90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP($D2,$A2:$B90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP($D2,$A$2:$B$90,2,FALSE)
-@ excel, sheets, both
+@ excel, both
 = Looks for the value of $D2 in the first column of $A$2:$B$90, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP($D2,$A$2:$B$90,2,FALSE) | looks for the value of $D2 in the first column of $A$2:$B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP($D2,$A$2:$B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=VLOOKUP($D2,$A$2:$B$90,2,FALSE)
+@ sheets, both
+= Looks for the value of $D2 in the first column of $A$2:$B$90, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP($D2,$A$2:$B$90,2,FALSE) | looks for the value of $D2 in the first column of $A$2:$B$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP($D2,$A$2:$B$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =SUM(A2:C2)
 @ excel, sheets, down
@@ -3494,50 +3642,50 @@
 @ excel
 = Counts how many different values there are in A2:A9.
 1 COUNTUNIQUE(A2:A9) | counts how many different values there are in A2:A9. Empty cells don't count.
-? It isn't in your program (COUNTUNIQUE(A2:A9)) Only Google Sheets has it, so Excel gives #NAME?. Choose another function.
+? It isn't in your program (COUNTUNIQUE(A2:A9)) Only Google Sheets has it, so Excel gives #NAME?. Is this formula from Google Sheets? Then choose that under "For". Otherwise, choose another function.
 
 =ARRAYFORMULA(A2:A9*2)
 @ excel
 = Works out the answer of step 1 for each row, and fills a cell for each answer.
 1 A2:A9*2 | multiplies A2:A9 by 2, cell by cell.
 2 ARRAYFORMULA(step 1) | works out the answer of step 1 for each row, and fills a cell for each answer.
-? It isn't in your program (ARRAYFORMULA(A2:A9*2)) Only Google Sheets has it, so Excel gives #NAME?. Choose another function.
+? It isn't in your program (ARRAYFORMULA(A2:A9*2)) Only Google Sheets has it, so Excel gives #NAME?. Is this formula from Google Sheets? Then choose that under "For". Otherwise, choose another function.
 
 =QUERY(A1:C9,"select A")
 @ excel
 = Runs a question on A1:C9, in Google's own query language.
 1 QUERY(A1:C9,"select A") | runs a question on A1:C9, in Google's own query language. The question is: "select A". Google Sheets guesses which rows hold headings, because the last part is left out.
-? It isn't in your program (QUERY(A1:C9,"select A")) Only Google Sheets has it, so Excel gives #NAME?. Choose another function.
+? It isn't in your program (QUERY(A1:C9,"select A")) Only Google Sheets has it, so Excel gives #NAME?. Is this formula from Google Sheets? Then choose that under "For". Otherwise, choose another function.
 
 =SORTBY(A2:A9,B2:B9)
 @ sheets
 = Gives A2:A9 in the order of B2:B9 (up, from the smallest to the largest).
 1 SORTBY(A2:A9,B2:B9) | gives A2:A9 in the order of B2:B9 (up, from the smallest to the largest). It fills as many cells as it needs.
-? It isn't in your program (SORTBY(A2:A9,B2:B9)) Only Excel has it, so Google Sheets gives #NAME?. Choose another function.
+? It isn't in your program (SORTBY(A2:A9,B2:B9)) Only Excel has it, so Google Sheets gives #NAME?. Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.
 
 =TEXTBEFORE(A2,"-")
 @ sheets
 = Gives the text of A2 that comes before the first "-".
 1 TEXTBEFORE(A2,"-") | gives the text of A2 that comes before the first "-". It gives #N/A when "-" isn't there.
-? It isn't in your program (TEXTBEFORE(A2,"-")) Only Excel has it, so Google Sheets gives #NAME?. Choose another function.
+? It isn't in your program (TEXTBEFORE(A2,"-")) Only Excel has it, so Google Sheets gives #NAME?. Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.
 
 =TEXTSPLIT(A2,",")
 @ sheets
 = Cuts A2 into parts at each ",", and puts them next to each other.
 1 TEXTSPLIT(A2,",") | cuts A2 into parts at each ",", and puts them next to each other. Empty parts stay. Each part is a text, also when it looks like a number.
-? It isn't in your program (TEXTSPLIT(A2,",")) Only Excel has it, so Google Sheets gives #NAME?. Choose another function.
+? It isn't in your program (TEXTSPLIT(A2,",")) Only Excel has it, so Google Sheets gives #NAME?. Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.
 
 =AGGREGATE(9,6,A2:A9)
 @ sheets
 = Gives the numbers added up, of A2:A9.
 1 AGGREGATE(9,6,A2:A9) | gives the numbers added up, of A2:A9. It skips errors. Hidden rows count too.
-? It isn't in your program (AGGREGATE(9,6,A2:A9)) Only Excel has it, so Google Sheets gives #NAME?. Choose another function.
+? It isn't in your program (AGGREGATE(9,6,A2:A9)) Only Excel has it, so Google Sheets gives #NAME?. Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.
 
 =NUMBERVALUE(A2)
 @ sheets
 = Makes a number of the text A2, with the signs of the computer.
 1 NUMBERVALUE(A2) | makes a number of the text A2, with the signs of the computer. It gives #VALUE! when that doesn't work.
-? It isn't in your program (NUMBERVALUE(A2)) Only Excel has it, so Google Sheets gives #NAME?. Choose another function.
+? It isn't in your program (NUMBERVALUE(A2)) Only Excel has it, so Google Sheets gives #NAME?. Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.
 
 =@A2
 @ sheets
@@ -3767,8 +3915,8 @@
 
 =IF("5",1,0)
 @ sheets
-= Gives 1 when "5" is TRUE or a number other than 0, and otherwise 0.
-1 IF("5",1,0) | when "5" is TRUE or a number other than 0, gives 1. Otherwise it gives 0.
+= Gives an error, because "5" is a text and no condition.
+1 IF("5",1,0) | gives an error, because "5" is a text and no condition.
 
 =IF("",1,0)
 @ excel
@@ -3851,17 +3999,31 @@
 3 SEARCH("x", A2, step 2) | gives the place of the first "x" in A2, counted from 1, or #VALUE! when it isn't there. It starts looking at the sign that the answer of step 2 says. Capital letters make no difference.
 
 =VLOOKUP(A2,$A$2:$C$90,2.9,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of A2 in the first column of $A$2:$C$90, and gives what is in column 2.9 of the first row where it finds it.
 1 VLOOKUP(A2,$A$2:$C$90,2.9,FALSE) | looks for the value of A2 in the first column of $A$2:$C$90, and gives what is in column 2.9 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(A2,$A$2:$C$90,2.9,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
 
+=VLOOKUP(A2,$A$2:$C$90,2.9,FALSE)
+@ sheets
+= Looks for the value of A2 in the first column of $A$2:$C$90, and gives what is in column 2.9 of the first row where it finds it.
+1 VLOOKUP(A2,$A$2:$C$90,2.9,FALSE) | looks for the value of A2 in the first column of $A$2:$C$90, and gives what is in column 2.9 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(A2,$A$2:$C$90,2.9,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
+
 =VLOOKUP(A2&"*",$A$2:$C$90,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of the answer of step 1 in the first column of $A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
 1 A2&"*" | joins A2 and "*" into one text.
 2 VLOOKUP(step 1, $A$2:$C$90, 2, FALSE) | looks for the value of the answer of step 1 in the first column of $A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The * in it stands for any text. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP(A2&"*",$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The text has signs with a meaning ("*") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
+
+=VLOOKUP(A2&"*",$A$2:$C$90,2,FALSE)
+@ sheets
+= Looks for the value of the answer of step 1 in the first column of $A$2:$C$90, and gives what is in column 2 of the first row where it finds it.
+1 A2&"*" | joins A2 and "*" into one text.
+2 VLOOKUP(step 1, $A$2:$C$90, 2, FALSE) | looks for the value of the answer of step 1 in the first column of $A$2:$C$90, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. The * in it stands for any text. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP(A2&"*",$A$2:$C$90,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 ? The text has signs with a meaning ("*") * stands for any text and ? for any one sign, so more can match than you see. Put ~ in front of it to look for the sign itself.
 
 =SUBSTITUTE(A2,CHAR(10)," ",2)
@@ -4048,7 +4210,7 @@
 =SUM(SUMIFS(C2:C9,A2:A9,{"x","y"}))
 @ sheets
 = Adds up the answer of step 1.
-1 SUMIFS(C2:C9,A2:A9,{"x","y"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"}. All these ranges need the same size, or it gives #VALUE!. With ARRAYFORMULA around the formula it gives 2 answers, one for each value between the braces.
+1 SUMIFS(C2:C9,A2:A9,{"x","y"}) | adds up the numbers of C2:C9, only for the rows where A2:A9 fits {"x","y"}. All these ranges need the same size, or it gives #VALUE!. In Google Sheets only the first value between the braces counts, also with ARRAYFORMULA.
 2 SUM(step 1) | adds up the answer of step 1. Texts and empty cells in a range are skipped.
 
 =SUMPRODUCT(SUMIFS(C2:C9,A2:A9,E2:E4))
@@ -4175,12 +4337,20 @@
 ? It can divide by zero (Sheet3!B2) An empty cell counts as 0, so this gives #DIV/0!. Say what should show: =IF(B2=0,"",A2/B2).
 
 =VLOOKUP(A2,'Price list'!A:C,3,0)*(1+B2)
-@ excel, sheets
+@ excel
 = Multiplies the answer of step 1 by the answer of step 2.
 1 VLOOKUP(A2,'Price list'!A:C,3,0) | looks for the value of A2 in the first column of 'Price list'!A:C, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2 1+B2 | adds 1 and B2.
 3 step 1 * step 2 | multiplies the answer of step 1 by the answer of step 2.
 ? The column number is typed in (VLOOKUP(A2,'Price list'!A:C,3,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=VLOOKUP(A2,'Price list'!A:C,3,0)*(1+B2)
+@ sheets
+= Multiplies the answer of step 1 by the answer of step 2.
+1 VLOOKUP(A2,'Price list'!A:C,3,0) | looks for the value of A2 in the first column of 'Price list'!A:C, and gives what is in column 3 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+2 1+B2 | adds 1 and B2.
+3 step 1 * step 2 | multiplies the answer of step 1 by the answer of step 2.
+? The column number is typed in (VLOOKUP(A2,'Price list'!A:C,3,0)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =IF(ISERROR(A2/B2),0,A2/B2)
 @ excel, sheets
@@ -4190,12 +4360,20 @@
 3 IF(step 2, 0, step 1) | when the answer of step 2 is TRUE, gives 0. Otherwise it gives the answer of step 1.
 
 =IF(ISERROR(VLOOKUP(A2,B:C,2,FALSE)),"none",VLOOKUP(A2,B:C,2,FALSE))
-@ excel, sheets
+@ excel
 = Gives "none" when the answer of step 2 is TRUE, and otherwise the answer of step 1.
 1 VLOOKUP(A2,B:C,2,FALSE) | looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2 ISERROR(step 1) | gives TRUE when the answer of step 1 is an error, whatever the error is, and otherwise FALSE.
 3 IF(step 2, "none", step 1) | when the answer of step 2 is TRUE, gives "none". Otherwise it gives the answer of step 1.
 ? The column number is typed in (VLOOKUP(A2,B:C,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=IF(ISERROR(VLOOKUP(A2,B:C,2,FALSE)),"none",VLOOKUP(A2,B:C,2,FALSE))
+@ sheets
+= Gives "none" when the answer of step 2 is TRUE, and otherwise the answer of step 1.
+1 VLOOKUP(A2,B:C,2,FALSE) | looks for the value of A2 in the first column of B:C, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+2 ISERROR(step 1) | gives TRUE when the answer of step 1 is an error, whatever the error is, and otherwise FALSE.
+3 IF(step 2, "none", step 1) | when the answer of step 2 is TRUE, gives "none". Otherwise it gives the answer of step 1.
+? The column number is typed in (VLOOKUP(A2,B:C,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =IFERROR(IF(A2>1,A2/B2,0),"")
 @ excel, sheets
@@ -4577,10 +4755,16 @@
 1 SUMIF(A2:A9,"5",B2:B9) | adds up the numbers of B2:B9, only for the rows where A2:A9 is 5. When the two ranges have another size, it takes as many cells as the first one has, from the first cell of the second one.
 
 =VLOOKUP("5",$A$2:$B$9,2,FALSE)
-@ excel, sheets
+@ excel
 = Looks for the value of "5" in the first column of $A$2:$B$9, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP("5",$A$2:$B$9,2,FALSE) | looks for the value of "5" in the first column of $A$2:$B$9, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The column number is typed in (VLOOKUP("5",$A$2:$B$9,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+
+=VLOOKUP("5",$A$2:$B$9,2,FALSE)
+@ sheets
+= Looks for the value of "5" in the first column of $A$2:$B$9, and gives what is in column 2 of the first row where it finds it.
+1 VLOOKUP("5",$A$2:$B$9,2,FALSE) | looks for the value of "5" in the first column of $A$2:$B$9, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The column number is typed in (VLOOKUP("5",$A$2:$B$9,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 ="5"+1
 @ excel, sheets
@@ -4724,17 +4908,31 @@
 ? The range moves when you copy it (A2:A9) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$A$9. When you only copy down, whole columns or a table work too.
 
 =HLOOKUP(A2,B1:H3,2,FALSE)
-@ excel, sheets, down
+@ excel, down
 = Looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it.
 1 HLOOKUP(A2,B1:H3,2,FALSE) | looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The row number is typed in (HLOOKUP(A2,B1:H3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.
 ? The range moves when you copy it (B1:H3) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $B$1:$H$3. When you only copy down, whole columns or a table work too.
 
 =HLOOKUP(A2,B1:H3,2,FALSE)
-@ excel, sheets, right
+@ sheets, down
+= Looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it.
+1 HLOOKUP(A2,B1:H3,2,FALSE) | looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The row number is typed in (HLOOKUP(A2,B1:H3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.
+? The range moves when you copy it (B1:H3) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $B$1:$H$3. When you only copy down, whole columns or a table work too.
+
+=HLOOKUP(A2,B1:H3,2,FALSE)
+@ excel, right
 = Looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it.
 1 HLOOKUP(A2,B1:H3,2,FALSE) | looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 ? The row number is typed in (HLOOKUP(A2,B1:H3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a row is added.
+? The range moves when you copy it (B1:H3) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $B$1:$H$3. When you only copy down, whole columns or a table work too.
+
+=HLOOKUP(A2,B1:H3,2,FALSE)
+@ sheets, right
+= Looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it.
+1 HLOOKUP(A2,B1:H3,2,FALSE) | looks for the value of A2 in the first row of B1:H3, and gives what is in row 2 of the first column where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
+? The row number is typed in (HLOOKUP(A2,B1:H3,2,FALSE)) When someone adds a row in between, the number stays, and another row comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.
 ? The range moves when you copy it (B1:H3) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $B$1:$H$3. When you only copy down, whole columns or a table work too.
 
 =LOOKUP(A2,D2:D9,E2:E9)
@@ -4769,7 +4967,7 @@
 @ sheets, down
 = Looks for the value of D2 in the first column of A2:B, and gives what is in column 2 of the first row where it finds it.
 1 VLOOKUP(D2,A2:B,2,FALSE) | looks for the value of D2 in the first column of A2:B, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
-? The column number is typed in (VLOOKUP(D2,A2:B,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The column number is typed in (VLOOKUP(D2,A2:B,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 ? The range moves when you copy it (A2:B) One row down, the list starts one row lower too, so its first row is missing. One column to the right, it looks in the next column. Write $A$2:$B. When you only copy down, whole columns or a table work too.
 
 =COUNTIF(A2:A,D2)
@@ -4822,7 +5020,7 @@
 = Looks for the value of D2 in the first column of the answer of step 1, and gives what is in column 2 of the first row where it finds it.
 1 OFFSET(A1,0,0,9,2) | takes a block of cells that starts at A1. It is 9 rows high and 2 columns wide.
 2 VLOOKUP(D2, step 1, 2, FALSE) | looks for the value of D2 in the first column of the answer of step 1, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
-? The column number is typed in (VLOOKUP(D2,OFFSET(A1,0,0,9,2),2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The column number is typed in (VLOOKUP(D2,OFFSET(A1,0,0,9,2),2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =NETWORKDAYS(A2,B2,H2:H9)
 @ excel, sheets, down
@@ -4873,7 +5071,7 @@
 = Works out the answer of step 1 for each row, and fills a cell for each answer.
 1 VLOOKUP(A2:A9,$D$2:$E$9,2,FALSE) | looks for the value of A2:A9 in the first column of $D$2:$E$9, and gives what is in column 2 of the first row where it finds it. Only an exact match counts. It gives #N/A when nothing is found. A number and a text never match, also when they look the same.
 2 ARRAYFORMULA(step 1) | works out the answer of step 1 for each row, and fills a cell for each answer.
-? The column number is typed in (VLOOKUP(A2:A9,$D$2:$E$9,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP when your readers have Excel 2021 or newer. Or check it each time a column is added.
+? The column number is typed in (VLOOKUP(A2:A9,$D$2:$E$9,2,FALSE)) When someone adds a column in between, the number stays, and another column comes back. Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.
 
 =ARRAYFORMULA(SUMIF(A2:A9,E2:E4,B2:B9))
 @ sheets

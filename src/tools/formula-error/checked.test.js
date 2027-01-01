@@ -22,17 +22,10 @@ test('every range that moves gets its $, not only the first one', () => {
 });
 
 describe('dates', () => {
-  test('DATEVALUE gives #VALUE! for a real date', () => {
-    for (const program of ['excel', 'sheets']) {
-      const { check, fix } = cause(
-        'real-date',
-        'value',
-        '=DATEVALUE(A2)',
-        program,
-      );
-      expect(check).toContain('`=ISNUMBER(A2)`');
-      expect(fix).toContain('Leave DATEVALUE out');
-    }
+  test('DATEVALUE gives #VALUE! for a real date, in Excel', () => {
+    const { check, fix } = cause('real-date', 'value', '=DATEVALUE(A2)');
+    expect(check).toContain('`=ISNUMBER(A2)`');
+    expect(fix).toContain('Leave DATEVALUE out');
     expect(cause('date-text', 'value', '=DATEVALUE(A2)').fix).toContain(
       'leave DATEVALUE out',
     );
@@ -59,10 +52,11 @@ test('OFFSET past the edge comes before a cell with the same error', () => {
   expect(ids('ref', '=OFFSET(A1,-1,0)')[0]).toBe('offset');
 });
 
-test('HLOOKUP with a row that is not there, in Google Sheets', () => {
+// Tried in Google Sheets on 31 December 2026. Until then the tool had #VALUE! here.
+test('HLOOKUP with a row that is not there is #REF!, also in Google Sheets', () => {
   const { check } = cause(
-    'below-one',
-    'value',
+    'too-large',
+    'ref',
     '=HLOOKUP(A2,A1:D3,5,FALSE)',
     'sheets',
   );

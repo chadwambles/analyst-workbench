@@ -410,7 +410,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your workbooks" w
 - **AC-55 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-56 (allows)** Given only a keyboard, then I can make a workbook, copy it, delete it and bring it back.
 - **AC-57 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a workbook, then the page does not scroll sideways.
-- **AC-58 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-58 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
 
 ### Sample workbooks (step 76.5)
 

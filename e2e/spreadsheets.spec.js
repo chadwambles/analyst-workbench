@@ -1,9 +1,10 @@
-// The Spreadsheets group waits for the product owner. Until then the live site shows
-// nothing of it, and no file of it has anything of it. AC-60 in
-// specs/formula-explainer.md, and the same criterion in the other seven specs.
+// Four of the eight tools for spreadsheets wait for the product owner. Until then the live
+// site shows nothing of them, and no file of it has anything of them. AC-60 in
+// specs/formula-explainer.md, and the same criterion in the specs of those four.
 import { readFileSync } from 'node:fs';
-import { groups, needs, tools } from '../src/tools/spreadsheets.previews.js';
+import { needs, tools } from '../src/tools/spreadsheets.previews.js';
 import { countScreen } from '../scripts/count-screen.js';
+import { chooseGroup } from './frame.js';
 import { filesIn, LIVE, textFiles, wordsOnlyIn } from './live.js';
 import { NAMES } from './names.js';
 import { expect, test } from './test.js';
@@ -13,7 +14,7 @@ const IDS = tools.map(({ id }) => id);
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
 
-  test('AC-60: no file of it has anything of the group', ({
+  test('AC-60: no file of it has anything of the tools that wait', ({
     viewport,
     browserName,
   }) => {
@@ -22,7 +23,7 @@ test.describe('the live site', () => {
       'It only reads files',
     );
     const isTheirs = (path) =>
-      /[\\/]spreadsheets\.previews\.js$|[\\/]lib[\\/]formula[\\/]/.test(path) ||
+      /[\\/](spreadsheets|fixer)\.previews\.js$/.test(path) ||
       IDS.some((id) => path.split(/[\\/]/).includes(id));
     const live = textFiles('dist-live').map((path) => [
       path,
@@ -39,9 +40,6 @@ test.describe('the live site', () => {
       [
         ...IDS,
         ...tools.flatMap(({ name, description }) => [name, description]),
-        ...groups.map(({ name }) => `"${name}"`),
-        ...groups.map(({ name }) => `\`${name}\``),
-        ...groups.map(({ id }) => `home-${id}`),
         ...Object.values(needs),
       ].flatMap(filesWith),
     ).toEqual([]);
@@ -52,20 +50,26 @@ test.describe('the live site', () => {
     ).toEqual([]);
   });
 
-  test('AC-60: it has seven headings, and counts only its own tools', async ({
+  test('AC-60: it has the heading with four tools, and counts only its own tools', async ({
     page,
   }) => {
     await page.goto('/');
     await expect(page.locator('main')).toContainText(
       `${NAMES.length} tools are ready to use, and 1 is coming soon.`,
     );
-    await expect(page.locator('body')).not.toContainText('Spreadsheets');
+    await chooseGroup(page, 'Spreadsheets');
+    await expect(
+      page
+        .getByRole('main')
+        .getByRole('list', { name: 'Spreadsheets', exact: true })
+        .getByRole('listitem'),
+    ).toHaveCount(4);
     for (const { name } of tools) {
       await expect(page.locator('body')).not.toContainText(name);
     }
   });
 
-  test('AC-60: its home page still has at most 21 things to press', async ({
+  test('AC-60: its home page has at most 22 things to press', async ({
     page,
     browserName,
   }) => {
@@ -77,7 +81,7 @@ test.describe('the live site', () => {
     await page.goto('/');
     for (const tab of await page.getByRole('tab').all()) {
       await tab.click();
-      expect((await countScreen(page, [])).site).toBeLessThanOrEqual(21);
+      expect((await countScreen(page, [])).site).toBeLessThanOrEqual(22);
     }
   });
 
@@ -89,4 +93,23 @@ test.describe('the live site', () => {
       expect(answer.status(), id).toBe(404);
     }
   });
+});
+
+test('a long formula in a guide does not make the page wider than a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const tool of [
+    'formula-explainer',
+    'formula-error',
+    'lookup-builder',
+    'conditional-formula',
+  ]) {
+    await page.goto(`/tools/${tool}/guide`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const wider = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(wider, tool).toBeLessThanOrEqual(0);
+  }
 });

@@ -58,7 +58,45 @@ const isOneOf = (name, index, rows) => {
     rows.some((cells) => plain(cells[index] ?? '') === plain(name))
   );
 };
+// An account, an order, an amount or a phone number with words around it: four digits or
+// more in a row, or six in all, that aren't a year or 31-60 days. Or a whole date in words, or an address.
+const WORD_MONTH =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DAY = '\\d{1,2}(?:st|nd|rd|th)?';
+const WORD_DATE = new RegExp(
+  `\\b(?:${WORD_MONTH}\\.?\\s+${DAY}|${DAY}\\s+(?:of\\s+)?${WORD_MONTH})\\b.*\\d{2}`,
+  'i',
+);
+const STREET =
+  /^\d+\w?\s.*\s(?:street|st|road|rd|lane|ln|avenue|ave|drive|dr|court|way|boulevard|blvd|place|square)\b/i;
+// 04/03/1981 or 1981-03-04, also behind a name.
+const DATE_IN = /(?<!\d)\d{1,4}([-/.])\d{1,2}\1\d{1,4}(?!\d)/;
+function hasLongNumber(text) {
+  const left = text
+    .replace(/(?<!\d)(?:19|20)\d\d(?!\d)/g, '')
+    // 121-180 days
+    .replace(/(?<![\d-])\d{1,3} ?- ?\d{1,3}(?![\d-])/g, '');
+  const digits = (one) => one.replace(/\D/g, '').length;
+  return (
+    digits(left) >= 6 ||
+    (left.match(/\d[\d.,]*/g) ?? []).some((one) => digits(one) >= 4)
+  );
+}
+const isOfSomebody = (text) =>
+  hasLongNumber(text) ||
+  DATE_IN.test(text) ||
+  WORD_DATE.test(text) ||
+  STREET.test(text);
+// A title above the headings: the only thing in its row, and there is more under it. In a
+// table of two columns, one heading can be empty, so there it has to be a phrase.
+const isTitle = (columns, rows) =>
+  (columns.length > 2 || /\S\s+\S+\s+\S/.test(columns[0])) &&
+  columns.length > 1 &&
+  columns.slice(1).every((name) => /^Column (?:[A-Z]{1,3}|\d+)$/.test(name)) &&
+  rows.some((cells) => cells.slice(1).some((cell) => isFilled(cell ?? '')));
 export const hasNoHeadings = ({ columns, rows = [] }) =>
+  columns.some(isOfSomebody) ||
+  isTitle(columns, rows) ||
   columns.some((name, index) => isOneOf(name, index, rows)) ||
   columns.some((name, index) => isLikeNext(name, index, rows)) ||
   looksLikeData({ headings: columns }) ||

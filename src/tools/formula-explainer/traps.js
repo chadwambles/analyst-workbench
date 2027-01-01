@@ -269,14 +269,26 @@ const ALWAYS = { always: true };
 // one thing.
 function factsOf(condition, isTrue, same) {
   const facts = [];
-  const left = [bare(condition)];
+  // isIn: whether it is a part of AND or OR, which skip an empty cell.
+  const left = [[bare(condition), isTrue, false]];
   while (left.length > 0) {
-    const one = left.pop();
-    if (isCall(one, isTrue ? 'AND' : 'OR')) left.push(...one.parts.map(bare));
-    else if (one.type === 'yesno' && one.value && !isTrue) facts.push(ALWAYS);
+    const [one, isSo, isIn] = left.pop();
+    if (isCall(one, isSo ? 'AND' : 'OR'))
+      left.push(...one.parts.map((part) => [bare(part), isSo, true]));
+    else if (isCall(one, 'NOT') && one.parts.length === 1)
+      left.push([bare(one.parts[0]), !isSo, false]);
+    // IF(B2,...) asks whether B2 isn't 0. FALSE counts as 0 there, and not in B2=0.
+    else if (isCell(one) && !isIn)
+      facts.push({
+        cell: same.get(one),
+        takes: { but: 0 },
+        isTrue: isSo,
+        isBare: true,
+      });
+    else if (one.type === 'yesno' && one.value && !isSo) facts.push(ALWAYS);
     else {
       const values = valuesOf(one, same, true);
-      if (values) facts.push({ ...values, isTrue });
+      if (values) facts.push({ ...values, isTrue: isSo });
     }
   }
   return facts;
@@ -287,7 +299,9 @@ function whyNeverTrue(condition, facts, same) {
   if (facts.includes(ALWAYS)) return 'taken';
   const own = valuesOf(condition, same);
   if (!own) return null;
-  const known = facts.filter(({ cell }) => cell === own.cell);
+  const known = facts.filter(
+    ({ cell, isBare }) => cell === own.cell && !isBare,
+  );
   if (known.some((one) => !one.isTrue && isWithin(own.takes, one.takes)))
     return 'taken';
   return known.some((one) => one.isTrue && areApart(own.takes, one.takes))
@@ -309,6 +323,8 @@ function testedIn(condition, isTrue, same) {
   const facts = factsOf(condition, isTrue, same);
   const words = insideOut(condition).map((one) => same.get(one));
   const open = new Set();
+  // The parts of AND and OR.
+  const asked = new Set();
   const left = [bare(condition)];
   while (left.length > 0) {
     const one = left.pop();
@@ -324,9 +340,14 @@ function testedIn(condition, isTrue, same) {
       if (cells[0] != null && cells.every((cell) => cell === cells[0]))
         continue;
       left.push(...one.parts.map(bare));
+      for (const part of one.parts) asked.add(bare(part));
     }
-    const own = valuesOf(one, same, true);
-    if (own && !isNeverZero(own.cell, facts)) open.add(own.cell);
+    if (isCall(one, 'NOT')) left.push(...one.parts.map(bare));
+    const cell =
+      isCell(one) && !asked.has(one)
+        ? same.get(one)
+        : valuesOf(one, same, true)?.cell;
+    if (cell !== undefined && !isNeverZero(cell, facts)) open.add(cell);
   }
   return words.filter((word) => !open.has(word));
 }
@@ -738,7 +759,7 @@ function notThere(name, program, version) {
     const isSheets = program === 'sheets';
     return {
       why: `Only ${isSheets ? there : here} has it, so ${isSheets ? here : there} gives #NAME?.`,
-      check: 'Choose another function.',
+      check: `Is this formula from ${isSheets ? there : here}? Then choose that under "For". Otherwise, choose another function.`,
     };
   }
   return {
@@ -764,6 +785,13 @@ function nearInX({ name, parts }) {
 
 const WITHOUT_XLOOKUP =
   'Use INDEX with MATCH. Or check it each time a column is added.';
+const IN_SHEETS =
+  'Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.';
+// What to do about a typed column number, when that of the table doesn't fit.
+function inPlaceOfNumber(program, version) {
+  if (program === 'sheets') return IN_SHEETS;
+  return ['2016', '2019'].includes(version) ? WITHOUT_XLOOKUP : null;
+}
 // The others: only what is about this function.
 function nearIn({ name, parts }) {
   if (
@@ -796,13 +824,12 @@ function nearIn({ name, parts }) {
 
 // The words of a finding, for the cases where those of the table don't fit.
 function wordsOf(trap, node, { program, version }, reason) {
+  const other = trap.id === 'column' && inPlaceOfNumber(program, version);
   if (trap.id === 'column' && node.name === 'HLOOKUP')
     return {
       ...trap,
       ...ROW_WORDS,
-      ...(['2016', '2019'].includes(version) && {
-        check: WITHOUT_XLOOKUP.replace('column', 'row'),
-      }),
+      ...(other && { check: other.replace('column', 'row') }),
     };
   if (
     trap.id === 'moves' &&
@@ -820,8 +847,7 @@ function wordsOf(trap, node, { program, version }, reason) {
       ...trap,
       ...(/^X/.test(node.name) ? nearInX(node) : nearIn(node)),
     };
-  if (trap.id === 'column' && ['2016', '2019'].includes(version))
-    return { ...trap, check: WITHOUT_XLOOKUP };
+  if (other) return { ...trap, check: other };
   if (trap.id === 'never' && reason === 'apart')
     return { ...trap, ...TURNED_AWAY };
   if (trap.id === 'near' && !isNearMatch(node))

@@ -236,7 +236,9 @@ const sayAll = () => [
   ...[...lines.values()].toSorted(),
 ];
 
-test('every answer is as it was approved', () => {
+// It works out everything in one go. That takes a second, and longer when all the other
+// tests run beside it. The time says nothing about the answers.
+test('every answer is as it was approved', { timeout: 30000 }, () => {
   const now = `${sayAll().join('\n\n')}\n`;
   if (process.env.UPDATE) writeFileSync(APPROVED, now);
   expect(now).toBe(readFileSync(APPROVED, 'utf8').replaceAll('\r\n', '\n'));

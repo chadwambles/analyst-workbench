@@ -153,4 +153,11 @@ export const tooLong = (values) =>
     values,
   );
 
+export const shortened = (values) =>
+  finding(
+    'short',
+    `${values.length === 1 ? '1 value is' : `${number(values.length)} values are`} shortened: ${named(values)}. Two long numbers can look the same like that, and match here and not in your sheet. Show all their digits in your sheet, and paste the rows again.`,
+    values,
+  );
+
 export const toTheLeft = () => finding('left', LEFT, [], false);

@@ -400,8 +400,10 @@ function askFix(item) {
     return 'The steps have to be numbers that go up, and they are not in order.';
   return `${many(codes.space, 'value', 'values')} would match without a space. Take it out in your sheet and paste the table again, or say why it can stay.`;
 }
+const shortenedWords = (count) =>
+  `${many(count, 'value is', 'values are')} shortened, such as 1.23457E+11`;
 function askLook(item) {
-  const { noMatch, twice, below, sign, long } = codesOf(item);
+  const { noMatch, twice, below, short, sign, long } = codesOf(item);
   const isFine = 'Is that fine? If so, say why.';
   if (noMatch || twice) {
     const missing =
@@ -413,6 +415,8 @@ function askLook(item) {
   }
   if (below)
     return `${many(below, 'value is', 'values are')} below the first step. ${isFine}`;
+  if (short)
+    return `${shortenedWords(short)}, so ${short === 1 ? 'it' : 'they'} can match here and not in your sheet. ${isFine}`;
   return `A value ${sign ? 'has a sign with a meaning in' : 'is too long for'} VLOOKUP and MATCH. Do you use XLOOKUP? If so, say why it is fine.${sign && long ? ' One is too long for them, too.' : ''}`;
 }
 
@@ -496,7 +500,7 @@ const rules = fromGaps(
     },
     {
       status: STATUS.look,
-      when: needsReason(['noMatch', 'twice', 'below', 'sign', 'long']),
+      when: needsReason(['noMatch', 'twice', 'below', 'short', 'sign', 'long']),
       ask: askLook,
       ...toFound,
     },
@@ -607,6 +611,7 @@ export function foundWords(item) {
       `${many(count, 'value is', 'values are')} in the second table more than once.`,
     below: (count) =>
       `${many(count, 'value is', 'values are')} below the first step.`,
+    short: (count) => `${shortenedWords(count)}.`,
     sign: () => 'A value has a sign with a meaning in VLOOKUP and MATCH.',
     long: () => 'A value is too long for VLOOKUP and MATCH.',
   };

@@ -3251,7 +3251,7 @@ counts: 2 rules, 0 not covered
 left: the region North with a total of 5; the region North with a total over 5 (2)
 covered: Every other row gets "Rest".
 empty: rule 2 true An empty total counts as 0, so it can get "B".
-try: "North" + 4 > 2, "B"; "Something else" + 4 > 1, "A"; empty + 4 > 1, "A"; "Something else" + 5 > 1, "A"; "Something else" + 6 > 1, "A"; "Something else" + empty > 1, "A"; "Something else" + "n/a" > 1, "A"; "Something else" + "5" > 1, "A"
+try: "North" + 4 > 2, "B"; "Something else" + 4 > 1, "A"; empty + 4 > 1, "A"; "North" + 5 > otherwise, "Rest"; "North" + 6 > otherwise, "Rest"; "North" + empty > 2, "B"; "North" + "n/a" > otherwise, "Rest"; "North" + "5" > otherwise, "Rest"
 text: the same
 csv: the same
 
@@ -3344,7 +3344,7 @@ next: nothing
 counts: 3 rules, 0 not covered
 left: a total under 1 with the region North; a total under 1 with the region South; a total under 1 with any other region; a total under 1 with an empty region; a total of 1 with any other region; a total of 1 with an empty region; a total over 1 and under 2 with the region North; a total over 1 and under 2 with the region South; a total over 1 and under 2 with any other region; a total over 1 and under 2 with an empty region (21)
 covered: Every other row gets "Rest".
-try: 0 + "North" > otherwise, "Rest"; 1 + "North" > 1, "A"; 2 + "North" > otherwise, "Rest"; 3 + "North" > otherwise, "Rest"; empty + "North" > otherwise, "Rest"; "n/a" + "North" > otherwise, "Rest"; "1" + "North" > otherwise, "Rest"; 1 + "South" > 2, "B"; 1 + "Something else" > otherwise, "Rest"; 1 + empty > otherwise, "Rest"; 2 + "South" > 3, "C"
+try: 0 + "South" > otherwise, "Rest"; 1 + "South" > 2, "B"; 2 + "South" > 3, "C"; 3 + "South" > otherwise, "Rest"; empty + "South" > otherwise, "Rest"; "n/a" + "South" > otherwise, "Rest"; "1" + "South" > otherwise, "Rest"; 1 + "North" > 1, "A"; 1 + "Something else" > otherwise, "Rest"; 1 + empty > otherwise, "Rest"
 text: the same
 csv: the same
 
@@ -6397,8 +6397,8 @@ Region of a warehouse,Excel,Give each row a label or a number,,,Warehouse,Text,A
 " 2027-03-04 " > null
 "1900-01-01" > null
 "1900-02-29" > "1900-02-29" isn't a date. Write it as 2027-03-03.
-"1899-12-31" > A sheet has no dates before 1900.
-" 1899-12-31 " > A sheet has no dates before 1900.
+"1899-12-31" > This tool has no dates before 1900.
+" 1899-12-31 " > This tool has no dates before 1900.
 "2027-02-30" > "2027-02-30" isn't a date. Write it as 2027-03-03.
 "2027-13-01" > "2027-13-01" isn't a date. Write it as 2027-03-03.
 "2028-02-29" > null

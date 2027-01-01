@@ -159,7 +159,8 @@ Between Excel and Google Sheets. A function goes over as it is only when the lis
 | FILTER with a value for "nothing found" | IFNA(FILTER(range,condition),value). A line says that IFNA also hides #N/A inside the range | Not in question |
 | IFNA around FILTER | Not in question | FILTER(range,condition,value), because Excel gives #CALC! there and IFNA doesn't catch that |
 | FILTER with two or more conditions | Not in question | FILTER(range,(condition1)*(condition2)) |
-| SORT with one column number and an order | SORT(range,2,FALSE), with TRUE and FALSE in place of 1 and -1 | SORT(range,2,-1) |
+| Two `^` in a row, such as `=2^3^2` | `=(2^3)^2`, because Google Sheets goes from the right | `=2^(3^2)`, because Excel goes from the left |
+| SORT with one column number and an order | SORT(range,2,FALSE), with TRUE and FALSE in place of 1 and -1 | SORT(range,2,-1). A typed -1 becomes 1, because Google Sheets takes it as TRUE |
 | SORT with a range to sort by, or with more columns | Refused with sorting by column | SORTBY(range,by,1 or -1,...) |
 | SORTBY(range, by, order) | SORT(range,by,TRUE or FALSE) | Not in question |
 | COUNTUNIQUE of one column | Not in question | SUMPRODUCT((r<>"")/COUNTIF(r,r&"")). It works in every version, also when the column is empty. A line says that it is slow for more than some thousands of rows, and names ROWS(UNIQUE(FILTER(r,r<>""))), for Excel 2021 or newer. That one is better too when a cell can have `*`, `?` or `~`. For a whole column, or A2:A, the tool writes that one |
@@ -514,7 +515,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions"
 - **AC-50 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-51 (allows)** Given only a keyboard, then I can make a conversion, copy it, delete it and bring it back.
 - **AC-52 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a conversion, then the page does not scroll sideways.
-- **AC-53 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-53 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
 
 ### Sample conversions (step 77.7)
 

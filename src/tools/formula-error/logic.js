@@ -8,6 +8,11 @@ import { CAUSES, causesAreFor, causesOf, ERRORS } from './causes.js';
 import { factsOf } from './facts.js';
 import { examplesOf } from './rows.js';
 
+// Names that a cause had before, for files and texts that still have them.
+const OLD_NAMES = {
+  "The value isn't in the first column of the range": 'first-column',
+};
+
 export const STATUS = {
   choose: 'Choose the error',
   paste: 'Paste the formula',
@@ -56,7 +61,12 @@ const shape = {
       items: 'checks',
       limit: 20,
       parts: {
-        cause: { name: 'checked', choices: CAUSES, isNeeded: true },
+        cause: {
+          name: 'checked',
+          choices: CAUSES,
+          also: OLD_NAMES,
+          isNeeded: true,
+        },
         result: {
           name: 'was it',
           choices: { no: 'No', yes: 'Yes' },
@@ -105,7 +115,8 @@ export function answer(item, id, result, note) {
   let { cause } = item;
   let checks = item.checks.filter((one) => one === old || one.cause !== id);
   // The tool's own words go with the answer that put them there.
-  if (old?.result === 'yes' && result !== 'yes' && cause === words) cause = '';
+  const isOurs = cause === words || OLD_NAMES[cause] === id;
+  if (old?.result === 'yes' && result !== 'yes' && isOurs) cause = '';
   // Not when only the note changes: then the visitor emptied it.
   if (result === 'yes' && old?.result !== 'yes' && !isFilled(cause))
     cause = words;

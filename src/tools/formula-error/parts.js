@@ -4,7 +4,14 @@ import { inside } from '../../lib/formula/read.js';
 import { bare, typedValue } from '../../lib/formula/tree.js';
 import { cutText } from '../../lib/cutText.js';
 import { oneLine } from '../../lib/sheet/in.js';
-import { cellOf, factsOf, isWhole, sizeOf, withoutTexts } from './facts.js';
+import {
+  cellOf,
+  factsOf,
+  isWhole,
+  openSide,
+  sizeOf,
+  withoutTexts,
+} from './facts.js';
 
 export const MOST = 3;
 export const LONG = 60;
@@ -169,6 +176,9 @@ export const sizesOf = (nodes, say, withColumns) => {
   if (known3.length < 2) return '';
   const told = known3.map((node) => {
     const { rows, columns } = sizeOf(node);
+    const open = openSide(node);
+    if (open)
+      return `${say(node)} goes on to the last ${open.slice(0, -1)} of the sheet`;
     return `${say(node)} has ${count(rows, 'row')}${columns > 1 || withColumns ? ` and ${count(columns, 'column')}` : ''}`;
   });
   return ` ${told[0][0].toUpperCase()}${and(told).slice(1)}.`;
@@ -177,7 +187,7 @@ export const count = (number, one) =>
   `${number.toLocaleString('en-US')} ${one}${number === 1 ? '' : 's'}`;
 
 // The numbers of columns and rows that are typed in, with what they count in.
-export function typedPlaces({ calls }, program) {
+export function typedPlaces({ calls }) {
   const found = [];
   const add = (call, part, range, side) => {
     const asked = part && typedValue(part);
@@ -190,10 +200,8 @@ export function typedPlaces({ calls }, program) {
     const [first, second, third] = call.parts;
     if (call.isLoose || !second) continue;
     if (call.name === 'VLOOKUP') add(call, third, second, 'columns');
-    // In Google Sheets that is #VALUE!.
-    else if (call.name === 'HLOOKUP') {
-      if (program === 'excel') add(call, third, second, 'rows');
-    } else {
+    else if (call.name === 'HLOOKUP') add(call, third, second, 'rows');
+    else {
       const isOneRow = sizeOf(first)?.rows === 1 && !third;
       add(call, second, first, isOneRow ? 'columns' : 'rows');
       add(call, third, first, 'columns');

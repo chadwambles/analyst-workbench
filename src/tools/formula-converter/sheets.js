@@ -203,7 +203,12 @@ export function toSheet({ tree, text, to, decimalComma }) {
 
   function orderOf(part) {
     const typed = part && bare(part).type !== 'empty' ? typedValue(part) : true;
-    const isUp = typed === undefined ? null : typed === true || typed > 0;
+    // Google Sheets takes every number but 0 as TRUE, also -1. Tried there.
+    const isNumber = to === 'excel' && typeof typed === 'number';
+    const isUp =
+      typed === undefined
+        ? null
+        : typed === true || (isNumber ? typed !== 0 : typed > 0);
     if (to === 'excel') {
       if (isUp === null) return `IF(${join(get(part), 1, -1)})`;
       return isUp ? '1' : '-1';
@@ -557,6 +562,10 @@ export function toSheet({ tree, text, to, decimalComma }) {
         if (inIt && ['sign', 'before', 'percent'].includes(inner(part).type))
           made.set(part, `(${get(part)})`);
       }
+      // 2^3^2 goes from the left in Excel, and from the right in Google Sheets.
+      const next = to === 'sheets' ? node.left : node.right;
+      if (node.sign === '^' && next?.type === 'sign' && next.sign === '^')
+        made.set(next, `(${get(next)})`);
     }
     return asTyped(node);
   }

@@ -2,7 +2,7 @@
 // R13 in specs/conditional-formula.md. Tried in Excel on 30 December 2026.
 import { isFilled } from '../../lib/sheet/work.js';
 import { digitsOf, isDate, OPS } from './conditions.js';
-import { emptyGets, uncoveredCount } from './cover.js';
+import { emptyGets, uncoveredCount, textGets } from './cover.js';
 import {
   asCell,
   CALCULATION,
@@ -14,6 +14,7 @@ import {
   readCell,
   readRange,
   rulesOf,
+  hasAnswer,
 } from './parts.js';
 import { asNumber, readsAs } from './readsAs.js';
 import { answerFor, fits } from './result.js';
@@ -199,6 +200,25 @@ export const sayGives = (gives) => {
   if (gives?.cell) return `what is in ${gives.cell}`;
   return typeof gives === 'string' ? `"${gives}"` : digitsOf(gives);
 };
+// The same for a text among the numbers, when there are more columns.
+function textLine(set) {
+  const found = textGets(set);
+  if (!found) return null;
+  const { kind, name } = set.columns[found.at];
+  const text = `A text in ${isFilled(name) ? `"${name.trim()}"` : `a column of ${kind}s`}`;
+  const otherwise = otherwiseOf(set);
+  if (!found.rule && !otherwise)
+    return `${text} can fit no rule, and then it gets #N/A.`;
+  const { answer, answerKind } = found.rule ?? otherwise;
+  if (!hasAnswer({ answer, answerKind })) return null;
+  const gets =
+    answerKind === 'cell'
+      ? `what is in ${asCell(answer)}`
+      : answerKind === 'text'
+        ? `"${answer}"`
+        : answer.trim();
+  return `${text} can get ${gets}${found.rule ? `, because it counts as larger than every ${kind}` : ''}.`;
+}
 // The line under "Not covered" when nothing is left.
 export function coveredWords(set) {
   const otherwise = otherwiseOf(set);
@@ -206,7 +226,10 @@ export function coveredWords(set) {
     const { answer, answerKind } = otherwise;
     return `Every other row gets ${answerKind === 'cell' ? `what is in ${asCell(answer)}` : answerKind === 'text' ? `"${answer}"` : answer.trim()}.`;
   }
-  if (set.columns.length > 1) return 'Every combination gets an answer.';
+  if (set.columns.length > 1)
+    return ['Every combination gets an answer.', textLine(set)]
+      .filter(Boolean)
+      .join(' ');
   const [{ kind }] = set.columns;
   const line = `${KINDS[kind]}, and an empty cell, gets an answer.`;
   if (kind === 'text') return line;

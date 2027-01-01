@@ -198,7 +198,7 @@ const SAYS = {
       id: 'no-repeat',
       formula: '=MODE(D2:D9)',
       check:
-        'Is there a number that is in D2:D9 more than once? If not, this is it. MODE gives the one that is there most often.',
+        "Is there a number that is in D2:D9 more than once? If not, this is it. MODE gives the one that is there most often. Numbers that are text don't count.",
       fix: 'Correct the range, or use another function, such as MEDIAN.',
       parts: ['MODE(D2:D9)'],
     },
@@ -206,7 +206,7 @@ const SAYS = {
       id: 'no-repeat',
       formula: '=MODE()',
       check:
-        'Is there a number that is in the range more than once? If not, this is it. MODE gives the one that is there most often.',
+        "Is there a number that is in the range more than once? If not, this is it. MODE gives the one that is there most often. Numbers that are text don't count.",
       parts: ['MODE()'],
     },
     {
@@ -632,7 +632,7 @@ const SAYS = {
       formula: '=SUMIFS(C2:C10,D2:D11,"x")',
       program: 'sheets',
       check:
-        'Count the rows of each range. C2:C10 has 9 rows and D2:D11 has 10 rows. In Google Sheets the error can be another one.',
+        'Count the rows of each range. C2:C10 has 9 rows and D2:D11 has 10 rows.',
       ask: 'Do the ranges have the same number of rows?',
       fix: 'Give them the same first and last row.',
       parts: ['C2:C10', 'D2:D11'],
@@ -688,10 +688,9 @@ const SAYS = {
       formula: '=HLOOKUP(D7,B1:H3,5,FALSE)',
       program: 'sheets',
       check:
-        'B1:H3 has 3 rows, and the formula asks for row 5. Is that the row you want? If not, this is it.',
-      ask: 'Does B1:H3 have a row 5?',
-      fix: 'Make the range larger, or the number smaller.',
-      parts: ['B1:H3'],
+        'Is the row number 0 or negative? Does `=LEN(D7)` give more than 255?',
+      fix: 'Correct the number, or look for a shorter part.',
+      parts: ['D7'],
     },
     {
       id: 'below-one',

@@ -35,15 +35,16 @@ function limitsOf(kind, { op, a, b }) {
       ? { value: at(text) + 1, isIn: false }
       : { value: at(text), isIn: true };
   const before = (text) => ({ value: at(text), isIn: false });
+  // Only the one that is asked for is worked out, because "Try it" asks very often.
   return {
-    is: { from: from(a), to: until(a) },
-    not: { from: from(a), to: until(a) },
-    under: { to: before(a) },
-    most: { to: until(a) },
-    over: { from: past(a) },
-    least: { from: from(a) },
-    between: { from: from(a), to: until(b) },
-  }[op];
+    is: () => ({ from: from(a), to: until(a) }),
+    not: () => ({ from: from(a), to: until(a) }),
+    under: () => ({ to: before(a) }),
+    most: () => ({ to: until(a) }),
+    over: () => ({ from: past(a) }),
+    least: () => ({ from: from(a) }),
+    between: () => ({ from: from(a), to: until(b) }),
+  }[op]();
 }
 const isWithin = (number, { from, to }) =>
   (!from || number > from.value || (from.isIn && number === from.value)) &&
@@ -199,7 +200,11 @@ function valuesToTry(set, at) {
     if (kind === 'date') {
       const day = daysOf(text);
       return [day - 1, day, day + 1].filter(
-        (one) => one > 0 && one <= LAST_DAY,
+        (one) =>
+          one > 0 &&
+          one <= LAST_DAY &&
+          // Only Excel has a 29 February 1900.
+          (one !== 60 || set.program !== 'sheets'),
       );
     }
     const places = decimalsOf(text);
@@ -242,6 +247,41 @@ function rowsForTheRest(set, values, usualRows) {
     return own ? [own] : [];
   });
 }
+// What the other columns hold beside the limits of this one: what shows the most rules.
+// When a first rule says "Canada", each limit would only show that rule otherwise. bits:
+// for each value of each column the rules that fit it, as 1, 2, 4 and so on.
+function othersFor(set, at, values, usual, bits) {
+  const own = [...new Set(bits[at])];
+  const rulesWith = (rest) =>
+    new Set(own.map((one) => one & rest & -(one & rest))).size;
+  // Values that the same rules fit are one here.
+  let all = [{ cells: [], rest: -1 }];
+  for (const [index, column] of values.entries()) {
+    const kinds = new Map();
+    if (index === at) kinds.set(-1, usual[at]);
+    else
+      for (const [nr, cell] of column.entries())
+        if (!kinds.has(bits[index][nr])) kinds.set(bits[index][nr], cell);
+    all = all.flatMap(({ cells, rest }) =>
+      [...kinds].map(([one, cell]) => ({
+        cells: [...cells, cell],
+        rest: rest & one,
+      })),
+    );
+  }
+  const usualRest = usual.reduce(
+    (rest, cell, index) =>
+      index === at ? rest : rest & bits[index][values[index].indexOf(cell)],
+    -1,
+  );
+  let best = usual;
+  let most = rulesWith(usualRest);
+  for (const { cells, rest } of all) {
+    const count = rulesWith(rest);
+    if (count > most) [best, most] = [cells, count];
+  }
+  return best;
+}
 export function tryRows(set) {
   const used = set.columns
     .map((_, at) => at)
@@ -261,9 +301,23 @@ export function tryRows(set) {
     return fitting.find(isUsual) ?? fitting[0] ?? values[at][0];
   });
   const seen = new Set();
-  const usualRows = places.flatMap((at) =>
-    values[at].map((cell) => usual.with(at, cell)),
-  );
+  const isAlone = isTotal(set) || set.columns.length === 1;
+  const bits =
+    !isAlone &&
+    values.map((column, at) => {
+      const conditions = set.rules.map((rule) => conditionAt(rule, at));
+      return column.map((cell) =>
+        conditions.reduce(
+          (sum, condition, nr) =>
+            fits(set.columns[at].kind, condition, cell) ? sum | (1 << nr) : sum,
+          0,
+        ),
+      );
+    });
+  const usualRows = places.flatMap((at) => {
+    const own = isAlone ? usual : othersFor(set, at, values, usual, bits);
+    return values[at].map((cell) => own.with(at, cell));
+  });
   return [...usualRows, ...rowsForTheRest(set, values, usualRows)]
     .filter((cells) => {
       const key = JSON.stringify(cells);

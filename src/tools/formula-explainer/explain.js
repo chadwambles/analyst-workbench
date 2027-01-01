@@ -87,21 +87,67 @@ const MAKES_ONE =
   /^(?:AND|OR|XOR|SUM|SUMPRODUCT|COUNT|COUNTA|AVERAGE|MEDIAN|MIN|MAX|PRODUCT)$/;
 // The name of what makes one value of the ranges in a part, null when it is one value
 // without that, and undefined when it can be more than one.
-function oneValueOf(node, info) {
+// The parts of these that ask something. With one value there, they give one answer.
+const ASKS = {
+  MATCH: [0],
+  XMATCH: [0],
+  VLOOKUP: [0, 2],
+  HLOOKUP: [0, 2],
+  COUNTIF: [1],
+  SUMIF: [1],
+  AVERAGEIF: [1],
+  LARGE: [1],
+  SMALL: [1],
+};
+// Whether it gives an answer for each row: it is calculated for each, or it looks up each.
+function isForEach(node, info) {
+  const one = bare(node);
+  if (info(one).isEach || isRange(one)) return true;
+  if (['before', 'percent'].includes(one.type)) return isForEach(one.of, info);
+  if (one.type === 'sign')
+    return [one.left, one.right].some((side) => isForEach(side, info));
+  if (one.type !== 'call' || one.isOwn) return false;
+  const asks = { ...ASKS, LOOKUP: [0], XLOOKUP: [0] }[one.name];
+  if (asks)
+    return asks.some(
+      (at) =>
+        one.parts[at] && oneValueOf(one.parts[at], info, true) === undefined,
+    );
+  return isEachCall(one) && one.parts.some((part) => isForEach(part, info));
+}
+// isAlways: also SUM(FILTER(...)), where the range isn't right in it.
+const MAKES_TEXT = /^(?:TEXTJOIN|JOIN|COUNTUNIQUE|COUNTBLANK|ROWS|COLUMNS)$/;
+function oneValueOf(node, info, isAlways = false) {
   const one = bare(node);
   if (typedValue(one) !== undefined || one.kind === 'cell') return null;
   if (info(one).isEach) return undefined;
   if (one.type === 'sign' && !RANGES.includes(one.sign)) {
-    const sides = [one.left, one.right].map((side) => oneValueOf(side, info));
+    const sides = [one.left, one.right].map((side) =>
+      oneValueOf(side, info, isAlways),
+    );
     return sides.includes(undefined) ? undefined : (sides[0] ?? sides[1]);
   }
+  if (isAlways && ['before', 'percent'].includes(one.type))
+    return oneValueOf(one.of, info, isAlways);
   if (one.type !== 'call' || one.isOwn) return undefined;
+  if (isAlways && one.name in ASKS)
+    return ASKS[one.name].every(
+      (at) =>
+        !one.parts[at] ||
+        oneValueOf(one.parts[at], info, isAlways) !== undefined,
+    )
+      ? one.name
+      : undefined;
   const hasMany = (part) => info(part).isEach || isRange(part);
+  if (isAlways && (MAKES_ONE.test(one.name) || MAKES_TEXT.test(one.name)))
+    return one.name;
   if (MAKES_ONE.test(one.name) && one.parts.some(hasMany)) return one.name;
   if (one.name === 'LOOKUP')
-    return oneValueOf(one.parts[0], info) === undefined ? undefined : one.name;
+    return oneValueOf(one.parts[0], info, isAlways) === undefined
+      ? undefined
+      : one.name;
   if (!isEachCall(one)) return undefined;
-  const parts = one.parts.map((part) => oneValueOf(part, info));
+  const parts = one.parts.map((part) => oneValueOf(part, info, isAlways));
   return parts.includes(undefined) ? undefined : (parts.find(Boolean) ?? null);
 }
 
@@ -123,6 +169,11 @@ const NEEDS_ARRAY = {
   sheets:
     ' The calculation with whole ranges in it needs ARRAYFORMULA around it in Google Sheets. Without that it can take one cell of each range, or give an error.',
 };
+
+// Google Sheets works with one answer of these, where Excel takes all of them.
+const FILLS = /^(?:FILTER|SORT|UNIQUE|SEQUENCE|TRANSPOSE)$/;
+const ONE_ANSWER = (name) =>
+  ` The calculation with the answers of ${name} in it needs ARRAYFORMULA around it in Google Sheets. Without that, only the first answer counts.`;
 
 const isMinus = (node) => node.type === 'before' && node.sign === '-';
 
@@ -495,6 +546,8 @@ function factsOf(node, info, program) {
     isMany: (index) => info(parts[index]).isEach || isRange(parts[index]),
     // What makes one value of the whole ranges in it, such as "AND".
     isOne: (index) => oneValueOf(parts[index], info) || undefined,
+    isUnsure: (index) => !isForEach(parts[index], info),
+    isSingle: (index) => oneValueOf(parts[index], info, true) || undefined,
     // Whether the values between braces are in one row, in one column, or in both.
     wayOf: (index) => {
       const { rows } = bare(parts[index]);
@@ -634,6 +687,38 @@ function needsArray(node, sizes, parents, program) {
   return true;
 }
 
+// The function that gives many answers here, or undefined. IFERROR(FILTER(...),"") gives
+// all of them, and IF gives all of its two answers.
+function giverIn(part) {
+  const node = bare(part);
+  if (node.type !== 'call' || node.isOwn) return undefined;
+  if (FILLS.test(node.name)) return node.name;
+  if (!/^IF(?:ERROR|NA)?$/.test(node.name)) return undefined;
+  const answers = node.name === 'IF' ? node.parts.slice(1) : node.parts;
+  return answers.map(giverIn).find(Boolean);
+}
+
+// The function that gives many answers to a calculation which takes one of them, or
+// undefined. For Google Sheets.
+function takesOneOf(node, parents) {
+  const isTaking =
+    (isEachCall(node) && !/^IF(?:ERROR|NA)$/.test(node.name)) ||
+    isMinus(node) ||
+    node.type === 'percent' ||
+    (node.type === 'sign' && !RANGES.includes(node.sign));
+  if (!isTaking) return undefined;
+  // Of IF, only the condition takes one.
+  const taken = node.name === 'IF' ? node.parts.slice(0, 1) : inside(node);
+  const giver = taken.map(giverIn).find(Boolean);
+  if (!giver) return undefined;
+  for (let one = parents.get(node); one; one = parents.get(one)) {
+    if (one.type === 'array') return undefined;
+    if (one.type === 'call' && !one.isOwn && ARRAYS.sheets.test(one.name))
+      return undefined;
+  }
+  return giver;
+}
+
 function explainOnce(text, { program = 'excel', version = '365' } = {}) {
   const { problem, tree, note, decimalComma } = readFormula(text, { program });
   if (problem)
@@ -758,6 +843,10 @@ function explainOnce(text, { program = 'excel', version = '365' } = {}) {
       nodes.some((node) => needsArray(node, sizes, parents, program))
     )
       last.says += NEEDS_ARRAY[program];
+    else if (program === 'sheets') {
+      const name = nodes.map((node) => takesOneOf(node, parents)).find(Boolean);
+      if (name) last.says += ONE_ANSWER(name);
+    }
   }
   for (const step of steps) step.says = unhide(step.says);
   return { problem: null, note, sentence, steps, unknown };

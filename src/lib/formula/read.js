@@ -128,7 +128,8 @@ function joinNumbers(text, pieces, everywhere) {
 }
 
 // How tightly each sign holds its parts together. In a spreadsheet a minus in front goes
-// before "^", so -2^2 is 4.
+// before "^", so -2^2 is 4. Two "^" in a row go from the left in Excel, and from the right
+// in Google Sheets: 2^3^2 is 64 in one and 512 in the other. Tried in both.
 const TIGHT = { ':': 8, ' ': 7, before: 6, '%': 5, '^': 4, '*': 3, '/': 3 };
 const tightness = (sign) =>
   TIGHT[sign] ?? { '+': 2, '-': 2, '&': 1 }[sign] ?? 0;
@@ -158,7 +159,7 @@ const isRange = ({ type, name, sign }) =>
 
 // Reads from left to right with a list of what is open. Not with functions that call
 // themselves, because 4,000 parentheses inside each other are 4,000 deep.
-function parse(text, pieces, { decimalComma, end }) {
+function parse(text, pieces, { decimalComma, end, program }) {
   const next = decimalComma ? ';' : ',';
   const column = decimalComma ? '\\' : ',';
   const node = (type, from, to, more) => ({ type, from, to, ...more });
@@ -335,7 +336,8 @@ function parse(text, pieces, { decimalComma, end }) {
 
   const addSign = (here, sign, from) => {
     const tight = tightness(sign);
-    join(here, tight);
+    const waits = sign === '^' && program === 'sheets';
+    join(here, waits ? tight + 1 : tight);
     here.signs.push({ sign, from, tight });
     isValueNext = true;
   };

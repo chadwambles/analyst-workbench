@@ -420,7 +420,7 @@ describe('R10: an answer', () => {
 
 describe('AC-23: another formula or another error', () => {
   const start = errorOf();
-  const FIRST = "The value isn't in the first column of the range";
+  const FIRST = "The value isn't in the first column or row of the range";
   const answered = answer(
     answer(start, idOf(start, SPACE), 'no', 'LEN is right'),
     idOf(start, FIRST),

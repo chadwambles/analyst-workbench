@@ -94,7 +94,7 @@ Worked out in this order. The first rule that matches wins.
 | 4 | Nothing is chosen to bring back | "Choose what to bring back" |
 | 5 | A column to match has a value that looks like a number or a date, and its kind isn't said, or it isn't said if the day or the month comes first (R9) | "Say if it is a number" |
 | 6 | The kinds differ, a column to match has two kinds, there are steps out of order, or a value would match without a space (R11), and there is no reason. Or the name of the sheet, a first cell or the last row can't be right, which no reason closes | "Fix the values first" |
-| 7 | The rows weren't checked since the last change. Or values have no match, are there twice with rows that differ, are below the first step, have a sign with a meaning or are too long (R11), and there is no reason | "Look at what was found" |
+| 7 | The rows weren't checked since the last change. Or values have no match, are there twice with rows that differ, are below the first step, have a sign with a meaning, are shortened or are too long (R11), and there is no reason | "Look at what was found" |
 | 8 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -156,7 +156,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 "The table that gets the formula" and "The table to look in" each have a box to paste in.
 
 - Paste rows copied from Excel or Google Sheets, with tabs between the cells, or a CSV with `,`, `;` or `|`. The shared reader of pasted tables is used. The first row has the headings. An empty heading becomes "Column C".
-- When the first row looks like data, the tool asks before anything is saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The choices are "Use it as headings" and "Paste something else". Under each table stands "Saved as headings:" with the names.
+- When the first row looks like data, such as a date, a phone number, an amount, an address or a code with four digits or more, or is a title above the headings, the tool asks before anything is saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The choices are "Use it as headings" and "Paste something else". Under each table stands "Saved as headings:" with the names.
 - Two columns with the same heading get a number behind the second one: "Name (2)".
 - Up to 1,000 rows in the first and 5,000 in the second, 20 columns each, and 1 MB together. When more is pasted, nothing is read, and a line says the limit.
 - Once, above both: "Your rows are never saved. They are gone when you close or refresh the page."
@@ -181,9 +181,10 @@ Pasted cells don't say if 123 is a number or a text, so the tool asks when it ma
 - It asks about 00123 too, because a sheet can show zeros in front of a real number.
 - When no value looks like a number or a date, the column is text, and nothing is asked. Empty cells and errors don't count. A column with both kinds is a finding.
 - 9:00 and 1 000, with a space, look like numbers, so the tool asks. In an English Excel, 1 000 is text. A number of more than 15 digits is a text.
+- Excel shows and copies a long number as 1.23457E+11. It is a number too, and its other digits are gone (R11).
 - 1.000 can be one or a thousand. Another number that has both signs, such as 7.500,00, shows how all of them are written. Otherwise "My sheet uses ;" decides. Without that it is read as 1, and a line that needs no reason says: "1.000 is read with a point before the decimals. Is it a thousand in your sheet? Then choose "My sheet uses ;"."
 - Numbers are compared by their value: 1,000 and 1000 match, and so do 5% and 0.05. A line says: "A sheet can show 12.35 for 12.3456. Then it matches here, and not in your sheet."
-- **Dates.** When values look like dates, it asks: "Are these real dates in your sheet?" Real dates are compared as days, also when they are written in two ways. When day and month aren't clear, also because one column has dates in both orders, it asks: "Which comes first in 3/4/2027?" Dates that are text are compared as they are written.
+- **Dates.** When values look like dates, it asks: "Are these real dates in your sheet?" Real dates are compared as days, also when they are written in two ways. When day and month aren't clear, also because one column has dates in both orders, it asks: "Which comes first in 3/4/2027?" Dates that are text are compared as they are written. Excel has no dates before 1900, so there such a date is a text.
 
 ### R10. How the result is worked out
 
@@ -211,6 +212,7 @@ The page works out what the formula would give, in the way Excel does.
 | Out of order | The mode is steps, and the numbers of the second table don't go up, or are there twice, or aren't numbers. When a step is there twice, XLOOKUP takes the first one, and VLOOKUP and MATCH the last one | "The steps have to go up. 5,000 comes after 10,000.", "The steps have to go up. 10,000 is there twice. XLOOKUP takes the first one, and VLOOKUP and MATCH the last one." or "The steps have to be numbers that go up, and "ten" isn't one." |
 | Below the first step | The mode is steps, and a value is smaller than the first step | "2 values are below the first step, so they give #N/A." Or, with a text for "nothing found": "so they show that text" |
 | A sign with a meaning | For an exact match, in Excel and Google Sheets: a value to find has `*`, `?` or `~`, and the column to match has text | "A* finds the first value that starts with A in VLOOKUP and MATCH. XLOOKUP looks for the sign itself. In the other two, ~ in front of a sign means the sign itself, so use XLOOKUP or write ~*." For another place of the sign, it starts with "A*B has a sign with a meaning in VLOOKUP and MATCH, and can find another value." |
+| Shortened | A column of numbers has a value such as 1.23457E+11 | "1 value is shortened: 1.23457E+11. Two long numbers can look the same like that, and match here and not in your sheet. Show all their digits in your sheet, and paste the rows again." |
 | To the left | What to bring back is to the left of the column to match | "VLOOKUP can't look to the left, so it isn't offered." The copy adds the column: "for a column to the left of ID" |
 | Too long | For Excel: a value to find has more than 255 characters | "1 value has more than 255 characters:" with its start, and then "In Excel, VLOOKUP and MATCH give #VALUE! for it, and IFNA doesn't hide that. XLOOKUP can do it." |
 
@@ -452,7 +454,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 - **AC-54 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-55 (allows)** Given only a keyboard, then I can make a lookup, copy it, delete it and bring it back.
 - **AC-56 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a lookup, then the page does not scroll sideways.
-- **AC-57 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Spreadsheets" heading are not in any file of it.
+- **AC-57 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample lookups (step 72.5)
 
@@ -467,7 +469,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 
 ## Known limits
 
-- A first row with only names, such as Anna and red, is taken as headings without a question.
+- A first row with only names, such as Anna and red, or a name next to a year or a small number, is taken as headings without a question.
 - A finding without a reason is gone after an export and an import, because no row is in a file.
 - XLOOKUP in Excel takes a German sharp s and ss as the same. The page says that there is no match.
 - Beside numbers, 101 with a space behind it is called text, and the space isn't named.
