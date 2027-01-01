@@ -344,6 +344,29 @@ export function emptyGets(set) {
   }
   return null;
 }
+// What a text in a column of numbers or dates can get, when there are more columns:
+// { at, rule }, for a rule about a size, because a text counts as larger than all of them.
+// rule is null when it can fit no rule. Or null.
+export function textGets(set) {
+  const { cases } = workOut(set);
+  let none = null;
+  for (const [at, { kind }] of set.columns.entries()) {
+    if (kind === 'text') continue;
+    const conditions = set.rules.map((rule) => conditionAt(rule, at));
+    const own = conditions.reduce(
+      (bits, condition, nr) =>
+        fits(kind, condition, 'n/a') ? bits | (1 << nr) : bits,
+      0,
+    );
+    for (const bits of others(set, at, cases)) {
+      const both = bits & own;
+      if (both === 0) none ??= { at, rule: null };
+      else if (SIZES.includes(conditions[lowest(both)].op))
+        return { at, rule: set.rules[lowest(both)] };
+    }
+  }
+  return none;
+}
 const sayEmpty = ({ columns }, at) =>
   columns.length === 1
     ? 'An empty cell'

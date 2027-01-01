@@ -206,6 +206,8 @@ Each has a short name, a line on why it matters and a line on what to check.
 | 10 | An empty cell counts as zero | A cell is compared with 0 by `=`, `<`, `<=` or `>=`, and there is no check for an empty cell around it | A row that nobody filled in gives the same answer as a real 0. | Add a check: IF(A2="","",...). |
 | 11 | The text has signs with a meaning | The text to find has `*`, `?` or `~`, in VLOOKUP or HLOOKUP with FALSE, MATCH with 0, XLOOKUP or XMATCH with 2, COUNTIF, SUMIF, AVERAGEIF and their forms with S, MINIFS, MAXIFS, and SEARCH in Excel | `*` stands for any text and `?` for any one sign, so more can match than you see. | Put ~ in front of it to look for the sign itself. |
 
+The advice fits the chosen program. For Google Sheets, trap 2 names XLOOKUP without a version of Excel. When only the other program has a function, trap 8 asks: "Is this formula from Google Sheets? Then choose that under "For"."
+
 - The same trap on the same words counts once.
 - Each trap has at least three formulas in the tests that it must flag, and three that it must leave alone.
 

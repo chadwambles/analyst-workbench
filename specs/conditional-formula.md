@@ -183,7 +183,7 @@ Only for a label. The tool works out every kind of case from the limits in the r
 - The first case that no rule covers is named with an example: "No rule covers exactly 100." or "No rule covers a price over 500 with the region North." The others are in a list, up to 10, with "and 6 more".
 - "Otherwise" is what every other row gets: a text, a number or a cell. When it is empty and something isn't covered, IFS would give #N/A, and IF would give FALSE in Excel.
 - With "Otherwise": "Every other row gets "Check"."
-- When the rules cover every case: "Every number, and an empty cell, gets an answer." With more columns: "Every combination gets an answer." A text in a column of numbers is never covered by that sentence. A line says what it gets: "A text gets "Large", because it counts as larger than every number." or "A text fits no rule, so it gets #N/A."
+- When the rules cover every case: "Every number, and an empty cell, gets an answer." With more columns: "Every combination gets an answer." A text in a column of numbers is never covered by that sentence. A line says what it gets: "A text gets "Large", because it counts as larger than every number." or "A text fits no rule, so it gets #N/A." With more columns: "A text in "Total" can get 0, because it counts as larger than every number."
 - A rule that isn't finished is left out: "Rule 2 isn't in this yet, because it isn't finished."
 
 ### R10. A rule that is never reached
@@ -205,7 +205,7 @@ A spreadsheet reads an empty cell as 0 when it compares it with a number, and as
 
 ### R12. The answers on both sides
 
-"Try it" is a table with a value just below, exactly on and just above each limit, an empty cell and a text, with the rule that fits and the answer. For whole-looking limits, just below is 1 less and just above 1 more, and for others the last decimal. For dates it is the day before and after. With more columns, the others have a value that fits the first rule. A rule that fits none of these rows gets a row of its own when one can be found.
+"Try it" is a table with a value just below, exactly on and just above each limit, an empty cell and a text, with the rule that fits and the answer. For whole-looking limits, just below is 1 less and just above 1 more, and for others the last decimal. For dates it is the day before and after. With more columns, the others have a value that fits the first rule, or the one that shows more rules beside the limits of this column. So "Canada always pays 15" as the first rule doesn't hide what another country pays at each limit. A rule that fits none of these rows gets a row of its own when one can be found.
 
 - The visitor can type a row of their own under it, and see what it gets.
 - For a total, the table has invented rows, with "Counts" or "Doesn't count".

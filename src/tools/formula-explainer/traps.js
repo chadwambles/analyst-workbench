@@ -738,7 +738,7 @@ function notThere(name, program, version) {
     const isSheets = program === 'sheets';
     return {
       why: `Only ${isSheets ? there : here} has it, so ${isSheets ? here : there} gives #NAME?.`,
-      check: 'Choose another function.',
+      check: `Is this formula from ${isSheets ? there : here}? Then choose that under "For". Otherwise, choose another function.`,
     };
   }
   return {
@@ -764,6 +764,13 @@ function nearInX({ name, parts }) {
 
 const WITHOUT_XLOOKUP =
   'Use INDEX with MATCH. Or check it each time a column is added.';
+const IN_SHEETS =
+  'Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.';
+// What to do about a typed column number, when that of the table doesn't fit.
+function inPlaceOfNumber(program, version) {
+  if (program === 'sheets') return IN_SHEETS;
+  return ['2016', '2019'].includes(version) ? WITHOUT_XLOOKUP : null;
+}
 // The others: only what is about this function.
 function nearIn({ name, parts }) {
   if (
@@ -796,13 +803,12 @@ function nearIn({ name, parts }) {
 
 // The words of a finding, for the cases where those of the table don't fit.
 function wordsOf(trap, node, { program, version }, reason) {
+  const other = trap.id === 'column' && inPlaceOfNumber(program, version);
   if (trap.id === 'column' && node.name === 'HLOOKUP')
     return {
       ...trap,
       ...ROW_WORDS,
-      ...(['2016', '2019'].includes(version) && {
-        check: WITHOUT_XLOOKUP.replace('column', 'row'),
-      }),
+      ...(other && { check: other.replace('column', 'row') }),
     };
   if (
     trap.id === 'moves' &&
@@ -820,8 +826,7 @@ function wordsOf(trap, node, { program, version }, reason) {
       ...trap,
       ...(/^X/.test(node.name) ? nearInX(node) : nearIn(node)),
     };
-  if (trap.id === 'column' && ['2016', '2019'].includes(version))
-    return { ...trap, check: WITHOUT_XLOOKUP };
+  if (other) return { ...trap, check: other };
   if (trap.id === 'never' && reason === 'apart')
     return { ...trap, ...TURNED_AWAY };
   if (trap.id === 'near' && !isNearMatch(node))

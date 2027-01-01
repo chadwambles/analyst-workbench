@@ -222,7 +222,9 @@ const isUntouched = ({ fields }, item) =>
 // A formula is code, so what somebody copies from the text has no "\" in it.
 function stepText(step) {
   if (typeof step === 'string') return keepSpaces(step);
-  const { words, code } = step;
+  const { words } = step;
+  // An empty line would end the code, and what is behind it could be a picture or HTML.
+  const code = step.code.replace(/\s*[\r\n]\s*/g, ' ');
   const most = Math.max(
     0,
     ...[...code.matchAll(/`+/g)].map(([own]) => own.length),

@@ -156,7 +156,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 "The table that gets the formula" and "The table to look in" each have a box to paste in.
 
 - Paste rows copied from Excel or Google Sheets, with tabs between the cells, or a CSV with `,`, `;` or `|`. The shared reader of pasted tables is used. The first row has the headings. An empty heading becomes "Column C".
-- When the first row looks like data, the tool asks before anything is saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The choices are "Use it as headings" and "Paste something else". Under each table stands "Saved as headings:" with the names.
+- When the first row looks like data, such as a date, a phone number, an amount, an address or a code with four digits or more, or is a title above the headings, the tool asks before anything is saved: "The first row looks like data, not like headings. Headings are saved, and rows never are." The choices are "Use it as headings" and "Paste something else". Under each table stands "Saved as headings:" with the names.
 - Two columns with the same heading get a number behind the second one: "Name (2)".
 - Up to 1,000 rows in the first and 5,000 in the second, 20 columns each, and 1 MB together. When more is pasted, nothing is read, and a line says the limit.
 - Once, above both: "Your rows are never saved. They are gone when you close or refresh the page."
@@ -467,7 +467,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lookups" wit
 
 ## Known limits
 
-- A first row with only names, such as Anna and red, is taken as headings without a question.
+- A first row with only names, such as Anna and red, or a name next to a year or a small number, is taken as headings without a question.
 - A finding without a reason is gone after an export and an import, because no row is in a file.
 - XLOOKUP in Excel takes a German sharp s and ss as the same. The page says that there is no match.
 - Beside numbers, 101 with a space behind it is called text, and the space isn't named.

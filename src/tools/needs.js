@@ -123,8 +123,8 @@ export const needs = {
   'formula-error':
     'vlookup not working, how to fix #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #SPILL!, formula error, circular reference, formula shows as text, formula does not work, formula gives an error, hash signs in a cell, why does my formula fail',
   'lookup-builder':
-    'vlookup, xlookup, index match, find a value in another sheet, match two lists, lookup formula, bring a column over from another sheet, look up a price in a list',
+    'vlookup, xlookup, index match, find a value in another sheet, match two lists, lookup formula, bring a column over from another sheet, put the price next to each order, add a column from another table, look up a price in a list',
   'conditional-formula':
-    'if formula, nested if, ifs, sumifs, countifs, if this then that in excel, count rows with a condition, add up rows with a condition, formula with several conditions',
+    'if formula, nested if, ifs, sumifs, countifs, if this then that in excel, count rows with a condition, add up rows with a condition, formula with several conditions, formula for shipping costs, discount by size of the order',
   ...spreadsheets.needs,
 };

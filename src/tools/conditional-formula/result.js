@@ -242,6 +242,27 @@ function rowsForTheRest(set, values, usualRows) {
     return own ? [own] : [];
   });
 }
+// What the other columns hold beside the limits of this one: what shows the most rules.
+// When a first rule says "Canada", each limit would only show that rule otherwise.
+const MOST_OTHERS = 200;
+function othersFor(set, at, values, usual) {
+  if (isTotal(set) || set.columns.length === 1) return usual;
+  let all = [[]];
+  for (const own of values.with(at, [usual[at]]))
+    all = all
+      .flatMap((cells) => own.map((cell) => [...cells, cell]))
+      .slice(0, MOST_OTHERS);
+  const rulesWith = (cells) =>
+    new Set(values[at].map((cell) => answerFor(set, cells.with(at, cell)).rule))
+      .size;
+  let best = usual;
+  let most = rulesWith(usual);
+  for (const cells of all) {
+    const count = rulesWith(cells);
+    if (count > most) [best, most] = [cells, count];
+  }
+  return best;
+}
 export function tryRows(set) {
   const used = set.columns
     .map((_, at) => at)
@@ -261,9 +282,10 @@ export function tryRows(set) {
     return fitting.find(isUsual) ?? fitting[0] ?? values[at][0];
   });
   const seen = new Set();
-  const usualRows = places.flatMap((at) =>
-    values[at].map((cell) => usual.with(at, cell)),
-  );
+  const usualRows = places.flatMap((at) => {
+    const own = othersFor(set, at, values, usual);
+    return values[at].map((cell) => own.with(at, cell));
+  });
   return [...usualRows, ...rowsForTheRest(set, values, usualRows)]
     .filter((cells) => {
       const key = JSON.stringify(cells);

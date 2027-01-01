@@ -5,6 +5,7 @@ import { createItem } from '../../lib/sheet/work.js';
 import { toMarkdown as asMarkdown } from '../../lib/sheet/out.js';
 import { explain } from './explain.js';
 import { sheet } from './logic.js';
+import { findTraps } from './traps.js';
 
 const SHEETS = { program: 'sheets' };
 const partsOf = (text, options) =>
@@ -124,6 +125,35 @@ test('IF with a typed text, rows 68 to 70', () => {
   expect(saysOf('=IF("5",1,0)')).toContain(error);
   expect(saysOf('=IF("",1,0)')).not.toContain('error');
   expect(saysOf('=IF("TRUE",1,0)')).not.toContain('error');
+});
+
+// What somebody who used the tool for the first time ran into.
+describe('advice that fits the program', () => {
+  const checkOf = (formula, about, id) =>
+    findTraps(formula, { version: '365', ...about }).find(
+      (one) => one.id === id,
+    ).check;
+  test('a formula of Google Sheets is not broken, only read as Excel', () => {
+    expect(
+      checkOf('=ARRAYFORMULA(A2:A9*2)', { program: 'excel' }, 'missing'),
+    ).toBe(
+      'Is this formula from Google Sheets? Then choose that under "For". Otherwise, choose another function.',
+    );
+    expect(checkOf('=AGGREGATE(9,6,A2:A9)', SHEETS, 'missing')).toBe(
+      'Is this formula from Excel? Then choose that under "For". Otherwise, choose another function.',
+    );
+  });
+  test('no version of Excel for Google Sheets', () => {
+    for (const version of ['365', '2019']) {
+      const about = { ...SHEETS, version };
+      expect(checkOf('=VLOOKUP(A2,C2:E9,3,FALSE)', about, 'column')).toBe(
+        'Use INDEX with MATCH, or XLOOKUP. Or check it each time a column is added.',
+      );
+      expect(checkOf('=HLOOKUP(A2,C2:E9,3,FALSE)', about, 'column')).toBe(
+        'Use INDEX with MATCH, or XLOOKUP. Or check it each time a row is added.',
+      );
+    }
+  });
 });
 
 test('AC-66: no Microsoft 365 in the text of a Google Sheets formula', () => {
