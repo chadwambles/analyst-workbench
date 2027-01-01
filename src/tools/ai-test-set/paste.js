@@ -1,0 +1,63 @@
+// Pasted results and pasted answers: rule R10 in specs/ai-test-set.md. Nothing is added
+// here, and no answer is judged.
+import { rowsOf } from '../../lib/readCsv.js';
+
+const separatorOf = (text) =>
+  text.includes('\t') ? '\t' : (/^[^,;\n]*([,;])/m.exec(text)?.[1] ?? ',');
+
+// [{ number, question, words, rest }], one for each row with something in it.
+function readRows(text, { questions }) {
+  const own = text.replace(/\r\n?/g, '\n');
+  const separator = separatorOf(own);
+  return [...rowsOf(own, separator)]
+    .map(({ cells }, index) => {
+      const words = cells[0].trim();
+      return {
+        number: index + 1,
+        words,
+        question: /^\d+\.?$/.test(words)
+          ? questions[Number.parseInt(words, 10) - 1]?.id
+          : undefined,
+        // An answer can have the separator in it.
+        rest: cells.slice(1).join(separator),
+      };
+    })
+    .filter(
+      ({ number, words, rest }) =>
+        (words !== '' || rest.trim() !== '') &&
+        !(number === 1 && /^(?:question|number|nr\b|#)/i.test(words)),
+    );
+}
+const noQuestion = ({ number, words }) =>
+  words === ''
+    ? `Row ${number} has no number of a question.`
+    : `Row ${number}: there is no question ${words}.`;
+
+const JUDGMENTS = ['right', 'partly', 'wrong'];
+// { tries: [{ question, judgment }], problems: [text] }
+export function readResults(text, item) {
+  const all = { tries: [], problems: [] };
+  for (const row of readRows(text, item)) {
+    const judgment = row.rest.trim().toLowerCase();
+    if (row.question === undefined) all.problems.push(noQuestion(row));
+    else if (!JUDGMENTS.includes(judgment))
+      all.problems.push(
+        judgment === ''
+          ? `Row ${row.number} has no result.`
+          : `Row ${row.number}: "${row.rest.trim()}" is no result. Write right, partly or wrong.`,
+      );
+    else all.tries.push({ question: row.question, judgment });
+  }
+  return all;
+}
+// { answers: [{ question, answer }], problems: [text] }
+export function readAnswers(text, item) {
+  const all = { answers: [], problems: [] };
+  for (const row of readRows(text, item)) {
+    if (row.question === undefined) all.problems.push(noQuestion(row));
+    else if (row.rest.trim() === '')
+      all.problems.push(`Row ${row.number} has no answer.`);
+    else all.answers.push({ question: row.question, answer: row.rest });
+  }
+  return all;
+}

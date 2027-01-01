@@ -1,27 +1,21 @@
 // R8, R9 and R11 in specs/test-result-reader.md: the difference between two groups,
 // its 95 percent range, and whether the groups are the size they should be.
 
-const Z = 1.959964;
+import { wilson } from '../../lib/stats.js';
 
-// The 95 percent range of Wilson for one share, as parts of 1.
-function wilson(count, people) {
-  const share = count / people;
-  const middle = share + (Z * Z) / (2 * people);
-  const reach =
-    Z *
-    Math.sqrt((share * (1 - share)) / people + (Z * Z) / (4 * people * people));
-  const all = 1 + (Z * Z) / people;
-  return {
-    share,
-    low: count === 0 ? 0 : (middle - reach) / all,
-    high: count === people ? 1 : (middle + reach) / all,
-  };
+// The share as a part of 1, with its range.
+function shareOf(count, people) {
+  const [low, high] = wilson(count, people);
+  return { share: count / people, low, high };
 }
 
 // { old, new, difference, from, to }, not rounded: the shares in percent, and the
 // rest in points. The range is the one of Newcombe (1998, method 10).
 export function differenceOf(oldCount, oldPeople, newCount, newPeople) {
-  const [one, two] = [wilson(oldCount, oldPeople), wilson(newCount, newPeople)];
+  const [one, two] = [
+    shareOf(oldCount, oldPeople),
+    shareOf(newCount, newPeople),
+  ];
   const difference = two.share - one.share;
   const from =
     difference - Math.hypot(two.share - two.low, one.high - one.share);
