@@ -170,6 +170,45 @@ test('AC-6: the sentences with something to check are the claims', async ({
   await expect(box(page)).toHaveValue(ANSWER);
 });
 
+test('AC-7: a period in a name, a number or a link ends no sentence', async ({
+  page,
+}) => {
+  const text =
+    'Dr. Lee wrote in 2019 that 3.5 percent left, e.g. in Oslo. See https://example.com/a.b/c.html for the 40 tables.';
+  await mine(page, [], { text });
+  await findClaims(page);
+  await expect(rows(page)).toHaveCount(2);
+  await expect(claims(page).first()).toHaveValue(
+    'Dr. Lee wrote in 2019 that 3.5 percent left, e.g. in Oslo.',
+  );
+  await openRow(page, 2);
+  await expect(claims(page).last()).toHaveValue(
+    'See https://example.com/a.b/c.html for the 40 tables.',
+  );
+});
+
+async function expectNoSum(page, text) {
+  await mine(page, [], { text });
+  await findClaims(page);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(found(page)).not.toContainText(/add up|100/);
+}
+test('AC-12: three times 33 percent is rounded', ({ page }) =>
+  expectNoSum(
+    page,
+    'Of the staff, 33 percent walk, 33 percent cycle and 33 percent drive.',
+  ));
+test('AC-12: people could choose more than one', ({ page }) =>
+  expectNoSum(
+    page,
+    'People could choose more than one: 60 percent said price, 50 percent said speed and 40 percent said color.',
+  ));
+test('AC-13: numbers that do not belong together have no sum', ({ page }) =>
+  expectNoSum(
+    page,
+    'The shop has 12 rooms, 3 floors and a total of 400 visitors.',
+  ));
+
 test('AC-8: after 200 claims it says from where the rest was left out', async ({
   page,
 }) => {
