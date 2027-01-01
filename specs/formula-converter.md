@@ -515,7 +515,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your conversions"
 - **AC-50 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-51 (allows)** Given only a keyboard, then I can make a conversion, copy it, delete it and bring it back.
 - **AC-52 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a conversion, then the page does not scroll sideways.
-- **AC-53 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
+- **AC-53 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample conversions (step 77.7)
 

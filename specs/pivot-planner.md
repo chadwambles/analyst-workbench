@@ -440,7 +440,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your pivots" with
 - **AC-57 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-58 (allows)** Given only a keyboard, then I can make a pivot, copy it, delete it and bring it back.
 - **AC-59 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open a pivot, then the page does not scroll sideways.
-- **AC-60 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and its words are not in any file of it.
+- **AC-60 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample pivots (step 75.5)
 
