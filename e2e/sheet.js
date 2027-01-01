@@ -38,6 +38,7 @@ import { expect, test } from './test.js';
 //   more: parts that every item of a test has, for a field that only shows with them
 //   readsPrivate: its agent is there to read the private text, and says so
 //   startsReady: a new item has nothing missing, so no callout
+//   asked: the answer to what an import asks before anything can be added
 //   filled: a value for the column that a file has to have, when =1 isn't one
 // }
 
@@ -179,6 +180,13 @@ export function toolFor(sheet, t) {
     await press(page, `New ${item}`);
     if (t.start) await press(page, t.start);
   }
+  // t.asked: the answer to what an import asks first, when it asks something.
+  async function addFound(page, name) {
+    await page.getByRole('button', { name, exact: true }).waitFor();
+    const asked = page.getByRole('button', { name: t.asked, exact: true });
+    if (t.asked && (await asked.isVisible())) await asked.click();
+    await press(page, name);
+  }
   const deleteRow = (page, number) => press(page, `Delete ${row} ${number}`);
   const savedText = (page) =>
     page.evaluate((name) => localStorage.getItem(name) ?? '', saved);
@@ -287,7 +295,7 @@ export function toolFor(sheet, t) {
     await openImport(page);
     await pasteText(page, t.good.text);
     await expect(canAdd(page)).toContainText([sheet.ready]);
-    await press(page, `Add 1 ${item}`);
+    await addFound(page, `Add 1 ${item}`);
     await expect(title(page)).toHaveValue(t.good.title);
   }
   // Replaces everything with a backup of nothing.
@@ -643,7 +651,7 @@ export function toolFor(sheet, t) {
       await empty(page);
       await openImport(page);
       await chooseCsv(page, text);
-      await press(page, `Add 2 ${items}`);
+      await addFound(page, `Add 2 ${items}`);
       await expectSaved(page, 'SUM(A1)');
       expect(await savedWork(page)).toEqual(before);
     },
@@ -662,7 +670,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await pasteText(page, `Here you go:\n\n\`\`\`\n${text}\`\`\`\n`);
       await expect(canAdd(page)).toHaveCount(1);
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expectSaved(page, 'Bold');
       expect(await savedWork(page)).toEqual(before);
     },
@@ -677,7 +685,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await chooseCsv(page, THREE);
       await expect(canAdd(page)).toHaveCount(3);
-      await press(page, `Add 3 ${items}`);
+      await addFound(page, `Add 3 ${items}`);
       await expect(status(page)).toContainText(`Added 3 ${items}.`);
       await expect(title(page)).toHaveValue('One');
       await expectSaved(page, 'Three');
@@ -742,7 +750,7 @@ export function toolFor(sheet, t) {
       const semi = (words) => words.replace(',', ';');
       const text = `${firstColumn};${column.toUpperCase()}${semi(alsoNeeded)}\r\n"Café\ntwo";Sales${semi(alsoFilled)}\r\n`;
       await chooseCsv(page, Buffer.from(text, 'latin1'));
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue('Sales');
       await expect(cell(page, 1)).toHaveValue(
         parts[first].isCode ? 'Café\ntwo' : 'Café two',
@@ -787,7 +795,7 @@ export function toolFor(sheet, t) {
       const importThree = async () => {
         await openImport(page);
         await chooseCsv(page, THREE);
-        await press(page, `Add 3 ${items}`);
+        await addFound(page, `Add 3 ${items}`);
         await expect(undo(page)).toBeVisible();
       };
       for (const change of [
@@ -846,7 +854,7 @@ export function toolFor(sheet, t) {
         `${t.example.title}${t.example.detail} ${sheet.ready}`,
       ]);
       await expect(cannotAdd(page)).toHaveCount(0);
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue(t.example.title);
       await expect(callout(page)).toHaveCount(0);
     },

@@ -27,7 +27,7 @@ function columnsFor(sheet, item, table, view) {
       // a choice that can't be emptied again.
       const words = Object.entries(choices);
       column.options = (row) =>
-        start !== undefined
+        start
           ? words
           : [['', empty, row[part] !== '' && !looks.canEmpty], ...words];
     }
