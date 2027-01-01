@@ -63,6 +63,13 @@ describe('a first row with something of a person or an order in it', () => {
   test.each([
     'Sales 2026',
     'Sales 2026 to 2027',
+    'FY2026',
+    'Sales_2026',
+    '2026Q1',
+    'Jan2026',
+    '31-60 days',
+    'Age 18-24',
+    'Decile 10 top 50',
     'Q1 2027',
     'March 2027',
     'Address 1',

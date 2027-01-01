@@ -59,8 +59,9 @@ const isOneOf = (name, index, rows) => {
   );
 };
 // An account, an order, an amount or a phone number with words around it: four digits or
-// more that aren't a year. Or a whole date in words, or an address.
-const WORD_MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+// more in a row that aren't a year, so not 31-60 days. Or a whole date in words, or an address.
+const WORD_MONTH =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const DAY = '\\d{1,2}(?:st|nd|rd|th)?';
 const WORD_DATE = new RegExp(
   `\\b(?:${WORD_MONTH}\\.?\\s+${DAY}|${DAY}\\s+(?:of\\s+)?${WORD_MONTH})\\b.*\\d{2}`,
@@ -69,7 +70,9 @@ const WORD_DATE = new RegExp(
 const STREET =
   /^\d+\w?\s.*\s(?:street|st|road|rd|lane|ln|avenue|ave|drive|dr|court|way|boulevard|blvd|place|square)\b/i;
 const isOfSomebody = (text) =>
-  text.replace(/\b(?:19|20)\d\d\b/g, '').replace(/\D/g, '').length >= 4 ||
+  (
+    text.replace(/(?<!\d)(?:19|20)\d\d(?!\d)/g, '').match(/\d[\d.,]*/g) ?? []
+  ).some((one) => one.replace(/\D/g, '').length >= 4) ||
   WORD_DATE.test(text) ||
   STREET.test(text);
 // A title above the headings: the only thing in its row, and there is more under it. In a

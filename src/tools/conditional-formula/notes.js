@@ -14,6 +14,7 @@ import {
   readCell,
   readRange,
   rulesOf,
+  hasAnswer,
 } from './parts.js';
 import { asNumber, readsAs } from './readsAs.js';
 import { answerFor, fits } from './result.js';
@@ -209,7 +210,7 @@ function textLine(set) {
   if (!found.rule && !otherwise)
     return `${text} can fit no rule, and then it gets #N/A.`;
   const { answer, answerKind } = found.rule ?? otherwise;
-  if (!isFilled(answer)) return null;
+  if (!hasAnswer({ answer, answerKind })) return null;
   const gets =
     answerKind === 'cell'
       ? `what is in ${asCell(answer)}`

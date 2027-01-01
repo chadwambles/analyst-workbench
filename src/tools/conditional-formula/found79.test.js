@@ -1,6 +1,7 @@
 // What somebody who used the tool for the first time ran into: shipping costs with one
 // country that always pays the same.
 import { describe, expect, test } from 'vitest';
+import { uncoveredCount } from './cover.js';
 import { coveredWords } from './notes.js';
 import { toMarkdown } from '../../lib/sheet/out.js';
 import sample from './sample.json';
@@ -49,21 +50,23 @@ describe('a text in a column of numbers, when there are more columns', () => {
       `${LINE} A text in "Total" can get 0, because it counts as larger than every number.`,
     );
   });
+  // The last day of a sheet: no date is later, and a text still is.
   test('also when it can fit no rule', () => {
     const own = set(
-      [number('Total'), text('Country')],
-      [
-        rule('15', ANY, ['is', 'Canada']),
-        rule('a', ['most', '100']),
-        rule('b', ['between', '100', '500']),
-      ],
+      [{ id: 'd', name: 'Day', kind: 'date', cell: 'B2' }, text('Country')],
+      [rule('15', ANY, ['is', 'Canada']), rule('a', ['most', '9999-12-31'])],
     );
-    expect(coveredWords({ ...own, rules: own.rules })).not.toContain(
-      'larger than every number',
+    expect(uncoveredCount(own)).toBe(0);
+    expect(coveredWords(own)).toBe(
+      `${LINE} A text in "Day" can fit no rule, and then it gets #N/A.`,
     );
-    expect(coveredWords(own)).toContain(
-      'A text in "Total" can fit no rule, and then it gets #N/A.',
-    );
+  });
+  test('not with an answer that is refused', () => {
+    const rules = SHIPPING.rules.with(3, {
+      ...SHIPPING.rules[3],
+      answer: '5%',
+    });
+    expect(coveredWords({ ...SHIPPING, rules })).toBe(LINE);
   });
   test('not when a rule about any number takes it, or without numbers', () => {
     const any = set(
@@ -110,6 +113,51 @@ describe('Try it, when the first rule is about another column', () => {
       [500, 3],
       [501, 4],
     ]);
+  });
+  test('also beside a column with many limits of its own', () => {
+    const weights = Array.from({ length: 17 }, (_, nr) =>
+      rule(`w${nr}`, ANY, ['is', 'Peru'], ['is', String(nr * 10)]),
+    );
+    const own = set(
+      [number('Total'), text('Country'), number('Weight')],
+      [
+        ...['Canada', 'Mexico', 'Chile'].map((name) =>
+          rule(name, ANY, ['is', name]),
+        ),
+        ...weights.slice(0, 15),
+        rule('low', ['under', '100']),
+        rule('high', ['least', '100']),
+      ],
+    );
+    const found = tryRows(own).filter(({ rule: fits }) => fits >= 19);
+    expect(found.map(({ cells: [total] }) => total)).toEqual(
+      expect.arrayContaining([99, 100, 101]),
+    );
+  });
+  test('the most rules, columns and dates there can be are quick', () => {
+    const day = (nr) =>
+      new Date(Date.UTC(2027, 0, 1 + nr)).toISOString().slice(0, 10);
+    const own = set(
+      ['One', 'Two', 'Three'].map((name) => ({
+        id: name,
+        name,
+        kind: 'date',
+        cell: 'B2',
+      })),
+      Array.from({ length: 20 }, (_, nr) =>
+        rule(
+          `a${nr}`,
+          ...[0, 1, 2].map((at) => [
+            'between',
+            day(nr * 10 + at),
+            day(nr * 10 + at + 5),
+          ]),
+        ),
+      ),
+    );
+    const start = performance.now();
+    expect(tryRows(own).length).toBeGreaterThan(100);
+    expect(performance.now() - start).toBeLessThan(500);
   });
   test('the first rule still has its row', () => {
     expect(rows.some(({ rule: fits }) => fits === 1)).toBe(true);

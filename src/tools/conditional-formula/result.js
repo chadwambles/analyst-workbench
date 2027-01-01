@@ -243,22 +243,36 @@ function rowsForTheRest(set, values, usualRows) {
   });
 }
 // What the other columns hold beside the limits of this one: what shows the most rules.
-// When a first rule says "Canada", each limit would only show that rule otherwise.
-const MOST_OTHERS = 200;
-function othersFor(set, at, values, usual) {
-  if (isTotal(set) || set.columns.length === 1) return usual;
-  let all = [[]];
-  for (const own of values.with(at, [usual[at]]))
-    all = all
-      .flatMap((cells) => own.map((cell) => [...cells, cell]))
-      .slice(0, MOST_OTHERS);
-  const rulesWith = (cells) =>
-    new Set(values[at].map((cell) => answerFor(set, cells.with(at, cell)).rule))
-      .size;
+// When a first rule says "Canada", each limit would only show that rule otherwise. bits:
+// for each value of each column the rules that fit it, as 1, 2, 4 and so on.
+function othersFor(set, at, values, usual, bits) {
+  const own = [...new Set(bits[at])];
+  const rulesWith = (rest) =>
+    new Set(own.map((one) => one & rest & -(one & rest))).size;
+  // Values that the same rules fit are one here.
+  let all = [{ cells: [], rest: -1 }];
+  for (const [index, column] of values.entries()) {
+    const kinds = new Map();
+    if (index === at) kinds.set(-1, usual[at]);
+    else
+      for (const [nr, cell] of column.entries())
+        if (!kinds.has(bits[index][nr])) kinds.set(bits[index][nr], cell);
+    all = all.flatMap(({ cells, rest }) =>
+      [...kinds].map(([one, cell]) => ({
+        cells: [...cells, cell],
+        rest: rest & one,
+      })),
+    );
+  }
+  const usualRest = usual.reduce(
+    (rest, cell, index) =>
+      index === at ? rest : rest & bits[index][values[index].indexOf(cell)],
+    -1,
+  );
   let best = usual;
-  let most = rulesWith(usual);
-  for (const cells of all) {
-    const count = rulesWith(cells);
+  let most = rulesWith(usualRest);
+  for (const { cells, rest } of all) {
+    const count = rulesWith(rest);
     if (count > most) [best, most] = [cells, count];
   }
   return best;
@@ -282,8 +296,21 @@ export function tryRows(set) {
     return fitting.find(isUsual) ?? fitting[0] ?? values[at][0];
   });
   const seen = new Set();
+  const isAlone = isTotal(set) || set.columns.length === 1;
+  const bits =
+    !isAlone &&
+    values.map((column, at) => {
+      const conditions = set.rules.map((rule) => conditionAt(rule, at));
+      return column.map((cell) =>
+        conditions.reduce(
+          (sum, condition, nr) =>
+            fits(set.columns[at].kind, condition, cell) ? sum | (1 << nr) : sum,
+          0,
+        ),
+      );
+    });
   const usualRows = places.flatMap((at) => {
-    const own = othersFor(set, at, values, usual);
+    const own = isAlone ? usual : othersFor(set, at, values, usual, bits);
     return values[at].map((cell) => own.with(at, cell));
   });
   return [...usualRows, ...rowsForTheRest(set, values, usualRows)]
