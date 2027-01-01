@@ -242,7 +242,7 @@ All three have the same parts, in the order of the page. An empty part is left o
 - A preview comes first: each instruction set found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 instruction sets" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: instruction set. Ignored, because the tool works them out: found and missing.
 - Rows with the same "set number" belong together. Without that column, neighboring rows with the same title become one instruction set.
-- Each row is a step, something it may never do, a moment to stop or a reason. "row kind" says which. The fields that are there once can't differ from row to row.
+- Each row is a step, a limit, which is something it may never do, a moment to stop or a reason. "row kind" says which. The fields that are there once can't differ from row to row.
 - It doesn't read a `SKILL.md` from somewhere else. Only its own layout.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new instruction set. Code block marks around the text are ignored. Text that is not part of an instruction set is named, and never put in a field.
@@ -314,7 +314,7 @@ The example comes after the tables in a code block with four marks. An unfinishe
 Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your instruction sets" with a New instruction set button, and the editor.
 
 - **Empty state:** "What should your agent do, and when should it stop?", then "Write instructions or a skill for an AI agent. The tool asks for the stop before something that can't be undone, and gives you the file. These are written rules, not AI. Nothing here is sent anywhere.", with "Start your first instruction set", "See it with sample instruction sets", "Import instruction sets" and "Restore backup".
-- **Editor:** title, with "Export" and a menu with "Duplicate instruction set" and "Delete instruction set" beside it, then "What it is", "The steps", "Limits" with what it may never do and when to stop, "The result", "What was found", "Your files", then the agent instructions. The callout and the counts are in the bottom bar.
+- **Editor:** title, with "Export" and a menu with "Duplicate instruction set" and "Delete instruction set" beside it, then "What it is", "The steps", "What it may never do", "When to stop and ask", "The result", "What was found", "Your files", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening an instruction set shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the instruction set open, and a new visit starts at the list.
 - **Words that find it:** "write a skill", "SKILL.md", "AGENTS.md", "agent instructions", "instructions for Claude", "custom GPT instructions", "system prompt for an agent".
 

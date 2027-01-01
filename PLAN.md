@@ -934,13 +934,13 @@ Write instructions or a skill for an agent: when to use it, steps, limits, when 
 
 | # | Step | Done when |
 |---|---|---|
-| 84.1 | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
-| 84.2 | Steps that can't be undone, and their stop, tests first, by `spec-tester` | Each word has a step that needs a stop, and one that doesn't |
-| 84.3 | The other seven findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
-| 84.4 | The text, the `SKILL.md` in a zip and the `AGENTS.md`, with the limits of the specification in one file with its address and day | A test reads each made file back and gets the same parts, also with colons and quotes |
-| 84.5 | The screen, on the shared engine, after `ui-designer` designed it: the steps with their stops, and the files. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 84.6 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 84.7 | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
+| 84.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
+| 84.2 ✅ | Steps that can't be undone, and their stop, tests first, by `spec-tester` | Each word has a step that needs a stop, and one that doesn't |
+| 84.3 ✅ | The other seven findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
+| 84.4 ✅ | The text, the `SKILL.md` in a zip and the `AGENTS.md`, with the limits of the specification in one file with its address and day | A test reads each made file back and gets the same parts, also with colons and quotes |
+| 84.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the steps with their stops, and the files. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 84.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 84.7 ✅ | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
 | 84.8 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 85: AI fit check

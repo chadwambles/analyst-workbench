@@ -34,7 +34,7 @@ const ACTIONS = [
     word: 'clear',
     stop: 'gone',
     isNot: not(
-      '(?:and|or|but|words?|language|texts?|summar(?:y|ies)|sentences?|titles?|answers?|to|for|enough)',
+      '(?:and|or|but|words?|language|texts?|summar(?:y|ies)|sentences?|titles?|answers?|headings?|tone|wording|style|structure|examples?|to|for|enough)',
     ),
   },
   {
@@ -161,9 +161,19 @@ const THINGS =
   /^(?:e?mail|message|call|post|order|charge|invoice|refund|transfer|book|schedule|release|reply|forward|share)$/i;
 const IN_A_LIST =
   /^\s*(?:,|(?:and|or)\s+(?:\w+\s+){1,2}(?:columns?|fields?|numbers?|values?|dates?)\b|(?:numbers?|columns?|fields?|values?|dates?|intake|amounts?|totals?|prices?|names?|types?|codes?|ids?|status|volumes?|counts?|rates?|dates?|reasons?|data)\b)/i;
+// "the length of a call, message and chat"
+const AFTER_A_THING =
+  /\b(?:an?|the|each|every|per|of|by) (?:call|chat|e?mail|message|post|order|invoice|visit),\s*$/i;
+const LAST_OF_LIST = /^\s+(?:and|or) \w+\s*(?:$|[.,;)\n])/i;
+// "a line for my name, sign and date"
+const A_NAME = /\b(?:for|with) (?:\w+ )?names?,\s*$/i;
 // It isn't the first of the sentence, and stands between other things.
 const isThing = (verb, before, rest) =>
-  THINGS.test(verb) && /\S/.test(before) && IN_A_LIST.test(rest);
+  (THINGS.test(verb) && /\S/.test(before) && IN_A_LIST.test(rest)) ||
+  (THINGS.test(verb) &&
+    AFTER_A_THING.test(before) &&
+    LAST_OF_LIST.test(rest)) ||
+  (/^sign$/i.test(verb) && A_NAME.test(before) && LAST_OF_LIST.test(rest));
 
 // [{ word, from, to }], in the order of the step.
 export function actionsIn(step) {
@@ -268,9 +278,11 @@ const wordsIn = (text) =>
   (text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*/gu) ?? []).map(
     (word) => word.replace(/(?<=\w\w)s$/, ''),
   );
+const IS_MONEY =
+  /\b(?:bank|savings?|checking|deposit) accounts?\b|\b(?:payments?|amounts?|funds?|fees?|deposits?|salary|salaries|dollars?|euros?|pounds?)\b|[$\u20ac\u00a3]\s?\d/i;
 // Whether what a line is about is in the step too, or is anything at all.
 const isAbout = (rest, step) => {
-  const own = new Set(wordsIn(step));
+  const own = new Set(wordsIn(IS_MONEY.test(step) ? `${step} money` : step));
   return wordsIn(rest).every((word) => ANYTHING.test(word) || own.has(word));
 };
 const CONDITION =
