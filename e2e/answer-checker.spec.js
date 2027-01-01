@@ -18,7 +18,20 @@ import { expect, test } from './test.js';
 // What works the same in every tool of this kind is checked by sheet.js.
 
 const skillText = readFileSync('src/tools/answer-checker/SKILL.md', 'utf8');
-const GOOD = skillText.match(/`{5}\n(## [^]*?\n)`{5}/)[1];
+// Two claims that were checked, with something in every column.
+const GOOD = [
+  '## History of our product',
+  '',
+  '````',
+  'The first version came out in 2014. According to a 2019 study, 62 percent of users stayed.',
+  '````',
+  '',
+  "| Claim | If it's wrong | How you checked it | Where you found it | Word for word | Result | What you did with it | Why it's fine |",
+  '| --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| The first version came out in 2014. | Somebody has to do work again | I looked it up somewhere else | Release notes, page 1 |  | Right |  |  |',
+  '| According to a 2019 study, 62 percent of users stayed. | It can harm somebody, or cost money or trust | I opened the source it names | The study, page 4 |  | Wrong | Corrected it |  |',
+  '',
+].join('\n');
 const TITLE = 'History of our product';
 const ANSWER =
   'Here you go! The library opened in 1921. According to a 2019 study, 62 percent of users stayed. Is that a lot?';
@@ -345,7 +358,7 @@ test('AC-17, AC-18: the note adds up, and an AI is no check', async ({
   await mine(page, CHECKED);
   await expectCounts(page, ['3 claims', '1 checked', '0 that matter to check']);
   const note = await copied(page, 'Copy the note');
-  expect(note).toContain('We looked at 3 statements in it.');
+  expect(note).toContain('We listed 3 statements from it.');
   expect(note).toMatch(/We checked 1\b/);
   expect(note).toMatch(/1 was only put to an AI/);
   expect(note).toMatch(/1 wasn't checked/);

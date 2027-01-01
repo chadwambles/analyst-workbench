@@ -23,21 +23,21 @@ Give each claim one of three answers: little happens, somebody has to do work ag
 - **Open the source.** A report can exist and say something else. It can also not exist at all.
 - **Look somewhere else.** A register, a price list, the release notes.
 - **Ask somebody who knows,** and write down who. A role is enough.
-- **Count again.** 40 and 35 don't make 80.
+- **Count again.** 40 and 35 don't make 80. The tool sees some of these, and misses many: in a small sum it takes a difference of one for rounding.
 
 Two things feel like a check and aren't one. A link that opens only shows that there is a page. And when you ask an AI "are you sure?", it can repeat the same mistake, or give in when it was right. If two answers differ, you have learned something: look it up.
 
-If you checked in two ways, choose the strongest one.
+If you checked in two ways, choose the stronger one.
 
 ## Wrong, or nowhere to be found
 
-Found it wrong? Take it out or correct it, and say here which one you did. Later you will want to know.
+Found it wrong? Take it out of your own text or correct it there, and say here which one you did. The tool doesn't change your text. Later you will want to know.
 
 Can't find it anywhere? That happens with quotes. Take it out, or write in your text that it isn't confirmed. Leaving it in is possible too. Then give a reason that you would also give your manager.
 
 ## The note under your report
 
-"We looked at 12 statements. We checked 7. 2 weren't checked." It isn't a proud line, and it's more use to a reader than "checked by a human". Read it before you paste it, and change "we" if you did it alone.
+"We listed 12 statements. We checked 7. 2 weren't checked." It isn't a proud line, and it's more use to a reader than "checked by a human". Read it before you paste it, and change "we" if you did it alone.
 
 The tool never says that an answer is true. It only says what you did.
 

@@ -11,7 +11,11 @@ const HEADING = /^ {0,3}#{1,6}\s+/;
 // A line that is only a bold text is a heading too.
 const BOLD_LINE = /^\s*(?:\*\*[^*]+\*\*|__[^_]+__):?\s*$/;
 const ITEM = /^[\s>]*(?:[-*+\u2022]|\d{1,3}[.)])\s+/;
-const DIVIDER = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const DIVIDER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+// "[2] Lee, A. Short forms win." in a list of sources.
+const SOURCE_LINE = /^\s*\[\^?\d{1,3}\]:?\s+\S/;
+// "Founded: 1998", with another such line above it.
+const PAIR_LINE = /^\s*\p{Lu}[\p{L} ]{0,30}: \S.{0,80}$/u;
 const isRow = (line) => /^\s*\|.*\|/.test(line) || / \| /.test(line);
 const hasWords = (text) => /[\p{L}\p{N}]/u.test(text);
 
@@ -33,7 +37,7 @@ const cellsOf = (line) =>
     .trim()
     .replace(/^\||\|$/g, '')
     .split(/(?<!\\)\|/)
-    .map((cell) => cell.trim());
+    .map((cell) => cell.replaceAll('\\|', '|').trim());
 // "Region: North. Stayed: 62%."
 function rowText(headings, line) {
   return cellsOf(line)
@@ -47,7 +51,14 @@ function rowText(headings, line) {
 }
 
 const ABBREVIATION =
-  /(?:^|[\s("'\u201c\u2018[*_])(?:dr|mr|mrs|ms|prof|st|jr|sr|e\.g|i\.e|approx|vs|inc|ltd|fig|vol|ca|cf|al|dept|est|\p{L})$/iu;
+  /(?:^|[\s("'\u201c\u2018[*_])(?:dr|mr|mrs|ms|prof|st|jr|sr|e\.g|i\.e|approx|vs|inc|ltd|fig|vol|ca|cf|al|dept|est|gen|capt|sen|rep|gov|rev|lt|col|sgt|mt|ft|\p{L})$/iu;
+// These end no sentence when a number comes: "Sept. 3", "ext. 12".
+const BEFORE_NUMBER =
+  /(?:^|[^\p{L}])(?:no|nos|sec|ext|incl|pp|ch|art|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$/iu;
+// "the U.S. Census Bureau". A new sentence starts with one of these.
+const INITIALS = /(?:^|[^\p{L}])(?:\p{Lu}\.)+\p{Lu}$/u;
+const STARTS_SENTENCE =
+  /^["\u201c(]?(?:The|It|We|They|He|She|You|This|That|These|Those|There|In|On|At|As|By|For|From|If|When|While|But|And|So|Or|However|A|An|I|Its|Their|Our|His|Her|My|Your|Most|Many|Some|All|No|Not|After|Before|Since|With|What|Why|How)\b/;
 // Where the sentences of a piece of text end: [to], the last one is the end of it.
 function endsIn(text) {
   const quotes = [
@@ -66,7 +77,9 @@ function endsIn(text) {
     if (stop === '.') {
       const before = text.slice(Math.max(0, index - 12), index);
       if (ABBREVIATION.test(before)) continue;
-      if (/(?:^|[^\p{L}])no$/iu.test(before) && /^\d/.test(rest)) continue;
+      if (BEFORE_NUMBER.test(before) && /^\d/.test(rest)) continue;
+      if (INITIALS.test(before) && !STARTS_SENTENCE.test(rest) && rest !== '')
+        continue;
       if (/^\p{Ll}/u.test(rest)) continue;
     }
     ends.push(to);
@@ -75,6 +88,8 @@ function endsIn(text) {
   return ends;
 }
 
+const GOODBYE =
+  /^(?:(?:(?:kind|best|warm) )?(?:regards|wishes)|all the best|sincerely|cheers|good luck)\b[^.!?\d]{0,40}[.!,]?$/i;
 const GREETING =
   /^(?:hi|hello|hey|dear|good (?:morning|afternoon|evening)|greetings|welcome|sure|certainly|absolutely|of course|great question|thanks|thank you)\b[^.!?\d]{0,40}[.!,:]?$/i;
 
@@ -96,7 +111,7 @@ export function sentencesIn(answer) {
       const words = clean(own);
       let kind = 'sentence';
       if (/\?["'\u201d\u2019)\]*_]*$/.test(words)) kind = 'question';
-      else if (GREETING.test(words)) kind = 'greeting';
+      else if (GREETING.test(words) || GOODBYE.test(words)) kind = 'greeting';
       if (words !== '') add(kind, from + start, from + end, words);
       at = end;
     }
@@ -116,6 +131,8 @@ export function sentencesIn(answer) {
       HEADING.test(text) ||
       BOLD_LINE.test(text) ||
       ITEM.test(text) ||
+      SOURCE_LINE.test(text) ||
+      (PAIR_LINE.test(text) && PAIR_LINE.test(lines[at - 1]?.text ?? '')) ||
       (FENCE.test(text) && nextFence[at] !== -1) ||
       isTable(at)
     );
@@ -149,6 +166,10 @@ export function sentencesIn(answer) {
         const row = lines[at];
         add('row', row.from, row.to, rowText(headings, row.text));
       }
+      continue;
+    }
+    if (SOURCE_LINE.test(text)) {
+      add('item', from, to, text.trim());
       continue;
     }
     const mark = ITEM.exec(text);
@@ -193,12 +214,29 @@ const AFTER_WORD = new RegExp(
   `\\b(?:by|at|from|called|named) +(?:the )?(?!(?:${DAY_OR_MONTH})\\b)\\p{Lu}[\\p{L}'\\u2019-]+`,
   'u',
 );
+// "Two tablets", "half of them", "in March".
+const NUMBER_WORDS = new RegExp(
+  `\\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\\w+)?|hundreds?|thousands?|dozens?|half|a (?:third|quarter)|two thirds|percent|million|billion)\\b|\\b(?:January|February|April|June|July|August|September|October|November|December)\\b|\\b[Ii]n (?:March|May)\\b`,
+  'i',
+);
 const ONLY_WORDS =
-  /\b(?:always|never|all|none|every|everyone|everybody|everything|nobody|only(?! if\b)|first|last|largest|biggest|smallest|highest|lowest|oldest|newest|fastest|greatest|best|worst|most|proven|guaranteed)\b/i;
+  /\b(?:must|safe|unsafe|causes?|cures?|prevents?|without|legal|illegal|always|never|all|none|every|everyone|everybody|everything|nobody|only(?! if\b)|first|last|largest|biggest|smallest|highest|lowest|oldest|newest|fastest|greatest|best|worst|most|proven|guaranteed)\b/i;
 export const QUOTE = /["\u201c]([^"\u201c\u201d]{1,1000})["\u201d]/g;
 export const hasQuote = (text) =>
   [...text.matchAll(QUOTE)].some(
     ({ 1: words }) => words.trim().split(/\s+/).length >= 4,
+  );
+
+// What comes after these in quote marks is a name, and not what somebody said.
+const IS_TITLE =
+  /\b(?:report|song|book|button|film|movie|article|paper|study|album|chapter|section|titled|called|named|entitled|press|click|menu|option|screen|page|course|podcast|show|series|poem|painting|game|policy|document|file|guide|heading|title|headline) ?$/i;
+// A quote of four words or more with somebody who says it.
+export const isQuotedIn = (text) =>
+  isSaidBy(text) &&
+  [...text.matchAll(QUOTE)].some(
+    ({ 1: words, index }) =>
+      words.trim().split(/\s+/).length >= 4 &&
+      !IS_TITLE.test(text.slice(0, index)),
   );
 
 const SAYS =
@@ -217,6 +255,13 @@ export function isSaidBy(text) {
   );
 }
 
+const onlyWordIn = (plain) =>
+  ONLY_WORDS.exec(
+    plain.replace(/^\W*(?:(?:first|last)(?: of all)?|next),/i, ''),
+  )?.[0].toLowerCase() ?? '';
+// The word of a sentence that says more than most can prove, such as "always", or ''.
+export const strongWordIn = (text) => onlyWordIn(text.replace(LINK, ' '));
+
 // Why a sentence has something to check, in the order that sayWhy has them.
 export function whyOf(text) {
   const plain = text
@@ -224,14 +269,12 @@ export function whyOf(text) {
     .replace(/\[\^?\d{1,3}\]/g, ' ')
     .replace(/\bdoi:?\s*\S+/gi, ' ');
   const isIn = {
-    number: /\d|\b(?:percent|million|billion)\b/i.test(plain),
+    number: /\d/.test(plain) || NUMBER_WORDS.test(plain),
     name: TWO_CAPITALS.test(plain) || AFTER_WORD.test(plain),
     quote: hasQuote(text),
     source: SOURCE.test(text) || AUTHOR.test(text),
     link: new RegExp(LINK.source, 'i').test(text),
-    word: ONLY_WORDS.test(
-      plain.replace(/^\W*(?:(?:first|last)(?: of all)?|next),/i, ''),
-    ),
+    word: onlyWordIn(plain) !== '',
   };
   return Object.keys(isIn).filter((why) => isIn[why]);
 }
@@ -244,10 +287,11 @@ const SAID = {
   link: 'a link',
   word: 'a word such as always or best',
 };
-export function sayWhy(why) {
+// word: the one it has, for "always" in place of "a word such as".
+export function sayWhy(why, word = '') {
   const all = Object.keys(SAID)
     .filter((one) => why.includes(one))
-    .map((one) => SAID[one]);
+    .map((one) => (one === 'word' && word ? `the word "${word}"` : SAID[one]));
   if (all.length === 0) return '';
   const last = all.pop();
   return `It has ${all.length > 0 ? `${all.join(', ')} and ${last}` : last}.`;
@@ -269,9 +313,12 @@ function partsOf(text) {
   return parts;
 }
 
-const isClaim = ({ kind }, why) => {
+const isClaim = ({ kind, text }, why) => {
   if (kind === 'code' || kind === 'greeting') return false;
-  if (kind === 'heading' || kind === 'question') return why.includes('number');
+  if (kind === 'heading' || kind === 'question')
+    return (
+      /\d|\b(?:percent|million|billion)\b/i.test(text) && why.includes('number')
+    );
   return why.length > 0;
 };
 export const firstWords = (text) => text.split(/\s+/).slice(0, 6).join(' ');

@@ -59,8 +59,9 @@ export default function Answer({ item, change, changeAll, goTo }) {
       <div id={noteId} className={styles.hint}>
         <p>
           The answer is saved in this browser, and is in every export. Take out
-          what shouldn&apos;t stay on this device. This tool never sends it.
+          what shouldn&apos;t stay on this device.
         </p>
+        <p>This tool never sends it.</p>
         <p>
           It looks for English words, and for numbers, names, quotes and links.
         </p>

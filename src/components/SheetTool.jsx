@@ -659,6 +659,10 @@ export default function SheetTool({
       file={view.file}
       readText={(text) => fromText(sheet, text)}
       asks={view.importAsks}
+      statusOf={(value) => {
+        const status = sheet.status(value);
+        return { status, ready: sheets.isReady(sheet, status) };
+      }}
       dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}

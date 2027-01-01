@@ -686,10 +686,10 @@ describe('AC-17: the note', () => {
   const numbersIn = (note) => {
     const read = (pattern) => Number(note.match(pattern)?.[1] ?? 0);
     return {
-      all: read(/looked at (\d+) statements?\b/),
+      all: read(/listed (\d+) statements?\b/),
       checked: read(/We checked (\d+)/),
       unknown: read(/(\d+) couldn't be found/),
-      noCheck: read(/(\d+) (?:was|were) only put to an AI/),
+      noCheck: read(/(\d+) (?:(?:was|were) only put to an AI|only had a link)/),
       open: read(/(\d+) (?:wasn't|weren't) checked/),
     };
   };
@@ -709,7 +709,7 @@ describe('AC-17: the note', () => {
       ...times(2, OPEN),
     ]);
     expect(copyNote(item).trim()).toBe(
-      "An AI wrote parts of this. We looked at 12 statements in it. We checked 7: we found 6 right, and 1 wrong, which was corrected. 1 couldn't be found. 2 were only put to an AI or had a link that opens, which is no check. 2 weren't checked. Other sentences weren't looked at.",
+      "An AI wrote parts of this. We listed 12 statements from it. We checked 7: we found 6 right, and 1 wrong, which was corrected. 1 couldn't be found. 2 were only put to an AI or had a link that opens, which is no check. 2 weren't checked. Other sentences weren't looked at.",
     );
   });
 

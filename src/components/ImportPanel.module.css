@@ -13,8 +13,16 @@
   gap: var(--space-2);
 }
 
-.file {
+/* The words of a plain button line up with the text. */
+.file,
+.answers {
   margin-left: -10px;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .paste {

@@ -7,11 +7,11 @@ import {
   allClaims,
   firstWords,
   hasQuote,
-  isSaidBy,
+  isQuotedIn,
   sentencesIn,
   whyOf,
 } from './split.js';
-import { wrongSum } from './sums.js';
+import { wrongSum, wrongTotals } from './sums.js';
 
 export const STATUS = {
   empty: 'Paste an answer',
@@ -105,10 +105,6 @@ const shape = {
 const { parts: PARTS } = shape.tables.claims;
 const wordsOf = (part, value) => PARTS[part].choices[value] ?? '';
 
-// R10. An AI, a link that opens or an empty check is no check.
-const REAL_CHECKS = ['source', 'other', 'count', 'person', 'tried'];
-export const isChecked = ({ how, result }) =>
-  ['right', 'wrong'].includes(result) && REAL_CHECKS.includes(how);
 const isSerious = ({ matters }) => ['work', 'harm'].includes(matters);
 
 // R11
@@ -116,10 +112,15 @@ const ONLY_AI =
   /^(?:(?:an?|the|my|our|another|asked) )*(?:ai|a\.i\.|chat ?bot|ai (?:assistant|chat|chat ?bot|tool|model)|chat ?gpt|copilot|gemini)[.!]*$/i;
 const isByAi = ({ how, where }) =>
   how === 'ai' || ONLY_AI.test(onOneLine(where));
+// R10. An AI, a link that opens or an empty check is no check.
+const REAL_CHECKS = ['source', 'other', 'count', 'person', 'tried'];
+export const isChecked = (claim) =>
+  ['right', 'wrong'].includes(claim.result) &&
+  REAL_CHECKS.includes(claim.how) &&
+  !isByAi(claim);
 // A quote with somebody who says it, in the same sentence.
 const isQuoted = (claim) =>
-  hasQuote(claim) &&
-  sentencesIn(claim).some(({ text }) => hasQuote(text) && isSaidBy(text));
+  hasQuote(claim) && sentencesIn(claim).some(({ text }) => isQuotedIn(text));
 
 // name: in the list. part: the field that answers it. ask: in the bottom bar.
 export const FINDINGS = {
@@ -192,8 +193,22 @@ function remember(work) {
 export const whyItCameUp = remember(whyOf);
 const sumIn = remember(wrongSum);
 const quotedIn = remember(isQuoted);
+// The claims of an answer that are the line Total of a list that doesn't add up.
+const totalsIn = remember((answer) => {
+  const wrong = wrongTotals(answer);
+  if (wrong.length === 0) return new Map();
+  const pieces = sentencesIn(answer);
+  return new Map(
+    wrong.flatMap((one) => {
+      const own = pieces.find(
+        ({ from, to }) => to > one.from && from <= one.from + 200 && to >= from,
+      );
+      return own ? [[plain(own.text), one]] : [];
+    }),
+  );
+});
 
-function findingsAt(claim, number) {
+function findingsAt(claim, number, answer = '') {
   const { how, result, where } = claim;
   const found = [];
   const add = (nr, more = {}) =>
@@ -214,7 +229,12 @@ function findingsAt(claim, number) {
   )
     add(1);
   if (isRight && claim.quote === '' && quotedIn(claim.claim)) add(4);
-  const sum = sumIn(claim.claim);
+  // Who took it out or corrected it has looked at the numbers.
+  const isSettled =
+    result === 'wrong' && ['out', 'corrected'].includes(claim.done);
+  const sum =
+    !isSettled &&
+    (sumIn(claim.claim) ?? totalsIn(answer).get(plain(claim.claim)));
   if (sum) add(5, { words: sum.words });
   if (['right', 'wrong'].includes(result) && isSerious(claim)) {
     if (how === '') add(6, NO_HOW);
@@ -229,10 +249,10 @@ function findingsAt(claim, number) {
     isKept: isFilled(claim.keep) && !(one.nr === 2 && claim.matters === 'harm'),
   }));
 }
-export const findingsOf = ({ claims }) =>
-  claims.flatMap((claim, index) => findingsAt(claim, index + 1));
-const openOf = (claim, number) =>
-  findingsAt(claim, number).filter(({ isKept }) => !isKept);
+export const findingsOf = ({ claims, text }) =>
+  claims.flatMap((claim, index) => findingsAt(claim, index + 1, text));
+const openOf = (claim, number, { text }) =>
+  findingsAt(claim, number, text).filter(({ isKept }) => !isKept);
 
 // Whether it still has to be said what was done with a claim that is wrong, or that matters
 // and can't be found.
@@ -287,12 +307,12 @@ const rules = fromGaps(
     ),
     claimGap(
       STATUS.look,
-      (claim) => openOf(claim, 1).length > 0,
-      (claim, number) => {
-        const [{ ask, part }] = openOf(claim, number);
+      (claim, _, __, item) => openOf(claim, 1, item).length > 0,
+      (claim, number, item) => {
+        const [{ ask, part }] = openOf(claim, number, item);
         return ask(number, part);
       },
-      (claim, number) => openOf(claim, number)[0].part,
+      (claim, number, item) => openOf(claim, number, item)[0].part,
     ),
     claimGap(
       STATUS.out,
@@ -308,13 +328,25 @@ const rules = fromGaps(
 );
 export const { nextStep } = rules;
 
+// R9. The results of claims whose words changed since don't count until the visitor says so.
+// ids: { [id]: true }.
+export const withoutChanged = (item, ids) => ({
+  ...item,
+  claims: item.claims.map((claim) =>
+    ids[claim.id] ? { ...claim, result: '', quote: '', done: '' } : claim,
+  ),
+});
+
 // R4
 export const counts = ({ claims }) => [
   countOf('claims', claims.length, 'claim'),
   countOf('checked', claims.filter(isChecked).length, 'checked', 'checked'),
   countOf(
     'open',
-    claims.filter((claim) => isSerious(claim) && claim.result === '').length,
+    claims.filter(
+      (claim) =>
+        isSerious(claim) && !isChecked(claim) && claim.result !== 'unknown',
+    ).length,
     'that matters to check',
     'that matter to check',
   ),
@@ -441,7 +473,9 @@ export function copyChecked(item) {
       line('How', wordsOf('how', how)),
       line('Where', where),
       quote === 'yes' && 'Compared word for word',
-      ...findingsAt(claim, index + 1).map(({ words }) => line('Found', words)),
+      ...findingsAt(claim, index + 1, item.text).map(({ words }) =>
+        line('Found', words),
+      ),
       line('What you did with it', wordsOf('done', done)),
       line("Why it's fine", keep),
     ]
@@ -477,37 +511,55 @@ function whatWasDone(claims) {
   })).filter(({ count }) => count > 0);
   if (kinds.length === 0) return '';
   const say = ({ count, one, many }) => (count === 1 ? one : many);
+  const open = claims.filter(({ done }) => done === '').length;
   if (kinds.length === 1 && kinds[0].count === claims.length)
     return `, which ${say(kinds[0])}`;
   const all = kinds.map((kind) => `${kind.count} ${say(kind)}`);
+  if (open > 0) all.push(`for ${open} we haven't said what we did`);
   const last = all.pop();
   return ` (${all.length > 0 ? `${all.join(', ')} and ${last}` : last})`;
 }
+const noCheckWords = (count, byAi) => {
+  const were = count === 1 ? 'was' : 'were';
+  if (byAi === count) return `${were} only put to an AI`;
+  return byAi === 0
+    ? 'only had a link that opens'
+    : `${were} only put to an AI or had a link that opens`;
+};
 export function copyNote({ claims }) {
   if (claims.length === 0) return '';
   const checked = claims.filter(isChecked);
   const right = checked.filter(({ result }) => result === 'right');
   const wrong = checked.filter(({ result }) => result === 'wrong');
-  const unknown = claims.filter(({ result }) => result === 'unknown');
+  // Who only asked an AI didn't search.
+  const isNoCheck = (claim) => isByAi(claim) || claim.how === 'link';
+  const unknown = claims.filter(
+    (claim) => claim.result === 'unknown' && !isNoCheck(claim),
+  );
   const rest = claims.filter(
     (claim) => !checked.includes(claim) && !unknown.includes(claim),
   );
-  const noCheck = rest.filter(({ how }) => ['ai', 'link'].includes(how)).length;
+  const byAi = rest.filter(isByAi).length;
+  const noCheck = rest.filter(isNoCheck).length;
   const open = rest.length - noCheck;
+  const readByAgent = checked.filter(({ where }) =>
+    /^\s*agent:/i.test(where),
+  ).length;
   const found = [
     right.length > 0 && `${right.length} right`,
     wrong.length > 0 && `${wrong.length} wrong${whatWasDone(wrong)}`,
   ].filter(Boolean);
   const all = claims.length;
   return [
-    `An AI wrote parts of this. We looked at ${all} ${all === 1 ? 'statement' : 'statements'} in it.`,
+    `An AI wrote parts of this. We listed ${all} ${all === 1 ? 'statement' : 'statements'} from it.`,
     checked.length > 0
       ? `We checked ${checked.length}: we found ${found.join(', and ')}.`
       : 'We checked none.',
+    readByAgent > 0 && `For ${readByAgent} of these, an AI opened the page.`,
     unknown.length > 0 &&
       `${unknown.length} couldn't be found${whatWasDone(unknown)}.`,
     noCheck > 0 &&
-      `${noCheck} ${noCheck === 1 ? 'was' : 'were'} only put to an AI or had a link that opens, which is no check.`,
+      `${noCheck} ${noCheckWords(noCheck, byAi)}, which is no check.`,
     open > 0 && `${open} ${open === 1 ? "wasn't" : "weren't"} checked.`,
     "Other sentences weren't looked at.",
   ]
@@ -527,8 +579,8 @@ export const sheet = {
     worked: {
       rows: {
         claims: {
-          found: (_, claim) =>
-            openOf(claim, 1)
+          found: (item, claim) =>
+            openOf(claim, 1, item)
               .map(({ name }) => name)
               .join('; '),
         },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SheetTool from '../../components/SheetTool.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import Answer from './Answer.jsx';
+import { ChangedContext } from './changed.js';
 import { Found, LeftOut, ToCopy } from './Found.jsx';
 import { importAsks, linesFor } from './lines.js';
 import {
@@ -11,6 +12,7 @@ import {
   needsDone,
   nextStep,
   sheet,
+  withoutChanged,
 } from './logic.js';
 import skill from './SKILL.md?raw';
 import { hasQuote } from './split.js';
@@ -29,7 +31,7 @@ const COLUMNS = {
   how: { label: 'How you checked it', canEmpty: true },
   where: {
     label: 'Where you found it',
-    prompt: 'such as Annual report 2023, page 12',
+    prompt: 'such as page 12',
     narrow: true,
     isPrivate: true,
   },
@@ -50,12 +52,15 @@ const COLUMNS = {
   },
   keep: {
     label: "Why it's fine",
-    prompt: 'such as the quote is translated',
+    prompt: 'such as the source rounds its numbers',
     waits: true,
     isPrivate: true,
     applies: (claim, item) =>
       (claim.done === 'left' && needsDone(claim)) ||
-      findingsOf(item).some(({ row }) => row === claim.id),
+      findingsOf(item).some(
+        ({ row, nr }) =>
+          row === claim.id && !(nr === 2 && claim.matters === 'harm'),
+      ),
   },
 };
 
@@ -76,7 +81,6 @@ const VIEW = {
     item: 'a check of an answer',
   },
   nextStep,
-  counts,
 };
 
 export default function AnswerChecker(props) {
@@ -87,7 +91,8 @@ export default function AnswerChecker(props) {
     heading: 'The claims',
     hints: [
       "These are sentences with something to check. A sentence that isn't here can be wrong too.",
-      'If you checked one in two ways, choose the strongest one.',
+      'Advice on health, law or safety often has no number or name. Add it yourself.',
+      'If you checked a claim in two ways, choose the stronger one under "How you checked it".',
     ],
     pasteHint: 'One claim on each line.',
     columns: COLUMNS,
@@ -117,6 +122,7 @@ export default function AnswerChecker(props) {
   };
   const view = {
     ...VIEW,
+    counts: (item) => counts(withoutChanged(item, changed)),
     layout: [
       {
         fold: 'The answer',
@@ -133,6 +139,8 @@ export default function AnswerChecker(props) {
     ],
   };
   return (
-    <SheetTool toolId="answer-checker" sheet={sheet} view={view} {...props} />
+    <ChangedContext value={changed}>
+      <SheetTool toolId="answer-checker" sheet={sheet} view={view} {...props} />
+    </ChangedContext>
   );
 }

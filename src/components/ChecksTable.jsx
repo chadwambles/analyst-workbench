@@ -356,11 +356,13 @@ const Row = memo(function Row({
   // On a phone it comes under the conditions, so the field above it never moves.
   const isUnder =
     isStacked && isOpen && line.some(({ condition }) => condition);
+  // Or under the first field, which has the words that they are about.
+  const isInside = isStacked && isOpen && !isUnder && !isSingle;
   const asks = questions.map(
     ({ part, ask, answers = [], isWrong, isStrong }) => (
       <div
         key={`${part}-${ask}`}
-        role={isUnder ? undefined : 'cell'}
+        role={isUnder || isInside ? undefined : 'cell'}
         className={styles.question}
         onClick={(event) => event.stopPropagation()}
       >
@@ -514,12 +516,12 @@ const Row = memo(function Row({
         >
           {filled.map((column) => (
             <span key={column.part} className={styles.detail}>
-              {column.label}: {wordsOf(column, check)}
+              {column.label.replace(/\?$/, '')}: {wordsOf(column, check)}
             </span>
           ))}
         </div>
       )}
-      {!isUnder && asks}
+      {!isUnder && !isInside && asks}
       {isSingle && !isStacked && line.some(calendars) && (
         <div role="cell" className={styles.waiting}>
           {line.map(calendars)}
@@ -530,7 +532,7 @@ const Row = memo(function Row({
           <div className={styles.fields}>
             {shown
               .filter(({ part }) => part !== PLACE)
-              .map((column) => (
+              .flatMap((column, at) => [
                 <div
                   key={column.part}
                   className={`${styles.field} ${column.options || column.narrow ? styles.half : ''}`}
@@ -540,8 +542,13 @@ const Row = memo(function Row({
                   </span>
                   {cell(column)}
                   {calendars(column)}
-                </div>
-              ))}
+                </div>,
+                at === 0 && isInside && asks.length > 0 && (
+                  <div key="asks" className={styles.field}>
+                    {asks}
+                  </div>
+                ),
+              ])}
             {line.map(calendars)}
           </div>
           {isUnder && asks}

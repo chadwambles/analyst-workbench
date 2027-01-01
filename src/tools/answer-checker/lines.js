@@ -2,7 +2,7 @@
 // to R11 and R15 in specs/answer-checker.md.
 import { isFilled } from '../../lib/sheet/work.js';
 import { findingsOf, needsDone, whyItCameUp } from './logic.js';
-import { sayWhy } from './split.js';
+import { sayWhy, strongWordIn } from './split.js';
 
 const FINE = { words: "That's fine, because", goTo: 'keep' };
 const COMPARED = { words: 'I compared it', value: 'yes', staysClosed: true };
@@ -18,7 +18,7 @@ export function linesFor(claim, item, isChanged) {
   const add = (part, ask, more) =>
     lines.push({ part, ask, waits: true, ...more });
   if (!isFilled(claim.claim)) return lines;
-  const why = sayWhy(whyItCameUp(claim.claim));
+  const why = sayWhy(whyItCameUp(claim.claim), strongWordIn(claim.claim));
   if (why) add('claim', why);
   if (isChanged && claim.result !== '')
     add(
@@ -40,12 +40,12 @@ export function linesFor(claim, item, isChanged) {
       'keep',
       `Your reason counts for ${kept} ${kept === 1 ? 'finding' : 'findings'}.`,
     );
+  const canClose = open.filter(
+    ({ nr }) => !(nr === 2 && claim.matters === 'harm'),
+  ).length;
   open.forEach(({ nr, words }, index) => {
     const isHarm = nr === 2 && claim.matters === 'harm';
     const isLast = index === open.length - 1;
-    const canKeep = open.some(
-      (one) => !(one.nr === 2 && claim.matters === 'harm'),
-    );
     add(
       nr === 4 ? 'quote' : 'keep',
       isHarm
@@ -55,11 +55,14 @@ export function linesFor(claim, item, isChanged) {
         isStrong: true,
         answers: [
           ...(nr === 4 ? [COMPARED] : []),
-          ...(isLast && canKeep ? [FINE] : []),
+          ...(isLast && canClose > 0 ? [FINE] : []),
         ],
       },
     );
   });
+  if (canClose > 1) add('keep', `One reason counts for ${canClose} of these.`);
+  if (['out', 'corrected'].includes(claim.done) && needsDone(claim))
+    add('done', "Change it in your own text too. This tool doesn't change it.");
   if (needsDone(claim) && claim.done === '')
     add('done', 'What did you do with it?', { isStrong: true, answers: DONE });
   if (needsDone(claim) && claim.done === 'left' && !isFilled(claim.keep))

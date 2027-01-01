@@ -99,7 +99,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 
 ### R4. Counts
 
-The bottom bar shows, for the open answer: the number of claims ("12 claims"), how many are checked as in R10 ("7 checked") and how many that matter have none ("2 that matter to check"). A count of zero is still shown.
+The bottom bar shows, for the open answer: the number of claims ("12 claims"), how many are checked as in R10 ("7 checked") and how many that matter aren't checked and weren't looked for in vain ("2 that matter to check"). A count of zero is still shown.
 
 ### R5. Deleting
 
@@ -122,16 +122,16 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Find the claims" cuts the answer into sentences, and makes a claim of each one that has something to check:
 
-- a number, a percentage, an amount, a date or a year
+- a number, also in words from two up, a percentage, an amount, a date, a month or a year
 - a name: two words with a capital in the middle of a sentence, or a capital after words such as "by" or "at"
 - a quote of four words or more
 - a source: "according to", "a study", "research shows", a name with a year in brackets, a DOI, an ISBN or a footnote
 - a link
-- a word such as always, never, all, none, every, only, first, last, largest, best, most, proven or guaranteed
+- a word such as must, safe, causes, prevents, without, legal, always, never, all, none, every, only, first, last, largest, best, most, proven or guaranteed
 
-Next to each claim stands why it came up: "It has a number and a source."
+Next to each claim stands why it came up: "It has a number and a source." A word such as always is named: "It has the word "only"."
 
-- **Sentences:** a period after Dr., e.g., i.e., approx., a single letter, in a number or in a link ends no sentence, and neither does "No." with a digit after it. An item of a list is a sentence of its own, and the number in front of it doesn't count. A row of a table is one claim, with the heading of each column in front: "Region: North. Stayed: 62%." A heading or a question only comes up with a number, a percentage or a year. A greeting and a code block are left out.
+- **Sentences:** a period after Dr., e.g., i.e., approx., a single letter, in a number or in a link ends no sentence, and neither does "No.", "Sept." or "ext." with a digit after it. "U.S." ends one only before a word such as The or It. Lines such as "Founded: 1998" under each other are a claim each, and so is a line of a list of sources. An item of a list is a sentence of its own, and the number in front of it doesn't count. A row of a table is one claim, with the heading of each column in front: "Region: North. Stayed: 62%." A heading or a question only comes up with a number, a percentage or a year. A greeting and a code block are left out.
 - First, last and next at the start of a sentence with a comma, and "only if", don't count.
 - The words it looks for are English, and the page says so.
 - A sentence of more than 1,000 characters is cut in parts of up to 1,000 at a comma or a space, and nothing is lost.
@@ -158,7 +158,9 @@ Each claim can be typed over and removed, with Undo. When the words of a claim w
 
 "Right" means that the visitor found it to be right. The page always says "You found this right", and never "true" or "verified".
 
-**A claim counts as checked** when it is called right or wrong, and the check is the source, somewhere else, counted, somebody who knows, or tried. "I asked an AI", "I only saw that the link works" and an empty check don't count, in the bar or in the note. If somebody checked in two ways: "Choose the strongest one."
+**A claim whose words changed** doesn't count as checked, in the bar or the note, until its line is answered.
+
+**A claim counts as checked** when it is called right or wrong, and the check is the source, somewhere else, counted, somebody who knows, or tried. "I asked an AI", "I only saw that the link works" and an empty check don't count, in the bar or in the note, and neither does a claim with finding 2. If somebody checked in two ways: "If you checked a claim in two ways, choose the stronger one under "How you checked it"."
 
 ### R11. What was found
 
@@ -174,6 +176,10 @@ Each claim can be typed over and removed, with Undo. When the words of a claim w
 - **Sums that are worked out:** a list of parts and its total, "X of Y" with a percentage, a rise or a fall from X to Y with a percentage, and parts in percent.
   - A total is only checked when the text says that the parts are all of it: in total, together, made up of, adds up to, a row called Total, or the rest. Percentages are only added up when the text says that they are all of it.
   - Never with including, such as, among, mostly, plus, before, after, tax, average or percentage points, and never with about, nearly, over, more than or "~".
+  - Never in a total with profit, net, discount, refund, twice or both, with two units such as kg and g, or with rises on top of each other. A number after a month or after a word such as flight, room or chapter is a name and no part.
+  - A list or a table adds up each column with a line called Total, and the finding stands at the claim of that line. Not with a subtotal, "of which", tax, an average, a list in the list, or a column of prices, averages, shares or rates.
+  - A percentage with a subject of its own, such as "and sales fell 8%" or "(40% of the market)", is never compared. "1.250" can be two numbers, so nothing is said about it.
+  - Not for a claim that was found wrong and is taken out or corrected.
   - **Rounding:** each number can be off by half of its last digit. 62 stands for 61.5 to 62.5, and 1.2 million for 1.15 to 1.25 million. So 33, 33 and 33 percent is fine, and so are six parts of 17 percent.
   - When it isn't certain which numbers belong together, nothing is said. "Of the 80 visitors, 40 came from Ohio and 35 from Texas" is fine.
 - **A reason** of up to 200 characters closes the findings of its claim, and the page says for how many it counts. It never counts for finding 2 on a claim that can harm somebody: that one needs another check.
@@ -190,9 +196,11 @@ The tool never opens, loads or checks a link, and says so: "Open it yourself. Th
 - **Copy the note** gives a few lines for under a report, only with what was filled in:
 
 ```
-An AI wrote parts of this. We looked at 12 statements in it. We checked 7: we found 6 right, and 1 wrong, which was corrected. 1 couldn't be found. 2 were only put to an AI or had a link that opens, which is no check. 2 weren't checked. Other sentences weren't looked at.
+An AI wrote parts of this. We listed 12 statements from it. We checked 7: we found 6 right, and 1 wrong, which was corrected. 1 couldn't be found. 2 were only put to an AI or had a link that opens, which is no check. 2 weren't checked. Other sentences weren't looked at.
 ```
 
+- When some were only put to an AI, or only had a link that opens, it names only that one. A claim that an AI couldn't find was only put to an AI. Wrong ones without a decision are named: "and for 1 we haven't said what we did". When "Where you found it" starts with "Agent:": "For 2 of these, an AI opened the page."
+- After "Took it out" or "Corrected it" a line says: "Change it in your own text too. This tool doesn't change it."
 - The note never leaves out the claims that weren't checked, and never says "verified". It says "taken out", "corrected" or "still in the text" only as the visitor chose it.
 - Above the button: "Read it first. Change "we" and the first sentence if they don't fit."
 - Every line starts with a word of the tool or with "•". They aren't formats to import.
