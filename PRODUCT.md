@@ -115,7 +115,7 @@ With the same parts as the others, which makes 56. All of them are built, and al
 
 ## The next eight tools: Spreadsheets
 
-A new group, after SQL, so the site has eight headings. All eight are finished and open: 57 to 60 since milestone 79, and 61 to 64 since milestone 80. `PLAN.md` has the milestones, 70 to 80.
+A new group, after SQL, which was the eighth heading. All eight are finished and open: 57 to 60 since milestone 79, and 61 to 64 since milestone 80. `PLAN.md` has the milestones, 70 to 80.
 
 | # | Tool | What it does |
 |---|---|---|
@@ -127,6 +127,21 @@ A new group, after SQL, so the site has eight headings. All eight are finished a
 | 62 | Pivot planner | Say your question, and get what goes in rows, columns, values and filters, with the result. Flags a sum of IDs, an average of averages, and a count that counts people twice |
 | 63 | Workbook checker | Open an Excel file and see what could be wrong in it: a number typed over a formula, hidden sheets, links to other files, numbers stored as text. Never changes the file |
 | 64 | Formula converter | Take a formula from Excel or Google Sheets to the other one, to SQL or to DAX. Says what will behave differently, and says no when there is no equal |
+
+## The next eight tools: Working with AI
+
+A new group, after Spreadsheets, so the site has nine headings. Tools for people who work with AI. They use written rules, send nothing anywhere and ask for no key. All eight are "Coming soon" until the product owner opens them, and the live site shows nothing of the group before that. `PLAN.md` has the milestones, 81 to 88.
+
+| # | Tool | What it does |
+|---|---|---|
+| 65 | Prompt checker | Paste a prompt, and see what is vague, missing or contradictory before you send it. Says what to do when the AI doesn't know. Never gives a score, and never calls a prompt good |
+| 66 | Safe to paste | Finds private things in a text, and puts a made-up word in their place. Later it puts the real ones back in the answer. Never says that a text is safe, and never saves it |
+| 67 | AI answer checker | Splits an answer into claims, and keeps track of which ones you checked, and where. Another answer from an AI doesn't count as proof |
+| 68 | Agent instructions writer | Write instructions or a skill for an agent: when to use it, steps, limits, when to stop. Every action that can't be undone has a stop before it |
+| 69 | AI fit check | Is AI right for this job, or is a simple rule enough? Asks what a mistake costs, and who notices it. Shows what speaks for and against, and never decides |
+| 70 | AI test set builder | Questions with the answers you expect, and a result for each version. Has questions it should refuse or can't know, and keeps some closed until the end |
+| 71 | AI feature requirements | What should happen when the AI is wrong, unsure, slow or down. A person can always take over, and someone is named for it |
+| 72 | AI cost estimator | Cost per month, as low, likely and high. You type the prices, with the day you looked them up. The tool knows none |
 
 ## Not in these tools
 

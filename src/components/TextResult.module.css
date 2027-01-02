@@ -2,6 +2,10 @@
   max-width: var(--read);
 }
 
+.line {
+  max-width: var(--read);
+}
+
 .name {
   font-weight: 600;
 }

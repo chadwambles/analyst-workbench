@@ -1,0 +1,93 @@
+.above {
+  max-width: var(--read);
+}
+
+.small {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.lists {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@container (min-width: 900px) {
+  .lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.heading {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+/* Level with the first line of the list beside it. */
+.heading + .small {
+  padding-top: var(--space-2);
+}
+
+.list,
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+
+.list li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list .small {
+  display: block;
+}
+
+.first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--read);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps button {
+  flex: none;
+  margin: -6px -10px -6px 0;
+}
+
+@media (max-width: 699.98px) {
+  .steps li {
+    flex-direction: column;
+  }
+
+  .steps button {
+    margin: 0 0 0 -10px;
+  }
+}

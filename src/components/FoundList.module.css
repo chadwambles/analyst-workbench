@@ -46,3 +46,8 @@
 .closed {
   color: var(--ink-3);
 }
+
+/* The words of a plain button line up with the text. */
+.goTo {
+  margin-left: -10px;
+}

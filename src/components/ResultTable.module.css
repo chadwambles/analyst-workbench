@@ -238,3 +238,11 @@
     box-shadow: inset 0 1px var(--line);
   }
 }
+
+.table.whole :is(th, td) {
+  padding-right: var(--space-4);
+}
+
+.whole :is(th, td):not(:first-child) {
+  white-space: nowrap;
+}

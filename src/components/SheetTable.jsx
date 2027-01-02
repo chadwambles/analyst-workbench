@@ -27,9 +27,16 @@ function columnsFor(sheet, item, table, view) {
       // a choice that can't be emptied again.
       const words = Object.entries(choices);
       column.options = (row) =>
-        start !== undefined
+        start
           ? words
-          : [['', empty, row[part] !== '' && !looks.canEmpty], ...words];
+          : [
+              ['', empty, row[part] !== '' && !looks.canEmpty],
+              ...words.filter(
+                ([value]) =>
+                  value === row[part] ||
+                  (looks.only?.(value, row, item) ?? true),
+              ),
+            ];
     }
     if (rowOf) {
       const [name] = Object.keys(sheet.tables[rowOf].parts);
@@ -54,7 +61,11 @@ function columnsFor(sheet, item, table, view) {
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
 // see ChecksTable }, in the order they show, or a function that gets the item and
 // returns that. applies also gets the item. pasteHint, inOrder and main: see
-// ChecksTable, which also has question. more: { words, isShown(item), change(item),
+// ChecksTable. addWords too. only(value, row, item): whether a row may have that choice.
+// ChecksTable also has question, which gets the item and its rows too, and onAct.
+// covered: see ChecksTable. place: a name that "Go to" finds the heading by.
+// rowActions: see ChecksTable, but isShown also gets the item, and run(item, id) gives
+// { item, message, goTo }, or { problem } in words. more: { words, isShown(item), change(item),
 // message } for one more button, that changes many rows at once }. newPart: the part to go on with in a new row, or its first.
 // pasted: the text in the box for adding several, or undefined while it is closed.
 export default function SheetTable({
@@ -71,6 +82,7 @@ export default function SheetTable({
   onChangeAll,
   onChange,
   onMove,
+  onAct,
   onDelete,
 }) {
   const names = sheet.tables[table];
@@ -105,7 +117,13 @@ export default function SheetTable({
       onPointerDown={places.onPointerDown}
       onBlur={places.onBlur}
     >
-      <h2 className={styles.heading}>{view.heading}</h2>
+      <h2
+        className={styles.heading}
+        data-place={view.place}
+        tabIndex={view.place && -1}
+      >
+        {view.heading}
+      </h2>
       {view.hints?.map((hint) => (
         <p key={hint} className={styles.hint}>
           {hint}
@@ -113,6 +131,7 @@ export default function SheetTable({
       ))}
       <ChecksTable
         main={view.main}
+        covered={view.covered}
         name={view.heading}
         item={names.item}
         checks={places.placed}
@@ -123,10 +142,21 @@ export default function SheetTable({
           isFull(sheet, item, table) &&
           `This is full. The limit is ${names.limit} ${names.items}.`
         }
-        question={view.question}
+        question={
+          view.question && ((row) => view.question(row, item, places.placed))
+        }
+        addWords={view.addWords}
+        rowActions={view.rowActions?.map(({ words, isShown, run }) => ({
+          words,
+          isShown: (row, index) => isShown(row, index, item),
+          run: (id) => onAct((own) => run(own, id)),
+        }))}
+        onAct={view.onAct}
         onAdd={onAdd}
-        onChange={(id, part, value) =>
-          part === PLACE ? places.choose(id, value) : onChange(id, part, value)
+        onChange={(id, part, value, isAnswer) =>
+          part === PLACE
+            ? places.choose(id, value)
+            : onChange(id, part, value, isAnswer)
         }
         onDelete={onDelete}
       >
@@ -163,6 +193,9 @@ export default function SheetTable({
           hint={view.pasteHint}
           text={pasted}
           takeFocus={opened}
+          isPrivate={columnsFor(sheet, item, table, view).some(
+            (column) => column.isPrivate,
+          )}
           onChange={onPaste}
           onAdd={(text) => {
             const problem = onAddSeveral(text);

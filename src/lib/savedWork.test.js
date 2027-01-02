@@ -368,3 +368,50 @@ describe('saveAll, before leaving for the backup', () => {
     expect(isAllSaved()).toBe(false);
   });
 });
+
+describe('a part that stays on the page', () => {
+  // Names with a star are never saved.
+  const isOpen = (name) => !name.startsWith('*');
+  const openKept = () => {
+    work = createSavedWork('kept-tool', {
+      empty: EMPTY,
+      isValid: (data) => Array.isArray(data?.items),
+      isSame: (a, b) => JSON.stringify(a.items) === JSON.stringify(b.items),
+      toSave: (data) => ({ ...data, items: data.items.filter(isOpen) }),
+      withUnsaved: (data, was) => ({
+        ...data,
+        items: [...data.items, ...was.items.filter((one) => !isOpen(one))],
+      }),
+    });
+    stop = work.start();
+  };
+  const inFile = () => JSON.parse(saved.get('aw:kept-tool:v1') ?? 'null');
+
+  test('is not saved, and is still there on another page of the site', () => {
+    openKept();
+    work.update(add('a'));
+    work.update(add('*b'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(inFile().items).toEqual(['a']);
+    expect(work.getState().data.items).toEqual(['a', '*b']);
+    expect(saveAll()).toBe(true);
+    stop();
+    openKept();
+    expect(work.getState().data.items).toEqual(['a', '*b']);
+    expect(work.getState().problem).toBeNull();
+  });
+
+  test('stays when the work of another tab is taken', () => {
+    openKept();
+    work.update(() => items('a', '*b'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    saved.set('aw:kept-tool:v1', JSON.stringify(items('a', 'c')));
+    window.dispatchEvent(
+      Object.assign(new Event('storage'), { key: 'aw:kept-tool:v1' }),
+    );
+    expect(reason()).toBe('changed');
+    work.loadSaved();
+    expect(work.getState().data.items).toEqual(['a', 'c', '*b']);
+    expect(reason()).toBeUndefined();
+  });
+});

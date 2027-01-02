@@ -6,8 +6,11 @@
 //   key, item, items: such as 'lists', 'list', 'lists'
 //   untitled: the title of a new one
 //   column: the name of the title in the CSV
+//   number: the name of the column that keeps two items apart there, when it isn't the item with
+//     "number" behind it
 //   fields: { [part]: shape }, the parts there is one of
-//   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
+//   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }. Without any, each
+//     row of a CSV is an item, and it needs hasNoRow, nothing and about
 //   main: the table that an empty item says it has nothing in. Or the first
 //   usual: the table that a row of a CSV is for, when it doesn't say and could be more
 //   status(item): in words. ready: the words for nothing missing
@@ -24,6 +27,10 @@
 //     different in a CSV, or in Markdown. Each takes the place of the same ones here.
 //     In text, header(cells, rows) finds the parts of a table by its headings: { table,
 //     places }, { problem }, or nothing when it is one to find by the names
+//   leftOut(item): what the Markdown says in place of rows that stay on the page, or ''.
+//     nothing.also: the same words, so that an import knows them
+//   savedOf(item): the item as it may be saved and exported, when a part of it stays in
+//     the memory of the page. withUnsaved(item, was): a saved one with that part as it was
 //   about(item): what the preview of an import says about it, or nothing
 //   saysRow: the CSV says "line 1", also when there is one table
 //   hasNoRow: the CSV has no column for the number of a row
@@ -35,7 +42,8 @@
 // }
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
 // code block then. A field can have isCode: its text keeps its line breaks, and is a
-// code block without a language. One of them in a sheet.
+// code block without a language. One of them in a sheet. marks: how many marks the block has
+// at least, when that is more than three.
 // shape: one of
 //   { name, limit }           text on one line. isWhole: import takes only a whole number.
 //                             isNumber: Excel may see a number
@@ -43,7 +51,8 @@
 //                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
-//   { name, rowOf }           a row of another table of the item, by its id
+//   { name, rowOf }           a row of another table of the item, by its id. byNumber: files have only
+//                             its number
 //                             empty: the words for none, when an import can have them
 //                             clears: [part], what was said about the old one, so
 //                             they start again when another is chosen
@@ -90,6 +99,22 @@ export const inFormat = (sheet, format) => ({
   ...sheet,
   ...sheet[format],
   [format]: undefined,
+});
+
+// What may be saved and exported of everything, and back to how it was on the page. Only
+// for a sheet with savedOf and withUnsaved.
+export const savedData = (sheet, data) =>
+  sheet.savedOf
+    ? { ...data, [sheet.key]: data[sheet.key].map(sheet.savedOf) }
+    : data;
+export const withUnsaved = ({ key, withUnsaved: fill }, data, was) => ({
+  ...data,
+  [key]: data[key].map((item) =>
+    fill(
+      item,
+      was[key].find(({ id }) => id === item.id),
+    ),
+  ),
 });
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
@@ -298,11 +323,13 @@ export const selectItem = (sheet, data, id) =>
     ? { ...data, selectedId: id }
     : data;
 
-// change takes the item and returns the new one.
+// change takes the item and returns the new one. sheet.follow(after, before) can change what
+// goes with it, such as a reason for a text that is gone.
 export function updateItem(sheet, data, id, change, now) {
   const item = data[sheet.key].find((one) => one.id === id);
-  const next = item && change(item);
-  if (next === item) return data;
+  const changed = item && change(item);
+  if (changed === item) return data;
+  const next = sheet.follow?.(changed, item) ?? changed;
   return {
     ...data,
     [sheet.key]: data[sheet.key].map((one) =>

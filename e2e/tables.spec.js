@@ -1,4 +1,4 @@
-import { itemsIn } from './frame.js';
+import { itemsIn, samplesOf } from './frame.js';
 import { expect, test } from './test.js';
 import { withPages } from '../src/tools/registry.js';
 
@@ -40,6 +40,8 @@ const hidden = (page) =>
 // These have no table.
 const WITHOUT = [
   'kpi-cards',
+  'prompt-checker',
+  'ai-fit',
   'query-checker',
   'formula-explainer',
   'formula-error',
@@ -54,7 +56,7 @@ for (const { id, name } of withPages.filter(
     }) => {
       await open(page, id, width);
       const count = await items(page).count();
-      expect(count).toBeGreaterThan(9);
+      expect(count).toBe(samplesOf(id));
       let seen = 0;
       for (let at = 0; at < count; at += 1) {
         await items(page).nth(at).click();
@@ -78,7 +80,14 @@ for (const { id, name } of withPages.filter(
       }
       // A sample or two has nothing in it yet. Of the lookups, five of twelve wait for
       // something, and have no result. Of the pivots too, one for each thing it can wait for.
-      const least = { 'lookup-builder': 6, 'pivot-planner': 6 }[id] ?? 8;
+      // An answer without claims has none, and neither has a text without anything private.
+      const least =
+        {
+          'lookup-builder': 6,
+          'pivot-planner': 6,
+          'answer-checker': 7,
+          'safe-to-paste': 4,
+        }[id] ?? 8;
       expect(seen).toBeGreaterThan(least);
     });
   }

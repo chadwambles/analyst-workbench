@@ -864,12 +864,144 @@ Approved on 1 January 2027, with the merge once the full run passes. The CSV mas
 | 80.3 ✅ | Open the date and number fixer, pivot planner, workbook checker and formula converter, with their guides, templates, search words, page titles, sitemap and counts. The error helper names the fixer everywhere | A live build has all their pages, and says that 63 tools are ready |
 | 80.4 ✅ | The closing checks, the full run, the merge and a check of the live site | `npm run milestone` passes |
 
+## Milestones 81 to 88: a new group, Working with AI
+
+Eight tools for people who work with AI, one in each milestone, under a new heading "Working with AI" after "Spreadsheets". Each has the same parts as every other tool. All eight stay "Coming soon", and the live site shows nothing of the group, not even its heading, until the product owner opens the first one. One branch for each milestone, each based on the one before. None is merged before the product owner says so.
+
+**There is still no AI on the site.** These tools use written rules, send nothing anywhere, ask for no key, and say so on the page.
+
+What must not overlap: the requirement checker and the story splitter look for vague words in requirements, and the prompt checker asks what an AI needs: the material, the form of the answer, and what to do without an answer. The CSV masker makes a file to share, by column, and safe to paste is for a piece of text, by word, and can put the values back. The masker stays closed, and nothing about it changes. The finding writer writes what you found, and the answer checker asks where somebody else's claims come from. The test case generator and the UAT planner test software that gives the same answer each time, and the test set builder counts how often an AI was right. The quality requirements cover any system, and the AI feature requirements only ask what is special about AI. The cost estimator gives one amount of a business case. The assumption tester tests an idea with people, and the fit check asks about one job.
+
+How we know that the answers are right:
+
+- **`ai-checker`** checks every spec before it is built, and the finished findings and texts before `breaker` runs. It never sees the code. For 81, 82 and 84 it also writes the test questions, with a fresh context and before any code exists. Half of them stay closed until the end.
+- **What blocks 81 and 84:** a closed question where a warning is untrue, or where the tool says that something is missing when it is there.
+- **What blocks 82:** a closed question where an email address, a key, a card number or an account number in a form that the spec lists is missed without a word. Names can't be found completely, so the number found and missed goes in the report and on the page.
+- **One try in practice,** for the prompt checker, in 81.9. Made-up data only, no API key, and nothing of it in the site or the automatic tests.
+
+For all eight: no tool names a model, a price, a limit of a model or "the best AI". A fact that can change is in one file per tool, with its address and the day, and a test fails when that day is missing. Pasted text is shown as text, is never run, and is never an instruction to anything. Each spec says what is saved. If the code needs more later, it takes the choice that saves less.
+
+## Milestone 81: Prompt checker
+
+Paste a prompt, and see what is vague, missing or contradictory before you send it. This milestone also makes the heading of the group. Spec: `specs/prompt-checker.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 81.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
+| 81.2 ✅ | The group "Working with AI" after "Spreadsheets", in development and previews only, with the eight tools as "Coming soon". The live build leaves out the heading, the names and every file of the group | A test makes the live build and finds nothing of the group in any file of it. The counts on the live site stay the same |
+| 81.3 ✅ | Cutting a prompt into instructions, material and examples, and the forms of private things in `src/lib/private/`, tests first, by `spec-tester` | A vague word in a pasted text is never a finding. 20,000 characters take under a tenth of a second |
+| 81.4 ✅ | The 12 findings, tests first, by `spec-tester` | Each has three prompts that it flags and three that it leaves alone |
+| 81.5 ✅ | What to add for each finding, and adding it | Words that were added and filled in close their finding, and make no new one |
+| 81.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the prompt, and what was found at its place. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 81.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 81.8 ✅ | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
+| 81.9 ✅ | The try in practice: `ai-checker` takes 20 made-up prompts that the tool flags, and repairs them as the tool says. Separate agents answer the old and the new version, and another one judges without knowing which is which | The result is in the report, whatever it is. If the advice doesn't help, the advice changes, and not the test |
+| 81.10 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 82: Safe to paste
+
+Find private things in a text and put a made-up word in their place. Later, put the real ones back in the answer. It never says that a text is safe. Spec: `specs/safe-to-paste.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 82.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
+| 82.2 ✅ | The parts that the CSV masker already has move to `src/lib/private/` | A fingerprint of the masker's answers is made before the move, and is the same after it. None of its tests changes |
+| 82.3 ✅ | The forms and the suggestions, tests first, by `spec-tester` | Each form has five ways of writing that are found, and what looks like it is left alone. Each form of a key has its address and day |
+| 82.4 ✅ | Choosing, one person with several names, the made-up words and the copy | Everything that is not replaced is letter for letter the same, for random texts |
+| 82.5 ✅ | Putting them back | A text that comes back unchanged gives the first text again, for random texts, apart from what the spec names. A word that was given never gets another value. What was changed is listed |
+| 82.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the text with its matches, the copy, and the answer with the real values. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 82.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 82.8 ✅ | Open the closed half of the questions | No email address, key, card or account number in a listed form is missed without a word. The number of names found and missed, at the first opening, is in the report and on the page |
+| 82.9 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 83: AI answer checker
+
+Split an answer into claims, and keep track of which ones you checked, and where. Another answer from an AI doesn't count as proof. Spec: `specs/answer-checker.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 83.1 ✅ | Sentences and claims, tests first, by `spec-tester` | Every kind of claim has sentences that come up and sentences that don't. No letter of the answer is lost |
+| 83.2 ✅ | The six findings, with sums that don't add up, tests first, by `spec-tester` | Each has three claims that it flags and three that it leaves alone |
+| 83.3 ✅ | Adding, joining, changing and removing claims, with Undo | Finding the claims again changes no claim that is there. Joining never calls an unchecked claim right |
+| 83.4 ✅ | The list of what was checked, and the note for under a report | The numbers in the note add up to all claims, for random answers |
+| 83.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the claims with their checks, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 83.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 83.7 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 84: Agent instructions writer
+
+Write instructions or a skill for an agent: when to use it, steps, limits, when to stop. Every action that can't be undone has a stop before it. Spec: `specs/agent-instructions.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 84.1 ✅ | `ai-checker` writes the 120 questions of the accuracy test, before any code exists and without ever seeing it. Half stays closed until the end | The questions are in the project with a fingerprint of the closed half |
+| 84.2 ✅ | Steps that can't be undone, and their stop, tests first, by `spec-tester` | Each word has a step that needs a stop, and one that doesn't |
+| 84.3 ✅ | The other seven findings, tests first, by `spec-tester` | Each has three cases that it flags and three that it leaves alone |
+| 84.4 ✅ | The text, the `SKILL.md` in a zip and the `AGENTS.md`, with the limits of the specification in one file with its address and day | A test reads each made file back and gets the same parts, also with colons and quotes |
+| 84.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the steps with their stops, and the files. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 84.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 84.7 ✅ | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
+| 84.8 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 85: AI fit check
+
+Is AI right for this job, or is a simple rule enough? It shows what speaks for and against, and never decides. Spec: `specs/ai-fit.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 85.1 ✅ | The eight questions and the three lists, tests first, by `spec-tester` | Each answer gives the line of the spec. No set of answers gives a score or a yes |
+| 85.2 ✅ | The first step, who checks it, and the decision | A mistake that can hurt somebody needs a person who checks |
+| 85.3 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the three lists and the decision. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 85.4 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 85.5 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 86: AI test set builder
+
+Questions with the answers you expect, and a result for each version. It has questions that the AI should refuse or can't know, and keeps some closed until the end. Spec: `specs/ai-test-set.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 86.1 ✅ | The questions and the seven findings, tests first, by `spec-tester` | Each finding has three sets that it flags and three that it leaves alone |
+| 86.2 ✅ | Closed questions | They are in no copy for the AI before they are opened |
+| 86.3 ✅ | Versions, results, and pasting results and answers | No pasted answer is saved |
+| 86.4 ✅ | The numbers and their ranges, with the code of the test result reader moved to `src/lib/`, and the files for an AI | The published values come out, with the range for paired data for two versions. The test result reader gives the same as before |
+| 86.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the results of each version and what got worse. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 86.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 86.7 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 87: AI feature requirements
+
+What should happen when the AI is wrong, unsure, slow or down? A person can always take over, and someone is named for it. Spec: `specs/ai-requirements.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 87.1 ✅ | The 13 topics and the six findings, tests first, by `spec-tester` | Each finding has three answers that it flags and three that it leaves alone |
+| 87.2 ✅ | The risks of the newest OWASP list, in one file with its address, year and day | `ai-checker` compares it with the list itself. The page names the year |
+| 87.3 ✅ | The requirements, and the files for the requirement checker and the traceability matrix | Both tools import their file with no message |
+| 87.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the topics, the risks and the requirements. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 87.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 87.6 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+
+## Milestone 88: AI cost estimator
+
+Cost per month, as low, likely and high. You type the prices, with the day you looked them up. The tool knows none. Spec: `specs/ai-cost.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 88.1 ✅ | `ai-checker` works out at least 40 examples by hand. Then the sums, tests first, by `spec-tester` | Every example is the same to the cent |
+| 88.2 ✅ | The prices, where they are from and their day | No price, model or maker is anywhere in the tool |
+| 88.3 ✅ | Which guess matters most, twice as many people, and how it was worked out | Doing the shown sums by hand gives the result |
+| 88.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the guesses, the prices and the cost. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 88.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 88.6 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 88.7 ✅ | `AWAY-REPORT.md` | It has the preview links, the tests, how often each tool was right on the closed questions, the try in practice, every choice, what is unfinished, and what to test by hand |
+
 ## Decisions already made
 
 | Decision | Choice |
 |---|---|
 | Name | Analyst Workbench |
-| Structure | Separate tools under eight headings. The eighth is Spreadsheets. The headings only help to find a tool. No phases, no shared project |
+| Structure | Separate tools under nine headings. The eighth is Spreadsheets, and the ninth is Working with AI. The headings only help to find a tool. No phases, no shared project |
 | Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
 | AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |

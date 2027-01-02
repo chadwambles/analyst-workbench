@@ -1,0 +1,59 @@
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--read);
+}
+
+.hint {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.problem {
+  color: var(--warn-ink);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  /* The words of a plain button line up with the text. */
+  margin-left: -10px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-item);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.line:hover {
+  background: var(--ground);
+}
+
+.claim {
+  min-width: 72px;
+  color: var(--ink-3);
+}

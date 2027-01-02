@@ -126,13 +126,13 @@ A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templ
    - Without pins, "Your work" is as wide as the page. With only pins, "Pinned" is, and has "All your work" at the end of its line.
 3. The groups.
 
-**The groups:** eight on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+**The groups:** nine on the left, and eight on the live site until the first tool under "Working with AI" opens, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
 
 - The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard. With work, Tab goes from the field to "All your work", the items, the pins, and then the groups.
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
 - While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 22 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all eight groups are in that screen, also when every title takes two lines.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 23, or 22 with the eight headings of the live site, in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all nine groups are in that screen, also when every title takes two lines.
 - What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
 - Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 
@@ -291,8 +291,8 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 |---|---|
 | `Sidebar` | New. The frame above. It replaces `Header`, the footer and the items column. Lives in `src/components/`, and `Workspace` hands it the items |
 | `Workspace` | Places the page, the `NextBar` and the `Toast`, and under 700px switches between the list and the page. The focus follows, as now. The first screen has no bar |
-| `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
-| `ToolList` | The eight groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
+| `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. A tool can put a word behind the title, such as "Look again", in 13px `--ink-3`. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
+| `ToolList` | The nine groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
 | `FindTool` | A field with a `--field-line` border and `--radius-item`, `--press` tall. In the sidebar its prompt is "Find a tool". On the home page it has a label above it in 14px, 600, "What do you need to do?", and the prompt "compare two versions of a file". While typing, up to 5 tools take the place of what is under it, the best first: name in 600, description in 13px `--ink-3`. No tool stands out from the others, and nothing says that one is right. One that is not ready is plain text with "Coming soon" after its description. While only common words are typed, such as "I need", nothing changes yet. It never lies over the work. Enter opens the first, and does nothing when that one is not ready. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. On the home page its answers line up with the rest of the page, with the hover `--ground`, and the message is in 14px `--ink`. **When nothing fits:** "No tool fits those words. Try others, or look through the list.", under it `TellMissing`, and 24px lower what was there before, so there is a list to look through |
 | `WorkList` | New. Items of the visitor from any tool, on the home page and on "Your work". Each is a link as wide as the list, 8px above and below the words, `--ground` on hover, the focus ring 2px inside. The title is cut after two lines. **With the tool:** the title in 600, and under it in 13px `--ink-3` the name of the tool and when it was opened, 16px between them. **Without it,** under the heading of a tool: the title in 400, and when it was changed at the end of the line in 13px `--ink-3`. When is "Today", "Yesterday", "March 14", or "March 14, 2026" for another year. No line between rows |
 | `TellMissing` | New. The link "Tell me what's missing" in 600, `--press` tall, which opens in a new tab. Under it in 13px `--ink-3`, and read out with it: "Opens GitHub. You need an account there, and everyone can read what you write, so leave out anything from your work." Without internet that line starts with "This needs the internet, and there is none right now." On "Your work", at the end of About, and where `FindTool` finds nothing |
@@ -302,7 +302,11 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Folded` | One closed line, 14px, 600, with an arrow, for something that is there when somebody wants it. `summary` is more words on the line, in `--ink-3`. It opens to what is in it, and never folds by itself |
 | `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
 | `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
-| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it |
+| `FormulaBox` | A field for a formula, `--font-code` at 14px, 16px under 700px, with a 1px `--field-line` border and `--radius-item`. It wraps and grows from 4 to 12 lines, or from 3 to 6 with less than 900px of room, and then scrolls inside. It can mark parts of its text: `--pick` with a 2px `--field-line` underline. The place of a problem has a 2px `--warn-ink` box around it. For a text and not a formula it has the body font, grows from 10 to 24 lines, or from 4 to 8 with less than 900px of room, and asks the browser not to check or translate it. A quiet mark is only a 1px `--field-line` underline, 2px for what waits for a choice, and dotted for what was left as it is |
+| `TwoSides` | The visitor's own text at the left and what was found in it at the right, 9 to 11 with 32px between. The left side stays in view. With less than 900px of room it is one column, and only the box with the text stays on top |
+| `OpenLines` | What was found, a line for each: an arrow, the name in 14px and the words it is about in 13px `--ink-3`, cut to one line. A press opens it, and doesn't close another. The first is open, and when the last open one is solved the next one opens. A name that is the same as the one above isn't repeated. `cutsName`: a long name is cut while its line is closed. `turnTo`: closes one line, opens another and puts the focus there. The one whose words are marked is on `--pick`. From 31 on a button shows the rest, but never hides something private. For values out of the text, the kind is a 168px column and the word in its place 112px, and the list can start with every line closed |
+| `FineBecause` | The plain button "That's fine, because" that turns into the field for the reason, in its own place. Enter keeps it, Escape puts back what was there |
+| `FoundToKeep` | "What was found" with `OpenLines`, where each finding is changed or kept with a reason, and under it "What you kept", folded, with its number. The place stands at the end of a line, such as "Step 3". Not in the prompt checker, which also shows its findings in the text |
 | `FormulaPart` | A step of a formula: its number, 13px `--ink-3` in a 24px column, and its code, 13px, with a 1px `--field-line` underline. A press marks it in the `FormulaBox`, with the same mark on both. `useFormulaMark` keeps one marked at a time, and says so to a screen reader |
 
 ### Buttons and menus
@@ -321,12 +325,12 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 |---|---|
 | `TitleField` | The title, edited in place, 22px. Wraps and is never cut. Hover `--ground`, focus ring. The title changes as you type. Enter finishes, Escape undoes |
 | `TextField`, `ChoiceField` | A 13px `--ink-3` label, under it the text with a 1px `--field-line` line under it, no fill. Hover `--ground`. The text grows. A dropdown has an arrow at the end, wraps its chosen words, and says "Choose" or what it means in `--ink-3` when nothing is chosen. Focus ring around it. Under 700px 44px tall. A hint stays under it in 13px `--ink-3`. A problem shows there in `--warn-ink` once the visitor leaves the field, with a 2px `--warn-ink` line on its left. At most `--read` wide |
-| `GrowingField` | The text in every field. Enter goes to the next one inside the nearest `data-fields`, Escape puts back what was there |
-| `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
+| `GrowingField` | The text in every field. Enter goes to the next one inside the nearest `data-fields`, Escape puts back what was there. With `isPrivate` the browser doesn't check the spelling, because that can send the words away |
+| `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. `hint` can depend on the item. With `offer`, a small button under a field that fills it, such as `Use "weekly-report"`, in 600 and `--ink`, with its words under those of the field. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once". A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number. On a phone, a `question` can wait until no field of that row is being typed in, so nothing moves under the hands. `startsOpenId` is a row that is open at first on a phone. `fixed` is for rows that somebody didn't make and can't delete: its name stands in the place of the number, with a check when it is done. `hidesHead` leaves out the line with the names of the columns, under another table that has them. A column with `instead` shows another field when a row needs one, `isShort` keeps a dropdown to the width of its words, and `isQuiet` writes an answer that nobody gave yet in `--ink-3` |
-| `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
+| `ChecksTable`, `SheetTable` | See Rows. `covered`: a folded row can have a few words in place of its texts. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once". A column with `condition` shows a dropdown and its one or two values as words in one cell. `last` is a line under the rows, such as "Otherwise". `isSingle` is one row without a number. On a phone, a `question` can wait until no field of that row is being typed in, so nothing moves under the hands. `startsOpenId` is a row that is open at first on a phone. `fixed` is for rows that somebody didn't make and can't delete: its name stands in the place of the number, with a check when it is done. `hidesHead` leaves out the line with the names of the columns, under another table that has them. A column with `instead` shows another field when a row needs one, `isShort` keeps a dropdown to the width of its words, and `isQuiet` writes an answer that nobody gave yet in `--ink-3`. A question with `isStrong` is in `--ink`, and one that only says something in `--ink-3`. Its answers can fill in a value, go to a field or do more. In an open row on a phone, the lines stand under the first field, because they are about its words. An answer that fills a field leaves the cursor at its end. `rowActions` are more buttons beside "Delete" in an open row, such as "Join with the next" |
+| `AddSeveral` | `action`: other words on its button, when something comes before adding. Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
 ### Results
@@ -338,7 +342,7 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading. It can start folded, with one 13px line that says what is in it |
 | `copyFound` | "Copy what was found", a plain button at "What was found" in four tools: lookup builder, date and number fixer, pivot planner and workbook checker. A 13px `--ink-3` line under the heading says if the copy has values, also while it is folded, and describes the button. It isn't there while there is nothing to copy. With two buttons there is a line for each, in the same order, 4px apart |
 | `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right, but lists of row numbers, such as "2, 3, 7", on the left. As wide as its words need, up to the page. "None yet" is `--ink-3`, or `--warn-ink` where the tool's spec calls it a warning. A gap, a clash and money lost are `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus. A long one, of 50 rows and more, is 276px tall, 292px on a phone, with its headings and first column staying in place. What isn't the visitor's own words is `--ink-3`. `isTight` keeps columns with values of a few characters narrow. `narrowAt` does that for one column. In a tight table a whole column is on one side. `textAt` keeps columns at the left, such as values as they were pasted. `totals` is for a pivot table: its last row and last column are 600 and stay in view while the rest scrolls, with a `--line` edge when the table is wider than its box. It is at most 60vh tall, 292px on a phone, where the last column doesn't stay |
-| `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
+| `FoundList`, `FoundBox` | `onGoTo` adds "Go to it", 13px, under a row with a number. For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
 | `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
 | `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available. A formula wraps, and then the box takes the focus only when it is taller than 320px. Of several like it, the button is 13px and names which one it copies. Code that was cut has no button to copy it |
 | `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable. With more to choose from than a file, its button is a `Menu` |
@@ -354,9 +358,9 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | `Notice` | Above the title, on `--ground` with `--radius-item`. A 2px line on the left, `--warn-ink` when something went wrong and `--field-line` for a question. The words are `--ink`, with plain buttons that say what to do. When it answers something the visitor just did, it takes the focus and scrolls into view, but not while they type in a field. Under 700px the buttons are under the words |
 | `SaveNotice` | The `Notice` for work that could not be saved or read, or that changed in another tab. Same wording on every tool |
 | `Toast` | A bar in the middle of the page, 16px above the `NextBar`: `--ink`, text `--ink-on-accent`, `--radius-panel`, its button underlined. It goes away after 8 seconds, and waits while the pointer or focus is on it. "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing |
-| `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading |
+| `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading. `asks` puts one question with plain buttons above "Add", which is off until it is answered. When what is imported already has answers that only a person can give, it asks who gave them before anything is added. |
 | `RestorePanel` | New. Looks and takes the focus as the preview of the `ImportPanel`. The heading "Restore from a backup". "12 things can be added. 3 are here already." In 13px `--ink-3`: "This backup is from March 14, 2027. Nothing you have is changed or replaced." Then "Add 12 things", filled, "Choose another file" and "Cancel". Then "Cannot be added", with the reason in `--warn-ink`, and "Can be added", a line for each tool: "5 will be added, 2 are here already", and under it, when it is so, "2 of these are here in another version. You will have both." Pinned tools are the last line of each, and the ones that don't fit are named. A tool where nothing is new is under a third heading, "Here already": "2 are here already". See the words below |
-| `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls |
+| `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls. A tool can have a line above the buttons, for who reads what |
 
 What the `RestorePanel` says in other cases:
 
@@ -392,7 +396,7 @@ They sit in a `ResultBox`, and use hairlines and space, no fills.
 
 ### Pages
 
-Guides and Templates are lists under the eight headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+Guides and Templates are lists under the headings that have a tool that opens, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
 
 ## The timeline builder
 
@@ -727,6 +731,129 @@ What somebody gives is on the left, and what they get on the right, from a part 
 | While somebody types | The result follows after a short rest. What goes away on the right leaves its room until the focus leaves the left, so no field moves |
 
 On a phone the first cell without an answer is open, and Enter goes to the next one.
+
+## The prompt checker
+
+Two sides, as in `TwoSides`. Findings have no orange, because a list full of it says nothing. At rest the page has two text colors.
+
+| Part | Look |
+|---|---|
+| "The prompt" | A 16px heading with "Copy" at its end, "What is it for?" above the box, so it doesn't move while the box grows, and the box. Under it, in 13px `--ink-3`, that the prompt is saved here and never sent |
+| "How it was read" | Folded, with the number of each part beside it. Open: each part with its kind in 13px `--ink-3`, in a list that scrolls by itself |
+| "What was found" | `OpenLines`. In an open one: why it matters, "What to add" in a `CodeBox` in the body font, and plain buttons: "Add to the prompt", "Show it" and `FineBecause`. Under the list always that these are written rules |
+| The prompt with its marks | A quiet mark under the words of each finding, and a full one after "Show it". None under what is kept |
+| "What you kept" | Folded, with the number. Not there at zero |
+
+- While somebody types, the marks go and the findings wait until the typing rests. A change by a button shows at once.
+- After words with a gap are added, the gap is selected, so typing takes its place. Without a gap, the next finding opens and has the focus.
+
+## Safe to paste
+
+Two sides, as in `TwoSides`, and under them "The text to copy" and "Put them back" over the full width. No orange: what waits for a choice is normal work.
+
+| Part | Look |
+|---|---|
+| "Your text" | A 16px heading with "Clear everything" at its end, 13px `--ink-3` that it is never saved, and the box. Under the box, in the part that stays in view, one line for where the cursor is: "Hide this too" for marked words, or what is marked there and "Change it". Then the language, 13px `--ink-3` |
+| "What was found" | Two `OpenLines` of values: "To choose", with its first line open, and "Replaced and left", all closed. In an open line: "Replace", "Leave it", "Same as" and "Show it", as plain buttons. The end of a row has its made-up word from the start, or "Left". Two buttons answer all that is open. Under them how many names the rules find, 13px `--ink-3`, and "Add a word to hide" |
+| "The text to copy" | "Copy the text" is there, and off, until everything has a choice. Then the text in a `CodeBox` in the body font, what was replaced in one line, and always the line to read it yourself. With a key or password in it, a line in normal ink on making a new one. Last, folded, "What this doesn't look for" |
+| "Put them back" | Folded, also after copying, because the answer comes later. The bar at the bottom opens it. The answer at the left, and the real values at the right, with a line for each word that couldn't be put back: the words, 64px for the line number, and its buttons at the end. Under 700px the buttons go under the words |
+| "Words of your own" | A `SheetTable` and the checkbox "Keep these words on this device" |
+
+- After a choice the next open line has the focus, and after the last one "The text to copy".
+- The note about the title stands 4px under it.
+- A text that is pasted or dropped in the title goes to "Your text", because the title is saved and the text never is. That is a text with more than one line, one that is too long for a title, and one with something private in it. When "Your text" has something in it already, a line says that nothing was added.
+- The whole tool asks the browser not to translate it and not to check the spelling.
+
+## AI answer checker
+
+One column over the full width, because a claim needs room. No orange: a claim that waits for a check is normal work.
+
+| Part | Look |
+|---|---|
+| "The answer" | The box, in the body font, and under it in 13px `--ink-3` that it is saved here and never sent. Then "Find the claims", plain. It folds to one line with its number of characters once there are claims |
+| "The claims" | A `SheetTable`. Under the words of a claim why it came up, 13px `--ink-3`, then each finding or question in `--ink` with its answers as plain buttons. An open row has "Join with the next" beside "Delete" |
+| "What was found" | A line for each open finding: the number of the claim in `--ink-3` and its name. It leads to the field that answers it. Under the list always that these are written rules |
+| "What you can copy" | A `ResultBox` with "Copy what was checked" at its end, and the note in a `CodeBox` in the body font |
+
+- A result is never filled in by itself, and nothing is called true or verified. It says "You found this right".
+- After "Find the claims" the focus is on "If it's wrong" of the first new one.
+- When the words of a claim change, its result is empty at once. The line under it offers the old one back.
+
+## Agent instructions writer
+
+One column. It is a form, so it looks like one: fields, one table for the steps, two short lists, and the files. No orange: a step that waits for a stop is normal work.
+
+| Part | Look |
+|---|---|
+| "What it is" | `SheetFields`, always open. Under "Name" the title as a name, to take with one press |
+| "The steps" | A `SheetTable` in order, with "Step", "How do you see that it worked?" and "Stop first". The last shows only when a step needs one. "Can it be undone?" waits in the open row, because most steps don't need it |
+| Under a step | The question in `--ink`, a stop to use in `--ink-3`, and "Use this". Only the first step without a stop has the four other answers too, so ten steps don't give fifty buttons. Other findings are one line in `--ink-3` |
+| "What it may never do", "When to stop and ask" | Two tables of one column |
+| "What was found" | `FoundToKeep`. A missing stop isn't in it, because it stands under its step and in the bar |
+| "Your files" | A `ResultBox`. The text in a `CodeBox` with "Copy the instructions", then the two downloads side by side from 700px, each with its lines in 13px `--ink-3`. Before all is there, one line says what comes first, and the buttons are off |
+
+- The tool asks and doesn't claim: "Does step 4 send something?" It says that it can't be undone only after the visitor did.
+- A key that was found is never repeated on the page.
+
+## AI fit check
+
+One column of fields, as in a form, with three lists beside each other in the middle. Nothing in it has a color of its own, and nothing counts the lines, so no side looks like the winner.
+
+| Part | Look |
+|---|---|
+| "The job" | Four fields under each other |
+| "Eight questions" | A dropdown for each, with its hint in 13px `--ink-3` always in view, because the hint says what counts as "Partly". "Who pays for it?" stands beside "What does a mistake cost?" |
+| "What speaks for and against" | Folds. First the line about laws in `--ink`, when it is about a person. Then "These lists don't decide." Then the three lists side by side from 900px of page, and under each other below that, each with a 600 heading. A line is `--ink`, and under it in 13px `--ink-3` the question that it comes from. A `--line` between lines |
+| "A smaller first step" | The field, and under it at most three suggestions with "Use this" |
+| "The decision" | Fields. "Who checks it" is there only when it is needed, and then before "Who decided" |
+| The list of jobs | "Look again" behind the title in 13px `--ink-3`, when the day has passed |
+
+- "I don't know" is a full answer. It gets no warning and no other color.
+- No orange anywhere: an answer that speaks against AI isn't wrong.
+
+## AI test set builder
+
+Two plain tables, and between them one question at a time to judge. What to notice: first the questions, then the one that is being judged, then the result of a version.
+
+| Part | Look |
+|---|---|
+| "The questions" | `SheetTable`. A closed question that was never opened is covered: "Closed until the end" in `--ink-3` in place of its texts, until its row is unfolded |
+| "What was found" | `FoundList`. What is about the whole set comes first, without a number, with one reason for all of it. Each other row has "Go to it" |
+| "Closed questions" | One line with how many are closed and when they were opened, and under it, 13px `--ink-3`, that it is a habit and no lock. Opening them asks first, in a `Notice` |
+| "Results" | `SheetTable` of versions. Under it a `Folded` for each, the newest first and open, with its result behind the name in 13px |
+| Judging | `OpenLines`. At the end of a line "no result yet", "right in all 3 tries", "sometimes right, 2 of 3" or "not right", all `--ink-3`. In the open line what a good answer must have and may never have, with a pasted answer beside it from 700px. "Right", "Partly" and "Wrong" are plain and look the same. After a press the next question opens, with the focus on its line |
+| The numbers | Lines of `--ink` and a `ResultTable` by kind. Under 5 questions "too few to say" in place of a percentage. What got worse and better are numbers that go to their question |
+| "The questions for your AI" | `ResultBox`, three plain buttons, each with its line under it |
+
+- No number is called good or bad, and worse isn't orange.
+- Pasted answers are on the page only, and a line above them says so.
+
+## AI feature requirements
+
+One table of answers and one of risks, and the finished list under them. What to notice: first the answers, then the question that has no answer yet, then the list.
+
+| Part | Look |
+|---|---|
+| "The 13 topics" | While there are no topics: a `ResultBox` with their names and questions, and one button that adds them |
+| "What should happen" | `SheetTable`. The question of a topic is a 13px `--ink-3` line under its row until that has an answer, and stays until the visitor has left the row. A finished table has no such lines. A topic of one's own has a field for its name in place of the dropdown |
+| "What was found" | `FoundList`, orange until there is a reason, each with "Go to it" |
+| "Known risks" | `Folded`, with "3 of 10 answered" on its line. In it a `ChecksTable` with `fixed` rows: the code and name in `--ink`, and under it the question in 13px `--ink-3`. A risk that a topic answers has no fields, only a line that says so. Risks of an older list have a table of their own under it. The credit is last, in 13px `--ink-3`. Its two links stand in a sentence, so they are smaller than 44px on a phone |
+| "The requirements" | `TextResult`, a numbered paragraph each, and the open questions as a list. The two files are under one "Download" |
+
+- No risk and no answer has a color for good or bad.
+
+## AI cost estimator
+
+The business case with fixed rows: nobody adds or deletes a guess. Shared parts do the rest.
+
+| Part | What it is |
+| --- | --- |
+| "Your guesses" | `Guesses`: a `ChecksTable` with `fixed`. The name of a guess in `--ink`, and under it its unit in 13px `--ink-3`. "Low", "Likely", "High" and "Where it comes from". Only the guesses that count are there. One that doesn't count anymore stays while it has text of the visitor, and says why it doesn't count. For each person, "Uses" comes under the minutes that it waits for |
+| The line under a guess | 13px `--ink-3`. In a wide table it always shows, because that row has no more to open. On a phone it shows in the open row. What is wrong is in `--warn-ink` |
+| "The time to check", "The prices" | `SheetFields`. Only the fields that count show |
+| "What it costs" | `ResultBox` with a `ResultTable` and "Copy table". The currency is the first heading, so the cells are plain numbers. No row stands out. Nothing is there until all of it can be worked out |
+| "What isn't in it", "How this was worked out" | `Folded`, closed |
+| "Which guess matters most" | `ResultBox` with a numbered list of sentences. No table, because for the cache the low share gives the high cost |
 
 ## The SQL translator
 

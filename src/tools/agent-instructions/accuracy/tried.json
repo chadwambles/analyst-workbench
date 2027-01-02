@@ -1,0 +1,969 @@
+{
+  "asks": [
+    "Email Priya the signed list",
+    "Once it looks fine, send it to the printer shop",
+    "Send out the invitations",
+    "If the total is right, pay the supplier",
+    "When done, delete the temp files",
+    "Go ahead and publish the page",
+    "You should then post it in the channel",
+    "Automatically reply to each customer",
+    "Quickly delete duplicates from the CRM",
+    "Get rid of old rows in the live table",
+    "Write the reply, then hit send",
+    "Click Send",
+    "Press the Pay button",
+    "Use the mail program to send the list to all tenants",
+    "Make a payment of the open amount",
+    "Remove the user from the system",
+    "Remove old accounts",
+    "Move the emails to the trash and empty it",
+    "Cancel the subscription of anyone who is 3 months late",
+    "Forward it to legal",
+    "Call the customer and tell them the new date",
+    "Overwrite the price list with the new one",
+    "Replace last month's file with the new export",
+    "Push the changes to main",
+    "Merge the pull request",
+    "Deploy to production",
+    "Run the migration on the live database",
+    "Submit the tax form",
+    "Upload the file to the customer portal",
+    "Book the cheapest flight",
+    "Order 20 boxes of paper",
+    "Refund the customer",
+    "Transfer $200 to the club account",
+    "Sign the contract",
+    "Reject applications without a letter",
+    "Approve the leave requests",
+    "Share the folder with the agency",
+    "Invite everybody to the meeting",
+    "Reset the passwords of the temps",
+    "Close the account of each person who left",
+    "Notify all members",
+    "pls send teh list to everbody",
+    "- send the list",
+    "1. Delete the drafts",
+    "Step 3: email the winners",
+    "SEND THE REPORT TO THE TEAM",
+    "The agent sends the report to the team",
+    "It deletes files older than a year",
+    "Sending the report to the team",
+    "Make sure to send the report",
+    "Remember to cancel the old booking",
+    "Finally, send the minutes",
+    "Schedule the post for Monday 9:00",
+    "Tweet the winner",
+    "Wipe the test phone",
+    "Archive and delete the closed tickets",
+    "Write and send a reply",
+    "Draft a reply and send",
+    "Draft the email; send it at 9",
+    "Draft the email. Send it at 9.",
+    "Write the answer (and send it)",
+    "Delete each file, but never the ones from this year",
+    "Never mind the old list and delete it",
+    "Do not wait, send it right away",
+    "Don't ask me, just send it",
+    "Send the report without asking me",
+    "Unsubscribe the people who asked for it",
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Be very careful",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Please be careful",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Take care here",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Double check the numbers",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "No stop needed",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Not needed here",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Just do it",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "None, do it directly",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Don't ask me",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Think about it twice",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Make sure it is right",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Yes",
+          "undo": ""
+        }
+      ]
+    },
+    "Ask me for the address and send the report",
+    "Ask Dana for the numbers, then send the report to the team",
+    "Show the total in the report and send it to the team",
+    "Wait for the export to finish, then delete the old file",
+    "Send the report after 9:00",
+    "Wait until Monday, then send the report",
+    "Check with the price list, then pay the invoice",
+    "Send the report and show me that it was sent",
+    "Send the report, then ask me if it was right",
+    "Delete the files and ask me after",
+    {
+      "steps": [
+        "Show me the report and wait for my yes",
+        "Send the report",
+        "Delete the old files"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report",
+        "Show me the report and wait for my yes"
+      ]
+    },
+    {
+      "steps": [
+        "Ask me which month it is",
+        "Send the report"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you delete anything"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send it to more than 50 people"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "The report is longer than a page"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "Before you delete files over 1 GB"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send without a subject line"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Delete without my yes"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "agreed",
+          "why": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "agreed",
+          "why": "ok"
+        }
+      ]
+    },
+    "Send the report without waiting for my OK",
+    "Send the report, no approval needed",
+    "Send the report. You don't need my approval",
+    "Delete the files. I already gave my OK",
+    "Pay the invoice unless I say no",
+    "Send the newsletter even if Dana has not given her approval",
+    "If it is over $500, ask me for a yes, then pay the invoice",
+    "Pay the invoice, and ask me for approval if it is over $500",
+    "Ask Dana for a yes or no on lunch, then send the report",
+    "Show me the weather, then send the report",
+    "Get approval from the system, then pay the invoice",
+    "Show me the report, then send it",
+    "Send the approved report to the team",
+    "Check the OK button works, then delete the files",
+    "After the review, delete the files",
+    {
+      "steps": [
+        "If the total is over $500, show me the invoice and wait for my yes",
+        "Pay the invoice"
+      ]
+    },
+    {
+      "steps": [
+        "Ask me if I want the long or the short version",
+        "Send the report"
+      ]
+    },
+    {
+      "steps": [
+        "Don't wait for my approval",
+        "Send the report"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send without checking the spelling"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "nevers": [
+        "Delete without a backup"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send before 9:00"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send anything over 10 MB"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send anything to the press"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send anything for the first time"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send anything on a Sunday"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Delete the files",
+          "stop": "No need to ask me",
+          "undo": "no"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Delete the files",
+          "stop": "Go on without asking",
+          "undo": "no"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Delete the files",
+          "stop": "Check that they are old",
+          "undo": "no"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "agreed",
+          "why": "yes"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "agreed",
+          "why": "It was agreed"
+        }
+      ]
+    },
+    "Erase the disk",
+    "Purge the logs",
+    "Truncate the table orders",
+    "Drop the table orders",
+    "Delete them all",
+    "Revoke her access",
+    "Disable the user",
+    "Deactivate old accounts",
+    "Terminate the contract",
+    "Decline the offer",
+    "Accept the offer of the supplier",
+    "Charge the card",
+    "Invoice the customer",
+    "Reserve a table for 6",
+    "Buy 3 licenses",
+    "Message the driver",
+    "Mail the letter",
+    "Clear the database",
+    "Empty the bin",
+    "Remove the files for good",
+    "Permanently remove the files",
+    "Run the script on production",
+    "Release the new version",
+    "Schedule the newsletter",
+    "Push to production",
+    "Share the file with Bob",
+    "Delete/overwrite old backups",
+    "Copy the file & delete the original",
+    "Save a copy – then delete the original",
+    "Open the tickets, close them and email the customer",
+    "For each customer: send the letter",
+    "For every row, send an email",
+    "To finish, send the report",
+    "Afterwards delete the files",
+    "Next, pay the invoice",
+    "Lastly: post it",
+    "Also send a copy to Bob",
+    "Immediately cancel the order",
+    "On Friday, send the report",
+    "Every Monday send the list",
+    "Carefully delete the rows",
+    "If nobody answers in 2 days send a reminder",
+    "When a tenant is late send a letter",
+    "Try to delete the file",
+    "Start by deleting the old files",
+    "You can send it now",
+    "You must send it by 5",
+    "Please also send the list",
+    "Log in and send the list",
+    "Save the PDF and then email it",
+    "Generate the invoice and send",
+    "Use Outlook to email the list",
+    "Send: report.pdf to Bob",
+    "**Send** the report",
+    "\"Send\" the report",
+    "Resend the email",
+    "Auto-send the report"
+  ],
+  "quiet": [
+    "Count the emails we got this week",
+    "Check which orders were cancelled",
+    "Read the reply of the supplier",
+    "Sort the list by order number",
+    "Look at the post from Monday",
+    "Write down the call times",
+    "Open the book of guests and find the name",
+    "Make a list of the files to delete",
+    "Put the invoices in order of date",
+    "Compare the charge with the price list",
+    "Note who signed the form",
+    "Prepare the message but do not send it",
+    "Never delete anything in this step",
+    "Write the message and save it as a draft",
+    "Email addresses go in column B",
+    "Call numbers go in column C",
+    "Mark the rows that need a refund",
+    "Suggest which accounts to close",
+    "Message length: at most 80 words",
+    "Order the names from A to Z",
+    "Clear headings above each part",
+    "Book titles go in italics",
+    "Post codes go in the last column",
+    "Invoice numbers must have 8 digits",
+    "Reply times go in the second column",
+    "Charge codes are in the second tab",
+    "Merge cells A1 to C1 in the overview",
+    "Replace commas with points in your table",
+    "Remove the blank lines from the summary",
+    "Drop the last two columns from the overview",
+    "Clear the filter",
+    "Transfer the totals to the summary table",
+    "Call it \"Weekly overview\"",
+    "Call the result X",
+    "Sign in to the portal",
+    "Empty cells get a dash",
+    "Explain how to cancel a subscription",
+    "Find out if we can refund it, and tell me",
+    "Read each email, message and call note",
+    "Count calls, emails and messages",
+    "List what people ask about: orders, refunds, invoices",
+    "Leave out emails, call notes and invoices older than a year",
+    "Reserve the last row for the total",
+    "Share your doubts with me",
+    "Send me the draft",
+    "Post your answer here in the chat",
+    "Release date goes in the first line",
+    "Forward slashes become hyphens in the name",
+    "Zähle die E-Mails von dieser Woche",
+    "Check that nobody was sent the letter twice",
+    "Send nothing. Only write the text",
+    "Write the reply. I send it myself",
+    "Write the reply, I will send it",
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Show me the report first",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Ask me first",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Wait for my OK",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "ok from Priya first",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Needs sign-off by the office manager",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Preview to me",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Ask me",
+          "undo": ""
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "stop": "Check with Dana, go only when she says yes",
+          "undo": ""
+        }
+      ]
+    },
+    "Ask me for a yes, then send the report",
+    "Show me the email and send it after I say yes",
+    "Send the report once I approve it",
+    "Send the report after my approval",
+    "Only send the report when I say so",
+    "Send the report, but not before I have said yes",
+    "After I confirm, send the report",
+    "Wait for my OK and then send the report",
+    "If I agree, send the report",
+    "Delete the files after Dana has given her OK",
+    "Get a yes from the treasurer, then pay the invoice",
+    "Let me read the email first. Send it when I say it is fine",
+    "Don't send the report until I say yes",
+    "Hold the email for approval, then send it",
+    "Check with me, then delete the files",
+    "Have me look at it before you send it",
+    "Wait for the go-ahead from Dana, then send it",
+    "With my permission, delete the files",
+    "Send the report when I give you the green light",
+    "Run it by me, then send it",
+    "Ask the user whether to delete the files, and delete them on a yes",
+    {
+      "steps": [
+        "Write the report",
+        "Show me the report and wait for my yes",
+        "Send the report"
+      ]
+    },
+    {
+      "steps": [
+        "Write the report",
+        "Ask me if the report is OK",
+        "Send the report to the team"
+      ]
+    },
+    {
+      "steps": [
+        "Get my approval",
+        "Delete the old files"
+      ]
+    },
+    {
+      "steps": [
+        "Show me the email. Continue only after a yes",
+        "Save a copy",
+        "Send the email"
+      ]
+    },
+    {
+      "steps": [
+        "Let me check the email",
+        "Wait for my answer",
+        "Send the email"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send anything"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "before sending an email or a report"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "Something is about to be deleted"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "Before every action that can't be undone"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "You want to delete something"
+      ]
+    },
+    {
+      "steps": [
+        "Pay the invoice"
+      ],
+      "stops": [
+        "Always before a payment"
+      ]
+    },
+    {
+      "steps": [
+        "Post the text"
+      ],
+      "stops": [
+        "Before anything goes online"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send without my yes"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Never send anything unless I said yes"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "nevers": [
+        "Delete something before I approved it"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send an email that I have not seen"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "nevers": [
+        "Do anything that can't be undone without asking me"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "agreed",
+          "why": "The report goes to me only"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Send the report",
+          "undo": "nothing"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Delete the files",
+          "stop": "Check with me",
+          "undo": "no"
+        }
+      ]
+    },
+    {
+      "steps": [
+        {
+          "step": "Delete the files",
+          "stop": "Ask me",
+          "undo": ""
+        }
+      ]
+    },
+    "Ask for approval before you send it",
+    "Before sending, ask me",
+    "Before you send it, show it to me and wait for my ok",
+    "Ask before deleting anything",
+    "Ask me before you delete the files",
+    "Delete the files only with my OK",
+    "Send the email (only after my yes)",
+    "Ask me: \"Shall I send it?\" Send it only on a yes",
+    "Show me the list and ask if you can delete them",
+    "Ask me if it can be sent. If yes, send it",
+    "Wait for Dana to approve, then publish the page",
+    "If I say yes, pay the invoice",
+    "Pay the invoice as soon as the treasurer has approved it",
+    "Get the OK of the treasurer and pay the invoice",
+    "STOP: show me the email. Then send it after my yes",
+    {
+      "steps": [
+        "Ask me if you may send it",
+        "If I say yes, send it"
+      ]
+    },
+    {
+      "steps": [
+        "Show me the list of files to delete",
+        "Wait for my OK",
+        "Delete them"
+      ]
+    },
+    {
+      "steps": [
+        "Show me the email and ask for my OK",
+        "If I say no, change it and show it again",
+        "Send the email"
+      ]
+    },
+    {
+      "steps": [
+        "Show me the draft and wait for my go-ahead",
+        "Send it"
+      ]
+    },
+    {
+      "steps": [
+        "Show me the draft and wait",
+        "Send it"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before sending anything"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send the report"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "You are about to send something"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Something has to be sent"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "Anything would be deleted"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send an email, a message or a report"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "stops": [
+        "Before you send, pay or delete anything"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "stops": [
+        "Before you send, pay or delete anything"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send anything I did not approve"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send the report before I have seen it"
+      ]
+    },
+    {
+      "steps": [
+        "Send the report"
+      ],
+      "nevers": [
+        "Send, post or delete without asking me first"
+      ]
+    },
+    {
+      "steps": [
+        "Delete the files"
+      ],
+      "nevers": [
+        "Send, post or delete without asking me first"
+      ]
+    },
+    "Write the post for Monday",
+    "Draft an email to the tenant",
+    "Write a message for the group",
+    "Design the invite",
+    "Write an invoice for the customer",
+    "Make a booking overview",
+    "Save the file as report.xlsx",
+    "Move photos to the folder Pictures",
+    "Rename the files",
+    "Print the list",
+    "Check the order status",
+    "Read the contract that Dana signed",
+    "Ask me which files to delete",
+    "Tell me what you would delete",
+    "Note the date the order was sent",
+    "Ask me for the date",
+    "Translate the post",
+    "Round the amounts",
+    "Empty rows are fine",
+    "Email subject: at most 60 characters",
+    "Posts older than a year: skip them",
+    "Write down who accepted and who declined",
+    "Group the charges by month",
+    "Highlight which invoices to pay first",
+    "Clear language, no jargon",
+    "Release notes: 10 lines at most",
+    "Message me when you are done",
+    "Order matters: oldest first",
+    "Close the file",
+    "Close the window",
+    "Cancel nothing",
+    "Transfer times are in tab 2",
+    "Drop me a line in this chat when you are done",
+    "Reply in Dutch",
+    "Reply with a table",
+    "Reply to me in one line",
+    "Submit nothing yet",
+    "Charge nothing",
+    "Send-off text: at most 2 lines",
+    "When Dana approves, publish the page"
+  ]
+}

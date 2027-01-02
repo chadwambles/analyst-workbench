@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { tools } from '../src/tools/registry.js';
 import { GROUPS } from './names.js';
 import { noteOpened } from './reveal.js';
@@ -8,6 +9,19 @@ import { expect } from './test.js';
 // The visitor's items in the sidebar, also while that is out of sight.
 export const itemsIn = (page) =>
   page.locator('[data-sidebar] ul[aria-label^="Your "] > li > button');
+
+// How many samples a tool has in a preview, from the files that they come from.
+const samplesIn = (path) => {
+  const all = JSON.parse(readFileSync(path, 'utf8'));
+  return (Array.isArray(all) ? all : Object.values(all).find(Array.isArray))
+    .length;
+};
+export const samplesOf = (id) =>
+  samplesIn(`src/tools/${id}/sample.json`) +
+  // See samples.previews.js there.
+  (id === 'sql-translator'
+    ? samplesIn(`src/tools/${id}/sample.words.json`)
+    : 0);
 
 // Opens one of them. Without room for the sidebar, a button shows it first.
 export async function openItem(page, at) {

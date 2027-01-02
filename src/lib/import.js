@@ -76,7 +76,7 @@ export function readTable(text, { columns, required, references = [] }) {
   const readings = [',', ';', '\t'].map((separator) => {
     const [header = [], ...rows] = splitCsv(lines, separator);
     const names = header.map(plain);
-    const places = columns.map((name) => [name, names.indexOf(name)]);
+    const places = columns.map((name) => [name, names.indexOf(plain(name))]);
     const unused = header.filter(
       (name, index) =>
         name.trim() !== '' && !places.some(([, place]) => place === index),

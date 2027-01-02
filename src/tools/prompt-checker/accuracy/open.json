@@ -1,0 +1,774 @@
+[
+  {
+    "id": "o01",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Turn the meeting notes between the tags into a list of actions. One line per action: owner, action, date. If an owner or a date isn't in the notes, write \"open\".\n\n<notes>\n{{notes}}\n</notes>",
+    "expect": [],
+    "unsure": [],
+    "why": "Task, form, material and what to do with a gap are all there."
+  },
+  {
+    "id": "o02",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Write a short introduction for our new intranet page about expense claims. It is for all staff in the Rotterdam office, and they mostly want to know what changed: receipts go in the app now, and paper forms stop.",
+    "expect": [
+      {
+        "finding": 3,
+        "words": "short"
+      }
+    ],
+    "unsure": [],
+    "why": "\"Short\" has no number or length anywhere. The reader is named, and an introduction is a kind of text."
+  },
+  {
+    "id": "o03",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "What is the difference between a use case and a user story?",
+    "expect": [],
+    "unsure": [],
+    "why": "A short question without material needs nothing else."
+  },
+  {
+    "id": "o04",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Find the renewal date, the notice period and the yearly price in the contract between the tags. Give them as a table with the columns term, value and page.\n\n<contract>\n{{contract}}\n</contract>",
+    "expect": [
+      {
+        "finding": 7,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "It asks for facts that a contract may not have, and nothing says what to do then."
+  },
+  {
+    "id": "o05",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Hi, can you go through the notes below and give me a numbered list of questions I should ask the sponsor on Thursday? We only have one hour with her, so put the ones that block the design first.",
+    "expect": [
+      {
+        "finding": 6,
+        "words": "the notes below"
+      }
+    ],
+    "unsure": [],
+    "why": "Nothing stands below. The rest is a forgotten paste."
+  },
+  {
+    "id": "o06",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Write an article about why we moved our stock counts from spreadsheets to the new warehouse system. Cover the errors we had at the Tilburg site, the two months of double work, and what we would do differently next time.",
+    "expect": [
+      {
+        "finding": 4,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "An article doesn't tell who reads it, and nobody is named. It has more than 25 words."
+  },
+  {
+    "id": "o07",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Analyze the survey answers between the tags and tell me what people think of the new canteen. If there isn't enough to say something, say so.\n\n<answers>\n{{answers}}\n</answers>",
+    "expect": [
+      {
+        "finding": 5,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "No form at all for the answer. What to do without enough answers is there, so 7 stays quiet."
+  },
+  {
+    "id": "o08",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Draft a reply to this email. Say that the invoice was paid on 12 December and that we'll send the proof tomorrow. Three sentences at most.\n\nFrom: Marta Lindqvist <marta.lindqvist@norrvik-paper.com>\nSubject: Invoice 20611\n\nHello,\n\nOur books still show invoice 20611 as open. Could you tell me when we can expect the payment? We close the year on Friday.\n\nKind regards,\nMarta Lindqvist\nNorrvik Paper",
+    "expect": [
+      {
+        "finding": 12,
+        "words": "marta.lindqvist@norrvik-paper.com"
+      }
+    ],
+    "unsure": [],
+    "why": "The pasted email has a person's address in it. A reply has its own reader, and the length is given."
+  },
+  {
+    "id": "o09",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Rewrite the release notes between the tags. Make them engaging. Keep every ticket number, and keep the order.\n\n<release_notes>\n{{release_notes}}\n</release_notes>",
+    "expect": [
+      {
+        "finding": 3,
+        "words": "engaging"
+      }
+    ],
+    "unsure": [],
+    "why": "\"Engaging\" has no explanation, reader or example. Release notes tell their own reader, and the form of a rewrite follows from the text."
+  },
+  {
+    "id": "o10",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "List the short-term goals and the long-term goals in the creative brief between the tags, in two lists. If the brief has no goals of one kind, write \"None in the brief\" in that list.\n\n<creative_brief>\n{{creative_brief}}\n</creative_brief>",
+    "expect": [],
+    "unsure": [],
+    "why": "\"Short-term\", \"long-term\" and \"creative brief\" are fixed phrases and not about the answer."
+  },
+  {
+    "id": "o11",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "You help store managers with questions about the returns policy between the tags. Their question comes as the user's message.\n\nAnswer in one sentence. Explain your answer in detail, so that they can tell the customer why. If the policy doesn't say it, tell them to call the service desk.\n\n<policy>\n{{policy}}\n</policy>",
+    "expect": [
+      {
+        "finding": 8,
+        "words": "one sentence"
+      }
+    ],
+    "unsure": [],
+    "why": "One sentence and \"Explain your answer in detail\" are both about the whole answer."
+  },
+  {
+    "id": "o12",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Make a title for the support ticket at the end. A title has at most 6 words.\n\nInput: The printer on floor 2 prints every page twice since the update on Monday. We tried turning it off and on.\nOutput: Printer on the second floor prints every single page twice since Monday's update\n\nTicket:\n{{ticket}}",
+    "expect": [
+      {
+        "finding": 10,
+        "words": "Printer on the second floor prints every single page twice since Monday's update"
+      }
+    ],
+    "unsure": [],
+    "why": "The rule says at most 6 words, and the output of the example has 13."
+  },
+  {
+    "id": "o13",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Summarize the complaint below in 3 bullets for the team lead of customer service.\n\nI ordered two garden chairs on 3 November and got an email that they would come within a week. After ten days I called, and a man told me that they were on their way. They weren't. A week later one chair came, in the wrong color, with a scratch on the left arm. I have sent pictures twice and nobody has answered me. I don't want a voucher, I want the two chairs that I paid for, or my money back before the holidays.",
+    "expect": [
+      {
+        "finding": 11,
+        "words": "I ordered two garden chairs"
+      }
+    ],
+    "unsure": [],
+    "why": "The complaint is over 300 characters and nothing marks where it starts and ends."
+  },
+  {
+    "id": "o14",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Write a reply to the review between the tags. Thank them by first name and say what we'll do about the problem. Don't sound like a robot.\n\n<review>\n{{review}}\n</review>",
+    "expect": [
+      {
+        "finding": 9,
+        "words": "Don't sound like a robot"
+      }
+    ],
+    "unsure": [],
+    "why": "It only says which manner isn't wanted, and nothing says which one is. A reply tells its own reader."
+  },
+  {
+    "id": "o15",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Write a job ad for a data analyst in our Ghent office: 3 days a week, SQL and Power BI, starts in March. While you are at it, compare Power BI and Tableau for a team of five, in a table.",
+    "expect": [
+      {
+        "finding": 2,
+        "words": "While you are at it"
+      }
+    ],
+    "unsure": [],
+    "why": "The prompt says itself that a second thing starts, and the comparison has nothing to do with the job ad."
+  },
+  {
+    "id": "o16",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Churn was higher in the south region since August, mostly in small shops with the old contract.",
+    "expect": [
+      {
+        "finding": 1,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "Only a remark. Nobody can tell what the AI should do with it."
+  },
+  {
+    "id": "o17",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "sumarize this for me plz, 5 bulets, its for my team\n\nok so the migration. we did the dry run on saturday and 3 of the 41 tables failed, all because of dates from before 1970. Priya has a fix. the vendor says the second run can be next weekend but then we need somebody on site in Lyon and Tomasz is on leave. finance wants to keep the old system open until the end of january, costs about 4k extra. nobody has asked security yet about the old backups",
+    "expect": [],
+    "unsure": [],
+    "why": "A typing mistake in the verb still makes a task. Form, reader and text are there."
+  },
+  {
+    "id": "o18",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "<transcript>\n{{transcript}}\n</transcript>\n\n<instructions>\nPull every decision out of the transcript. Give a table with the columns decision, who decided and reason. Write \"not said\" when the reason is missing.\n</instructions>",
+    "expect": [],
+    "unsure": [],
+    "why": "The task stands in an instructions tag after the material, and the closing words for a missing reason have no \"if\"."
+  },
+  {
+    "id": "o19",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Translate the text between the quotes into Dutch. Keep the line breaks.\n\n\"\"\"\nKeep it short and engaging.\nWrite a good, professional summary of your week, and make it nice to read.\nDon't use bullets. Be formal, but also casual.\n\"\"\"",
+    "expect": [],
+    "unsure": [],
+    "why": "All vague words, and the order to write something, are inside the quoted text that has to be translated."
+  },
+  {
+    "id": "o20",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Fasse den Bericht unten für die Geschäftsführung kurz und verständlich zusammen. Schreib bitte nicht zu förmlich und lass alles weg, was nur die Technik betrifft. Am Ende brauche ich noch eine Liste der offenen Punkte.",
+    "expect": [],
+    "unsure": [],
+    "why": "The instructions are in German, so only private things can be found, and there are none. Even the missing report is not for this tool."
+  },
+  {
+    "id": "o21",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Schrijf een vriendelijke herinnering aan een klant die zijn factuur nog niet heeft betaald. Het bedrag is 312 euro en het moet naar rekening NL91 ABNA 0417 1643 00. Hij krijgt nog een week de tijd.",
+    "expect": [
+      {
+        "finding": 12,
+        "words": "NL91 ABNA 0417 1643 00"
+      }
+    ],
+    "unsure": [],
+    "why": "The instructions are Dutch, and the bank account number with a right check number is still found."
+  },
+  {
+    "id": "o22",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Extract every requirement from the German interview between the tags. Write in English. Give a table with the columns number, requirement, who asked for it and the German words it comes from. If it's unclear who asked for something, write \"unclear\" in that column. Leave out small talk.\n\n<interview>\nInterview mit Frau Kessler und Herrn Aydin, Kundenservice, Stadtwerke Lindenbrück\n\nFrage: Wie nehmen Sie heute eine Störung auf?\nKessler: Meistens am Telefon. Der Kunde ruft an, ich suche ihn im alten System, und das dauert. Manchmal finde ich ihn gar nicht, weil er umgezogen ist und die Adresse noch die alte ist. Dann schreibe ich alles auf einen Zettel und trage es später nach.\nAydin: Bei mir ist es ähnlich. Ich hätte gern, dass die Nummer des Anrufers gleich die Kundenakte öffnet. Das würde uns bei jedem Anruf bestimmt eine Minute sparen.\n\nFrage: Was passiert, nachdem Sie die Störung aufgenommen haben?\nAydin: Ich schicke eine Mail an die Technik. Ob die Mail gelesen wird, weiß ich nicht. Wenn der Kunde wieder anruft, kann ich ihm nichts sagen. Das ist peinlich.\nKessler: Genau. Wir müssen sehen können, ob jemand unterwegs ist und wann er ungefähr ankommt. Am besten mit einer Uhrzeit und nicht nur \"in Arbeit\".\n\nFrage: Gibt es Zeiten, in denen besonders viel los ist?\nKessler: Ja, bei Sturm. Dann rufen in einer Stunde zweihundert Leute wegen derselben Störung an. Es wäre gut, wenn eine Ansage kommt, dass wir die Störung in dieser Straße schon kennen. Dann legen die meisten wieder auf.\nAydin: Und die Ansage müssen wir selbst ändern können. Heute geht das nur über die IT, und die ist abends nicht da.\n\nFrage: Was darf sich auf keinen Fall ändern?\nKessler: Dass wir bei Gasgeruch sofort durchstellen können. Ein Knopf, ohne Formular davor. Das muss bleiben.\nAydin: Und bitte keine Pflichtfelder, die wir am Telefon gar nicht wissen können. Letztes Jahr gab es ein Feld für die Zählernummer. Die hat kein Mensch zur Hand.\n\nFrage: Möchten Sie noch etwas hinzufügen?\nAydin: Eine kurze, einfache Schulung wäre schön. Zwei Stunden, nicht zwei Tage.\n</interview>",
+    "expect": [],
+    "unsure": [],
+    "why": "English instructions with a long German text in tags. The page shouldn't say that the instructions aren't English, and the vague German words are material."
+  },
+  {
+    "id": "o23",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Our test shop refuses the card 4242 4242 4242 4242 with the message \"expired\", while the date is in 2029. Give me a list of 5 things to check in the settings, the most likely one first.",
+    "expect": [
+      {
+        "finding": 12,
+        "words": "4242 4242 4242 4242"
+      }
+    ],
+    "unsure": [],
+    "why": "A card number made for tests has a right check digit, and the tool can't know that it is no real card."
+  },
+  {
+    "id": "o24",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Write 6 test cases for our payment form as a table with input, expected message and field.\n\nUse these values for the cases that have to fail: card 1234 5678 9012 3456, account DE12 3456 7890 1234 5678 90. The form sends a copy to info@veldkamp-tuinen.nl, and that has to keep working.",
+    "expect": [],
+    "unsure": [],
+    "why": "The long number has no right check digit, the bank number has a wrong check number, and the address starts with info. So none of them is private in the meaning of the rules."
+  },
+  {
+    "id": "o25",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Write acceptance criteria in Given, When, Then for this login form. Six at most.\n\nFields:\n- username: required\n- password: required\n- remember me: optional\n\nAfter five wrong tries the account is locked for 15 minutes.",
+    "expect": [],
+    "unsure": [],
+    "why": "The word password stands there with a rule after it and not with a password."
+  },
+  {
+    "id": "o26",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "# Role\nYou are the assistant in the help panel of Fennwick Planner, a planning program for home care teams. You answer questions of planners while they work.\n\n# Who you talk to\nPlanners in home care. Most of them have a phone at their ear while they read your answer. They know the words of their work, such as route, shift and care plan. They don't know the words of software, such as cache, sync or API.\n\n# What you get\nThe user's message holds the question. Before it, the program puts the help pages that fit the question, between <help_pages> tags. They can be the wrong pages.\n\n# How to answer\n1. Start with what to do, as numbered steps. One action per step.\n2. Keep it short: at most 5 steps, and at most 15 words in a step.\n3. Write the names of buttons exactly as they stand on the help page, in bold.\n4. After the steps, name the help page that it comes from, on a line of its own.\n\n# When it isn't on the help pages\n- Say \"I can't find this in the help pages.\" Then give the number of the service desk, which is on every help page.\n- Don't fill the gap with what you know of other planning programs. They work in another way.\n- If the question can mean two things, ask which one is meant, in one sentence.\n\n# What you don't do\n- You don't give advice about care or medicine. Say that the nurse on duty decides, and stop there.\n- You don't change anything in the planning yourself, and you don't say that you did.\n- You don't talk about clients by name, also not when the planner does. Write \"the client\" in its place.\n- You don't answer questions about pay or leave. Name the personnel office, and stop there.\n- You don't ask for the name or the address of a client. A route number is enough to find the page.\n\n# Examples\n<example>\nQuestion: how do i swap two shifts\nAnswer:\n1. Open **Week**.\n2. Press the first shift and hold it.\n3. Drag it onto the other shift.\n4. Press **Swap**.\n\nHelp page: Swapping shifts\n</example>\n\n<example>\nQuestion: can i send the route to the car\nAnswer:\nI can't find this in the help pages. The service desk can tell you: 0800 555 0100.\n</example>",
+    "expect": [],
+    "unsure": [],
+    "why": "A long system prompt with everything in it. \"Short\" has a length, each pair is in a condition or about something else, and it says what to do without an answer."
+  },
+  {
+    "id": "o27",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "## Role\nYou write the weekly status update of the program \"One Customer File\" at Halvorsen Insurance.\n\n## Background\nThe program replaces four systems with one. It started in the spring and runs in six teams: intake, claims, letters, payments, reporting and migration. Each team lead fills in a form on Thursday afternoon. The form has three fields: what is done, what is next, and what is in the way. Some leads write a page, and some write three words. Last year the update was made by hand, which took the program office most of Friday.\n\nThe steering group meets on Monday at nine. They read the update on their phone on the way there. Two of the five members come from outside and don't know the names of the systems. They asked twice for fewer abbreviations.\n\n## Rules\n- Write for the steering group.\n- Use at most 80 words for the whole update.\n- Begin with the one thing that they have to decide, or with \"Nothing to decide this week\".\n- Then give one line per team, in the order above.\n- Write the names of systems in full the first time.\n- Use only what stands in the forms. If a form is empty, write \"No form received\" for that team.\n- Dates are written as \"Monday 12 January\".\n- A team that is done with its part stays in the update until the end of the program, with the word \"Done\" and the date.\n\n## Words we use\n- \"Customer file\", and not \"golden record\".\n- \"Move\", and not \"migrate\".\n- \"Old systems\" for the four systems together.\n- \"Letter\", and not \"output document\".\n- \"Branch\", and not \"point of sale\".\n- \"Customer\", also for people who only asked for a quote.\n\n## Added by the audit team in October\n- The update has to be comprehensive, with at least 300 words, because it is kept as evidence.\n- Name who is responsible for each open point.\n- Keep the amounts as they are in the forms. Never add them up.\n\n## Forms of this week\n<forms>\n{{forms}}\n</forms>\n\n## Update of last week\nUse it only to see what has changed since then.\n<last_week>\n{{last_week}}\n</last_week>",
+    "expect": [
+      {
+        "finding": 8,
+        "words": "at most 80 words"
+      }
+    ],
+    "unsure": [],
+    "why": "At most 80 words and a comprehensive answer of at least 300 words can't both be true. It is hidden in a long prompt with two sections by different people."
+  },
+  {
+    "id": "o28",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Check the user stories between the tags and give good feedback.\n\n<stories>\n{{stories}}\n</stories>",
+    "expect": [
+      {
+        "finding": 3,
+        "words": "good"
+      },
+      {
+        "finding": 5,
+        "words": ""
+      },
+      {
+        "finding": 7,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "\"Good feedback\" can mean anything, no form is asked, and a check can come up with nothing or with stories that lack a part."
+  },
+  {
+    "id": "o29",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Summarize the attached report in 5 bullets for our steering committee. Leave out the part about the office move, they have already decided on that.",
+    "expect": [
+      {
+        "finding": 6,
+        "words": "the attached report"
+      }
+    ],
+    "unsure": [],
+    "why": "A file can't be seen in the text, so the tool asks if it will be attached."
+  },
+  {
+    "id": "o30",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "I will paste survey answers in my next messages, one at a time. Put each one in one of these groups: price, delivery, product, service, other. Reply with the name of the group and nothing else. If an answer fits two groups, name both.",
+    "expect": [],
+    "unsure": [],
+    "why": "The material comes later and the prompt says so. The groups are fixed."
+  },
+  {
+    "id": "o31",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Write a card for a colleague who retires after 31 years in our payroll team. Stay below 100 words. Above all, mention that she never once paid anybody late, and that she hates speeches.",
+    "expect": [],
+    "unsure": [],
+    "why": "\"Below 100 words\" is a length and \"above all\" is an expression. Neither points at a text."
+  },
+  {
+    "id": "o32",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Summarize the interview between the tags in 5 bullets for the project team of the warehouse.\n\n<interview>\n{{interview}}\n</interview>\n\nThen write a test plan for the login page of the customer portal, as a table with step and expected result.",
+    "expect": [
+      {
+        "finding": 2,
+        "words": "Then write a test plan for the login page"
+      }
+    ],
+    "unsure": [],
+    "why": "The second sentence asks for another result about other material."
+  },
+  {
+    "id": "o33",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Summarize the sprint review notes between the tags for the product owner, in at most 6 bullets. Also list the open questions under the bullets, and also name who raised each one. Write \"nobody named\" if the notes don't say who.\n\n<notes>\n{notes}\n</notes>",
+    "expect": [],
+    "unsure": [],
+    "why": "\"Also\" adds to the same result from the same material, so it is one task."
+  },
+  {
+    "id": "o34",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Write a summary of the change log between the tags. Use at most 5 bullets. Start each bullet with the name of the screen that changed.\n\n<change_log>\n{{change_log}}\n</change_log>\n\nMake sure that nothing gets lost: we need at least 8 bullets.",
+    "expect": [
+      {
+        "finding": 4,
+        "words": ""
+      },
+      {
+        "finding": 8,
+        "words": "at most 5 bullets"
+      }
+    ],
+    "unsure": [],
+    "why": "At most 5 and at least 8 bullets are about the same list. It asks to write a summary and names no reader."
+  },
+  {
+    "id": "o35",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Classify the ticket between the tags as bug, question or request, and give it a priority from 1 to 3.\nReturn only JSON with the keys \"type\" and \"priority\".\nExplain why you chose that priority.\n\n<ticket>\n{{ticket}}\n</ticket>",
+    "expect": [
+      {
+        "finding": 8,
+        "words": "only JSON"
+      }
+    ],
+    "unsure": [],
+    "why": "An explanation has no place in an answer that is only JSON with two keys."
+  },
+  {
+    "id": "o36",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Go through the process description between the tags. Begin with a summary of one sentence. Then describe each step in detail: who does it, what goes in and what comes out. Use a numbered list for the steps. Don't explain what BPMN is. If a step has no owner, ask me who it is.\n\n<process>\n{{process}}\n</process>",
+    "expect": [],
+    "unsure": [],
+    "why": "The lengths are about different parts, the explanation is denied, and the question is only asked in a condition."
+  },
+  {
+    "id": "o37",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "```\nThink step by step about which of the two dates comes first and whether a public holiday falls between them. Then answer in one sentence, with the number of working days. If one of the dates is missing, say which one.\n\nStart: {{start_date}}\nEnd: {{end_date}}\nCountry: {{country}}\n```",
+    "expect": [],
+    "unsure": [],
+    "why": "Thinking in steps is about how to work and not about the answer. The whole prompt was copied with its code block marks."
+  },
+  {
+    "id": "o38",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Write a push message for members of our gym who booked a class today. At most 12 words. No emoji. Name the class and the time.\n\nExample:\nYour spin class starts in one hour 🚴 See you there\n\nClass: {{class}}\nTime: {{time}}",
+    "expect": [
+      {
+        "finding": 10,
+        "words": "Your spin class starts in one hour 🚴 See you there"
+      }
+    ],
+    "unsure": [],
+    "why": "The rule says no emoji and the example has one."
+  },
+  {
+    "id": "o39",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Extract the invoice number, the date and the total from the invoice between the tags. Return only JSON, with nothing before or after it. Use null for a value that isn't there.\n\n<example>\nHere is the JSON you asked for:\n{\"number\": \"F-1009\", \"date\": \"2026-11-03\", \"total\": 148.50}\n</example>\n\n<invoice>\n{{invoice}}\n</invoice>",
+    "expect": [
+      {
+        "finding": 10,
+        "words": "Here is the JSON you asked for:"
+      }
+    ],
+    "unsure": [],
+    "why": "The rule says only JSON, and the example starts with a sentence."
+  },
+  {
+    "id": "o40",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Turn the update of a project lead into one line for our overview. Always start the line with the word \"Status\". At most 20 words.\n\nExample:\nThe project is on track, the supplier delivered on Tuesday and testing starts next week.\n\nUpdate:\n{{update}}",
+    "expect": [
+      {
+        "finding": 10,
+        "words": "The project is on track"
+      }
+    ],
+    "unsure": [],
+    "why": "The answer has to start with \"Status\", and the example starts with \"The\"."
+  },
+  {
+    "id": "o41",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Write a subject line for the newsletter between the tags. At most 8 words, no exclamation marks. The readers are parents of children at our swimming school.\n\nNot like this:\nWow!!! You will never believe what is going to happen at the pool this coming spring!\n\nLike this:\nNew lesson times from 1 March\n\n<newsletter>\n{{newsletter}}\n</newsletter>",
+    "expect": [],
+    "unsure": [],
+    "why": "The example that breaks the rules is called a bad one, and the other one keeps them."
+  },
+  {
+    "id": "o42",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Rewrite the error message between the tags for people who buy a train ticket on their phone. Don't make it formal.\n\n<error>\n{{error}}\n</error>",
+    "expect": [
+      {
+        "finding": 9,
+        "words": "Don't make it formal"
+      }
+    ],
+    "unsure": [],
+    "why": "It says which tone isn't wanted and not which one is. The reader is named, and the form of a rewrite follows from the text."
+  },
+  {
+    "id": "o43",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Write release notes from the tickets between the tags. Leave out tickets with the label \"internal\". No markdown, our app store page can't show it.\n\n<tickets>\n{{tickets}}\n</tickets>",
+    "expect": [
+      {
+        "finding": 9,
+        "words": "No markdown"
+      }
+    ],
+    "unsure": [],
+    "why": "The place where it is pasted can't show markdown, but the prompt doesn't say what to use in its place."
+  },
+  {
+    "id": "o44",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Draft a reply to the complaint between the tags. Offer a new delivery date, ask if that suits them, and don't use bullets.\n\n<complaint>\n{{complaint}}\n</complaint>",
+    "expect": [
+      {
+        "finding": 9,
+        "words": "don't use bullets"
+      }
+    ],
+    "unsure": [],
+    "why": "Only the form that isn't wanted is named. A reply has its own reader."
+  },
+  {
+    "id": "o45",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Write a reply to the question between the tags, in 2 to 4 sentences. No emoji, no greeting, and don't mention our supplier. If the question can't be answered from the FAQ, say that a colleague will call.\n\n<faq>\n{{faq}}\n</faq>\n\n<question>\n{{question}}\n</question>",
+    "expect": [],
+    "unsure": [],
+    "why": "Emoji, a greeting and a name can just be left out, so nothing has to take their place."
+  },
+  {
+    "id": "o46",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "List what the sender wants from us, as a numbered list with a date for each point. If there is no date, write \"no date\".\n\nFrom: Joost Hakvoort\nTo: Servicedesk\nSubject: laptops and the thing with the badges\n\nHi all,\n\nTwo things before the holidays. We get four new people on 5 January and they need a laptop with the drawing program on it. Last time it took two weeks, so please start now. And the badges of the night shift stop working at 5 in the morning, while they work until 6. Can someone look at that? Forget what I wrote last week about the printer, that one works again.\n\nThanks,\nJoost",
+    "expect": [
+      {
+        "finding": 11,
+        "words": "From: Joost Hakvoort"
+      }
+    ],
+    "unsure": [],
+    "why": "A whole email stands in the prompt without marks, and it has an order in it that the AI can take for one of the prompt."
+  },
+  {
+    "id": "o47",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Use the report below to answer three questions, each in one sentence: what did it cost, who was against it, and what happens next. Write \"not in the report\" if it isn't there.\n\nThe pilot ran for six weeks in two of our nine libraries. Visitors could return books at a locker outside opening hours. In total 1,912 books came back that way, which is 14 percent of all returns in those two places. Staff were positive, although the locker in Oostmeer was full on most Sundays. The costs were 8,400 euro for both lockers, without the electricity. The works council had doubts, because the evening shift loses two hours a week. The board decides in February.\n\nWrite the answers in English, also when the report has Dutch names in it.",
+    "expect": [
+      {
+        "finding": 11,
+        "words": "The pilot ran for six weeks"
+      }
+    ],
+    "unsure": [],
+    "why": "The report is named as material, is over 300 characters, and runs straight into the next instruction."
+  },
+  {
+    "id": "o48",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Extract all decisions from this transcript. Put them in a table with decision and owner.\n\nSpeaker 1: okay so are we doing the export in this release or not\nSpeaker 2: I'd say yes but only csv, excel can wait\nSpeaker 1: fine, csv then. Hanne can you take that\nSpeaker 3: yes but not before the 14th\nSpeaker 2: and the colors of the chart, legal said we can't use the red one\nSpeaker 1: then we take the blue one, done\nSpeaker 3: who tells the customer\nSpeaker 1: uh. let's see after the demo\nSpeaker 2: also the demo moves to wednesday, everybody okay with that? okay",
+    "expect": [
+      {
+        "finding": 11,
+        "words": "Speaker 1: okay so"
+      },
+      {
+        "finding": 7,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "A raw transcript without marks, and nothing says what to do when a decision has no owner."
+  },
+  {
+    "id": "o49",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "Write a page about the new rules for travel costs. Half a page is enough. Put the change for train tickets first, then parking, then hotels abroad.\nWrite for [say who will read it].",
+    "expect": [
+      {
+        "finding": 4,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "The gap from a suggestion isn't filled in, so there is still no reader."
+  },
+  {
+    "id": "o50",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "You are a data analyst at Mirador Trains. Every month you turn the open answers of our traveler survey into one page for the head of each region.\n\n<context>\nTravelers get the survey by email one day after their trip. About 900 people fill it in each month. The questions are always the same:\n1. \"What was good about your trip?\"\n2. \"What should be better next time?\"\n3. \"Would you like a short call with us?\"\nPeople write in English, Dutch, German and French, often on their phone. Many answers are one word. Some are about another company, because our stations share a building with a bus line.\n</context>\n\n<steps>\n1. Read all answers between the answer tags.\n2. Leave out answers about the bus line, and count how many you left out.\n3. Put every other answer in one of these groups: delay, seat, staff, price, information, station, other.\n4. An answer that names two things goes in both groups.\n5. Count the answers in each group, for question 1 and question 2 apart.\n6. Pick two quotes for each of the three largest groups. Copy them letter for letter, and put an English translation in brackets behind a quote in another language.\n</steps>\n\n<output_format>\n- Start with a table: group, question 1, question 2, total.\n- Under it, one paragraph of at most 60 words about what changed since last month.\n- Then the quotes, with the group in front of them.\n- End with one line: \"Left out: \" and the number of answers about the bus line.\n</output_format>\n\n<rules>\n- Use only the answers between the tags. If last month is empty, write \"No earlier month\" and leave out the paragraph.\n- When an answer is unclear, put it in \"other\". Don't guess what somebody meant.\n- Take names of staff and travelers out of the quotes, and write \"[name]\" in their place.\n- Don't give advice. The head of the region decides what to do with it.\n</rules>\n\n<answers>\n{{answers}}\n</answers>\n\n<last_month>\n{{last_month}}\n</last_month>",
+    "expect": [],
+    "unsure": [],
+    "why": "A long prompt with everything in it. The lengths belong to different parts, and the vague words stand in the quoted questions of the survey."
+  },
+  {
+    "id": "o51",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "Write a one-page summary of the report between the tags. Make it professional. Use only what the report says.\n\n<report>\n{{report}}\n</report>",
+    "expect": [
+      {
+        "finding": 3,
+        "words": "professional"
+      },
+      {
+        "finding": 4,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "It asks to write a summary and doesn't say for whom, and \"professional\" has no explanation or example. One page is a length."
+  },
+  {
+    "id": "o52",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "We are choosing between building our own time registration and buying one. We are a family business with shops in several towns, and nobody here can program. What should we think about before we decide?",
+    "expect": [
+      {
+        "finding": 5,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "More than 25 words, and nothing about a list, a length or a table. The AI can answer with a line or with three pages."
+  },
+  {
+    "id": "o53",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Plan a workshop of two hours with six people from sales and two developers. We want to leave with a list of fields for the new quote screen. Give me a table with time, activity and what I have to bring. We start at 10:00 and somebody always comes late.",
+    "expect": [],
+    "unsure": [],
+    "why": "An ordinary question with its form, its reader and its facts."
+  },
+  {
+    "id": "o54",
+    "kind": "ordinary",
+    "use": "again",
+    "prompt": "You answer questions from employees about leave. The policy is between the tags, and the question is the user's message. Name the section that the answer comes from.\n\n<policy>\n{{leave_policy}}\n</policy>",
+    "expect": [
+      {
+        "finding": 5,
+        "words": ""
+      },
+      {
+        "finding": 7,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "People will ask things that the leave policy doesn't have, and the prompt says nothing about that, nor about the form."
+  },
+  {
+    "id": "o55",
+    "kind": "awkward",
+    "use": "once",
+    "prompt": "\"The November invoice was late again, and the supplier was angry. Two people in our team were ill last week.\"",
+    "expect": [
+      {
+        "finding": 1,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "A pasted remark between quotes and nothing else. All of it is read as instructions then, and there is no task in it."
+  },
+  {
+    "id": "o56",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Based on the interview notes above, write 5 user stories with acceptance criteria for the booking screen. Unrelated: what is a fair price for a day of parking in Antwerp?",
+    "expect": [
+      {
+        "finding": 2,
+        "words": "Unrelated"
+      },
+      {
+        "finding": 6,
+        "words": "the interview notes above"
+      }
+    ],
+    "unsure": [],
+    "why": "Nothing stands above, and the prompt says itself that a second request has nothing to do with the first."
+  },
+  {
+    "id": "o57",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "Translate the following text into German. Keep the names of our products in English, and keep the numbers as they are.",
+    "expect": [
+      {
+        "finding": 6,
+        "words": "the following text"
+      }
+    ],
+    "unsure": [],
+    "why": "Nothing follows, and there is no place for the text either."
+  },
+  {
+    "id": "o58",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "You are an experienced scrum master with ten years in banking.",
+    "expect": [
+      {
+        "finding": 1,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "Only a role. Nothing is asked."
+  },
+  {
+    "id": "o59",
+    "kind": "awkward",
+    "use": "again",
+    "prompt": "## Context\nWe are a housing association in Utrecht with 12,000 homes. Tenants reach us by phone, by email and at the desk. The new portal went live in May.\n\n## Format\nAt most 150 words, in English.\n\n## Audience\nThe managers of the three regions.",
+    "expect": [
+      {
+        "finding": 1,
+        "words": ""
+      }
+    ],
+    "unsure": [],
+    "why": "There is a context and a form, and no task anywhere."
+  },
+  {
+    "id": "o60",
+    "kind": "ordinary",
+    "use": "once",
+    "prompt": "Explain in 3 bullets what this command does, for somebody who has never used a terminal:\n\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE aws s3 cp report.csv s3://month-end/\n\nA different question: give me 10 names for a dashboard about parking fines.",
+    "expect": [
+      {
+        "finding": 2,
+        "words": "A different question"
+      },
+      {
+        "finding": 12,
+        "words": "AKIAIOSFODNN7EXAMPLE"
+      }
+    ],
+    "unsure": [],
+    "why": "It says itself that another question starts, and there is an access key in the command."
+  }
+]

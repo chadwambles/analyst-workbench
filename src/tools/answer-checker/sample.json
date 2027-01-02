@@ -1,0 +1,336 @@
+{
+  "answers": [
+    {
+      "id": "library",
+      "title": "History of the town library",
+      "text": "The town library opened in 1921 in a former school. According to the annual report of 2023, it lends out 48,000 books a year. The reading room is the largest in the county.\n\nThe building was designed by Anna Weller. Is it worth a visit? Certainly, on a rainy day.",
+      "claims": [
+        {
+          "id": "library-c1",
+          "claim": "The town library opened in 1921 in a former school.",
+          "matters": "work",
+          "how": "source",
+          "where": "Town archive, opening notice",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "library-c2",
+          "claim": "According to the annual report of 2023, it lends out 48,000 books a year.",
+          "matters": "work",
+          "how": "source",
+          "where": "Annual report 2023, page 6",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "library-c3",
+          "claim": "The reading room is the largest in the county.",
+          "matters": "work",
+          "how": "person",
+          "where": "Head of the library",
+          "quote": "",
+          "result": "wrong",
+          "done": "out",
+          "keep": ""
+        },
+        {
+          "id": "library-c4",
+          "claim": "The building was designed by Anna Weller.",
+          "matters": "little",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "survey",
+      "title": "Summary of our customer survey",
+      "text": "The survey ran for two weeks. 120 customers answered: 70 by email, 30 by phone and 40 in the shop, which makes 120 in total.\n\nOne customer said \"I would buy here again tomorrow\" and most customers agreed. According to a study by the Retail Panel, 62 percent of shoppers come back within a month.",
+      "claims": [
+        {
+          "id": "survey-c1",
+          "claim": "120 customers answered: 70 by email, 30 by phone and 40 in the shop, which makes 120 in total.",
+          "matters": "work",
+          "how": "count",
+          "where": "",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "survey-c2",
+          "claim": "One customer said \"I would buy here again tomorrow\" and most customers agreed.",
+          "matters": "work",
+          "how": "source",
+          "where": "Survey answers, row 18",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "survey-c3",
+          "claim": "According to a study by the Retail Panel, 62 percent of shoppers come back within a month.",
+          "matters": "work",
+          "how": "ai",
+          "where": "AI chat",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "first-aid",
+      "title": "First aid card for the workshop",
+      "text": "Cool a burn under running water for 20 minutes. Never put ice on it.\n\nCall the emergency number when the burn is larger than a hand.",
+      "claims": [
+        {
+          "id": "first-aid-c1",
+          "claim": "Cool a burn under running water for 20 minutes.",
+          "matters": "harm",
+          "how": "person",
+          "where": "Company first aider",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "first-aid-c2",
+          "claim": "Never put ice on it.",
+          "matters": "harm",
+          "how": "ai",
+          "where": "AI assistant",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": "Everybody knows this"
+        },
+        {
+          "id": "first-aid-c3",
+          "claim": "Call the emergency number when the burn is larger than a hand.",
+          "matters": "harm",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "trip",
+      "title": "Plan for the team day",
+      "text": "The boat leaves at 9:30 from Pier 4. A ticket costs $18 for adults. The island has two cafes, and the first one opens at 10:00.",
+      "claims": [
+        {
+          "id": "trip-c1",
+          "claim": "The boat leaves at 9:30 from Pier 4.",
+          "matters": "work",
+          "how": "source",
+          "where": "Timetable on the website of the ferry",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "trip-c2",
+          "claim": "A ticket costs $18 for adults.",
+          "matters": "work",
+          "how": "source",
+          "where": "Price list of the ferry",
+          "quote": "",
+          "result": "wrong",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "trip-c3",
+          "claim": "The island has two cafes, and the first one opens at 10:00.",
+          "matters": "little",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "software",
+      "title": "Why two logins are safer",
+      "text": "A second step at login stops most stolen passwords from working. The report at https://example.com/login-report says the same. Every large bank uses it.",
+      "claims": [
+        {
+          "id": "software-c1",
+          "claim": "A second step at login stops most stolen passwords from working.",
+          "matters": "harm",
+          "how": "other",
+          "where": "Security team, intranet page on logins",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "software-c2",
+          "claim": "The report at https://example.com/login-report says the same.",
+          "matters": "work",
+          "how": "link",
+          "where": "",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "software-c3",
+          "claim": "Every large bank uses it.",
+          "matters": "little",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "unknown",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "speech",
+      "title": "Speech for the jubilee",
+      "text": "Our first shop opened in 1987. The founder once said \"a good lamp outlives its owner\". In 2004 the company moved to Harbor Street.",
+      "claims": [
+        {
+          "id": "speech-c1",
+          "claim": "Our first shop opened in 1987.",
+          "matters": "work",
+          "how": "source",
+          "where": "Trade register",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "speech-c2",
+          "claim": "The founder once said \"a good lamp outlives its owner\".",
+          "matters": "harm",
+          "how": "other",
+          "where": "Two old newsletters",
+          "quote": "",
+          "result": "unknown",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "speech-c3",
+          "claim": "In 2004 the company moved to Harbor Street.",
+          "matters": "work",
+          "how": "person",
+          "where": "Office manager",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "market",
+      "title": "Market for electric bikes",
+      "text": "Sales of electric bikes rose from 200 to 250 in our region, a rise of 25 percent. The average price was $2,100.",
+      "claims": [
+        {
+          "id": "market-c1",
+          "claim": "Sales of electric bikes rose from 200 to 250 in our region, a rise of 25 percent.",
+          "matters": "",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "market-c2",
+          "claim": "The average price was $2,100.",
+          "matters": "",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "contract",
+      "title": "Notes on a rental contract",
+      "text": "The notice period is three months. The rent can go up once every 12 months. The deposit is at most two months of rent.",
+      "claims": [
+        {
+          "id": "contract-c1",
+          "claim": "The rent can go up once every 12 months.",
+          "matters": "harm",
+          "how": "source",
+          "where": "Contract, section 4",
+          "quote": "",
+          "result": "right",
+          "done": "",
+          "keep": ""
+        },
+        {
+          "id": "contract-c2",
+          "claim": "",
+          "matters": "harm",
+          "how": "",
+          "where": "",
+          "quote": "",
+          "result": "",
+          "done": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "recipe",
+      "title": "Bread for 40 guests",
+      "text": "Use 5 kg of flour and 3 liters of water. Bake the loaves at 220 degrees for 35 minutes.",
+      "claims": [],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "empty",
+      "title": "Answer about our opening hours",
+      "text": "",
+      "claims": [],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "library"
+}

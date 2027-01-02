@@ -741,8 +741,9 @@ test('AC-20 only what was on the page counts as opened', async ({ page }) => {
   expect(await openedLater(page)).toEqual([]);
 });
 
+// The live site has eight headings. The ninth is in previews only.
 for (const [where, baseURL, limit] of [
-  ['the home page', PREVIEW, 22],
+  ['the home page', PREVIEW, 23],
   ['the home page of the live site', LIVE, 22],
 ]) {
   test.describe(() => {
@@ -1201,6 +1202,13 @@ for (const { id, name } of withPages) {
       /^1 .+ can be added\.$/,
     );
     expect(await titlesOf(page, id)).toEqual(before);
+    // The answer checker first asks who checked the results in the file.
+    if (id === 'answer-checker')
+      await panel(page)
+        .getByRole('group', { name: /Did a person check/ })
+        .getByRole('button')
+        .first()
+        .click();
     await panel(page)
       .getByRole('button', { name: /^Add 1 / })
       .click();

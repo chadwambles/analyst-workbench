@@ -67,6 +67,12 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
     ) ?? [];
   const other = Object.keys(also).find((words) => isSameText(words, text));
   if (value ?? other) return { value: value ?? also[other] };
+  // "Partly.", as an agent can write it.
+  if (/[^.]\.\s*$/.test(text))
+    return readChoice(
+      { name, choices, start, also },
+      text.trimEnd().slice(0, -1),
+    );
   return {
     problem: `${quote(text.trim())} is not known for "${toLabel(name)}". It can be ${listWords(Object.values(choices))}.`,
   };
@@ -74,7 +80,7 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
 
 // The row that "2. Approved", "2" or "Approved" means. Rows may have been
 // sorted since, so a name that fits only one row counts for more than a number.
-function readRow({ tables }, { rowOf, empty }, text, rows) {
+function readRow({ tables }, { rowOf, empty, byNumber: isNumber }, text, rows) {
   if (!isFilled(text)) return { value: '' };
   const { item, items, parts } = tables[rowOf];
   const [part] = Object.keys(parts);
@@ -85,6 +91,8 @@ function readRow({ tables }, { rowOf, empty }, text, rows) {
       .replace(new RegExp(`^${item} (?=\\d+$)`, 'i'), '')
       .match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
   const byNumber = rows[Number(number) - 1];
+  // Files have only the number, and a row can be named "1" too.
+  if (isNumber && byNumber && !name) return { value: byNumber.id };
   // Exactly as the tool writes it, so that comes before a row with this name.
   if (byNumber && dot && isSameText(byNumber[part], name)) {
     return { value: byNumber.id };
@@ -235,7 +243,10 @@ function closedProblem({ closed }, found, hasMoved) {
 
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
 // where is where it was in the file, in words. Returns what ImportPanel shows.
-export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
+export function itemFrom(
+  sheet,
+  { title: typed, fields, rows, listed = [], problem },
+) {
   const title = oneLine(typed) || sheet.untitled;
   const sayNo = (reason) => ({ title, problem: reason });
   if (problem) return sayNo(problem);
@@ -302,7 +313,11 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   );
   return {
     title,
-    detail: [`${words.join(', ')}.`, sheet.about?.(item)]
+    detail: [
+      words.length > 0 && `${words.join(', ')}.`,
+      sheet.about?.(item),
+      aboutListed(sheet, item, listed),
+    ]
       .filter(Boolean)
       .join(' '),
     status,
@@ -311,11 +326,28 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   };
 }
 
+// What stood in a list that the tool works out and isn't from the tool, in words.
+function aboutListed({ worked }, item, listed) {
+  const own = Object.values(worked?.lists ?? {}).flatMap((get) => get(item));
+  const others = listed.filter((text) =>
+    own.every((words) => !isSameText(words, text)),
+  );
+  if (others.length === 0) return '';
+  const more = others.length - 2;
+  return `Left out, because the lists are worked out here: ${others
+    .slice(0, 2)
+    .map((text) => quote(text))
+    .join(' ')}${more > 0 ? ` and ${more} more` : ''}.`;
+}
+
 // Which table a row of the CSV belongs to: { table }, { problem }, or {} for an
 // item without rows.
 function tableOfRow(sheet, values) {
-  const said = lower(values[ROW] ?? '').replace(/\s*\d*$/, '');
   const all = tablesOf(sheet);
+  // Without a word in the column for the kind, "row" can still say it: "step 1".
+  const isInKind = isFilled(values[sheet.rowKind] ?? '');
+  const column = isInKind ? sheet.rowKind : ROW;
+  const said = lower(values[column] ?? '').replace(/\s*\d*$/, '');
   const byName = all.find(([, { item }]) => item === said);
   if (byName) return { table: byName[0] };
   const filled = all.flatMap(([, { parts }]) =>
@@ -325,7 +357,7 @@ function tableOfRow(sheet, values) {
   );
   if (said) {
     return {
-      problem: `${quote(values[ROW])} is not known for "${toLabel(ROW)}". It can be ${listWords(all.map(([, { item }]) => `${item} 1`))}.`,
+      problem: `${quote(values[column])} is not known for "${toLabel(column)}". It can be ${listWords(all.map(([, { item }]) => (isInKind ? item : `${item} 1`)))}.`,
     };
   }
   if (all.length === 1) {
@@ -344,7 +376,9 @@ function tableOfRow(sheet, values) {
   return fit
     ? { table: fit[0] }
     : {
-        problem: `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
+        problem: sheet.rowKind
+          ? `Say in "${toLabel(sheet.rowKind)}" what it is, such as "${all[0][1].item}".`
+          : `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
       };
 }
 
@@ -497,14 +531,17 @@ export function fromCsv(given, text) {
       problem: `There are no ${sheet.items} in the file. Nothing was added.`,
     };
   }
-  const groups = groupRows(withNeeded(sheet, table.rows), {
-    numberColumn: numberName(sheet),
-    // Another text in the needed column is another item, also with the same title.
-    sharedColumns: [
-      sheet.column,
-      ...(isNeededShared(sheet) ? [sheet.required] : []),
-    ],
-  });
+  const groups =
+    tablesOf(sheet).length === 0
+      ? table.rows.map((row) => [row])
+      : groupRows(withNeeded(sheet, table.rows), {
+          numberColumn: numberName(sheet),
+          // Another text in the needed column is another item, also with the same title.
+          sharedColumns: [
+            sheet.column,
+            ...(isNeededShared(sheet) ? [sheet.required] : []),
+          ],
+        });
   return {
     found: groups.map((group) => itemFromRows(sheet, group)),
     unused: table.unused,
@@ -568,6 +605,28 @@ const isStep = ({ worked }, line) => {
   return worked.isStep?.(step) ?? /:\s/.test(step);
 };
 
+// A line with what the tool worked out, such as "Together: USD 412.00". With other words
+// behind the name it is a note of somebody.
+const AMOUNT = '.{0,3}\\s*\\d[\\d.,]*';
+const IS_AMOUNT = new RegExp(
+  `^${AMOUNT}(?: to ${AMOUNT})?(?: an? (?:month|year))?\\.?$`,
+  'u',
+);
+const isResult = ({ worked }, line) => {
+  const [name, ...after] = line.replaceAll('*', '').split(':');
+  return (
+    Object.keys(worked?.results ?? {}).some((own) => isSameText(name, own)) &&
+    IS_AMOUNT.test(after.join(':').trim())
+  );
+};
+
+// "Speaks for AI:", above a list that the tool worked out.
+const isListName = ({ worked }, line) =>
+  line.code === undefined &&
+  Object.keys(worked?.lists ?? {}).some((name) =>
+    isSameText(line.replace(/[*:]+/g, ''), name),
+  );
+
 // lines: what is under one heading of an item.
 function itemFromLines(sheet, heading, lines) {
   const names = [
@@ -584,7 +643,7 @@ function itemFromLines(sheet, heading, lines) {
   const field =
     names.length > 0 &&
     new RegExp(
-      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
+      `^\\s*(?:(?:[-*+]${sheet.worked?.lists ? '|\\d+[.)]' : ''})\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})(?:\\*{0,2}:\\*{0,2}|(?<=\\?)\\*{0,2})(?:\\s+(.*))?$`,
       'i',
     );
   const fields = {};
@@ -593,7 +652,34 @@ function itemFromLines(sheet, heading, lines) {
   let header = null; // Of the table that the last line was in.
   let underHeading = null;
   let isPart = false;
+  let isInList = false; // One that the tool worked out.
+  const listed = [];
+  const isNamed =
+    names.length > 0 &&
+    new RegExp(
+      `^\\s*[-*+]\\s+(?:${names.map(([name]) => escapeForRegex(name)).join('|')}):\\s`,
+      'i',
+    );
   for (const line of lines) {
+    const isText = line.code === undefined;
+    if (isInList && isText && !isFilled(line)) continue;
+    if (
+      isInList &&
+      isText &&
+      /^\s*[-*+]\s+(?!\*\*)/.test(line) &&
+      !(isNamed && isNamed.test(line))
+    ) {
+      listed.push(toPlainText(line.replace(/^\s*[-*+]\s+/, '')));
+      continue;
+    }
+    isInList = isListName(sheet, line);
+    if (isInList) continue;
+    // Such as from an AI that writes everything in a table.
+    if (isText && isTableLine(line) && tablesOf(sheet).length === 0) {
+      isPart = true;
+      problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
+      continue;
+    }
     if (line.code !== undefined) {
       isPart = true;
       header = null;
@@ -651,7 +737,12 @@ function itemFromLines(sheet, heading, lines) {
           problem ??= `"${toLabel(sheet.fields[part].name)}" appears more than once.`;
         }
         if (part) fields[part] = toPlainText(match[2] ?? '');
-      } else if (isSameText(line, noRows(sheet))) isPart = true;
+      } else if (
+        [noRows(sheet), ...(sheet.nothing?.also ?? [])].some((words) =>
+          isSameText(line, words),
+        )
+      )
+        isPart = true;
       // The steps that the tool worked out, which come before the tables or under them.
       else if (
         sheet.worked?.steps &&
@@ -659,6 +750,7 @@ function itemFromLines(sheet, heading, lines) {
         isStep(sheet, line)
       )
         continue;
+      else if (isResult(sheet, line)) continue;
       else
         problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
     } else header = null;
@@ -670,6 +762,7 @@ function itemFromLines(sheet, heading, lines) {
     title: toPlainText(heading),
     fields,
     rows,
+    listed,
     problem: closedProblem(sheet, [said], false) ?? problem,
   });
 }

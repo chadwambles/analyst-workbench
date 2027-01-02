@@ -55,6 +55,9 @@ const choicesOf = ({ options }, check) => {
 // Where a column says so, start is a function of the row.
 const startOf = ({ start = '' }, check) =>
   typeof start === 'function' ? start(check) : start;
+// An answer to a question can be only its words, which go in the field then.
+const answerOf = (answer) =>
+  typeof answer === 'string' ? { words: answer, value: answer } : answer;
 // A condition has a dropdown and one or two values, each a part of the row.
 const partsIn = ({ part, condition }) =>
   condition ? [condition.op, condition.a, condition.b] : [part];
@@ -64,23 +67,21 @@ const wordsOf = (column, check) =>
         ([value]) => value === check[column.part],
       )?.[1] ?? '')
     : check[column.part];
+// The column that a row has there, see instead below.
+const shownIn = (column, check) =>
+  column.instead?.when(check) ? column.instead.column : column;
 const isFilled = ({ part }, check) =>
   typeof check[part] === 'string' && check[part].trim() !== '';
 const doesApply = (column, check) => {
   const { applies, part } = column;
+  if (column.isElsewhere?.(check)) return false;
   if (!applies || applies(check)) return true;
   return isFilled(column, check) && check[part] !== startOf(column, check);
 };
 
 function Cell({ column, check, name, isNew, on, className = '' }) {
-  if (column.instead?.when(check))
-    return (
-      <Cell
-        {...{ check, name, isNew, on, className }}
-        column={column.instead.column}
-      />
-    );
-  const { part, label, prompt, limit, onLeave, lineBreak, exact } = column;
+  const { part, label, prompt, limit, onLeave, lineBreak, exact, isPrivate } =
+    column;
   const shared = {
     'aria-label': `${label}, ${name}`,
     autoFocus: isNew,
@@ -127,6 +128,7 @@ function Cell({ column, check, name, isNew, on, className = '' }) {
       autoFocus={isNew}
       lineBreak={lineBreak}
       exact={exact}
+      isPrivate={isPrivate}
       onChange={change}
       onLeave={onLeave && change}
     />
@@ -229,7 +231,27 @@ function Brief({ main, before, strong, more }) {
 
 // What a closed row says when its fields are under each other: the words of one
 // column, and the short ones in a line.
-function Short({ columns, main, check, hidden }) {
+function Short({ columns: all, main, check, hidden, covered }) {
+  const columns = all.map((column) => shownIn(column, check));
+  if (covered)
+    return (
+      <div role="cell" className={styles.short}>
+        <span className={styles.quiet}>{covered.words}</span>
+        <span className={styles.details}>
+          {columns
+            .filter(
+              (column) =>
+                covered.shows.includes(column.part) && isFilled(column, check),
+            )
+            .map((column, index) =>
+              index === 0
+                ? wordsOf(column, check)
+                : `${column.label}: ${wordsOf(column, check)}`,
+            )
+            .join(', ')}
+        </span>
+      </div>
+    );
   const first =
     columns.find(({ part }) => part === main) ??
     columns.find(({ part }) => part !== PLACE);
@@ -249,7 +271,7 @@ function Short({ columns, main, check, hidden }) {
     .map((column) => {
       const words = wordsOf(column, check);
       return /^(\d|yes\b|no\b)/i.test(words)
-        ? `${column.label}: ${words}`
+        ? `${column.label.replace(/\?$/, '')}: ${words}`
         : words;
     });
   const next = others.find((column) => isFilled(column, check));
@@ -284,8 +306,10 @@ const Row = memo(function Row({
   focusPart,
   isNew,
   canDelete,
+  actions,
   asked,
   brief,
+  cover,
   isSingle,
   fixed,
   on,
@@ -299,14 +323,34 @@ const Row = memo(function Row({
   const [held, setHeld] = useState(null);
   // The one they are typing in. What is asked about it comes when they have left it.
   const [typed, setTyped] = useState(null);
+  // Whether they came to a line that stays until they leave the row.
+  const [isAsking, setIsAsking] = useState(false);
   // Also a press on this row: its buttons move up when the field goes.
   const afterPress = useAfterPress();
   const isHidden = hidden.split(' ');
-  const shows = ({ part }) => held === part || !isHidden.includes(part);
+  // Its other place is still taken while they are typing in the field that is there.
+  const isPlaceTaken = (part) =>
+    [...line, ...waiting].some(
+      (column) => column.part === typed && column.instead?.column.part === part,
+    );
+  const shows = ({ part, isElsewhere }) =>
+    isElsewhere?.(check)
+      ? isPlaceTaken(part)
+      : held === part || !isHidden.includes(part);
+
+  // The one they are typing in stays what it is, so no letter ends up in another field.
+  const fieldIn = (column) =>
+    column.part === typed ? column : shownIn(column, check);
 
   const shown = waiting.filter(shows);
+  // Its texts are out of sight until somebody unfolds the row.
+  const covered = cover && !isOpen ? JSON.parse(cover) : null;
+  const isCovered = ({ part }) =>
+    covered !== null && !covered.shows.includes(part);
+  const coverAt = covered ? line.findIndex(isCovered) : -1;
   const filled = shown.filter(
     (column) =>
+      !isCovered(column) &&
       column.part !== PLACE &&
       isFilled(column, check) &&
       check[column.part] !== startOf(column, check),
@@ -323,10 +367,10 @@ const Row = memo(function Row({
       />
     ) : (
       <Cell
-        column={column}
+        column={fieldIn(column)}
         check={check}
         name={name}
-        isNew={isNew && column.part === focusPart}
+        isNew={isNew && [column.part, fieldIn(column).part].includes(focusPart)}
         on={on}
       />
     );
@@ -345,33 +389,46 @@ const Row = memo(function Row({
     );
   // One that waits comes when nothing is typed in the row.
   const questions = JSON.parse(asked).filter(
-    ({ part, waits }) => part !== typed && !(waits && typed),
+    ({ part, waits, stays, onlyOpen }) =>
+      stays
+        ? !onlyOpen || isOpen || isAsking || (fixed && !isStacked)
+        : part !== typed && !(waits && typed),
   );
   // On a phone it comes under the conditions, so the field above it never moves.
   const isUnder =
     isStacked && isOpen && line.some(({ condition }) => condition);
-  const asks = questions.map(({ part, ask, answers = [], isWrong }) => (
-    <div
-      key={part}
-      role={isUnder ? undefined : 'cell'}
-      className={styles.question}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <span className={`${styles.ask} ${isWrong ? styles.wrong : ''}`}>
-        {ask}
-      </span>
-      {answers.map((answer) => (
-        <Button
-          key={answer}
-          variant="quiet"
-          once
-          onClick={() => on.current.answer(check.id, part, answer)}
+  // Or under the first field, which has the words that they are about.
+  const isInside = isStacked && isOpen && !isUnder && !isSingle;
+  const asks = questions.map(
+    ({ part, ask, answers = [], isWrong, isStrong, stays }) => (
+      <div
+        key={`${part}-${ask}`}
+        role={isUnder || isInside ? undefined : 'cell'}
+        className={`${styles.question} ${stays ? styles.stays : ''}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <span
+          className={`${styles.ask} ${isWrong ? styles.wrong : ''} ${isStrong ? styles.strongAsk : ''}`}
         >
-          {answer}
-        </Button>
-      ))}
-    </div>
-  ));
+          {ask}
+        </span>
+        {answers.map(answerOf).map((answer) => (
+          <Button
+            key={answer.words}
+            variant="quiet"
+            once
+            onClick={(event) => {
+              // The answer of the next row can move under the finger.
+              skipSecondClick(event.nativeEvent);
+              on.current.answer(check.id, part, answer);
+            }}
+          >
+            {answer.words}
+          </Button>
+        ))}
+      </div>
+    ),
+  );
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -393,6 +450,8 @@ const Row = memo(function Row({
       onFocus={({ target }) => {
         if (!target.dataset.fieldId) return;
         before.current = target.value;
+        if (JSON.parse(asked).some(({ stays, onlyOpen }) => stays && !onlyOpen))
+          setIsAsking(true);
         setHeld(target.dataset.fieldId.slice(check.id.length + 1));
       }}
       onInput={({ target }) => {
@@ -402,12 +461,23 @@ const Row = memo(function Row({
         if (target.tagName === 'SELECT') return;
         setTyped(target.dataset.fieldId.slice(check.id.length + 1));
       }}
-      onBlur={({ target }) => {
-        if (!target.dataset.fieldId) return;
+      onChange={({ target }) => {
+        // Another answer can ask for another field, also while the cursor is still in one.
+        if (target.tagName === 'SELECT') setTyped(null);
+      }}
+      onBlur={({ target, relatedTarget }) => {
+        // With Tab, the next field has the focus only after this.
+        const isStaying = rowRef.current.contains(relatedTarget);
+        if (!target.dataset.fieldId) {
+          if (!isStaying) setIsAsking(false);
+          return;
+        }
         afterPress(() => {
           if (document.activeElement === target) return;
           setHeld(null);
           setTyped(null);
+          if (!isStaying && !rowRef.current?.contains(document.activeElement))
+            setIsAsking(false);
         });
       }}
       onKeyDown={({ key, target, nativeEvent }) => {
@@ -456,14 +526,20 @@ const Row = memo(function Row({
           </button>
         </div>
       )}
-      {line.map((column) => (
+      {line.map((column, at) => (
         <div
           key={column.part}
           role="cell"
           className={`${styles.cell} ${column.size === 'amount' ? styles.amount : ''} ${column.isPair ? styles.pair : ''}`}
         >
-          {shows(column) && cell(column)}
-          {column.isPair && shows(column.text) && cell(column.text)}
+          {at === coverAt && (
+            <span className={styles.cover}>{covered.words}</span>
+          )}
+          {!isCovered(column) && shows(column) && cell(column)}
+          {!isCovered(column) &&
+            column.isPair &&
+            shows(column.text) &&
+            cell(column.text)}
         </div>
       ))}
       {fixed && isStacked && (
@@ -488,6 +564,7 @@ const Row = memo(function Row({
           main={main}
           check={check}
           hidden={hidden.split(' ')}
+          covered={covered}
         />
       )}
       {!isStacked && !isOpen && filled.length > 0 && (
@@ -504,12 +581,12 @@ const Row = memo(function Row({
         >
           {filled.map((column) => (
             <span key={column.part} className={styles.detail}>
-              {column.label}: {wordsOf(column, check)}
+              {column.label.replace(/\?$/, '')}: {wordsOf(column, check)}
             </span>
           ))}
         </div>
       )}
-      {!isUnder && asks}
+      {!isUnder && !isInside && asks}
       {isSingle && !isStacked && line.some(calendars) && (
         <div role="cell" className={styles.waiting}>
           {line.map(calendars)}
@@ -520,18 +597,23 @@ const Row = memo(function Row({
           <div className={styles.fields}>
             {shown
               .filter(({ part }) => part !== PLACE)
-              .map((column) => (
+              .flatMap((column, at) => [
                 <div
                   key={column.part}
-                  className={`${styles.field} ${column.options || column.narrow ? styles.half : ''}`}
+                  className={`${styles.field} ${fieldIn(column).options || column.narrow ? styles.half : ''}`}
                 >
                   <span className={styles.label} aria-hidden="true">
-                    {column.label}
+                    {fieldIn(column).label}
                   </span>
                   {cell(column)}
                   {calendars(column)}
-                </div>
-              ))}
+                </div>,
+                at === 0 && isInside && asks.length > 0 && (
+                  <div key="asks" className={styles.field}>
+                    {asks}
+                  </div>
+                ),
+              ])}
             {line.map(calendars)}
           </div>
           {isUnder && asks}
@@ -546,6 +628,18 @@ const Row = memo(function Row({
                     </span>
                     {cell(column)}
                   </span>
+                ))}
+              {actions &&
+                actions.split('\n').map((words) => (
+                  <Button
+                    key={words}
+                    variant="quiet"
+                    once
+                    aria-label={`${words}, ${name}`}
+                    onClick={() => on.current.act(check.id, words)}
+                  >
+                    {words}
+                  </Button>
                 ))}
               {canDelete && (
                 <Button
@@ -631,6 +725,7 @@ const PHONE = '(max-width: 699.98px)';
 // withNext: a value, such as a score, that shares a column with the text after it.
 // heading: the words above such a pair. In a pair the words of a choice stop at the first
 // comma, such as "3" for "3, does it well".
+// isElsewhere(row): the row has this field in another place, see instead.
 // applies(row): whether the field applies. One with something in it always shows,
 // unless that is start, the value that every new row has. start can be a function that
 // gets the row.
@@ -640,12 +735,19 @@ const PHONE = '(max-width: 699.98px)';
 // many values as count says, which are the parts op, a and b. part is the same as op.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
-// lineBreak: what a pasted line break turns into. exact: see GrowingField.
+// lineBreak: what a pasted line break turns into. exact and isPrivate: see GrowingField.
 // main: the column that a closed row shows on a phone, if that isn't the first.
 // question(check): what has to be asked about a row, as [{ part, ask, answers }], or
 // nothing. An answer goes in that part. Without answers it only says something, and with
 // isWrong that is a warning. While they type in it, that waits until the visitor has left the
-// field, and with waits until they have left any field of the row.
+// field, and with waits until they have left any field of the row. isStrong: it stands out
+// from a line that only says something. An answer is its words, or { words, value } for
+// another value in that part. stays: it is a line to read while they answer, so it stays until
+// they have left the row, and onlyOpen: then it is only in an open row, or in every wide one with fixed. Or { words, goTo } to only go to a field of the row, or { words,
+// act } for onAct(id, act). With staysClosed the row isn't unfolded for it.
+// addWords: the words on the button that adds a row, when that isn't "Add a check".
+// rowActions: [{ words, isShown(row, index), run(id) }], more buttons beside "Delete" in an
+// unfolded row.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -656,6 +758,8 @@ const PHONE = '(max-width: 699.98px)';
 // limit, onChange, question: { ask, answer, isWrong, onAnswer } }, with a field in the last
 // column.
 // short(row): what a closed row says on a phone: { main, before, strong, more }.
+// covered: { when(row), words, shows: [part] }: a folded row with these words in place of its
+// texts, and only the parts in shows. Unfold it, and they are all there.
 // isSingle: there is one row, which has no number, no buttons and nothing to unfold.
 // fixed: { heading, name(row), Show, details(row), isDone(row) } when the rows come from
 // somewhere else, so nobody adds or deletes one. In place of a number they start with what
@@ -666,6 +770,8 @@ const PHONE = '(max-width: 699.98px)';
 // isShort: the words of a choice stop at the first comma, as in a pair.
 // isQuiet: an empty choice says something, such as "Not sure", and is no gap.
 // onDelete is optional. Without it there are no Delete buttons.
+// onChange gets the row, the part, the value, and true when it comes from an answer, which
+// can take the place of what the visitor wrote.
 //
 // Made of divs with the roles of a table, because a browser no longer sees a table in
 // rows that unfold.
@@ -683,12 +789,16 @@ export default function ChecksTable({
   question,
   last,
   short,
+  covered,
   isSingle = false,
   fixed,
   hidesHead = false,
+  rowActions = [],
+  addWords = `Add ${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}`,
   children,
   onAdd,
   onChange,
+  onAct,
   onDelete,
 }) {
   const boxRef = useRef(null);
@@ -772,7 +882,10 @@ export default function ChecksTable({
   // A new row is unfolded when its first field would not show otherwise.
   const isFocusHidden = !line.some(
     (column) =>
-      partsIn(column).includes(focusPart) || column.text?.part === focusPart,
+      partsIn(column).includes(focusPart) ||
+      [column.text, column.instead?.column].some(
+        (other) => other?.part === focusPart,
+      ),
   );
   const isOpen = (id) =>
     isSingle
@@ -798,23 +911,32 @@ export default function ChecksTable({
         onChange(id, part, select.value);
       },
       // The pressed button is about to go.
-      answer(id, part, value) {
+      answer(id, ownPart, { value, goTo, act, staysClosed }) {
+        const part = goTo ?? ownPart;
         const isFolded = !bodyRef.current.querySelector(
           `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
         );
         flushSync(() => {
-          onChange(id, part, value);
+          if (act) onAct(id, act);
+          if (value !== undefined) onChange(id, ownPart, value, true);
           // The field it goes in may be folded away.
-          if (isFolded) setOpened((all) => ({ ...all, [id]: true }));
+          if (isFolded && !staysClosed)
+            setOpened((all) => ({ ...all, [id]: true }));
         });
         const row = bodyRef.current.querySelector(
           `[data-row="${CSS.escape(id)}"]`,
         );
-        (
+        const field =
           row.querySelector(
             `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
-          ) ?? row.querySelector('[data-number]')
-        ).focus();
+          ) ?? row.querySelector('[data-number]');
+        field.focus();
+        // A field that was folded away starts with the cursor in front of its words.
+        if (value && field.matches('textarea'))
+          field.setSelectionRange(field.value.length, field.value.length);
+      },
+      act(id, words) {
+        rowActions.find((one) => one.words === words).run(id);
       },
       remove(id, index, event) {
         skipSecondClick(event.nativeEvent);
@@ -857,12 +979,19 @@ export default function ChecksTable({
     if (key !== 'Enter' || nativeEvent.isComposing) return;
     if (!target.matches('textarea')) return;
     const row = target.closest('[data-row]');
-    const next = row?.nextElementSibling;
-    if (!next || next.querySelector('textarea')) return;
+    let next = row?.nextElementSibling;
+    // A row that can't be opened may have no text yet, as with a question that waits for
+    // its answer.
+    while (next && !next.querySelector('textarea, [data-number]'))
+      next = next.nextElementSibling;
+    if (!next || next === row) return;
+    const isNext = next === row.nextElementSibling;
+    if (isNext && next.querySelector('textarea')) return;
     if ([...row.querySelectorAll('textarea')].at(-1) !== target) return;
     event.preventDefault();
     event.stopPropagation();
-    next.querySelector('[data-number]').click();
+    if (!next.querySelector('textarea'))
+      next.querySelector('[data-number]').click();
     next.querySelector('textarea')?.focus();
   }, []);
 
@@ -937,11 +1066,18 @@ export default function ChecksTable({
                       ? JSON.stringify(short(check))
                       : undefined
                   }
+                  cover={
+                    covered?.when(check) ? JSON.stringify(covered) : undefined
+                  }
                   isSingle={isSingle}
                   fixed={fixed}
                   focusPart={focusPart}
                   isNew={check.id === newId}
                   canDelete={Boolean(onDelete)}
+                  actions={rowActions
+                    .filter(({ isShown }) => isShown(check, index))
+                    .map(({ words }) => words)
+                    .join('\n')}
                   asked={JSON.stringify(asked)}
                   on={on}
                 />
@@ -959,7 +1095,7 @@ export default function ChecksTable({
             disabled={Boolean(full)}
             onClick={onAdd}
           >
-            Add {/^[aeiou]/.test(item) ? 'an' : 'a'} {item}
+            {addWords}
           </Button>
           {children}
         </div>

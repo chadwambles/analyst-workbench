@@ -46,3 +46,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.text.isWords {
+  font-family: var(--font-body);
+}

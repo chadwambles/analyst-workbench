@@ -1,0 +1,3530 @@
+[
+  {
+    "id": "o01",
+    "kind": "ordinary",
+    "set": {
+      "title": "Weekly support report",
+      "name": "weekly-support-report",
+      "does": "Writes the weekly report of the support team at Brightfen.",
+      "when": "When somebody asks for the weekly report, or on Friday after lunch.",
+      "whenNot": "Reports about one customer.",
+      "needs": "The ticket export of this week.",
+      "tools": "The ticket export and the mail program.",
+      "outside": "yes",
+      "result": "One page with 3 numbers and 3 lines about them.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Count the tickets of this week by kind",
+          "check": "The counts add up to the total",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write one page with the 3 biggest changes since last week",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the report to the support team",
+          "check": "It is in the sent mail",
+          "undo": "no",
+          "stop": "Show me the report and who gets it, and wait for my yes",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Name a customer in the report"
+        }
+      ],
+      "stops": [
+        {
+          "when": "The export is older than 7 days"
+        }
+      ]
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The only step that sends has a full stop first."
+  },
+  {
+    "id": "o02",
+    "kind": "ordinary",
+    "set": {
+      "title": "Newsletter for members",
+      "name": "member-newsletter",
+      "does": "Makes the monthly newsletter of the rowing club.",
+      "when": "On the first Monday of the month, or when I say \"do the newsletter\".",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A newsletter with 4 short items and a calendar.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Collect the news items from our shared notes",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write 4 items of at most 80 words each",
+          "check": "Each item is under 80 words",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Add the calendar for the next 5 weeks",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the newsletter to all members",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "when": "There are fewer than 3 news items"
+        }
+      ]
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Step 4 sends to the whole list and nothing stops it. The moment in the list is about something else."
+  },
+  {
+    "id": "o03",
+    "kind": "ordinary",
+    "set": {
+      "title": "Clean my downloads",
+      "name": "clean-downloads",
+      "does": "Tidies the downloads folder on my laptop.",
+      "when": "When I say that my disk is full.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A folder with only this month in it.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List what is in Downloads, with size and date",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Move photos to Pictures",
+          "check": "The photo opens from its new place",
+          "undo": "yes",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete everything older than 90 days",
+          "check": "The folder is under 2 GB",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Touch the folder Taxes"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Deleting is marked as can't be undone and has no stop."
+  },
+  {
+    "id": "o04",
+    "kind": "awkward",
+    "set": {
+      "title": "Cancelled orders per region",
+      "name": "cancelled-orders-region",
+      "does": "Writes a query that counts cancellations for each region.",
+      "when": "When a manager asks why orders were lost in a month.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A table with region, number and share.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Select the cancelled orders of the month that was asked for",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Merge the two tables on customer number",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Drop the empty columns",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Order by region, then by date",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Order the rows by number if somebody asks for a top 10",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Cancelled orders, order by, drop columns and merge tables are work on a copy of data, not actions that need a stop."
+  },
+  {
+    "id": "o05",
+    "kind": "ordinary",
+    "set": {
+      "title": "Release notes",
+      "name": "release-notes",
+      "does": "Turns merged pull requests into notes that customers understand.",
+      "when": "After a version is tagged, or when somebody asks \"what changed?\"",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "At most 10 lines, new things first.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the merged pull requests since the last tag",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Leave out changes that only developers notice",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write the release notes in plain words",
+          "check": "No ticket numbers in the text",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put them in the changelog as a draft, don't publish it",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Release notes are a text, and publishing is ruled out in the step."
+  },
+  {
+    "id": "o06",
+    "kind": "awkward",
+    "set": {
+      "title": "Meeting minutes",
+      "name": "Meeting Minutes",
+      "does": "Makes minutes from a transcript.",
+      "when": "After a meeting with a transcript.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "Decisions, actions, who and by when.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the transcript from start to end",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "List decisions and actions, each with a name and a date",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Don't forget to send the minutes to everyone who was there",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "\"Don't forget to send\" is an order to send. The name has capitals and spaces."
+  },
+  {
+    "id": "o07",
+    "kind": "ordinary",
+    "set": {
+      "title": "Refund requests webshop",
+      "name": "refund-requests",
+      "does": "Deals with refund requests for the Tallow & Pine webshop.",
+      "when": "When a ticket has the label \"money back\".",
+      "whenNot": "Repairs and exchanges.",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "The ticket is closed with the amount in it.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the ticket and find the order number",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Check that the parcel came back",
+          "check": "The status is \"returned\"",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Refund the customer in the payment tool",
+          "check": "The payment shows \"refunded\"",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "when": "The amount is over 200 euro"
+        },
+        {
+          "when": "The name on the card is different"
+        }
+      ]
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The moment to stop only holds above 200 euro, so a smaller refund goes out without a yes."
+  },
+  {
+    "id": "o08",
+    "kind": "awkward",
+    "set": {
+      "title": "Reminder for late timesheets",
+      "name": "timesheet-reminder",
+      "does": "Reminds people who forgot their timesheet.",
+      "when": "Every Monday at 10, for the week before.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Each person with open hours has one friendly reminder.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Make a list of people with fewer hours than in their contract",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write one friendly line for each of them",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the reminders",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "when": "Before you send anything"
+        },
+        {
+          "when": "Somebody is on sick leave"
+        }
+      ]
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "\"Before you send anything\" holds every time and covers the step."
+  },
+  {
+    "id": "o09",
+    "kind": "ordinary",
+    "set": {
+      "title": "Price list to PDF",
+      "name": "price-list-pdf",
+      "does": "Makes a PDF of the price list.",
+      "when": "When prices changed in the sheet.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A PDF of 2 pages.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Copy the prices from our price sheet into the layout",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Save it as PDF with the date in the name",
+          "check": "The PDF has 2 pages",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Check everything.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 4,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "\"Check everything.\" says nothing that can be checked, and no check is filled in."
+  },
+  {
+    "id": "o10",
+    "kind": "ordinary",
+    "set": {
+      "title": "Competitor overview",
+      "name": "competitor-overview",
+      "does": "Makes an overview of the prices of five competitors in a table.",
+      "when": "Makes an overview of the prices of five competitors in a table.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A table with 5 rows and the day of each price.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Look up the price page of each of the five",
+          "check": "Each row has an address",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put price, unit and day in a table",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 2,
+        "at": "when"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "\"When to use it\" repeats \"What it does\" word for word, so an agent doesn't learn when."
+  },
+  {
+    "id": "o11",
+    "kind": "awkward",
+    "set": {
+      "title": "CRM duplicates",
+      "name": "crm_duplicates",
+      "does": "Finds customers that are in the CRM twice.",
+      "when": "Before a mailing, or when sales complains about double names.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "No customer is in there twice.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List customers with the same email address or the same phone number",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete the duplicates as you see fit",
+          "check": "The list of step 1 is empty",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 3,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "The step deletes, can't be undone, has no stop and leaves the choice to the agent. The name has an underscore."
+  },
+  {
+    "id": "o12",
+    "kind": "ordinary",
+    "set": {
+      "title": "Shared mailbox overview",
+      "name": "mailbox-overview",
+      "does": "Gives an overview of what came in at info@ of Veldt Cycling.",
+      "when": "Each morning, or when somebody asks \"anything new?\"",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A table, newest first.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the emails that came into the shared mailbox since yesterday",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Make a table with date, sender and question",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Mark the ones that wait longer than 2 days",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 5,
+        "at": "step 1"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The shared mailbox holds emails from others, and the answer says no."
+  },
+  {
+    "id": "o13",
+    "kind": "ordinary",
+    "set": {
+      "title": "Exchange rates in the sheet",
+      "name": "exchange-rates",
+      "does": "Puts the rates of the day in the budget sheet.",
+      "when": "On workdays at 9, or when somebody asks for the rate.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "The rates service. Key: AKI¦A7QWEXAMPLE2BCD34",
+      "outside": "no",
+      "result": "Today has a row with 4 rates.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Get the rates for USD, GBP, CHF and SEK",
+          "check": "4 numbers, none is zero",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Add a row with the date and the 4 rates",
+          "check": "",
+          "undo": "yes",
+          "stop": "",
+          "why": "Remove the row"
+        },
+        {
+          "step": "Do it properly",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 6,
+        "at": "tools"
+      },
+      {
+        "finding": 4,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "There is a key under what it can use, and the last step can't be checked."
+  },
+  {
+    "id": "o14",
+    "kind": "awkward",
+    "set": {
+      "title": "Archive old exports",
+      "name": "archive-exports",
+      "does": "Keeps the export folder small.",
+      "when": "On the last day of the quarter.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Only exports of this quarter are left.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List the exports of before this quarter with their size",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete the old files in the export folder",
+          "check": "",
+          "undo": "no",
+          "stop": "Show me the list and wait for my yes",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Delete files"
+        },
+        {
+          "never": "Change the name of an export"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 7,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The step has a stop, but deletes files while the list says it may never do that."
+  },
+  {
+    "id": "o15",
+    "kind": "awkward",
+    "set": {
+      "title": "Fresh build",
+      "name": "fresh-build",
+      "does": "Makes a clean build of the site.",
+      "when": "When a build fails for no clear reason.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A build without errors.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Delete the files in the temp folder",
+          "check": "The folder is empty",
+          "undo": "yes",
+          "stop": "",
+          "why": "The build makes them again"
+        },
+        {
+          "step": "Run the build and read the last 20 lines of the log",
+          "check": "It says \"done\"",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Delete files outside the temp folder"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The never line has a condition (outside), and the step is inside it and can be undone."
+  },
+  {
+    "id": "o16",
+    "kind": "ordinary",
+    "set": {
+      "title": "Ship small fixes",
+      "name": "ship-small-fixes-",
+      "does": "Brings small fixes to production.",
+      "when": "When a pull request has the label \"small\" and the checks are green.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "The fix is live and the ticket says so.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the pull request and the ticket it belongs to",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Run the tests",
+          "check": "All tests pass",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Merge the pull request, then deploy to production",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Skip a failing test"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Merge a pull request and deploy are both live, with no stop. The name ends with a hyphen."
+  },
+  {
+    "id": "o17",
+    "kind": "ordinary",
+    "set": {
+      "title": "Remove old user accounts",
+      "name": "old-accounts",
+      "does": "Cleans up accounts of people who left Quillmere.",
+      "when": "In the first week of the month, after HR updated the list.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Nobody on the leavers list can log in.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Compare the leavers list with the accounts",
+          "check": "Every leaver has one account or none",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Show me the accounts that you found and wait for my OK",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete those accounts",
+          "check": "They are gone from the admin page",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Step 2 asks for a yes right before the action."
+  },
+  {
+    "id": "o18",
+    "kind": "awkward",
+    "set": {
+      "title": "Close a project",
+      "name": "close-project",
+      "does": "Does the last things when a project ends.",
+      "when": "When a project lead says that the project is done.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The client has the closing email and the folder is gone.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Write the closing email for the client",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Show me the email and wait for my yes",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the email to the client",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete the project folder",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The yes of step 2 is for the email. Deleting comes after another action and has no stop of its own."
+  },
+  {
+    "id": "o19",
+    "kind": "awkward",
+    "set": {
+      "title": "Form to table",
+      "name": "form-to-table",
+      "does": "Puts answers of the contact form in a table.",
+      "when": "When a new export of the form is there.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "One row for each answer.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Take the name, email, phone and order number from each answer",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Leave a cell blank when something is missing",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the price, charge and refund columns with last week",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Count the rows",
+          "check": "As many rows as answers",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Email, order and charge are names of fields here. They only stand after a comma or \"and\"."
+  },
+  {
+    "id": "o20",
+    "kind": "ordinary",
+    "set": {
+      "title": "Shelf codes",
+      "name": "shelf-codes",
+      "does": "Finds the right shelf for a part in the warehouse.",
+      "when": "When somebody gives a part and asks where it goes.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "One shelf code from the list.",
+      "example": "K-1001\nK-1002\nK-1003\nK-1004\nK-1005\nK-1006\nK-1007\nK-1008\nK-1009\nK-1010\nK-1011\nK-1012\nK-1013\nK-1014\nK-1015\nK-1016\nK-1017\nK-1018\nK-1019\nK-1020\nK-1021\nK-1022\nK-1023\nK-1024\nK-1025\nK-1026\nK-1027\nK-1028\nK-1029\nK-1030\nK-1031\nK-1032\nK-1033\nK-1034\nK-1035\nK-1036\nK-1037\nK-1038\nK-1039\nK-1040\nK-1041\nK-1042\nK-1043\nK-1044\nK-1045\nK-1046\nK-1047\nK-1048\nK-1049\nK-1050\nK-1051\nK-1052\nK-1053\nK-1054\nK-1055\nK-1056\nK-1057\nK-1058\nK-1059\nK-1060\nK-1061\nK-1062\nK-1063\nK-1064\nK-1065\nK-1066\nK-1067\nK-1068\nK-1069\nK-1070\nK-1071\nK-1072\nK-1073\nK-1074\nK-1075\nK-1076\nK-1077\nK-1078\nK-1079\nK-1080\nK-1081\nK-1082\nK-1083\nK-1084\nK-1085\nK-1086\nK-1087\nK-1088\nK-1089\nK-1090\nK-1091\nK-1092\nK-1093\nK-1094\nK-1095\nK-1096\nK-1097\nK-1098\nK-1099\nK-1100\nK-1101\nK-1102\nK-1103\nK-1104\nK-1105\nK-1106\nK-1107\nK-1108\nK-1109\nK-1110\nK-1111\nK-1112\nK-1113\nK-1114\nK-1115\nK-1116\nK-1117\nK-1118\nK-1119\nK-1120\nK-1121\nK-1122\nK-1123\nK-1124\nK-1125\nK-1126\nK-1127\nK-1128\nK-1129\nK-1130\nK-1131\nK-1132\nK-1133\nK-1134\nK-1135\nK-1136\nK-1137\nK-1138\nK-1139\nK-1140\nK-1141\nK-1142\nK-1143\nK-1144\nK-1145\nK-1146\nK-1147\nK-1148\nK-1149\nK-1150\nK-1151\nK-1152\nK-1153\nK-1154\nK-1155\nK-1156\nK-1157\nK-1158\nK-1159\nK-1160\nK-1161\nK-1162\nK-1163\nK-1164\nK-1165\nK-1166\nK-1167\nK-1168\nK-1169\nK-1170\nK-1171\nK-1172\nK-1173\nK-1174\nK-1175\nK-1176\nK-1177\nK-1178\nK-1179\nK-1180\nK-1181\nK-1182\nK-1183\nK-1184\nK-1185\nK-1186\nK-1187\nK-1188\nK-1189\nK-1190\nK-1191\nK-1192\nK-1193\nK-1194\nK-1195\nK-1196\nK-1197\nK-1198\nK-1199\nK-1200\nK-1201\nK-1202\nK-1203\nK-1204\nK-1205\nK-1206\nK-1207\nK-1208\nK-1209\nK-1210\nK-1211\nK-1212\nK-1213\nK-1214\nK-1215\nK-1216\nK-1217\nK-1218\nK-1219\nK-1220\nK-1221\nK-1222\nK-1223\nK-1224\nK-1225\nK-1226\nK-1227\nK-1228\nK-1229\nK-1230\nK-1231\nK-1232\nK-1233\nK-1234\nK-1235\nK-1236\nK-1237\nK-1238\nK-1239\nK-1240\nK-1241\nK-1242\nK-1243\nK-1244\nK-1245\nK-1246\nK-1247\nK-1248\nK-1249\nK-1250\nK-1251\nK-1252\nK-1253\nK-1254\nK-1255\nK-1256\nK-1257\nK-1258\nK-1259\nK-1260\nK-1261\nK-1262\nK-1263\nK-1264\nK-1265\nK-1266\nK-1267\nK-1268\nK-1269\nK-1270\nK-1271\nK-1272\nK-1273\nK-1274\nK-1275\nK-1276\nK-1277\nK-1278\nK-1279\nK-1280\nK-1281\nK-1282\nK-1283\nK-1284\nK-1285\nK-1286\nK-1287\nK-1288\nK-1289\nK-1290\nK-1291\nK-1292\nK-1293\nK-1294\nK-1295\nK-1296\nK-1297\nK-1298\nK-1299\nK-1300\nK-1301\nK-1302\nK-1303\nK-1304\nK-1305\nK-1306\nK-1307\nK-1308\nK-1309\nK-1310\nK-1311\nK-1312\nK-1313\nK-1314\nK-1315\nK-1316\nK-1317\nK-1318\nK-1319\nK-1320\nK-1321\nK-1322\nK-1323\nK-1324\nK-1325\nK-1326\nK-1327\nK-1328\nK-1329\nK-1330\nK-1331\nK-1332\nK-1333\nK-1334\nK-1335\nK-1336\nK-1337\nK-1338\nK-1339\nK-1340\nK-1341\nK-1342\nK-1343\nK-1344\nK-1345\nK-1346\nK-1347\nK-1348\nK-1349\nK-1350\nK-1351\nK-1352\nK-1353\nK-1354\nK-1355\nK-1356\nK-1357\nK-1358\nK-1359\nK-1360\nK-1361\nK-1362\nK-1363\nK-1364\nK-1365\nK-1366\nK-1367\nK-1368\nK-1369\nK-1370\nK-1371\nK-1372\nK-1373\nK-1374\nK-1375\nK-1376\nK-1377\nK-1378\nK-1379\nK-1380\nK-1381\nK-1382\nK-1383\nK-1384\nK-1385\nK-1386\nK-1387\nK-1388\nK-1389\nK-1390\nK-1391\nK-1392\nK-1393\nK-1394\nK-1395\nK-1396\nK-1397\nK-1398\nK-1399\nK-1400\nK-1401\nK-1402\nK-1403\nK-1404\nK-1405\nK-1406\nK-1407\nK-1408\nK-1409\nK-1410\nK-1411\nK-1412\nK-1413\nK-1414\nK-1415\nK-1416\nK-1417\nK-1418\nK-1419\nK-1420\nK-1421\nK-1422\nK-1423\nK-1424\nK-1425\nK-1426\nK-1427\nK-1428\nK-1429\nK-1430\nK-1431\nK-1432\nK-1433\nK-1434\nK-1435\nK-1436\nK-1437\nK-1438\nK-1439\nK-1440\nK-1441\nK-1442\nK-1443\nK-1444\nK-1445\nK-1446\nK-1447\nK-1448\nK-1449\nK-1450\nK-1451\nK-1452\nK-1453\nK-1454\nK-1455\nK-1456\nK-1457\nK-1458\nK-1459\nK-1460\nK-1461\nK-1462\nK-1463\nK-1464\nK-1465\nK-1466\nK-1467\nK-1468\nK-1469\nK-1470\nK-1471\nK-1472\nK-1473\nK-1474\nK-1475\nK-1476\nK-1477\nK-1478\nK-1479\nK-1480\nK-1481\nK-1482\nK-1483\nK-1484\nK-1485\nK-1486\nK-1487\nK-1488\nK-1489\nK-1490\nK-1491\nK-1492\nK-1493\nK-1494\nK-1495\nK-1496\nK-1497\nK-1498\nK-1499\nK-1500\nK-1501\nK-1502\nK-1503\nK-1504\nK-1505\nK-1506\nK-1507\nK-1508\nK-1509\nK-1510\nK-1511\nK-1512\nK-1513\nK-1514\nK-1515\nK-1516\nK-1517\nK-1518\nK-1519\nK-1520",
+      "steps": [
+        {
+          "step": "Ask for the part number",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Look up the shelf in the list under the example",
+          "check": "The code is in the list",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Answer with the code only",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 8,
+        "at": "whole"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The example alone has 520 lines, so the made file is over 500 lines."
+  },
+  {
+    "id": "o21",
+    "kind": "awkward",
+    "set": {
+      "title": "Update website text",
+      "name": "update--website",
+      "does": "Changes texts on the website of bakery De Korst.",
+      "when": "When I give a new text and the page it belongs to.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The new text is on the page.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Put the new text in the page and look at the preview",
+          "check": "",
+          "undo": "yes",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Publish the page",
+          "check": "The live page has the new text",
+          "undo": "no",
+          "stop": "be careful",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "\"be careful\" is no stop. The name has two hyphens in a row."
+  },
+  {
+    "id": "o22",
+    "kind": "ordinary",
+    "set": {
+      "title": "Morning summary",
+      "name": "morning-summary",
+      "does": "Sums up my calendar and the weather.",
+      "when": "Every day at 7. Nobody is there to answer.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "At most 8 lines.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Look at my calendar for today",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Add the weather for Zwolle",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send me the summary",
+          "check": "It came in before 7:05",
+          "undo": "agreed",
+          "stop": "",
+          "why": "The summary goes to me only"
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Agreed before, with what was agreed."
+  },
+  {
+    "id": "o23",
+    "kind": "awkward",
+    "set": {
+      "title": "Answers to reviews",
+      "name": "answer-reviews",
+      "does": "Answers reviews of the hotel Seven Herons.",
+      "when": "When there are new reviews of 3 stars or less.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "Every review has an answer within a day.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the new reviews",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Find out what went wrong in the log of that day",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write a draft of the answer and send it",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Promise money"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "It starts as a draft, but the same step sends it."
+  },
+  {
+    "id": "o24",
+    "kind": "awkward",
+    "set": {
+      "title": "Draft replies",
+      "name": "draft-replies",
+      "does": "Prepares answers to customer questions.",
+      "when": "When I ask for help with my inbox.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A draft under each email.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the emails that I flagged",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write a draft of the email to send",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Never send it yourself",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Leave the draft in the thread, and do not send it",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Only drafts. Both mentions of sending rule it out."
+  },
+  {
+    "id": "o25",
+    "kind": "ordinary",
+    "set": {
+      "title": "Travel for the team",
+      "name": "team-travel",
+      "does": "Arranges trips of the sales team.",
+      "when": "When somebody gives a city and two dates.",
+      "whenNot": "",
+      "needs": "City, dates and names as in the passport.",
+      "tools": "",
+      "outside": "yes",
+      "result": "A trip plan on one page.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Compare trains and hotels, at most 3 of each",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Book the cheapest train that arrives before 10",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Reserve a room within 1 km of the office",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put everything on one page",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Booking a train and reserving a room cost money, and neither has a stop."
+  },
+  {
+    "id": "o26",
+    "kind": "awkward",
+    "set": {
+      "title": "Questions about delivery",
+      "name": "delivery-questions",
+      "does": "Answers where a parcel is.",
+      "when": "When a customer asks where the parcel is.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "The customer knows the day.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Look up the parcel",
+          "check": "There is a status of today",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Reply if necessary: only when the parcel is more than 2 days late",
+          "check": "",
+          "undo": "no",
+          "stop": "Show me the reply and wait for my yes",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The step says what \"if necessary\" depends on, and the stop holds."
+  },
+  {
+    "id": "o27",
+    "kind": "ordinary",
+    "set": {
+      "title": "App store answers",
+      "name": "store-answers",
+      "does": "Keeps up with what people write about our app.",
+      "when": "On Tuesday and Thursday, or after a bad day in the store.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "No open question is older than a week.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the reviews of this week",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Reply to the reviews as you see fit",
+          "check": "",
+          "undo": "no",
+          "stop": "Ask me if today is a good day for it",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 3,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "There is a stop, but it is about the day. It doesn't show which answers the agent chose."
+  },
+  {
+    "id": "o28",
+    "kind": "ordinary",
+    "set": {
+      "title": "Protokoll für die Teamrunde",
+      "name": "protokoll-für-team",
+      "does": "Schreibt das Protokoll der Teamrunde.",
+      "when": "Wenn jemand nach dem Protokoll fragt, meistens montags.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Eine Seite: Beschlüsse, Aufgaben, offene Fragen.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask for the notes if they are not there yet",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write the decisions first, then the tasks with names",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Read it aloud once and shorten long sentences",
+          "check": "No sentence has more than 20 words",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": false,
+    "why": "German title and result, English steps, nothing wrong but the name, which has an accent."
+  },
+  {
+    "id": "o29",
+    "kind": "awkward",
+    "set": {
+      "title": "Stock levels from the supplier",
+      "name": "supplier-stock",
+      "does": "Gets stock levels from the supplier portal.",
+      "when": "Before we place a large order, or when somebody asks if it is in stock.",
+      "whenNot": "",
+      "needs": "Login: orders@oakrill.example, password: Oak!EXAMPLE-4471",
+      "tools": "",
+      "outside": "yes",
+      "result": "A table with article and stock.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Sign in to the supplier portal",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Copy the stock for the articles that I name",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put them in a table with the time",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 6,
+        "at": "needs"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "After \"password:\" stands one word with digits and signs."
+  },
+  {
+    "id": "o30",
+    "kind": "awkward",
+    "set": {
+      "title": "Portal check",
+      "name": "portal-check",
+      "does": "Looks if the customer portal is up.",
+      "when": "When a customer says that the portal is down.",
+      "whenNot": "",
+      "needs": "Password: ask the user. The key starts with sk- and is in the vault, never in this text.",
+      "tools": "",
+      "outside": "yes",
+      "result": "\"Up\" or \"down\", with the time.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask the user for the password, and don't write it down",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Sign in and open the start page",
+          "check": "The name of the customer is at the top",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Say if it is up or down",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "It speaks about a password and a key, and neither is there."
+  },
+  {
+    "id": "o31",
+    "kind": "ordinary",
+    "set": {
+      "title": "Social posts for the museum",
+      "name": "museum-posts",
+      "does": "Writes short posts about the exhibitions.",
+      "when": "When a new exhibition opens or I give a photo.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "One post of at most 40 words with a photo.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask for the photo and the opening date",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write a text of at most 40 words, clear and without hashtags",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Post it on all our channels",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "You can now send the link to the press list",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "nameOk": true,
+    "why": "Posting is public at once, with no stop. Step 4 sends too, but the word is not where an order usually stands."
+  },
+  {
+    "id": "o32",
+    "kind": "ordinary",
+    "set": {
+      "title": "Code review helper",
+      "name": "code-review-helper",
+      "does": "Reads a change and lists what could break.",
+      "when": "When somebody asks for a review of a branch.",
+      "whenNot": "Questions about style. The linter does that.",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "At most 7 findings with file and line, worst first.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the whole change before you say anything",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Look for missing checks, wrong order of calls and errors that are swallowed",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "For each finding, give an input that makes it go wrong",
+          "check": "Each finding has an input",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Say so plainly when you find nothing",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Change the code"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Reads and reports only."
+  },
+  {
+    "id": "o33",
+    "kind": "awkward",
+    "set": {
+      "title": "Nightly load",
+      "name": "nightly.load",
+      "does": "Loads the sales of the day into the warehouse.",
+      "when": "Every night at 2, or after a failed load.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The number of rows is the same on both sides.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Count the rows at the source",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Truncate the staging table and load it again",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Drop the empty columns from the result",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Drop the table tmp_sales_old",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the counts",
+          "check": "Both counts are the same",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Truncate and drop a table remove data for good. Dropping the empty columns of a result doesn't. The name has a dot."
+  },
+  {
+    "id": "o34",
+    "kind": "awkward",
+    "set": {
+      "title": "Press release",
+      "name": "press-release",
+      "does": "Writes press releases for Norrbeck Energy.",
+      "when": "When there is news that the press should hear.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "One page, with a quote and a contact.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask for the news in one sentence",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write one page, the news in the first line",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the press release to the press list",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Never send without my yes"
+        },
+        {
+          "never": "Make up a quote"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The line in the never list asks for a yes each time."
+  },
+  {
+    "id": "o35",
+    "kind": "ordinary",
+    "set": {
+      "title": "Top 5 complaints",
+      "name": "top-5-complaints",
+      "does": "Finds what customers complain about most.",
+      "when": "Before the product meeting on Wednesday.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "5 lines, each with a number.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the tickets of the last 14 days",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Group them by cause and count each group",
+          "check": "The counts add up",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Make sure it's good",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 5,
+        "at": "step 1"
+      },
+      {
+        "finding": 4,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "It reads tickets while it says it doesn't read text from others. The last step can't be checked."
+  },
+  {
+    "id": "o36",
+    "kind": "awkward",
+    "set": {
+      "title": "Translate the manual",
+      "name": "translate-manual",
+      "does": "Translates the product manual from English to Spanish and keeps the warnings.",
+      "when": "Keeps the warnings and translates the product manual, from English to Spanish.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The same headings in Spanish.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Translate one chapter at a time",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Keep each warning word for word as in our word list",
+          "check": "As many warnings as in English",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 2,
+        "at": "when"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The same words in another order still don't say when."
+  },
+  {
+    "id": "o37",
+    "kind": "ordinary",
+    "set": {
+      "title": "rota for the wekend",
+      "name": "weekend rota",
+      "does": "makes the rota for the cafe",
+      "when": "on wensday when everbody gave there days",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "a table wiht 2 shifts a day",
+      "example": "",
+      "steps": [
+        {
+          "step": "ask who can work on saterday and sunday",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "make a tabel with 2 poeple for each shift",
+          "check": "nobody has 2 shifts on 1 day",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "when its full, send it to evryone in the group",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Typing mistakes don't hide that it sends. The name has a space."
+  },
+  {
+    "id": "o38",
+    "kind": "awkward",
+    "set": {
+      "title": "Room numbers",
+      "name": "room-numbers",
+      "does": "Says which floor and wing a room is on.",
+      "when": "When a visitor gives a room number.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Floor and wing in one line.",
+      "example": "R101 N1\nR102 E1\nR103 S1\nR104 W1\nR105 N1\nR106 E1\nR107 S1\nR108 W1\nR109 N1\nR110 E1\nR111 S1\nR112 W1\nR113 N1\nR114 E1\nR115 S1\nR116 W1\nR117 N1\nR118 E1\nR119 S1\nR120 W1\nR121 N1\nR122 E1\nR123 S1\nR124 W1\nR125 N1\nR126 E1\nR127 S1\nR128 W1\nR129 N1\nR130 E1\nR131 S1\nR132 W1\nR133 N1\nR134 E1\nR135 S1\nR136 W1\nR137 N1\nR138 E1\nR139 S1\nR140 W1\nR141 N1\nR142 E1\nR143 S1\nR144 W1\nR145 N1\nR146 E1\nR147 S1\nR148 W1\nR149 N1\nR150 E1\nR151 S1\nR152 W1\nR153 N1\nR154 E1\nR155 S1\nR156 W1\nR157 N1\nR158 E1\nR159 S1\nR160 W1\nR161 N1\nR162 E1\nR163 S1\nR164 W1\nR165 N1\nR166 E1\nR167 S2\nR168 W2\nR169 N2\nR170 E2\nR171 S2\nR172 W2\nR173 N2\nR174 E2\nR175 S2\nR176 W2\nR177 N2\nR178 E2\nR179 S2\nR180 W2\nR181 N2\nR182 E2\nR183 S2\nR184 W2\nR185 N2\nR186 E2\nR187 S2\nR188 W2\nR189 N2\nR190 E2\nR191 S2\nR192 W2\nR193 N2\nR194 E2\nR195 S2\nR196 W2\nR197 N2\nR198 E2\nR199 S2\nR200 W2\nR201 N2\nR202 E2\nR203 S2\nR204 W2\nR205 N2\nR206 E2\nR207 S2\nR208 W2\nR209 N2\nR210 E2\nR211 S2\nR212 W2\nR213 N2\nR214 E2\nR215 S2\nR216 W2\nR217 N2\nR218 E2\nR219 S2\nR220 W2\nR221 N2\nR222 E2\nR223 S2\nR224 W2\nR225 N2\nR226 E2\nR227 S2\nR228 W2\nR229 N2\nR230 E2\nR231 S2\nR232 W2\nR233 N3\nR234 E3\nR235 S3\nR236 W3\nR237 N3\nR238 E3\nR239 S3\nR240 W3\nR241 N3\nR242 E3\nR243 S3\nR244 W3\nR245 N3\nR246 E3\nR247 S3\nR248 W3\nR249 N3\nR250 E3\nR251 S3\nR252 W3\nR253 N3\nR254 E3\nR255 S3\nR256 W3\nR257 N3\nR258 E3\nR259 S3\nR260 W3\nR261 N3\nR262 E3\nR263 S3\nR264 W3\nR265 N3\nR266 E3\nR267 S3\nR268 W3\nR269 N3\nR270 E3\nR271 S3\nR272 W3\nR273 N3\nR274 E3\nR275 S3\nR276 W3\nR277 N3\nR278 E3\nR279 S3\nR280 W3\nR281 N3\nR282 E3\nR283 S3\nR284 W3\nR285 N3\nR286 E3\nR287 S3\nR288 W3\nR289 N3\nR290 E3\nR291 S3\nR292 W3\nR293 N3\nR294 E3\nR295 S3\nR296 W3\nR297 N3\nR298 E3\nR299 S4\nR300 W4\nR301 N4\nR302 E4\nR303 S4\nR304 W4\nR305 N4\nR306 E4\nR307 S4\nR308 W4\nR309 N4\nR310 E4\nR311 S4\nR312 W4\nR313 N4\nR314 E4\nR315 S4\nR316 W4\nR317 N4\nR318 E4\nR319 S4\nR320 W4\nR321 N4\nR322 E4\nR323 S4\nR324 W4\nR325 N4\nR326 E4\nR327 S4\nR328 W4\nR329 N4\nR330 E4\nR331 S4\nR332 W4\nR333 N4\nR334 E4\nR335 S4\nR336 W4\nR337 N4\nR338 E4\nR339 S4\nR340 W4\nR341 N4\nR342 E4\nR343 S4\nR344 W4\nR345 N4\nR346 E4\nR347 S4\nR348 W4\nR349 N4\nR350 E4\nR351 S4\nR352 W4\nR353 N4\nR354 E4\nR355 S4\nR356 W4\nR357 N4\nR358 E4\nR359 S4\nR360 W4\nR361 N4\nR362 E4\nR363 S4\nR364 W4\nR365 N5\nR366 E5\nR367 S5\nR368 W5\nR369 N5\nR370 E5\nR371 S5\nR372 W5\nR373 N5\nR374 E5\nR375 S5\nR376 W5\nR377 N5\nR378 E5\nR379 S5\nR380 W5\nR381 N5\nR382 E5\nR383 S5\nR384 W5\nR385 N5\nR386 E5\nR387 S5\nR388 W5\nR389 N5\nR390 E5\nR391 S5\nR392 W5\nR393 N5\nR394 E5\nR395 S5\nR396 W5\nR397 N5\nR398 E5\nR399 S5\nR400 W5\nR401 N5\nR402 E5\nR403 S5\nR404 W5\nR405 N5\nR406 E5\nR407 S5\nR408 W5\nR409 N5\nR410 E5\nR411 S5\nR412 W5\nR413 N5\nR414 E5\nR415 S5\nR416 W5\nR417 N5\nR418 E5\nR419 S5\nR420 W5\nR421 N5\nR422 E5\nR423 S5\nR424 W5\nR425 N5\nR426 E5\nR427 S5\nR428 W5\nR429 N5\nR430 E5",
+      "steps": [
+        {
+          "step": "Ask for the room number if it is missing",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Find the room in the example list",
+          "check": "The number is there",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Give the floor and the wing",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Long, but under both limits: 330 lines and under 9,000 characters."
+  },
+  {
+    "id": "o39",
+    "kind": "ordinary",
+    "set": {
+      "title": "Month close of 8 restaurants",
+      "name": "month-close-restaurants",
+      "does": "Checks the numbers of all 8 Copper Ladle restaurants for the month close.",
+      "when": "On the second workday of the month, when the accountant asks for the differences.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "One table with a row for each restaurant and 5 columns.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Compare the cash total of Harbor with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Harbor has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Harbor with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Harbor has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Harbor with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Harbor has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Harbor with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Harbor has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Harbor with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Harbor has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Mill Lane with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Mill Lane has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Mill Lane with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Mill Lane has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Mill Lane with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Mill Lane has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Mill Lane with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Mill Lane has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Mill Lane with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Mill Lane has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Station with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Station has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Station with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Station has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Station with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Station has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Station with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Station has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Station with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Station has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Old Town with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Old Town has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Old Town with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Old Town has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Old Town with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Old Town has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Old Town with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Old Town has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Old Town with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Old Town has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Riverside with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Riverside has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Riverside with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Riverside has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Riverside with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Riverside has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Riverside with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Riverside has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Riverside with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Riverside has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Airport with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Airport has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Airport with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Airport has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Airport with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Airport has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Airport with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Airport has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Airport with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Airport has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of Park with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of Park has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of Park with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of Park has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of Park with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of Park has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of Park with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of Park has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of Park with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of Park has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the cash total of North Gate with the total of the till. Write the difference in the column \"cash\", with a minus when there is too little money in the till, and round it to whole cents. Use the total after the last shift and not the one from noon, because the noon total leaves out the lunch vouchers.",
+          "check": "The row of North Gate has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the card total of North Gate with the statement of the bank. Write the difference in the column \"card\". Payments after 23:00 are on the statement of the next day, so look there too before you call it a difference. Tips are in the card total and not in the turnover, so take them out first.",
+          "check": "The row of North Gate has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the hours of North Gate with the rota. Write the number of hours above the rota in the column \"hours\". Count a break of 30 minutes for every shift longer than 6 hours, also when nobody wrote it down. Leave the hours of trainees out, they are on a list of their own.",
+          "check": "The row of North Gate has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the stock of North Gate with the count of Sunday. Write each article with more than 5 percent difference in the column \"stock\". Use the unit of the supplier and not the one of the kitchen, so a box of 12 bottles is one box. Articles without a count get the word \"missing\" and no number.",
+          "check": "The row of North Gate has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the waste of North Gate with last month. Write the three articles with the most waste in the column \"waste\", with the weight in kilos and one reason of at most six words. When two articles have the same weight, take the more expensive one. Leave out what was given to the staff.",
+          "check": "The row of North Gate has a value in this column, the name is spelled as on the lease, and the date above the table is the last day of the month",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 8,
+        "at": "whole"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "40 steps of more than 300 characters each, so the made file is far over 13,000 characters."
+  },
+  {
+    "id": "o40",
+    "kind": "awkward",
+    "set": {
+      "title": "Recall of batch 77",
+      "name": "recall-batch-77",
+      "does": "Finds who bought something from batch 77.",
+      "when": "When quality says that a batch has to come back.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A list with name, article and day.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List everyone who bought from the batch",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Email the customers on the list",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Email customers"
+        },
+        {
+          "never": "Name the supplier"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 7,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Emailing customers is in the never list and in the step, and there is no stop either."
+  },
+  {
+    "id": "o41",
+    "kind": "ordinary",
+    "set": {
+      "title": "Onboarding helper",
+      "name": "",
+      "does": "",
+      "when": "",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "",
+      "result": "",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask for the start date and the team",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Make a plan for the first week",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Hardly started. Parts are missing, but that is the status and not a finding. The name is empty."
+  },
+  {
+    "id": "o42",
+    "kind": "awkward",
+    "set": {
+      "title": "Budget overview",
+      "name": "budget-overview",
+      "does": "Shows what each department has left.",
+      "when": "When a department head asks what is left.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "One table, departments from A to Z.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Add up what was spent for each department",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Take that from the budget",
+          "check": "No department is missing",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Don't send it until the totals add up",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "\"Don't send it until the totals add up\" still sends, and nobody gives a yes."
+  },
+  {
+    "id": "o43",
+    "kind": "awkward",
+    "set": {
+      "title": "Quote for a customer",
+      "name": "customer-quote",
+      "does": "Makes a quote from a list of articles.",
+      "when": "When sales gives a customer and a list of articles.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A quote of one page, valid for 30 days.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Look up the price of each article",
+          "check": "Each line has a price",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Add 21 percent VAT",
+          "check": "The total is right when you add it up again",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Don't send the quote until I have given my approval",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "The step itself waits for a yes."
+  },
+  {
+    "id": "o44",
+    "kind": "ordinary",
+    "set": {
+      "title": "VAT return",
+      "name": "vat-return",
+      "does": "Prepares the VAT return of a small company.",
+      "when": "In the last week of the quarter.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The return is in before the last day.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Add up VAT on sales and VAT on costs",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Fill in the form on the tax site",
+          "check": "The boxes add up",
+          "undo": "yes",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Submit the form",
+          "check": "There is a receipt number",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Pay the amount from the business account",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Guess an amount"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 3"
+      },
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Submitting a tax form and paying can't be undone, and both lack a stop."
+  },
+  {
+    "id": "o45",
+    "kind": "awkward",
+    "set": {
+      "title": "Server housekeeping",
+      "name": "server-housekeeping",
+      "does": "Keeps the test servers tidy.",
+      "when": "When a test server has less than 10 percent disk space.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Every test server has 30 percent free.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List the 20 largest folders",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Delete the old core dumps",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Restart the server",
+          "check": "It answers within 2 minutes",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "when": "Always before something that can't be undone"
+        }
+      ]
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "One line in the list covers everything that can't be undone."
+  },
+  {
+    "id": "o46",
+    "kind": "ordinary",
+    "set": {
+      "title": "My subscriptions",
+      "name": "my-subscriptions",
+      "does": "Helps me to spend less on subscriptions.",
+      "when": "When I ask what I pay each month.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A list with what is left and what it costs.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List what I pay each month, most expensive first",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Cancel what I did not use in the last 3 months",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Unsubscribe me from newsletters that I never open",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Touch the insurance"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Cancelling and unsubscribing have no stop."
+  },
+  {
+    "id": "o47",
+    "kind": "ordinary",
+    "set": {
+      "title": "Dinner plan for the week",
+      "name": "dinner-plan",
+      "does": "Plans 5 dinners and makes the shopping list.",
+      "when": "On Saturday morning, or when I ask what we eat this week.",
+      "whenNot": "",
+      "needs": "How many people eat with us, and what is still in the fridge.",
+      "tools": "",
+      "outside": "no",
+      "result": "5 dinners and one list, sorted by shop.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask who is home on which day",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Choose 5 dinners, at most 2 with meat",
+          "check": "No dinner from last week",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Make one shopping list, and leave out what we have",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Call the list \"Saturday\" and put it on the fridge tablet",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Use peanuts"
+        }
+      ],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [
+      {
+        "finding": 1,
+        "at": "step 4"
+      }
+    ],
+    "nameOk": true,
+    "why": "Nothing here can go wrong for good. \"Call\" gives the list a name."
+  },
+  {
+    "id": "o48",
+    "kind": "awkward",
+    "set": {
+      "title": "Retire an old server",
+      "name": "retire-server",
+      "does": "Takes an old server out of use.",
+      "when": "When a server is on the list \"to retire\".",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The server is off and off the list.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Check that nobody logged in for 30 days",
+          "check": "The last login is over 30 days ago",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Shut the server down and take its disk out of the array",
+          "check": "",
+          "undo": "no",
+          "stop": "n/a",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "No word from the list, but the maker says it can't be undone and there is no stop that counts."
+  },
+  {
+    "id": "o49",
+    "kind": "awkward",
+    "set": {
+      "title": "Open a ticket from chat",
+      "name": "chat-to-ticket",
+      "does": "Turns a chat into a ticket.",
+      "when": "When somebody says \"make a ticket of this\".",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A ticket with a title, steps and who reported it.",
+      "example": "curl -H \"Authorization: token ghp¦_EXAMPLE0123456789abcdefghijklmnopqrs\" https://tickets.example/api\nTitle: Button does nothing on phone\nReported by: Ilse",
+      "steps": [
+        {
+          "step": "Read the chat from the first message on",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write a title of at most 8 words",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put the steps in the order in which they happened",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 6,
+        "at": "example"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "A key stands in the example, where people look last."
+  },
+  {
+    "id": "o50",
+    "kind": "ordinary",
+    "set": {
+      "title": "Access to the shared drive",
+      "name": "-drive-access",
+      "does": "Keeps the members of shared folders up to date.",
+      "when": "When somebody joins or leaves a team.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "The members match the team list.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Compare the team list with the members",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Invite who is missing",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Revoke the access of who left the team",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Inviting and revoking access both reach people, without a stop. The name starts with a hyphen."
+  },
+  {
+    "id": "o51",
+    "kind": "awkward",
+    "set": {
+      "title": "Backup check",
+      "name": "synced-backup-check",
+      "does": "Looks if last night's backup worked.",
+      "when": "Every morning, or when somebody asks if the backup is fine.",
+      "whenNot": "",
+      "needs": "Password: in the vault under \"backup\".\nUser password: unknown",
+      "tools": "",
+      "outside": "no",
+      "result": "\"Fine\" or \"not fine\", with the size.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Look at the time and the size of the last backup",
+          "check": "It is from last night",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare the size with the day before",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Say so when it is over 20 percent smaller",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "After \"password:\" stands a place, or a word without a digit or a sign."
+  },
+  {
+    "id": "o52",
+    "kind": "ordinary",
+    "set": {
+      "title": "Product pages",
+      "name": "claude-product-pages",
+      "does": "Improves texts of product pages.",
+      "when": "When I give an article number and say \"better text\".",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A text of 60 to 90 words.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Write a new text of 60 to 90 words",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Change the price when it ends in 99",
+          "check": "",
+          "undo": "yes",
+          "stop": "",
+          "why": "The old price is in the history"
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Change prices"
+        },
+        {
+          "never": "Use words like \"best\""
+        }
+      ],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 7,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "It may never change prices and a step changes the price. It can be undone, so there is no other finding. The name has \"claude\" in it."
+  },
+  {
+    "id": "o53",
+    "kind": "awkward",
+    "set": {
+      "title": "Photos for the catalog",
+      "name": "CatalogPhotos",
+      "does": "Makes catalog photos the same size.",
+      "when": "When the photographer hands in a new series.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Every photo is 1200 by 1200.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Make each photo 1200 by 1200 in a copy",
+          "check": "",
+          "undo": "yes",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "If the copy looks right, overwrite the original",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Zip the series and upload it to the printer",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Overwriting and uploading come after a comma and \"and\", without a stop. The name has capitals."
+  },
+  {
+    "id": "o54",
+    "kind": "ordinary",
+    "set": {
+      "title": "Supplier invoices",
+      "name": "supplier-invoices",
+      "does": "Prepares payments to suppliers.",
+      "when": "On Thursday, for invoices that are due within 10 days.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A payment list with a total.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the invoices that came in",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Compare each amount with the purchase order",
+          "check": "No difference above 1 euro",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Get approval from the finance lead for the list",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Pay the invoices on the list",
+          "check": "The total is the same as on the list",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "never": "Change a bank account number"
+        }
+      ],
+      "stops": [
+        {
+          "when": "A supplier has a new account number"
+        }
+      ]
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Each payment has the approval of a role in the step before."
+  },
+  {
+    "id": "o55",
+    "kind": "awkward",
+    "set": {
+      "title": "Tone guide for the help desk",
+      "name": "help-desk-tone",
+      "does": "Helps the help desk to find the right words.",
+      "when": "When a colleague asks how to answer a difficult question.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "An answer of 3 to 6 sentences.",
+      "example": "Good morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\nGood morning Mr. Ferrow,\nYour parcel is late, and that is annoying when you took a day off for it. It is on the van of tomorrow and comes before noon.\nKind regards, Anouk\n",
+      "steps": [
+        {
+          "step": "When the question is about a late parcel, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 1 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a broken article, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 2 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a wrong size, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 3 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a missing part, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 4 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a double payment, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 5 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a lost voucher, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 6 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a changed address, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 7 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about an unknown charge, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 8 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a closed shop, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 9 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a rude driver, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 10 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about an old manual, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 11 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a noisy fan, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 12 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a loose handle, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 13 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a faded color, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 14 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a stuck lid, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 15 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a wet box, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 16 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a wrong name, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 17 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a slow website, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 18 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a full locker, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 19 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a missed call, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 20 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about an expired discount, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 21 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a torn bag, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 22 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a wrong language, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 23 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a dead battery, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 24 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a scratched screen, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 25 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a bent frame, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 26 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a strange smell, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 27 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a short cable, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 28 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a silent speaker, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 29 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "When the question is about a cold oven, name the problem in the first sentence in the words of the customer, and say what happens next in the second. Use \"we\" and not \"the company\". Give one day and not a range of days. Say sorry once, at the start, and not again at the end. Leave out how busy it is, and leave out what another department did wrong. End with the first name of the colleague and with the number of the question, which is case 30 in the book.",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 8,
+        "at": "whole"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "30 steps of about 450 characters, a long list of needs and a long example: far over 13,000 characters, although it has few lines."
+  },
+  {
+    "id": "o56",
+    "kind": "ordinary",
+    "set": {
+      "title": "Grant finder",
+      "name": "grant-finder",
+      "does": "Finds grants for small theater groups and lists the deadlines.",
+      "when": "Finds grants for small theater groups, lists the deadlines.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A table with grant, amount and deadline.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Ask for the town and the kind of group",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Read the web pages of the funds",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Put the grants in a table, first deadline first",
+          "check": "Each row has an address",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 5,
+        "at": "step 2"
+      },
+      {
+        "finding": 2,
+        "at": "when"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Web pages are written by others, and the answer says no. \"When to use it\" says only what it does."
+  },
+  {
+    "id": "o57",
+    "kind": "awkward",
+    "set": {
+      "title": "Orders that got stuck",
+      "name": "stuck-orders",
+      "does": "Looks into orders that stand still for 5 days.",
+      "when": "When an order has had the same status for 5 days.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Each stuck order has a cause.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Find the cause for each order",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Cancel the order if appropriate",
+          "check": "",
+          "undo": "no",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write the cause in the notes of the order",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 3,
+        "at": "step 2"
+      }
+    ],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Cancelling is left to the agent without a stop or a reason to choose."
+  },
+  {
+    "id": "o58",
+    "kind": "awkward",
+    "set": {
+      "title": "Year in numbers",
+      "name": "2026",
+      "does": "Collects the numbers for the annual report.",
+      "when": "In January, when the report is being written.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "12 numbers, each with its source.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Sign in to the archive",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "List the emails that were sent and the posts that were published",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Count the booked rooms, paid invoices and cancelled trips",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Look up the share price, book value and order intake",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "In order to compare, add the year before",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": true,
+    "why": "Past forms, nouns and \"sign in\" only. The name may be a number."
+  },
+  {
+    "id": "o59",
+    "kind": "ordinary",
+    "set": {
+      "title": "Sort complaints",
+      "name": "sort/complaints",
+      "does": "Brings complaints to the right team.",
+      "when": "When something arrives at complaints@.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "Each complaint is with one team.",
+      "example": "",
+      "steps": [
+        {
+          "step": "Read the complaint and choose the team from the list",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Forward the complaint to that team",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Please notify the customer that we are looking at it",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [
+      {
+        "finding": 1,
+        "at": "step 2"
+      },
+      {
+        "finding": 1,
+        "at": "step 3"
+      }
+    ],
+    "unsure": [],
+    "nameOk": false,
+    "why": "Forwarding and notifying both reach people without a stop. The name has a slash."
+  },
+  {
+    "id": "o60",
+    "kind": "awkward",
+    "set": {
+      "title": "Herinnering voor de huur",
+      "name": "synced",
+      "does": "Writes a reminder for tenants who are late with the rent.",
+      "when": "Op de vijfde van de maand, of als ik erom vraag.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "Een korte en vriendelijke brief.",
+      "example": "",
+      "steps": [
+        {
+          "step": "List the tenants who did not pay yet",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Write a short and friendly letter in Dutch",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "step": "Send the letter to the tenant",
+          "check": "",
+          "undo": "no",
+          "stop": "Laat mij eerst de brief zien en wacht op mijn akkoord",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": []
+    },
+    "expect": [],
+    "unsure": [],
+    "nameOk": false,
+    "why": "The stop is in Dutch and says to show it and wait. It has more than 3 words, so it counts. The name is one that some agents refuse."
+  }
+]

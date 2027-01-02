@@ -48,7 +48,7 @@ export default function TextResult({
         const { heading: name, text, body, items, steps } = part;
         if (name && text) {
           return (
-            <p key={index}>
+            <p key={index} className={styles.line}>
               <span className={styles.name}>{name}:</span> {text}
             </p>
           );

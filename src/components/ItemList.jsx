@@ -11,7 +11,8 @@ import Menu from './Menu.jsx';
 import { useShell } from './shellState.js';
 import Sign from './Sign.jsx';
 
-// The visitor's items, in the sidebar. items: [{ id, title, status, ready }].
+// The visitor's items, in the sidebar. items: [{ id, title, status, ready, mark }]. mark: a
+// word after the title, or nothing.
 // menu: the choices about all the items, see Menu. ways: the choices under "New", when
 // there is more than one way to start.
 export default function ItemList({
@@ -96,7 +97,7 @@ export default function ItemList({
       </div>
       <div ref={scrollRef} className={styles.scroll}>
         <ul className={styles.list} aria-label={heading}>
-          {items.map(({ id, title, status, ready }) => (
+          {items.map(({ id, title, status, ready, mark }) => (
             <li key={id}>
               <button
                 type="button"
@@ -105,7 +106,15 @@ export default function ItemList({
                 aria-current={id === selectedId ? 'true' : undefined}
                 onClick={() => onSelect(id)}
               >
-                <span className={styles.title}>{title}</span>
+                <span className={styles.title}>
+                  {title}
+                  {mark && (
+                    <>
+                      {' '}
+                      <small className={styles.mark}>{mark}</small>
+                    </>
+                  )}
+                </span>
                 <span className={styles.status}>
                   <Sign name={ready ? 'check' : 'dot'} />
                   {status}

@@ -1,0 +1,108 @@
+{
+  "prompts": [
+    {
+      "id": "sample-1",
+      "title": "Summary for the board",
+      "use": "again",
+      "prompt": "Summarize the report between the tags for our board, in 5 bullets of at most 20 words.\nUse only what the report says. If something important is missing in it, say what in one line at the end.\n\n<report>\n{{report}}\n</report>",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Newsletter for customers",
+      "use": "again",
+      "prompt": "Write the intro of our monthly newsletter. Make it short and engaging.\n\nNews of this month:\n- The new store in Utrecht opens on March 3\n- Orders over 50 dollars ship for free\n- The phone line is open on Saturdays now",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Sort support emails",
+      "use": "again",
+      "prompt": "Sort the email below into one of these groups: billing, delivery, broken product, other.\nAnswer with at most 3 words: the group and nothing else. If none of them fits, choose other.\n\nExample:\nEmail: My lamp came with a crack in it.\nAnswer: broken product, because it arrived damaged\n\nEmail:\n{{email}}",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Reply to a complaint",
+      "use": "once",
+      "prompt": "Write a friendly reply to this customer. Offer a new one or the money back.\n\n\"The coffee machine stopped after two days. I called twice and nobody called me back. Please help, my address is jamie.rowan@brightfen.net.\"",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Questions about the handbook",
+      "use": "again",
+      "prompt": "You answer questions of new colleagues about our staff handbook.\n\nHandbook:\n\"\"\"\n{{handbook}}\n\"\"\"\n\nAnswer the question in at most 4 sentences, and name the page.\n\nQuestion: {{question}}",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "A question about a word",
+      "use": "once",
+      "prompt": "What is the difference between a use case and a user story?",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Notes of the meeting",
+      "use": "once",
+      "prompt": "Turn the notes below into a list of decisions and a list of actions, with a name and a date for each action.",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Reply to a review",
+      "use": "again",
+      "prompt": "Write a reply of about 60 words to the review between the tags. Keep it friendly, and don't offer money back.\nIf the review names a product, name it too.\n\n<review>\n{{review}}\n</review>",
+      "keeps": [
+        {
+          "id": "sample-8-reason-1",
+          "finding": "vague",
+          "part": "friendly",
+          "why": "The style guide is in the system prompt"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Acceptance criteria",
+      "use": "",
+      "prompt": "Write acceptance criteria for the story below. Use Given, When, Then, with at least one criterion for what goes wrong.\n\n<story>\nAs a planner, I want to swap two shifts, so that a sick nurse is replaced before the shift starts.\n</story>",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Weekly numbers in plain words",
+      "use": "again",
+      "prompt": "Explain the numbers in the table to our sales team in exactly one sentence. Explain in detail what changed since last week.\nIf a number is missing, say which one.\n\n<table>\n{{table}}\n</table>",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Interview with a nurse",
+      "use": "once",
+      "prompt": "Write 5 questions for an interview with a nurse about planning shifts. I want to know where it goes wrong now, so no questions about solutions.",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Untitled prompt",
+      "use": "",
+      "prompt": "",
+      "keeps": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-2"
+}

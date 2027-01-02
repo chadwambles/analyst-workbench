@@ -28,7 +28,10 @@ function endOfScreen({ left, right }) {
 // Something of a tool that stays on top while the rest scrolls under it, such as the
 // formula on a phone.
 function underWhatStays(target) {
-  const stays = document.querySelector('[data-stays]');
+  // Of several, the one that the target scrolls under.
+  const stays = [...document.querySelectorAll('[data-stays]')].findLast(
+    (own) => own.closest('[data-two-sides]')?.contains(target) ?? true,
+  );
   if (!stays || stays.contains(target)) return 0;
   const isBefore =
     stays.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;

@@ -142,3 +142,15 @@ export const recipes = {
   ready: 'Ready',
   status: ({ steps }) => (steps.length > 0 ? 'Ready' : 'Add a step'),
 };
+
+// One that says in a column of its own which table a row is of, with the code under the
+// tables.
+export const sets = {
+  ...plans,
+  key: 'sets',
+  rowKind: 'row kind',
+  fields: {
+    ...plans.fields,
+    sketch: { name: 'sketch', limit: 200, isCode: true, isUnder: true },
+  },
+};

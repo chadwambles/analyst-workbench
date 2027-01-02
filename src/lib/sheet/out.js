@@ -3,20 +3,27 @@
 //
 // worked: {
 //   fields: { [name]: (item) => text }           in the CSV and in Markdown
-//   rows: { [table]: { [name]: (item, row) => text } }
+//   rows: { [table]: { [name]: (item, row, saved) => text } }  saved: as it is without forFiles
 //   isOnlyInCsv: the fields are not in Markdown
 //   steps: (item) => [text]                      a numbered list, only in Markdown
 //   isUnder: those steps come under the tables, and not above them
 //   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
 //     has a colon in it
+//   results: { [name]: (item) => text }          lines of their own under the tables, only in
+//     Markdown, such as "Together: USD 412.00". One without text isn't there
+//   lists: { [heading]: (item) => [text] }       lists under all the rest, only in Markdown.
+//     One without a line isn't there
 // }
+// A field whose name is a question has no colon behind it in Markdown.
 // Import knows these names and skips them.
+// A sheet with rowKind: 'row kind' says in a column of that name which table a row is of,
+// and its column "row" has only the number. Without it, "row" says both: "step 1".
 import { toMarkdownText } from '../export.js';
 import { inFormat, isFilled, isReady, isSameText } from './work.js';
 
 export const ROW = 'row';
 export const MISSING = 'missing';
-export const numberName = ({ item }) => `${item} number`;
+export const numberName = ({ item, number = `${item} number` }) => number;
 // The parts that files have.
 export const inFiles = (shapes) =>
   Object.fromEntries(
@@ -52,7 +59,16 @@ function rowWords(sheet, item, table, id, isName) {
 }
 
 // What a part says to people.
-export function wordsOf(sheet, item, { choices, rowOf, isName }, value) {
+export function wordsOf(
+  sheet,
+  item,
+  { choices, rowOf, isName, byNumber },
+  value,
+) {
+  if (byNumber) {
+    const index = item[rowOf].findIndex(({ id }) => id === value);
+    return index === -1 ? '' : String(index + 1);
+  }
   if (rowOf) return rowWords(sheet, item, rowOf, value, isName);
   return choices ? (choices[value] ?? '') : value;
 }
@@ -68,6 +84,7 @@ export function csvColumns(given) {
   const shapes = [
     { name: sheet.column },
     ...fields.filter(({ isLast }) => !isLast),
+    ...(sheet.rowKind ? [{ name: sheet.rowKind, isOurs: true }] : []),
     ...(sheet.hasNoRow ? [] : [{ name: ROW, isOurs: true }]),
     ...tables(sheet).flatMap(([, { parts }]) => Object.values(inFiles(parts))),
     ...fields.filter(({ isLast }) => isLast),
@@ -126,9 +143,10 @@ const rowsFor = (sheet, data) =>
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
       item[table].map((row, place) => ({
         ...shared,
+        ...(sheet.rowKind && { [sheet.rowKind]: one }),
         ...(!sheet.hasNoRow && {
           [ROW]:
-            tables(sheet).length > 1 || sheet.saysRow
+            !sheet.rowKind && (tables(sheet).length > 1 || sheet.saysRow)
               ? `${one} ${place + 1}`
               : place + 1,
         }),
@@ -136,7 +154,7 @@ const rowsFor = (sheet, data) =>
         ...Object.fromEntries(
           workedRows(sheet, table).map(([name, work]) => [
             name,
-            work(item, row),
+            work(item, row, saved),
           ]),
         ),
       })),
@@ -177,10 +195,10 @@ export const toMarkdownTable = (names, rows, own = names.length) =>
     .join('\n');
 
 // Longer than any fence inside it.
-function codeText({ language, toText }, rows) {
+function codeText({ language, toText, marks = 3 }, rows) {
   const text = toText(rows);
   const longest = Math.max(
-    2,
+    marks - 1,
     ...(text.match(/`{3,}/g) ?? []).map((one) => one.length),
   );
   const fence = '`'.repeat(longest + 1);
@@ -235,7 +253,8 @@ function stepText(step) {
 }
 
 // One item, for the clipboard, also when it is not ready.
-export function toMarkdown(given, saved) {
+// leftOut: what to say in place of the rows, when they stay on the page.
+export function toMarkdown(given, saved, leftOut = '') {
   const sheet = inFormat(given, 'text');
   const item = forFiles(sheet, saved);
   const all = Object.entries(sheet.fields);
@@ -258,7 +277,10 @@ export function toMarkdown(given, saved) {
         ])),
   ]
     .filter(([, words]) => isFilled(words))
-    .map(([name, words]) => `- **${toLabel(name)}:** ${words}`);
+    .map(
+      ([name, words]) =>
+        `- **${toLabel(name)}${name.endsWith('?') ? '' : ':'}** ${words}`,
+    );
   const filled = Object.keys(sheet.tables).filter(
     (table) => item[table].length > 0,
   );
@@ -266,26 +288,43 @@ export function toMarkdown(given, saved) {
     .map((step, index) => `${index + 1}. ${stepText(step)}`)
     .join('\n');
   const isUnder = sheet.worked?.isUnder;
+  const codeBlock =
+    code &&
+    isFilled(item[code]) &&
+    codeText(
+      {
+        // A line that looks like a heading could make import see another item.
+        language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
+        toText: (text) => text,
+        marks: sheet.fields[code].marks,
+      },
+      item[code],
+    );
+  const isCodeUnder = code && sheet.fields[code].isUnder;
   const blocks = [
     `## ${keepSpaces(item.title)}`,
     fields.join('\n'),
-    code &&
-      isFilled(item[code]) &&
-      codeText(
-        {
-          // A line that looks like a heading could make import see another item.
-          language: /^\s*#{1,2}\s/m.test(item[code]) ? sheet.item : '',
-          toText: (text) => text,
-        },
-        item[code],
-      ),
+    !isCodeUnder && codeBlock,
     !isUnder && list,
     ...filled.map((table) => tableText(sheet, item, table)),
     isUnder && list,
+    Object.entries(sheet.worked?.results ?? {})
+      .map(([name, work]) => [name, work(saved)])
+      .filter(([, words]) => isFilled(words))
+      .map(([name, words]) => `${name}: ${keepSpaces(words)}`)
+      .join('\n'),
+    isCodeUnder && codeBlock,
+    ...Object.entries(sheet.worked?.lists ?? {}).map(([name, work]) => {
+      const own = work(saved);
+      return (
+        own.length > 0 &&
+        [`${name}:`, ...own.map((text) => `- ${keepSpaces(text)}`)].join('\n')
+      );
+    }),
     // A title alone could be any heading, so import would leave it out.
     filled.length === 0 &&
       (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&
-      noRows(sheet),
+      (leftOut || noRows(sheet)),
   ];
   return `${blocks.filter(Boolean).join('\n\n')}\n`;
 }

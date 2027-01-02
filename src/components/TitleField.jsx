@@ -2,13 +2,15 @@ import { useState } from 'react';
 import styles from './TitleField.module.css';
 
 // The title of an item, edited in place. onRename gets every edit as it is
-// typed. An empty name makes the title follow the work again.
+// typed. An empty name makes the title follow the work again. isPrivate: the browser
+// doesn't check its spelling, as it can send the words away for that.
 export default function TitleField({
   label,
   title,
   renamed,
   limit,
   autoFocus,
+  isPrivate,
   onRename,
 }) {
   // While typing: the text, and the title and name from before it.
@@ -42,6 +44,7 @@ export default function TitleField({
         data-title
         aria-label={label}
         autoComplete="off"
+        spellCheck={isPrivate ? false : undefined}
         autoFocus={autoFocus}
         enterKeyHint="done"
         maxLength={limit}

@@ -518,3 +518,112 @@ What is left hasn't been gone through one by one.
 `said.test.js` writes down what every kind of formula becomes, and `said.txt` has what was read and approved. The SQL also runs in PostgreSQL, in the tests, and in MySQL on GitHub. For SQL Server, set `SQLSERVER` to a server of your own.
 
 What is left hasn't been gone through one by one.
+
+## Prompt checker
+
+- cut.js, kindOfName, wordsOf, labelOf and placeName, an empty name, a trim or a fallback: the next step trims or gives the same empty name.
+- cut.js, tagBlocks, capitals and the word for a closing tag: both sides change in the same way.
+- cut.js, lines, the first values of what holds and why, and the names of signs such as "heading": nothing reads them before they are set, or any other word does the same.
+- cut.js, isLikeText and hasOutputAfter, the first line and the 60 lines: an instruction always stands in front, and the 60 only keep it quick.
+- cut.js, isEnglish, the fallback and the 80 characters: the list stays under 5 words, and the rest is only a limit.
+- add.js, lastInstruction: it differs only for an instruction that starts with three code marks.
+- view.js, withoutGaps and sentencesOf: the largest place is the last one, blanking keeps line breaks, and the last add takes the rest.
+- words.js, distance and isAlmostTask: stopping early and the 14 letters only save time, because the longest verb has 12.
+- logic.js, lookIn, withoutOldReasons and withoutOldPrivate: what is remembered only saves time, and an empty list gives the same prompt.
+- pairs.js, limitsIn and clashesIn, the fallback for no sentence before, and places that touch: no two places of these patterns touch or overlap.
+- vague.js, vagueIn, the words for no next sentence: they say nothing about style.
+- findings.js, otherTask, materialName and absentIn, checks that come twice: only material and places have a name, and the sign is always one whole word.
+- findings.js, onlyNotIn, blocksOf and examplesIn, the early returns and the first sort: without them the same list comes out.
+- findings.js, hidePrivate: the other kinds always have a sign or a digit.
+
+## What finds private things in a text (private)
+
+- A change that runs out of time doesn't count as noticed here, as in the CSV masker. Most of those make a loop that never ends.
+- The patterns and lists that are read once, when the file loads, aren't tried. Tests with examples cover them.
+- Every finder, the list it starts with: something in it that is no match has no kind, and is left out at the end.
+- forms.js, findIbans, an IBAN in its usual form: openIbanAt finds the same one again, so it is found without the first look too.
+- forms.js, findForms, which finders look at the text without marks a second time: the same matches come out.
+- forms.js and links.js, how far back a name or the beginning of a link is read: a limit that only keeps it quick.
+- numbers.js and passwords.js, the start or end of a pattern where the value was cut there already: nothing else can stand there.
+- passwords.js, lines of more than 500 characters as a heading, and cells after 2,000: limits that only keep it quick.
+
+What is left hasn't been gone through one by one.
+
+## Safe to paste
+
+- A change that runs out of time doesn't count as noticed here either.
+- samples.js, the invented texts: other words there would be as good.
+- page.js, usePage: only React uses it. What is remembered of the last text is let go without a sign on the page.
+- steps.js, the names of the counts: only React uses them.
+- session.js, what is remembered of the last look: without it, only slower.
+- session.js, the kind of a word that was marked: any kind that isn't a number or a key compares in the same way.
+- find.js, one sign more or less where two matches are compared: an empty piece is left out after it.
+- names.js, six more names after a greeting: a limit that only has to be there.
+
+## AI answer checker
+
+- sums.js, early exits and fallbacks: a later check gives the same answer.
+- sums.js, "more than" against "or equal": the two numbers can't be equal there.
+- split.js, what is remembered of the last 2,000 texts: without it, only slower.
+- logic.js, the ids of the counts: only React uses them.
+- sums.js, sentences with more than 30 numbers, and a fourth number beside "X of Y": the spec says nothing about them.
+
+What is left hasn't been gone through one by one.
+
+## Agent instructions writer
+
+- undo.js, asksFirst and onlyAfter, one place more or less where a question ends: an action never starts at that same letter.
+- undo.js, isBefore, isNotWithout and doesWhat, the fallback for a line that doesn't fit: the next line refuses it too.
+- undo.js, isVerb, the words that are also a name: none of them is in the list of actions.
+- undo.js, isStop, objectOf and isAbout, spaces and empty parts: they are taken away again, or hold no word.
+- findings.js, keysIn, a key that is found in two ways: it is in the list already.
+- logic.js, lookAt, leaving out a key and a stop: both have a status that comes before it.
+- logic.js, follow and bringBack, the early returns, and looking at the row again: the same reasons come out.
+- make.js, readMade: only the tests use it.
+
+The rest of what is left hasn't been gone through one by one.
+
+## AI test set builder
+
+- days.js, isDay, and says.js, a day with spaces around it: a day has up to 10 characters, so there is no room for a space. The checks after the pattern refuse what it lets through.
+- findings.js, asOne in capitals, and isReal, the check of test cards for other kinds: the same answer.
+- findings.js, wordsIn, a text with only signs or an emoji: a real gap. The spec doesn't say if finding 2 is about such an answer.
+- judge.js, nextToJudge, the questions twice in the order, and the check for 20 tries: the first one is taken, and when all have 20 they all have the same number.
+- judge.js, inOrder, exactly 30 questions: the spec doesn't say from how many on those without a result come first.
+- logic.js, findingsOf and closeSome: remembering only saves time, every fourth one is the same when counted down, and closing a closed one changes nothing.
+- numbers.js, compare, and says.js, between and side, "or equal", and which end of a range is larger: tried for sets of 5 to 200 questions, no range ends at exactly 0 or has two ends that round to the same number on one side of it. With 6 that changed, a range without 0 always comes with a chance under 5 percent, and no chance is exactly 5.
+- paste.js, separatorOf and readResults, the start of the pattern and the lines of an old Mac: the first match is the same, and the next step reads those lines too.
+- says.js, listed, what stands between the parts of a list of one: there is nothing between them.
+- says.js, openingLine, the end of the pattern: those words are only at the end.
+- says.js, verdictOf, "Only 1 question": one change is never outside what chance gives.
+- says.js, withWords, a question of exactly 80 characters: the spec has no number for where it is cut.
+
+## AI feature requirements
+
+- findings.js, sentencesOf and withoutIf, spaces, empty parts, and the start and end of a pattern: the text is tidied first, an empty part promises nothing, and the first match is the same one.
+- findings.js, promiseIn, the list for a topic without vague words, and countsOnUser, the space in place of what was found: what stands there is never read.
+- findings.js, isNotDone, "only" with a comma behind it: the spec only says "right beside it".
+- logic.js, findingsOf: what is remembered of the last look only saves time.
+- logic.js, aboutOf, a topic without a name: the callout asks for the name before it gets there.
+- logic.js, openRisk and aboutNextRisk, the words of a risk without a row: they are only read after an answer.
+- requirements.js, openRisksOf, leaving out a risk with the answer of its topic: such a risk always has "Yes" and words, so it is no question either.
+- requirements.js, partsOf, a space at the very start, and the look for half an emoji behind a space: a text never starts with a space, and no half emoji stands in front of one.
+- risks.js, withRisk, a new row without an answer: the page asks for the answer first.
+- sheet.js, asTopics and settle, and topics.js, nameOfTopic, no trim: the text was trimmed when it was read, or is trimmed where it is shown.
+- sheet.js, settle of pasted text, the reason of a risk with "No": withOneText puts the words in the same place. A reason that is too long is refused before that, by the limit of its column.
+
+## AI cost estimator
+
+- cost.js, whatMatters, whether a guess counts and has a range: the filter after it takes out every guess that changes nothing.
+- cost.js, tokensOf, the text that is sent again with one step: it is sent 0 times, so the sum is the same.
+- cost.js, work, 0 minutes, and workedOut, a time to check over 0: 0 minutes give 0 in the sum too, and a time over 0 always has minutes.
+- cost.js, stepsFactor, the word for no steps, and a single use that costs nothing: any other word does the same, and 0 divided by 0 is never 1.1 or more.
+- cost.js, plainAmount, exactly 0.01: both ways of writing it give 0.01.
+- cost.js and says.js, a trim of the currency, and sheet.js, a trim of a number in the preview: only a space that somebody typed.
+- days.js, the start and the end of the pattern: the day that is made from it has to be the same text.
+- guesses.js, isCounted, "Uses" before it is said how you pay: the status is "Say how you pay" in both cases.
+- logic.js, counts, the ids, and exactly 100: the ids are only keys on the page, and the spec doesn't say how 100 is written.
+- says.js, aboutCost, exactly 1.1 times, more than three digits after the point, and 0 people: the line for twice as many people says nothing new for 0.
+- says.js, matterLines, the words when no guess has a low and a high: only text.
+- sheet.js, settle, numbers that count down: the ids only have to differ.
+- sheet.js, nothing, what is in the guesses: the words are only there for an estimate without any.

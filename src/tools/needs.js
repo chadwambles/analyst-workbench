@@ -1,3 +1,5 @@
+import * as workingWithAi from './working-with-ai.previews.js';
+
 // The words people use for what each tool does, for "What do you need to do?". Rule R5
 // in specs/easy-to-come-back.md. Between commas is one word, or a few that belong
 // together. Endings don't matter: "compare" also finds "comparing". The words in a
@@ -132,4 +134,5 @@ export const needs = {
     'check an excel file, find errors in excel, hidden sheets, external links in excel, audit a spreadsheet, hard-coded numbers, number typed over a formula, workbook from a colleague',
   'formula-converter':
     'excel to sql, excel formula to google sheets, excel to dax, convert formula, sumifs in sql, vlookup in sql, power bi formula, google sheets formula to excel, formula to a query',
+  ...workingWithAi.needs,
 };

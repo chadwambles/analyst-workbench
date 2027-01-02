@@ -6,6 +6,7 @@ import Button from './Button.jsx';
 import FileButton from './FileButton.jsx';
 import styles from './ImportPanel.module.css';
 import Notice from './Notice.jsx';
+import Sign from './Sign.jsx';
 
 const tooLarge = (limit, name = '') =>
   `That is over the limit of ${Math.floor(limitFor(limit, name) / 1e6)} MB. Nothing was added.`;
@@ -25,6 +26,9 @@ const tooLarge = (limit, name = '') =>
 // file: { words, accept, limit, about }, for a tool that takes more than its own CSV.
 // words: on the button. limit: see decodeFile. about: a line under it.
 // found can have notes: what is left out of one that can be added, as [words].
+// asks: { question(values), answers: [{ words, change(value) }] }, when something has to be
+// known before these can be added. question gives words, or null for nothing to ask.
+// statusOf(value): { status, ready } once it is answered.
 // onAdd gets the values.
 export default function ImportPanel({
   item,
@@ -39,6 +43,8 @@ export default function ImportPanel({
     limit = FILE_LIMIT,
     about,
   } = {},
+  asks,
+  statusOf,
   onAdd,
   onCancel,
 }) {
@@ -46,6 +52,8 @@ export default function ImportPanel({
   const [problem, setProblem] = useState(null);
   const [preview, setPreview] = useState(null);
   const [seenId, setSeenId] = useState();
+  // What was answered about these, by its place in asks.
+  const [answer, setAnswer] = useState(null);
   const boxRef = useRef(null);
   const pasteId = useId();
   const hintId = useId();
@@ -69,6 +77,7 @@ export default function ImportPanel({
   function show(result) {
     setProblem(result.problem ?? null);
     setPreview(result.problem ? null : result);
+    setAnswer(null);
   }
 
   function handleFile({ status, name, text: fileText }) {
@@ -97,6 +106,13 @@ export default function ImportPanel({
   const unused = preview?.unused ?? [];
   const good = preview?.found.filter((found) => !found.problem) ?? [];
   const bad = preview?.found.filter((found) => found.problem) ?? [];
+  const values = good.map(({ value }) => value);
+  const question = values.length > 0 ? asks?.question(values) : null;
+  const shown = (found) =>
+    answer !== null && question && statusOf
+      ? statusOf(asks.answers[answer].change(found.value))
+      : found;
+  const settle = question ? asks.answers[answer]?.change : (value) => value;
 
   return (
     <section
@@ -127,6 +143,8 @@ export default function ImportPanel({
               {pasteHint}
             </p>
             <textarea
+              // It can be private, and a browser can send what it checks away.
+              spellCheck={false}
               id={pasteId}
               aria-describedby={hintId}
               className={styles.text}
@@ -171,9 +189,30 @@ export default function ImportPanel({
               </p>
             )}
           </div>
+          {question && (
+            <div role="group" aria-label={question} className={styles.asks}>
+              <p>{question}</p>
+              <div className={styles.answers}>
+                {asks.answers.map(({ words }, index) => (
+                  <Button
+                    key={words}
+                    variant="quiet"
+                    aria-pressed={answer === index}
+                    onClick={() => setAnswer(index)}
+                  >
+                    {answer === index && <Sign name="check" />}
+                    {words}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className={styles.buttons}>
             {good.length > 0 && (
-              <Button onClick={() => onAdd(good.map(({ value }) => value))}>
+              <Button
+                disabled={!settle}
+                onClick={() => onAdd(values.map(settle))}
+              >
                 Add {count(good.length)}
               </Button>
             )}
@@ -207,9 +246,11 @@ export default function ImportPanel({
                     <span className={styles.detail}>
                       {found.detail}{' '}
                       <span
-                        className={found.ready ? styles.ready : styles.problem}
+                        className={
+                          shown(found).ready ? styles.ready : styles.problem
+                        }
                       >
-                        {found.status}
+                        {shown(found).status}
                       </span>
                     </span>
                     {found.notes?.length > 0 && (

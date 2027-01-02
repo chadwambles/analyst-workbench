@@ -150,8 +150,8 @@ A new tool gets the backup, "Your work" and "What do you need to do?" by being d
 
 `ui-designer` designs these before they are built. These limits hold:
 
-- **Home, first visit:** the same as today, with the words of the one field changed, and "Your work" in the first line in the place of "Made by Chad Wambles". At most 22 things to press (21 with seven headings) or fill in at 1440px, as counted by `e2e/calm.spec.js`.
-- **Home, with work:** "Your work" comes in. The site's own things to press stay at 22 or fewer, or 21 with seven headings. The visitor's own items and pinned tools are not counted, because they put those there. One screen of 1440 by 900 still shows the field and the headings of the tools.
+- **Home, first visit:** the same as today, with the words of the one field changed, and "Your work" in the first line in the place of "Made by Chad Wambles". At most 23 things to press (22 with the eight headings of the live site) or fill in at 1440px, as counted by `e2e/calm.spec.js`.
+- **Home, with work:** "Your work" comes in. The site's own things to press stay at 23 or fewer, or 22 with the eight headings of the live site. The visitor's own items and pinned tools are not counted, because they put those there. One screen of 1440 by 900 still shows the field and the headings of the tools.
 - **At 390px:** "Your work" is above the list of headings, with 3 items and a link to the rest. No sideways scroll.
 - No badge, no dot, no reminder and no message that comes by itself.
 
@@ -182,7 +182,7 @@ A new tool gets the backup, "Your work" and "What do you need to do?" by being d
 
 - **AC-19 (allows)** Given a first visit, then the home page has no list of work, and not more to press or fill in than before.
 - **AC-20 (allows)** Given I opened items in three tools, when I go to the home page, then they are there with the last one first, each with its tool, and pressing one opens that item.
-- **AC-21 (refuses)** Given 5 items and 8 pinned tools, then the site's own things to press on the home page are still 22 or fewer, or 21 with seven headings, and one screen of 1440 by 900 has the field and the headings. At 390px there are 3 items and a link to the rest.
+- **AC-21 (refuses)** Given 5 items and 8 pinned tools, then the site's own things to press on the home page are still 23 or fewer, or 22 with the eight headings of the live site, and one screen of 1440 by 900 has the field and the headings. At 390px there are 3 items and a link to the rest.
 - **AC-22 (edge)** Given an item that was opened, when I rename it or delete it in its tool, then the home page has the new title, or doesn't have it.
 - **AC-23 (allows)** Given a tool, when I pin it in its menu, then it is on the home page, also after a refresh. When I unpin it, it is gone.
 - **AC-24 (refuses)** Given 8 pinned tools, when I pin another, then it is refused with the reason.

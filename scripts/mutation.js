@@ -14,16 +14,18 @@ const LOWEST = 80;
 // The tools that can hurt somebody when a rule is wrong. A change there that makes the
 // tests run out of time doesn't count as noticed, because on a slow computer that also
 // happens to one that no test notices. So they get more time for each change.
-const STRICT = ['csv-masker'];
+const STRICT = ['csv-masker', 'safe-to-paste', 'private'];
 const PATIENCE = 60000;
 
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
 // What tools share, tried as if they were tools too: the engine of the newer ones, and
-// the backup and what the home page finds and remembers, and the readers of SQL and formulas.
+// the backup and what the home page finds and remembers, and the readers of SQL and formulas,
+// and what finds private things in a text.
 const SHARED = 'sheet';
-const PARTS = [SHARED, 'back', 'sql', 'formula'];
+const PARTS = [SHARED, 'back', 'sql', 'formula', 'private'];
+const USES_PRIVATE = ['csv-masker', 'safe-to-paste', 'prompt-checker'];
 const folderOf = (tool) =>
   PARTS.includes(tool) ? `src/lib/${tool}` : `src/tools/${tool}`;
 
@@ -52,6 +54,7 @@ function fingerprint(tool) {
           ...filesIn('src/tools/formula-explainer'),
         ]
       : []),
+    ...(USES_PRIVATE.includes(tool) ? filesIn('src/lib/private') : []),
     // A tool that doesn't use it is tried again too. That is only slower.
     ...(tool === SHARED ? [] : filesIn(folderOf(SHARED))),
     'stryker.config.js',

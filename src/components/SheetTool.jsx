@@ -69,10 +69,12 @@ const countWords = ({ item, items }, number) =>
 //
 // {
 //   name, titleLabel, csvName, pasteHint
+//   isPrivate: the title isn't checked for spelling, see TitleField
 //   empty: { heading, text }
 //   skill: { text, task, item }, see AgentInstructions
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
-//     of a table to add a row to, { add: table, parts } for a row that starts with
+//     of a table to add a row to, { within, row, part } for a field in a folded section,
+//     by the data-place of that, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
 //     { line, part } for a line in a field, whose place goes to Show as went,
 //     { part, at } for a character in a field, and { part, marks } for a field with a part
@@ -86,8 +88,11 @@ const countWords = ({ item, items }, number) =>
 //     it goes to where that is copied. text gives null
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
+//   mark(item): a word behind its title in the list, such as "Look again", or nothing
 //   copiedNote(item): what to say after "Copied." when the Markdown leaves something out
+//   downloadNote(items): the same for a file with all of them
 //   parts: { [part]: ... }, see SheetFields
+//   importAsks: see asks in ImportPanel
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
 //     such a file, and read: the same as fromCsv
@@ -99,10 +104,15 @@ const countWords = ({ item, items }, number) =>
 //     onClose and onDone
 //   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
-//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
+//     isShown(item), onChanged(item, id, part, value), about a row before it changes, and
+//     settle(after, before, id, part), which gives the item with what else has to change,
+//     and undoesAnswers, when an answer can replace what the visitor wrote, or
+//     { fold, place, parts, summary(item), startsOpen(item) } for a section that folds.
+//     isEmptyAtFirst: see Folded. startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), tidy(change), the same for what the tool does by itself, changeAll(change, message, place, isOnTop, givesWay), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
+//     isSaved, whether the last save worked,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does, and start(make), which opens a new item: what
 //     make gives for an empty one.
@@ -133,6 +143,10 @@ export default function SheetTool({
     isValid: (saved) => sheets.isSavedWork(sheet, saved),
     isSame: (a, b) => sheets.isSameWork(sheet, a, b),
     complete: (saved) => sheets.withNewParts(sheet, saved),
+    ...(sheet.savedOf && {
+      toSave: (own) => sheets.savedData(sheet, own),
+      withUnsaved: (saved, was) => sheets.withUnsaved(sheet, saved, was),
+    }),
   });
   const { data } = work;
   const all = data[key];
@@ -242,9 +256,31 @@ export default function SheetTool({
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
   }
 
-  function changeAll(change, message) {
+  // For what the tool does by itself, such as dropping what is no longer used. Undo stays.
+  const tidy = (change) =>
+    work.update((current) =>
+      sheets.updateItem(sheet, current, item.id, change, now()),
+    );
+
+  // place: the data-place of what the focus goes to after Undo.
+  // isOnTop: when Undo still waits for the same place, it goes back to before both.
+  // givesWay: not when a deleted row or item can still come back. That is worth more.
+  function changeAll(change, message, place, isOnTop, givesWay) {
+    if (givesWay && canUndo && (undoable.held || undoable.deletedFrom))
+      return edit(change);
+    const isSame =
+      isOnTop &&
+      undoable?.before &&
+      undoable.itemId === item.id &&
+      undoable.place === place;
     edit(change);
-    setUndoable({ id: newId(), message, itemId: item.id, before: item });
+    setUndoable({
+      id: newId(),
+      message,
+      itemId: item.id,
+      before: isSame ? undoable.before : item,
+      place,
+    });
   }
 
   const changeField = (part, value) =>
@@ -292,6 +328,13 @@ export default function SheetTool({
       if (goTo.marks) setWent({ marks: goTo.marks, place: goTo.place });
       return;
     }
+    // Only the row, and no field of it: Ctrl+Z is the browser's in a field, and ours here.
+    if (goTo.row && !goTo.part)
+      return editorRef.current
+        .querySelector(`[data-row="${CSS.escape(goTo.row)}"] [data-number]`)
+        ?.focus();
+    // What is in a folded section can be there only once that is open.
+    if (goTo.within) goToPlace(editorRef.current, goTo.within);
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {
@@ -357,7 +400,13 @@ export default function SheetTool({
   function handleDeleteRow(table, id) {
     const held = sheets.holdRow(sheet, item, table, id);
     edit((own) => sheets.deleteRows(sheet, own, table, [id]));
-    setUndoable({ id: newId(), message: 'Deleted.', itemId: item.id, held });
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      itemId: item.id,
+      held,
+      was: item,
+    });
   }
 
   function handleDelete() {
@@ -443,12 +492,13 @@ export default function SheetTool({
       setUndoable(null);
       return closeEditor();
     }
-    const { itemId, held, table, addedIds, deletedFrom, before } = undoable;
+    const { itemId, held, was, table, addedIds, deletedFrom, before, place } =
+      undoable;
     const undo = (own) => {
       if (before) return before;
-      return held
-        ? sheets.restoreRow(sheet, own, held)
-        : sheets.deleteRows(sheet, own, table, addedIds);
+      if (!held) return sheets.deleteRows(sheet, own, table, addedIds);
+      const after = sheets.restoreRow(sheet, own, held);
+      return sheet.bringBack?.(after, was, held.row.id) ?? after;
     };
     work.update((current) =>
       deletedFrom
@@ -467,6 +517,7 @@ export default function SheetTool({
     setNewPart(undefined);
     setUndoable(null);
     openEditor();
+    if (place) requestAnimationFrame(() => goToPlace(editorRef.current, place));
   }
 
   const sayFailed = (message) =>
@@ -490,6 +541,8 @@ export default function SheetTool({
     const { status } = downloadFile(name, content, type);
     if (status !== 'ok') return sayFailed('The download could not be started.');
     setAsk(null);
+    const note = view.downloadNote?.(all);
+    if (note) setDone({ id: newId(), message: note });
   }
 
   function handleBackupFile({ status, text }) {
@@ -619,6 +672,8 @@ export default function SheetTool({
       skill={view.skill.text}
       task={view.skill.task}
       item={view.skill.item}
+      before={view.skill.before}
+      useOnce={view.skill.useOnce}
       guide={guide}
       onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
     />
@@ -635,6 +690,11 @@ export default function SheetTool({
       }
       file={view.file}
       readText={(text) => fromText(sheet, text)}
+      asks={view.importAsks}
+      statusOf={(value) => {
+        const status = sheet.status(value);
+        return { status, ready: sheets.isReady(sheet, status) };
+      }}
       dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
@@ -719,11 +779,12 @@ export default function SheetTool({
     if (fold) {
       return (
         <Folded
-          key={fold}
+          key={`${fold}-${part.startsAgain?.(item) ?? ''}`}
           heading={fold}
           place={part.place}
           summary={part.summary?.(item)}
           startsOpen={part.startsOpen?.(item)}
+          isEmptyAtFirst={part.isEmptyAtFirst}
         >
           {part.parts.map(showPart)}
         </Folded>
@@ -747,6 +808,7 @@ export default function SheetTool({
           key={index}
           item={item}
           change={edit}
+          tidy={tidy}
           changeAll={changeAll}
           addRows={handleAddWorked}
           copy={handleCopy}
@@ -761,6 +823,7 @@ export default function SheetTool({
             remove: handleDeleteRow,
           }}
           goTo={(goTo) => handleNextStep({ goTo })}
+          isSaved={work.problem === null}
         />
       );
     }
@@ -783,7 +846,7 @@ export default function SheetTool({
         onAdd={() => handleAddRow(table, part.newRow?.(item))}
         onAddSeveral={(text) => handleAddSeveral(part, text)}
         onChangeAll={changeAll}
-        onChange={(id, name, value) => {
+        onChange={(id, name, value, isAnswer) => {
           // One that is chosen again is not one to bring back.
           setUndoable((toast) =>
             toast?.held
@@ -793,7 +856,26 @@ export default function SheetTool({
                 }
               : toast,
           );
-          edit((own) => sheets.changeRow(sheet, own, table, id, name, value));
+          part.onChanged?.(item, id, name, value);
+          const change = (own) => {
+            const after = sheets.changeRow(sheet, own, table, id, name, value);
+            return part.settle?.(after, own, id, name) ?? after;
+          };
+          const was = item[table].find((row) => row.id === id)?.[name] ?? '';
+          const isOwnText =
+            !sheet.tables[table].parts[name].choices &&
+            was.trim() !== '' &&
+            was !== value;
+          if (part.undoesAnswers && isAnswer && isOwnText)
+            changeAll(change, 'Your text was replaced.');
+          else edit(change);
+        }}
+        // A button of a row that changes more than that row. See rowActions in SheetTable.
+        onAct={(act) => {
+          const { item: after, message, goTo, problem } = act(item);
+          if (problem) return sayFailed(problem);
+          flushSync(() => changeAll(() => after, message));
+          handleNextStep({ goTo });
         }}
         onMove={(id, place) => handleMoveRow(table, id, place)}
         onDelete={(id) => handleDeleteRow(table, id)}
@@ -821,6 +903,7 @@ export default function SheetTool({
                 title: own.title,
                 status,
                 ready: sheets.isReady(sheet, status),
+                mark: view.mark?.(own),
               };
             })}
             selectedId={item.id}
@@ -842,7 +925,7 @@ export default function SheetTool({
                   withTelling('Download backup', view.tells?.all(all), () =>
                     handleDownload(
                       backupName(sheet, new Date()),
-                      toBackup(data),
+                      toBackup(sheets.savedData(sheet, data)),
                       'application/json',
                     ),
                   ),
@@ -861,6 +944,7 @@ export default function SheetTool({
               key={item.id}
               label={view.titleLabel}
               autoFocus={item.id === createdId}
+              isPrivate={view.isPrivate}
               limit={sheets.TITLE_LIMIT}
               title={item.title}
               renamed={item.title !== sheet.untitled}
@@ -885,7 +969,11 @@ export default function SheetTool({
                           view.tells?.item(item),
                           () =>
                             handleCopy(
-                              toMarkdown(sheet, item),
+                              toMarkdown(
+                                sheet,
+                                sheet.savedOf?.(item) ?? item,
+                                sheet.leftOut?.(item),
+                              ),
                               one,
                               view.copiedNote?.(item),
                             ),
@@ -906,7 +994,10 @@ export default function SheetTool({
                         withTelling('Download CSV', view.tells?.all(all), () =>
                           handleDownload(
                             view.csvName,
-                            toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                            toCsv(
+                              csvColumns(sheet),
+                              csvRows(sheet, sheets.savedData(sheet, data)),
+                            ),
                             'text/csv;charset=utf-8',
                           ),
                         ),

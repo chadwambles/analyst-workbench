@@ -1,11 +1,19 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './FormulaBox.module.css';
+
+const kindOf = ({ isQuiet, isOpen, isLeft }) => {
+  if (isOpen) return 'open';
+  if (isLeft) return 'left';
+  return isQuiet ? 'quiet' : 'mark';
+};
 
 // The text in pieces, with a kind for each that is marked: [{ text, kind, isFirst }].
 function piecesOf(text, marks, wrong) {
   const places = [
     ...(wrong ? [{ ...wrong, kind: 'wrong' }] : []),
-    ...marks.map((mark) => ({ ...mark, kind: 'mark' })),
+    ...marks
+      .map((mark) => ({ ...mark, kind: kindOf(mark) }))
+      .toSorted((a, b) => (a.kind !== 'mark') - (b.kind !== 'mark')),
   ];
   const cuts = [
     ...new Set([
@@ -24,8 +32,11 @@ function piecesOf(text, marks, wrong) {
 // A field for a formula that can mark parts of it. A textarea can't mark its own text, so
 // the same text lies behind it, unseen, with the marks. That copy also gives the field
 // its height, and the box around both scrolls.
-// marks: [{ from, to }]. wrong: { from, to, words }, the place of a problem. show:
+// marks: [{ from, to, isQuiet }]. isQuiet: only a thin line under it. isOpen: a thicker
+// one, for what waits for a choice. isLeft: a dotted one. wrong: { from, to, words }, the place of a problem. show:
 // { at }, a character to bring into view in the box. A new object each time.
+// isText: for text and not a formula, in a box that shows more lines. The browser is asked
+// not to check, translate or improve it, because that can send it away.
 // Firefox would stop at a box that scrolls, so Tab skips it.
 // onTooLong: gets whether more was typed or pasted than fits. Then nothing changes.
 export default function FormulaBox({
@@ -39,10 +50,28 @@ export default function FormulaBox({
   marks = [],
   wrong = null,
   show,
+  isText = false,
   describedBy,
 }) {
   const boxRef = useRef(null);
   const wrongId = useId();
+  // When a button changes the text, what the browser can undo is about another text, and it
+  // would mix the two. A new field has nothing to undo. It gets the focus and the cursor of
+  // the one before it.
+  const [known, setKnown] = useState({ text: value, round: 0 });
+  if (isText && known.text !== value)
+    setKnown({ text: value, round: known.round + 1 });
+  const cursor = useRef(null);
+  useLayoutEffect(() => {
+    if (known.round === 0 || !cursor.current) return;
+    const own = cursor.current;
+    const field = boxRef.current.querySelector('textarea');
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(...own);
+  }, [known.round]);
+  const keepCursor = ({ target }) => {
+    cursor.current = [target.selectionStart, target.selectionEnd];
+  };
   // The visitor's own page doesn't move, only what is in the box.
   useLayoutEffect(() => {
     if (!show) return;
@@ -71,7 +100,12 @@ export default function FormulaBox({
   }, [show]);
 
   return (
-    <div ref={boxRef} className={styles.box} data-ring tabIndex={-1}>
+    <div
+      ref={boxRef}
+      className={`${styles.box} ${isText ? styles.isText : ''}`}
+      data-ring
+      tabIndex={-1}
+    >
       <div className={styles.sheet}>
         <div className={styles.copy} aria-hidden="true" data-not-counted>
           {piecesOf(value, marks, wrong).map(({ from, text, kind }) => (
@@ -79,6 +113,9 @@ export default function FormulaBox({
               key={from}
               data-from={from}
               data-mark={kind === 'mark' ? '' : undefined}
+              data-quiet={
+                ['quiet', 'open', 'left'].includes(kind) ? kind : undefined
+              }
               className={kind && styles[kind]}
             >
               {text}
@@ -88,6 +125,7 @@ export default function FormulaBox({
           {'\u200b'}
         </div>
         <textarea
+          key={known.round}
           id={id}
           data-field-id={fieldId}
           className={styles.field}
@@ -97,13 +135,20 @@ export default function FormulaBox({
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
+          {...(isText && { translate: 'no', writingsuggestions: 'false' })}
           aria-invalid={wrong ? true : undefined}
           aria-describedby={
             [wrong && wrongId, describedBy].filter(Boolean).join(' ') ||
             undefined
           }
+          onSelect={keepCursor}
+          onFocus={keepCursor}
+          onBlur={() => {
+            cursor.current = null;
+          }}
           onChange={({ target }) => {
             const isTooLong = target.value.length > limit;
+            if (isText) setKnown((own) => ({ ...own, text: target.value }));
             onTooLong(isTooLong);
             if (!isTooLong) onChange(target.value);
           }}

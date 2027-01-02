@@ -100,6 +100,19 @@ test('the groups and their tools are in the order of the plan', () => {
       ],
     ],
     [
+      'Working with AI',
+      [
+        'prompt-checker',
+        'safe-to-paste',
+        'answer-checker',
+        'agent-instructions',
+        'ai-fit',
+        'ai-test-set',
+        'ai-requirements',
+        'ai-cost',
+      ],
+    ],
+    [
       'Measuring',
       [
         'kpi-cards',

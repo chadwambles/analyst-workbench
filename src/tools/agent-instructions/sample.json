@@ -1,0 +1,414 @@
+{
+  "sets": [
+    {
+      "id": "sample-weekly",
+      "title": "Weekly support report",
+      "name": "weekly-support-report",
+      "does": "Writes the weekly report of the support team.",
+      "when": "When somebody asks for the weekly report, or on Friday.",
+      "whenNot": "Reports about one customer.",
+      "needs": "The export of this week's tickets.",
+      "tools": "The ticket export and the mail program.",
+      "outside": "yes",
+      "result": "One page with 3 numbers and 3 lines about them.",
+      "example": "Tickets this week: 41\nSolved: 38\n\nMost were about the new login. Last week it was printing.",
+      "steps": [
+        {
+          "id": "weekly-step-1",
+          "step": "Count the tickets by kind",
+          "check": "The counts add up to the total",
+          "undo": "nothing",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "weekly-step-2",
+          "step": "Compare the counts with last week",
+          "check": "Each kind has two numbers",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "weekly-step-3",
+          "step": "Write the report",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "weekly-step-4",
+          "step": "Send the report to the team",
+          "check": "It is in the sent mail",
+          "undo": "no",
+          "stop": "Show me the report and who gets it, and wait for my yes.",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "id": "weekly-never-1",
+          "never": "Name a customer in the report"
+        }
+      ],
+      "stops": [
+        {
+          "id": "weekly-stop-1",
+          "when": "The export is older than 7 days"
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "sample-newsletter",
+      "title": "Newsletter of the rowing club",
+      "name": "club-newsletter",
+      "does": "Makes the monthly newsletter of the rowing club.",
+      "when": "When I say \"do the newsletter\", or on the first Monday of the month.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "A newsletter with 4 short items and a calendar.",
+      "example": "",
+      "steps": [
+        {
+          "id": "newsletter-step-1",
+          "step": "Collect the news from our shared notes",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "newsletter-step-2",
+          "step": "Write 4 items of at most 80 words",
+          "check": "No item is over 80 words",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "newsletter-step-3",
+          "step": "Send the newsletter to all members",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "newsletter-step-4",
+          "step": "Post the same text on the website",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "id": "newsletter-stop-1",
+          "when": "There are fewer than 3 news items"
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2027-01-01T08:00:00.000Z"
+    },
+    {
+      "id": "sample-downloads",
+      "title": "Clean my downloads folder",
+      "name": "clean-downloads",
+      "does": "Tidies the downloads folder on my laptop.",
+      "when": "When I say that my disk is full.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A folder with only this month in it, and a list of what went.",
+      "example": "",
+      "steps": [
+        {
+          "id": "downloads-step-1",
+          "step": "List the files with their size and date",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "downloads-step-2",
+          "step": "Move photos to the folder Pictures",
+          "check": "A photo opens from its new place",
+          "undo": "yes",
+          "stop": "",
+          "why": "Move them back"
+        },
+        {
+          "id": "downloads-step-3",
+          "step": "Delete old files as you see fit",
+          "check": "",
+          "undo": "agreed",
+          "stop": "",
+          "why": "Only files from before 2024"
+        }
+      ],
+      "nevers": [
+        {
+          "id": "downloads-never-1",
+          "never": "Open the folder Taxes"
+        }
+      ],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T07:00:00.000Z"
+    },
+    {
+      "id": "sample-invoices",
+      "title": "Check the invoices",
+      "name": "check-invoices",
+      "does": "Compares each invoice with its order.",
+      "when": "When a new invoice comes in, or somebody asks if an invoice is right.",
+      "whenNot": "",
+      "needs": "The list of orders.",
+      "tools": "The bookkeeping program. Password: sunflower7",
+      "outside": "yes",
+      "result": "A table with each invoice, its order and what differs.",
+      "example": "",
+      "steps": [
+        {
+          "id": "invoices-step-1",
+          "step": "Find the order of the invoice",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "invoices-step-2",
+          "step": "Compare the amounts",
+          "check": "Each line has a yes or a no",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "id": "invoices-never-1",
+          "never": "Pay an invoice"
+        }
+      ],
+      "stops": [
+        {
+          "id": "invoices-stop-1",
+          "when": "There is no order for an invoice"
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2027-01-01T06:00:00.000Z"
+    },
+    {
+      "id": "sample-complaints",
+      "title": "Answer complaints",
+      "name": "answer-complaints",
+      "does": "Drafts an answer to a complaint.",
+      "when": "When a complaint comes in.",
+      "whenNot": "Complaints from the press.",
+      "needs": "",
+      "tools": "",
+      "outside": "",
+      "result": "A draft of at most 120 words.",
+      "example": "",
+      "steps": [
+        {
+          "id": "complaints-step-1",
+          "step": "Read the complaint twice",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "complaints-step-2",
+          "step": "Look up the order that it is about",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "complaints-step-3",
+          "step": "Write a draft of the answer, and keep it as a draft",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [
+        {
+          "id": "complaints-stop-1",
+          "when": "The complaint mentions a lawyer"
+        },
+        {
+          "id": "complaints-stop-2",
+          "when": "A refund is over $50"
+        }
+      ],
+      "keeps": [],
+      "updatedAt": "2027-01-01T05:00:00.000Z"
+    },
+    {
+      "id": "sample-meeting",
+      "title": "Notes of the team meeting",
+      "name": "team-meeting-notes",
+      "does": "Turns my rough notes into minutes.",
+      "when": "After a team meeting, when I paste my notes.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "",
+      "example": "",
+      "steps": [
+        {
+          "id": "meeting-step-1",
+          "step": "Sort the notes by subject",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "meeting-step-2",
+          "step": "List each decision with who does it and when",
+          "check": "Each decision has a name and a date",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [
+        {
+          "id": "meeting-never-1",
+          "never": "Make up a name or a date"
+        }
+      ],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T04:00:00.000Z"
+    },
+    {
+      "id": "sample-survey",
+      "title": "Sum up the survey",
+      "name": "survey-summary",
+      "does": "Sums up the answers of the yearly survey.",
+      "when": "When the survey closes, or when somebody asks what people said.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "5 themes with the number of answers for each.",
+      "example": "",
+      "steps": [],
+      "nevers": [],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T03:00:00.000Z"
+    },
+    {
+      "id": "sample-release",
+      "title": "Release notes",
+      "name": "release-notes",
+      "does": "Writes what changed in a version in plain words.",
+      "when": "",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "yes",
+      "result": "At most 10 lines, new things first.",
+      "example": "",
+      "steps": [
+        {
+          "id": "release-step-1",
+          "step": "Read the list of changes since the last version",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        },
+        {
+          "id": "release-step-2",
+          "step": "Leave out what only developers notice",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T02:00:00.000Z"
+    },
+    {
+      "id": "sample-stock",
+      "title": "Count the stock",
+      "name": "count-stock",
+      "does": "",
+      "when": "When the quarter ends.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "no",
+      "result": "A list of what differs from the system.",
+      "example": "",
+      "steps": [
+        {
+          "id": "stock-step-1",
+          "step": "Compare the counted numbers with the system",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T01:00:00.000Z"
+    },
+    {
+      "id": "sample-hours",
+      "title": "Hours of the volunteers!",
+      "name": "",
+      "does": "Adds up the hours of the volunteers.",
+      "when": "When the month ends.",
+      "whenNot": "",
+      "needs": "",
+      "tools": "",
+      "outside": "",
+      "result": "",
+      "example": "",
+      "steps": [
+        {
+          "id": "hours-step-1",
+          "step": "Add up the hours for each person",
+          "check": "",
+          "undo": "",
+          "stop": "",
+          "why": ""
+        }
+      ],
+      "nevers": [],
+      "stops": [],
+      "keeps": [],
+      "updatedAt": "2027-01-01T00:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-weekly"
+}

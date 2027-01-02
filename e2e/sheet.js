@@ -24,6 +24,8 @@ import { expect, test } from './test.js';
 //   other: { part, value, label }: another column of it, and a value for it
 //   good: { title, text }: a Ready item as Markdown, as the spec writes it
 //   csv: { name, header, item, lines }: an item, and its lines in the file
+//   addWords: on the button that adds a row, when that isn't "Add a row"
+//   newLabel: the field that a new row starts in, when that isn't label
 //   skill: its name. mustSay: [text]. example: { title, detail }
 //   stops: the names that Tab reaches in the item of good, between its menus and the
 //     agent instructions. A row has its fields and its "Delete", see unfoldRows.
@@ -36,6 +38,9 @@ import { expect, test } from './test.js';
 //   main: the field that is typed in, for a tool where that is no table. The rows of a
 //     test are its text then, and table and label are left out
 //   more: parts that every item of a test has, for a field that only shows with them
+//   readsPrivate: its agent is there to read the private text, and says so
+//   startsReady: a new item has nothing missing, so no callout
+//   asked: the answer to what an import asks before anything can be added
 //   filled: a value for the column that a file has to have, when =1 isn't one
 // }
 
@@ -61,7 +66,10 @@ export const choice = (page, name) =>
   page.getByRole('combobox', { name, exact: true });
 export const alert = (page) => page.getByRole('alert');
 export const status = (page) =>
-  page.getByRole('status').filter({ hasNotText: 'can be added.' });
+  page
+    .getByRole('status')
+    .and(page.locator('[data-over-page]'))
+    .filter({ hasNotText: 'can be added.' });
 export const undo = (page) =>
   page.getByRole('button', { name: 'Undo', exact: true });
 export const callout = (page) =>
@@ -141,7 +149,12 @@ export function toolFor(sheet, t) {
   const filled = sheet.required ? `,${t.filled ?? '=1'}` : '';
   // The same for a file that already has the column of the first part.
   const isOther = sheet.required && sheet.required !== firstColumn;
-  const [alsoNeeded, alsoFilled] = isOther ? [needed, filled] : ['', ''];
+  // With a column for what kind of row it is, a text alone doesn't say where it goes.
+  const [alsoNeeded, alsoFilled] = sheet.rowKind
+    ? [`,${sheet.rowKind}`, `,${row}`]
+    : isOther
+      ? [needed, filled]
+      : ['', ''];
   const path = `/tools/${t.id}`;
   const saved = `aw:${t.id}:v1`;
   const Start = `Start your first ${item}`;
@@ -164,7 +177,7 @@ export function toolFor(sheet, t) {
   const addRow = (page) =>
     page
       .getByRole('button', {
-        name: `Add ${/^[aeiou]/.test(row) ? 'an' : 'a'} ${row}`,
+        name: t.addWords ?? `Add ${/^[aeiou]/.test(row) ? 'an' : 'a'} ${row}`,
         exact: true,
       })
       // The callout can have one too, above it.
@@ -173,6 +186,13 @@ export function toolFor(sheet, t) {
   async function pressNew(page) {
     await press(page, `New ${item}`);
     if (t.start) await press(page, t.start);
+  }
+  // t.asked: the answer to what an import asks first, when it asks something.
+  async function addFound(page, name) {
+    await page.getByRole('button', { name, exact: true }).waitFor();
+    const asked = page.getByRole('button', { name: t.asked, exact: true });
+    if (t.asked && (await asked.isVisible())) await asked.click();
+    await press(page, name);
   }
   const deleteRow = (page, number) => press(page, `Delete ${row} ${number}`);
   const savedText = (page) =>
@@ -242,6 +262,8 @@ export function toolFor(sheet, t) {
       ),
     );
   // Items with these rows: [{ title, rows: [text or parts], ...fields }].
+  // The good example can have another status that is ready too.
+  const goodStatus = t.good.status ?? sheet.ready;
   const make = (all) =>
     all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
@@ -281,8 +303,8 @@ export function toolFor(sheet, t) {
     await page.goto(path);
     await openImport(page);
     await pasteText(page, t.good.text);
-    await expect(canAdd(page)).toContainText([sheet.ready]);
-    await press(page, `Add 1 ${item}`);
+    await expect(canAdd(page)).toContainText([goodStatus]);
+    await addFound(page, `Add 1 ${item}`);
     await expect(title(page)).toHaveValue(t.good.title);
   }
   // Replaces everything with a backup of nothing.
@@ -329,7 +351,8 @@ export function toolFor(sheet, t) {
           ? page.getByRole('region', { name: 'Editor' })
           : title(page),
       ).toBeFocused();
-      await expect(callout(page)).toBeVisible();
+      if (t.startsReady) await expect(callout(page)).toHaveCount(0);
+      else await expect(callout(page)).toBeVisible();
       if (!isPhone(page)) {
         await page.keyboard.type('Typed over');
         await expect(title(page)).toHaveValue('Typed over');
@@ -637,7 +660,7 @@ export function toolFor(sheet, t) {
       await empty(page);
       await openImport(page);
       await chooseCsv(page, text);
-      await press(page, `Add 2 ${items}`);
+      await addFound(page, `Add 2 ${items}`);
       await expectSaved(page, 'SUM(A1)');
       expect(await savedWork(page)).toEqual(before);
     },
@@ -656,7 +679,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await pasteText(page, `Here you go:\n\n\`\`\`\n${text}\`\`\`\n`);
       await expect(canAdd(page)).toHaveCount(1);
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expectSaved(page, 'Bold');
       expect(await savedWork(page)).toEqual(before);
     },
@@ -671,7 +694,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await chooseCsv(page, THREE);
       await expect(canAdd(page)).toHaveCount(3);
-      await press(page, `Add 3 ${items}`);
+      await addFound(page, `Add 3 ${items}`);
       await expect(status(page)).toContainText(`Added 3 ${items}.`);
       await expect(title(page)).toHaveValue('One');
       await expectSaved(page, 'Three');
@@ -736,7 +759,7 @@ export function toolFor(sheet, t) {
       const semi = (words) => words.replace(',', ';');
       const text = `${firstColumn};${column.toUpperCase()}${semi(alsoNeeded)}\r\n"Café\ntwo";Sales${semi(alsoFilled)}\r\n`;
       await chooseCsv(page, Buffer.from(text, 'latin1'));
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue('Sales');
       await expect(cell(page, 1)).toHaveValue(
         parts[first].isCode ? 'Café\ntwo' : 'Café two',
@@ -781,7 +804,7 @@ export function toolFor(sheet, t) {
       const importThree = async () => {
         await openImport(page);
         await chooseCsv(page, THREE);
-        await press(page, `Add 3 ${items}`);
+        await addFound(page, `Add 3 ${items}`);
         await expect(undo(page)).toBeVisible();
       };
       for (const change of [
@@ -822,12 +845,12 @@ export function toolFor(sheet, t) {
       await page
         .context()
         .grantPermissions(['clipboard-read', 'clipboard-write']);
-      await start(page, [{ title: 'My secret', rows: ['secret words'] }]);
+      await start(page, [{ title: 'My quokka', rows: ['quokka words'] }]);
       await openAgent(page);
       const words = await copied(page, 'Copy instructions');
       const { text } = await download(page, 'Download skill');
       expect(words.length).toBeGreaterThan(500);
-      expect(words + text).not.toContain('secret');
+      expect(words + text).not.toContain('quokka');
     },
 
     async skillExample(page) {
@@ -837,10 +860,10 @@ export function toolFor(sheet, t) {
       await press(page, Import);
       await pasteText(page, words);
       await expect(canAdd(page)).toHaveText([
-        `${t.example.title}${t.example.detail} ${sheet.ready}`,
+        `${t.example.title}${t.example.detail} ${goodStatus}`,
       ]);
       await expect(cannotAdd(page)).toHaveCount(0);
-      await press(page, `Add 1 ${item}`);
+      await addFound(page, `Add 1 ${item}`);
       await expect(title(page)).toHaveValue(t.example.title);
       await expect(callout(page)).toHaveCount(0);
     },
@@ -851,7 +874,9 @@ export function toolFor(sheet, t) {
       const words = await agentText(page).inputValue();
       const all = [
         ...t.mustSay,
-        'Ask me to take out names and private details first',
+        ...(t.readsPrivate
+          ? []
+          : ['Ask me to take out names and private details first']),
       ];
       for (const rule of all) expect(words).toContain(rule);
     },
@@ -912,7 +937,7 @@ export function toolFor(sheet, t) {
       );
       await goToTop(page);
       await expectTabOrder(page, [
-        ...itemStops(page, item, items, [`${t.good.title}${sheet.ready}`]),
+        ...itemStops(page, item, items, [`${t.good.title}${goodStatus}`]),
         t.titleLabel,
         'Export',
         `More for this ${item}`,
@@ -932,7 +957,11 @@ export function toolFor(sheet, t) {
         await page.keyboard.press('Tab');
         expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
       }
-      await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+      await expectMenu(page, 'Export', [
+        'Copy as Markdown',
+        ...(t.exports ?? []),
+        'Download CSV',
+      ]);
       await expectMenu(page, `More for this ${item}`, [
         `Duplicate ${item}`,
         `Delete ${item}`,
@@ -950,6 +979,7 @@ export function toolFor(sheet, t) {
         .context()
         .grantPermissions(['clipboard-read', 'clipboard-write']);
       const { keyboard } = page;
+      const made = cell(page, 1, t.newLabel);
       await page.goto(path);
       const go = async (name) => {
         await page.getByRole('button', { name, exact: true }).focus();
@@ -965,17 +995,17 @@ export function toolFor(sheet, t) {
         await addRow(page).focus();
         await keyboard.press('Enter');
       }
-      await expect(cell(page, 1)).toBeFocused();
+      await expect(made).toBeFocused();
       await keyboard.type('First');
       await keyboard.press('Tab');
       await go('Copy as Markdown');
       await expect(status(page)).toContainText('Copied.');
       if (!t.main) {
         await go(`Delete ${row} 1`);
-        await expect(cell(page, 1)).toHaveCount(0);
+        await expect(made).toHaveCount(0);
         await page.waitForTimeout(200); // Nobody presses the next key sooner.
         await keyboard.press('ControlOrMeta+z');
-        await expect(cell(page, 1)).toHaveValue('First');
+        await expect(made).toHaveValue('First');
       }
       await go(`Delete ${item}`);
       await expect(page.getByRole('button', { name: Start })).toBeVisible();
@@ -984,7 +1014,7 @@ export function toolFor(sheet, t) {
       await expect(undo(page)).toBeFocused();
       await keyboard.press('Enter');
       await expect(title(page)).toHaveValue('Typed');
-      await expect(cell(page, 1)).toHaveValue('First');
+      await expect(made).toHaveValue('First');
     },
 
     async narrow(page) {

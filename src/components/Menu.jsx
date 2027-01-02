@@ -5,6 +5,9 @@ import Sign from './Sign.jsx';
 import buttonStyles from './Button.module.css';
 import styles from './Menu.module.css';
 
+// How far a list stays from the sides of the window.
+const EDGE = 16;
+
 // A button that opens a list of things to do. label: its words, or without them three
 // dots. name: what a screen reader hears, when that is more than the words.
 // choices: [{ words, hint, onPick, once }], or { words, accept, onRead, limit } for
@@ -49,6 +52,12 @@ export default function Menu({ label, name, choices }) {
       isAbove: top > window.innerHeight - bottom && bottom > 400,
     });
     flushSync(() => setIsOpen(true));
+    // A long list on a phone can have no room on either side.
+    const list = listRef.current.getBoundingClientRect();
+    const end = document.documentElement.clientWidth - EDGE;
+    const shift =
+      Math.min(0, end - list.right) || Math.max(0, EDGE - list.left);
+    if (shift !== 0) setSide((own) => ({ ...own, shift }));
     all().at(place).focus();
   }
   function close() {
@@ -132,6 +141,7 @@ export default function Menu({ label, name, choices }) {
         <ul
           ref={listRef}
           className={`${styles.list} ${side.isRight ? styles.right : ''} ${side.isAbove ? styles.above : ''}`}
+          style={side.shift ? { translate: `${side.shift}px` } : undefined}
           aria-label={name ?? label}
         >
           {choices.map((choice, index) => (

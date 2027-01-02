@@ -65,7 +65,8 @@ src/
     resources.js  The guides and templates listed on their pages
     saved.js      Finds how each tool describes its saved work
     needs.js      The words people use for what each tool does
-    files.js      The files of every tool, loaded when a page needs them
+    files.previews.js, files.live.js   The files of every tool, loaded when a page needs them
+    working-with-ai.previews.js, .live.js   The tools of a group that only previews have
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
@@ -92,7 +93,7 @@ specs/            One spec per tool. The spec is the source of truth. New ones s
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   variants.js keeps out of the live site what only previews have: `x.previews.js` has a
-                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL
+                  twin `x.live.js`, and a .md file has marked lines. In use: words to SQL and Working with AI
                   offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
                   office/ makes a workbook, has LibreOffice or Excel calculate it and reads
@@ -101,7 +102,7 @@ scripts/          page-files.js writes a file for each page, the 404 page and th
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
 .claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer,
-                  privacy-checker and formula-checker agents, and the /add-tool skill
+                  privacy-checker, formula-checker and ai-checker agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
 docs/             The picture in README.md, mutation-tests.md, and three files to check the formulas by hand:
@@ -148,6 +149,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
   - For a new tool, `spec-tester` writes the tests first. Watch them fail, then write the code.
   - At the end of a milestone, after its last build step, run `breaker`, `first-timer`, `privacy-checker` and then `reviewer`, in that order and each with a fresh context. `first-timer` takes the place of the fresh reader. `reviewer` still reads every step too.
   - `formula-checker` runs in every milestone of the Spreadsheets group: on the spec before it is built, and on the finished formulas and explanations before `breaker`. For 70, 73 and 77 it also writes the test questions before any code exists, and half of them stay closed until the end. Each job gets a fresh context, and it never sees the code. Its instructions are in `.claude/agents/formula-checker.md`.
+  - `ai-checker` runs in every milestone of the Working with AI group: on the spec before it is built, and on the finished findings and texts before `breaker`. For 81, 82 and 84 it also writes the test questions before any code exists, and half of them stay closed until the end. Each job gets a fresh context, and it never sees the code. Its instructions are in `.claude/agents/ai-checker.md`.
   - `privacy-checker` runs only when something masks, exports a web page, makes a backup, works offline, links out or copies a prompt.
   - Run quick checks after each step, and the full run at the end. A milestone is finished when `npm run milestone` passes in this session. Paste its report in the final message.
 - Update `STATUS.md` in the last commit of every milestone. Keep it under 40 lines.

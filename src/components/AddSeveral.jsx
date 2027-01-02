@@ -4,12 +4,14 @@ import Button from './Button.jsx';
 import Notice from './Notice.jsx';
 
 // A box to paste a list or a few spreadsheet columns into. hint: what can go in
-// it. onAdd gets the text and returns a problem in words, or null when the rows were added.
+// it. action: the words on its button. isPrivate: see GrowingField. onAdd gets the text and returns a problem in words, or null when the rows were added.
 export default function AddSeveral({
   items,
   hint,
   text,
   takeFocus,
+  isPrivate,
+  action = `Add these ${items}`,
   onChange,
   onAdd,
   onCancel,
@@ -41,6 +43,7 @@ export default function AddSeveral({
         aria-describedby={hintId}
         className={styles.text}
         rows={5}
+        spellCheck={isPrivate ? false : undefined}
         data-paste
         autoFocus={takeFocus}
         value={text}
@@ -55,7 +58,7 @@ export default function AddSeveral({
       )}
       <div className={styles.buttons}>
         <Button variant="quiet" onClick={handleAdd}>
-          Add these {items}
+          {action}
         </Button>
         <Button variant="quiet" onClick={onCancel}>
           Cancel
