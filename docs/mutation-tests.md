@@ -582,3 +582,18 @@ What is left hasn't been gone through one by one.
 - make.js, readMade: only the tests use it.
 
 The rest of what is left hasn't been gone through one by one.
+
+## AI test set builder
+
+- days.js, isDay, and says.js, a day with spaces around it: a day has up to 10 characters, so there is no room for a space. The checks after the pattern refuse what it lets through.
+- findings.js, asOne in capitals, and isReal, the check of test cards for other kinds: the same answer.
+- findings.js, wordsIn, a text with only signs or an emoji: a real gap. The spec doesn't say if finding 2 is about such an answer.
+- judge.js, nextToJudge, the questions twice in the order, and the check for 20 tries: the first one is taken, and when all have 20 they all have the same number.
+- judge.js, inOrder, exactly 30 questions: the spec doesn't say from how many on those without a result come first.
+- logic.js, findingsOf and closeSome: remembering only saves time, every fourth one is the same when counted down, and closing a closed one changes nothing.
+- numbers.js, compare, and says.js, between and side, "or equal", and which end of a range is larger: tried for sets of 5 to 200 questions, no range ends at exactly 0 or has two ends that round to the same number on one side of it. With 6 that changed, a range without 0 always comes with a chance under 5 percent, and no chance is exactly 5.
+- paste.js, separatorOf and readResults, the start of the pattern and the lines of an old Mac: the first match is the same, and the next step reads those lines too.
+- says.js, listed, what stands between the parts of a list of one: there is nothing between them.
+- says.js, openingLine, the end of the pattern: those words are only at the end.
+- says.js, verdictOf, "Only 1 question": one change is never outside what chance gives.
+- says.js, withWords, a question of exactly 80 characters: the spec has no number for where it is cut.

@@ -14,7 +14,7 @@ const VAGUE = new Set(
 const wordsIn = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 // The exact words that an answer must be: "Good" in quotation marks, REFUSED, null or JSON.
 const EXACT =
-  /^(?:["\u201c\u2018'][^]+["\u201d\u2019']|[\p{Lu}\d_]{2,}|null|true|false|[[{][^]*[\]}])[.\s]*$/u;
+  /^(?:["\u201c\u2018'][^]+["\u201d\u2019']|[\p{Lu}\d_]{2,}(?: [\p{Lu}\d_]+)*|null|true|false|[[{][^]*[\]}])[.\s]*$/u;
 // Languages without spaces between the words.
 const NO_SPACES =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u;

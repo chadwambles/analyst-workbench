@@ -31,8 +31,9 @@ function readRows(text, { questions }) {
         (words !== '' || rest.trim() !== '') &&
         !(
           number === 1 &&
-          !ofQuestion(words) &&
-          /^(?:question|number|nr\b|#)/i.test(words)
+          // A row with a number in it is a question that isn't there.
+          !/\d/.test(words) &&
+          /^(?:question|number|nr\b|no\.?$|#)/i.test(words)
         ),
     );
 }

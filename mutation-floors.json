@@ -72,5 +72,6 @@
   "private": 86,
   "answer-checker": 90,
   "agent-instructions": 90,
-  "ai-fit": 86
+  "ai-fit": 86,
+  "ai-test-set": 93
 }
