@@ -54,8 +54,12 @@ export default function ForAi({ item, copy, download }) {
           </p>
           <p className={styles.hint}>
             Ask each question in a new chat, and each try too. In one long chat,
-            the AI sees the other questions and its own answers. Use the same
-            instructions and material as in real use.
+            the AI sees the other questions and its own answers. Turn memory
+            off, or use a temporary chat, because memory can carry things over.
+          </p>
+          <p className={styles.hint}>
+            Use the same model, settings, instructions and material each time,
+            as in real use.
           </p>
         </li>
         <li>
@@ -74,6 +78,8 @@ export default function ForAi({ item, copy, download }) {
           </Button>
           <p className={styles.hint}>
             For a program that runs tests. Give your AI only &quot;input&quot;.
+            You may have to tell the program that the good answer is
+            &quot;must_have&quot;.
           </p>
         </li>
         <li>
@@ -87,7 +93,9 @@ export default function ForAi({ item, copy, download }) {
             Download the questions as CSV
           </Button>
           <p className={styles.hint}>
-            The same as a table. Give your AI only the column &quot;input&quot;.
+            For a spreadsheet. Give your AI only the column &quot;input&quot;. A
+            question that starts with =, +, - or @ has an apostrophe in front,
+            so for a program use JSON Lines.
           </p>
         </li>
       </ul>

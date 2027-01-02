@@ -91,6 +91,19 @@ const isTested = (item) => {
     }),
   );
 };
+// The first question without a result in the newest version, or the versions.
+function placeToJudge(item) {
+  const version = item.versions.at(-1);
+  const question =
+    version &&
+    item.questions.filter(isInCopy).find(({ id }) => {
+      const result = resultOf(item, id, version.id);
+      return !result || verdictOf(result) === null;
+    });
+  return {
+    place: question ? `${version.id}-${question.id}` : 'results',
+  };
+}
 const firstFound = (item) => findingsOf(item).find(({ isKept }) => !isKept);
 
 // R1 and R3
@@ -138,7 +151,7 @@ const rules = fromGaps(
       when: (item) => !isTested(item),
       ask: 'Give the open questions to your AI, and fill in what came back.',
       action: 'Go to "Results"',
-      goTo: { place: 'results' },
+      goTo: placeToJudge,
     },
   ],
   { rowNames: { questions: 'question' }, ready: STATUS.tested },

@@ -260,6 +260,8 @@ export function toolFor(sheet, t) {
       ),
     );
   // Items with these rows: [{ title, rows: [text or parts], ...fields }].
+  // The good example can have another status that is ready too.
+  const goodStatus = t.good.status ?? sheet.ready;
   const make = (all) =>
     all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
@@ -299,7 +301,7 @@ export function toolFor(sheet, t) {
     await page.goto(path);
     await openImport(page);
     await pasteText(page, t.good.text);
-    await expect(canAdd(page)).toContainText([sheet.ready]);
+    await expect(canAdd(page)).toContainText([goodStatus]);
     await addFound(page, `Add 1 ${item}`);
     await expect(title(page)).toHaveValue(t.good.title);
   }
@@ -856,7 +858,7 @@ export function toolFor(sheet, t) {
       await press(page, Import);
       await pasteText(page, words);
       await expect(canAdd(page)).toHaveText([
-        `${t.example.title}${t.example.detail} ${sheet.ready}`,
+        `${t.example.title}${t.example.detail} ${goodStatus}`,
       ]);
       await expect(cannotAdd(page)).toHaveCount(0);
       await addFound(page, `Add 1 ${item}`);
@@ -933,7 +935,7 @@ export function toolFor(sheet, t) {
       );
       await goToTop(page);
       await expectTabOrder(page, [
-        ...itemStops(page, item, items, [`${t.good.title}${sheet.ready}`]),
+        ...itemStops(page, item, items, [`${t.good.title}${goodStatus}`]),
         t.titleLabel,
         'Export',
         `More for this ${item}`,

@@ -3,7 +3,7 @@ import Folded from '../../components/Folded.jsx';
 import styles from './AiTestSet.module.css';
 import Judge from './Judge.jsx';
 import Numbers from './Numbers.jsx';
-import { nameOf, summaryOf } from './says.js';
+import { nameOf, RANGES, summaryOf } from './says.js';
 
 // A part for each version, the newest first and open.
 export default function Versions({ item, changeAll, goTo }) {
@@ -31,6 +31,7 @@ export default function Versions({ item, changeAll, goTo }) {
           <Numbers item={item} version={id} goTo={goTo} />
         </Folded>
       ))}
+      {item.results.length > 0 && <p className={styles.hint}>{RANGES}</p>}
     </div>
   );
 }

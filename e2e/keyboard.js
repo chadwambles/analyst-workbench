@@ -195,6 +195,7 @@ export async function unfoldRows(page, stops) {
       : undefined;
   const names = [...new Set(stops.map(rowOf).filter(Boolean))];
   const rows = new Map();
+  const inLine = new Set();
   for (const row of names) {
     const start = row[0].toUpperCase() + row.slice(1);
     const number = page.getByRole('button', {
@@ -210,7 +211,13 @@ export async function unfoldRows(page, stops) {
       await number.click();
     const own = stops.filter((stop) => rowOf(stop) === row);
     const line = [];
-    for (const stop of own) if (await isInLine(stop)) line.push(stop);
+    for (const stop of own) {
+      // A folded row can cover some of its line. Unfolded, it is like the rows before it.
+      const column = stop.replace(/ \d+$/, '');
+      if (!inLine.has(column) && !(await isInLine(stop))) continue;
+      inLine.add(column);
+      line.push(stop);
+    }
     await number.click();
     const last = own.filter((stop) => /^(Place,|Delete )/.test(stop));
     const waiting = own.filter(

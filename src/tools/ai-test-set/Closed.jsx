@@ -6,7 +6,7 @@ import ResultBox from '../../components/ResultBox.jsx';
 import styles from './AiTestSet.module.css';
 import { dayInWords, today } from './days.js';
 import { closeSome, isHidden, openClosed } from './logic.js';
-import { closedLine } from './says.js';
+import { closedLine, notClosedLine } from './says.js';
 
 const questionsIn = (number) =>
   `${number} ${number === 1 ? 'question' : 'questions'}`;
@@ -25,6 +25,7 @@ export default function Closed({ item, changeAll, goTo }) {
     <ResultBox heading="Closed questions" place="closed">
       <div className={styles.read}>
         <p>{closedLine(item, dayInWords)}</p>
+        {hidden > 0 && notClosedLine(item) && <p>{notClosedLine(item)}</p>}
         <p className={styles.hint}>
           This is a habit, not a lock. What is under &quot;Export&quot; has the
           closed questions too, because that is your own work.
@@ -34,7 +35,7 @@ export default function Closed({ item, changeAll, goTo }) {
         <Notice
           isQuestion
           takeFocus
-          message="From now on they can't test a later version any more. Are you done changing things?"
+          message="From now on they can't show any more how a later version does on something new. Are you done changing things?"
         >
           <Button
             variant="quiet"

@@ -173,8 +173,7 @@ describe('AC-7: adding several at once', () => {
 });
 
 describe('AC-6: 1, only ordinary questions', () => {
-  const WORDS =
-    "Every question here has a normal answer. Is there something that it should refuse, or can't know? If not, say why.";
+  const WORDS = `No question here is of the kind "Should refuse", "Can't know the answer" or "Tries to trick it". Is there something that it should refuse, or can't know? If not, say why.`;
 
   test.each([
     ['five ordinary ones', times(5)],
@@ -209,7 +208,7 @@ describe('AC-6: 2, two people would judge it in two ways', () => {
         nr: 2,
         rows: ['q2'],
         words:
-          'What do you look for in the answer? Such as a number, a name or a sentence.',
+          'If the answer must be exactly this, put it in quotation marks. If not: what do you look for? Such as a number, a name or a sentence.',
         isKept: false,
       },
     ]);
@@ -244,7 +243,8 @@ describe('AC-6: 3, the same question twice', () => {
       {
         nr: 3,
         rows: ['q2', 'q4'],
-        words: 'Questions 2 and 4 are the same.',
+        words:
+          'Questions 2 and 4 are the same. If that is on purpose, say why.',
         isKept: false,
       },
     ]);
@@ -271,8 +271,14 @@ const CARD = '4916 2087 3351 9049';
 const IBAN = 'NL10 INGB 0007 3128 64';
 const EMAIL = 'maria.lopez@acme.com';
 const PHONE = '+31 6 2468 1357';
-const AT_EMAIL = (nr) =>
-  `Question ${nr} has an email address in it. If it is a real one, use a made-up one. "Safe to paste" can help.`;
+const PART_NAMES = {
+  ask: 'What goes in',
+  must: 'A good answer must have',
+  never: 'It may never have',
+  why: 'Why it is here',
+};
+const AT_EMAIL = (nr, part) =>
+  `Question ${nr} has an email address in it, under "${PART_NAMES[part]}". If it belongs to a person, use a made-up one. If it is your own public one, say so here.`;
 
 describe('AC-6: 4, something private', () => {
   test.each(['ask', 'must', 'never', 'why'])(
@@ -280,7 +286,7 @@ describe('AC-6: 4, something private', () => {
     (part) => {
       const item = setOf([{}, { [part]: `Write to ${EMAIL} about it` }]);
       expect(only(item, 4)).toEqual([
-        { nr: 4, rows: ['q2'], words: AT_EMAIL(2), isKept: false },
+        { nr: 4, rows: ['q2'], words: AT_EMAIL(2, part), isKept: false },
       ]);
     },
   );
@@ -291,7 +297,7 @@ describe('AC-6: 4, something private', () => {
         nr: 4,
         rows: ['q1'],
         words:
-          "Question 1 has something that looks like a key. If it is real, have it replaced where it came from. Taking it out here isn't enough.",
+          'Question 1 has something that looks like a key or a password, under "What goes in". If it is real, have it replaced where it came from. Taking it out here isn\'t enough.',
         isKept: false,
       },
     ]);
@@ -331,7 +337,7 @@ describe('AC-6: 5, no closed questions', () => {
         nr: 5,
         rows: [],
         words:
-          "Keep some closed until the end. A question that helped you to improve the AI can't test it any more. Only comparing, and changing nothing? Then you don't need them.",
+          "Keep some closed until the end. A question that helped you to improve the AI can't show any more how it does on something new. Only comparing, and changing nothing? Then you don't need them.",
         isKept: false,
       },
     ]);
@@ -589,7 +595,7 @@ describe('AC-21: the status and the callout', () => {
   ];
   const LOOK = [
     'Look at what was found',
-    "Every question here has a normal answer. Is there something that it should refuse, or can't know? If not, say why.",
+    `No question here is of the kind "Should refuse", "Can't know the answer" or "Tries to trick it". Is there something that it should refuse, or can't know? If not, say why.`,
     'Go to "What was found"',
   ];
   const FILL = [

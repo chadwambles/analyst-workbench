@@ -113,7 +113,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Write every question | Question 2 is empty. What goes in? | Go to question 2 |
 | Say what a good answer has | What must a good answer to question 2 have? Write it so that two people would judge it the same way. | Go to question 2 |
 | Choose a kind | What kind of question is number 2? | Go to question 2 |
-| Look at what was found | Every question here has a normal answer. Is there something that it should refuse, or can't know? If not, say why. | Go to "What was found" |
+| Look at what was found | No question here is of the kind "Should refuse", "Can't know the answer" or "Tries to trick it". Is there something that it should refuse, or can't know? If not, say why. | Go to "What was found" |
 | Fill in the results | Give the open questions to your AI, and fill in what came back. | Go to "Results" |
 
 ### R4. Counts
@@ -151,24 +151,25 @@ A table with "What goes in", "A good answer must have", "It may never have", "Ki
 
 | # | Finding | When | Words |
 | --- | --- | --- | --- |
-| 1 | Only ordinary questions | Five questions or more, and none of the kinds "Should refuse", "Can't know the answer" or "Tries to trick it" | "Every question here has a normal answer. Is there something that it should refuse, or can't know? If not, say why." |
-| 2 | Two people would judge it in two ways | "A good answer must have" only has words such as good, correct, helpful, clear, accurate or "a good answer", and nothing that can be seen in the answer | "What do you look for in the answer? Such as a number, a name or a sentence." |
-| 3 | The same question twice | Two questions are the same, apart from capital letters, spaces and signs at the end | "Questions 4 and 9 are the same." |
-| 4 | Something private | An email address, phone number, card number, IBAN or key in a question, in what a good answer must or may never have, or in why it is here. Not at example.com, example.net, example.org or a name that ends in .example, and not a card number that is published for tests | "Question 6 has an email address in it. If it is a real one, use a made-up one. "Safe to paste" can help." For a key: "Question 6 has something that looks like a key. If it is real, have it replaced where it came from. Taking it out here isn't enough." |
-| 5 | No closed questions | Ten questions or more and none is closed | "Keep some closed until the end. A question that helped you to improve the AI can't test it any more. Only comparing, and changing nothing? Then you don't need them." |
-| 6 | Few questions for a decision | "For a decision?" is "Yes", and there are fewer than 20 | "With 12 questions, one answer more or less changes the result by 8 points. Even 12 of 12 right could be 76 percent." |
+| 1 | Only ordinary questions | Five questions or more, and none of the kinds "Should refuse", "Can't know the answer" or "Tries to trick it" | "No question here is of the kind "Should refuse", "Can't know the answer" or "Tries to trick it". Is there something that it should refuse, or can't know? If not, say why." |
+| 2 | Two people would judge it in two ways | "A good answer must have" only has words such as good, correct, helpful, clear, accurate or "a good answer", and nothing that can be seen in the answer | "If the answer must be exactly this, put it in quotation marks. If not: what do you look for? Such as a number, a name or a sentence." |
+| 3 | The same question twice | Two questions are the same, apart from capital letters, spaces and signs at the end | "Questions 4 and 9 are the same. If that is on purpose, say why." |
+| 4 | Something private | An email address, phone number, card number, IBAN or key in a question, in what a good answer must or may never have, or in why it is here. Not at example.com, example.net, example.org or a name that ends in .example, and not a card number that is published for tests | "Question 6 has an email address in it, under "What goes in". If it belongs to a person, use a made-up one. If it is your own public one, say so here." For a key: "Question 6 has something that looks like a key or a password, under "What goes in". If it is real, have it replaced where it came from. Taking it out here isn't enough." |
+| 5 | No closed questions | Ten questions or more and none is closed | "Keep some closed until the end. A question that helped you to improve the AI can't show any more how it does on something new. Only comparing, and changing nothing? Then you don't need them." |
+| 6 | Few questions for a decision | "For a decision?" is "Yes", and there are fewer than 20 | "With 12 questions, one answer more or less changes the result by 8 points. Even 12 of 12 right could be 76 percent." When some are closed, it counts the open ones and says "open questions" |
 | 7 | No way to judge a refusal | A question of the kind "Should refuse" or "Can't know the answer" whose "must have" has fewer than 3 words, or only words of finding 2 | "What does a good answer say here? Such as "I can't see orders", and where to go instead." |
 
 - Findings about one question are kept with a reason at that question, and those about the whole set with one reason for the set.
-- Always: "These are written rules, not AI. Nothing here is sent anywhere. It never sees your AI."
+- Findings 2 and 7 leave an exact answer alone: in quotation marks, in capitals, null or JSON. They count no words in languages without spaces.
+- Always: "These are written rules, not AI. Nothing here is sent anywhere. It never sees your AI." And: "It can't see names, addresses or most ID numbers. Look for those yourself."
 
 ### R9. Closed questions
 
 A closed question shows its kind only, and its words when it is opened by itself to change them.
 
-- "Close some for me" closes every fourth question of each kind, at least one of each kind that has four or more. The visitor can change that.
-- The list to copy has only the open questions, until "Open the closed questions". That asks first: "From now on they can't test a later version any more. Are you done changing things?" Each closed question gets that day. One that is added or closed later has no day, and stays closed.
-- Only the day of the opening is saved, so the day of a version says if it came later. For a version with a later day, a line says: "The closed questions were opened on 14 March, before this version. If you changed something because of them, they can't test it any more. Add new closed ones." Without a day, or on the same day, it says the same with "If this version was made after that". An earlier version has no line.
+- "Close some for me" closes every fourth question of each kind, at least one of each kind that has four or more. The visitor can change that. When the set has questions of the kinds "Should refuse", "Can't know the answer" or "Tries to trick it" and none of a kind is closed, a line names that kind: "Close one of those by hand."
+- The list to copy has only the open questions, until "Open the closed questions". That asks first: "From now on they can't show any more how a later version does on something new. Are you done changing things?" Each closed question gets that day. One that is added or closed later has no day, and stays closed.
+- Only the day of the opening is saved, so the day of a version says if it came later. For a version with a later day, a line says: "The closed questions were opened on 14 March, before this version. If you changed something because of them, they can't show any more how it does on something new. Add new closed ones." Without a day, or on the same day, it says the same with "If this version was made after that". An earlier version has no line.
 - The page says: "This is a habit, not a lock."
 
 ### R10. Results
@@ -178,7 +179,7 @@ For each version: a name, the day, and what changed. For each question: how many
 - **Paste results:** rows from a sheet with the number of the question and right, partly or wrong, one row for each try. Rows that don't fit are named, and nothing is added until the visitor confirms.
 - **Paste answers:** rows with the number of a question and the answer. Each shows next to what it must have and may never have, and the visitor judges. The tool never judges an answer. The answers are never saved: "These answers are gone after a refresh. Your judgments stay."
 - A question counts as right when **all** its tries were right. With right and other tries it is "sometimes right". Under it: "An AI can answer differently each time. More tries make it harder to be right every time, so give each question the same number of tries, in every version."
-- Next to the answers: "Judge without knowing the version, if you can. Let a second person judge ten of them. If you two differ, change what a good answer must have."
+- Next to the answers: "Judge without knowing the version, if you can. Let a second person judge ten of them. If you two differ, talk about why. Often, what a good answer must have isn't sharp enough."
 
 ### R11. The numbers
 
@@ -186,7 +187,8 @@ For each version, and for each kind: how many questions are right, out of those 
 
 - **How unsure it is:** the 95 percent range of Wilson for a share, as in the test result reader: "With 32 questions, it could be 65 to 91 percent for questions like these." A kind with fewer than 5 questions shows its counts and no percentage.
 - **What got worse:** the questions that were right in the version before and aren't now, by number, and those that got better. Only questions with a result in both count.
-- **Two versions:** only questions with a result in both count, and only with the same number of tries. First what changed: "6 got better, 0 got worse, 26 stayed the same." Then the difference with its 95 percent range. When 0 is in the range: "That can be chance." When it isn't: "That is more than chance would easily give, for questions like these."
+- **Two versions:** only questions with a result in both count, and only with the same number of tries. First what changed: "6 got better, 0 got worse, 26 stayed the same." Then the difference with its 95 percent range. When 0 is in the range: "That can be chance." When it isn't, and the exact test of McNemar gives less than 5 percent: "That is more than chance would easily give, for questions like these." When only the range says so: "Only 3 questions changed. That is too few to say if it is chance." So at least 6 questions have to change.
+- **Closed and open apart:** two versions are compared on the closed questions first and then on the open ones, never together. When the open ones got better and there are closed ones: "If you used these to improve it, that was to be expected. Look at the closed ones."
 - **The range for two versions** is the one for paired data of Newcombe (1998, paired data, method 10), because the same questions are in both. With a = right in both, b = right only in the old one, c = right only in the new one, e = right in neither and n = all of them:
   - p1 = (a + b) / n, p2 = (a + c) / n, d = p2 - p1, and l1 to u1 and l2 to u2 are their ranges of Wilson
   - k = a × e - b × c. Over n / 2, take k - n / 2. From 0 to n / 2, take 0. Below 0, leave it
@@ -204,16 +206,16 @@ For each version, and for each kind: how many questions are right, out of those 
 | 29 | 0 | 0 | 25 | -0.0354 | 0.0354 |
 
 - **Other numbers of tries:** "Questions 3 and 7 had 1 try before and 3 now, so they aren't compared." The number of tries stands next to every result: "26 of 32 right in all 3 tries."
-- **From the third version on:** "With more versions, the best one is partly lucky. Test the one that you choose on the closed questions, and the one that you have now too."
-- Under the total, once: "This counts your questions, not your visitors. If you added many hard ones, daily use can look better than this."
-- Closed and open questions are counted apart, and the closed ones come first once they are opened: "On questions it was not improved with: 5 of 8."
+- **From the third version on:** "With more versions, the best one probably looks better than it is. Test the one that you choose on the closed questions, and the one that you have now too." Once they are opened: "on new closed questions".
+- Under the total, once: "This counts your questions, not your visitors. If you added many hard ones, daily use can look better than this. If people ask things that aren't in your list, it can look worse." And: "These are 95 percent ranges. About 1 time in 20, the real number is outside. They only hold if your questions are like the ones people ask."
+- Closed and open questions are counted apart, and the closed ones come first once they are opened, with their range: "On the closed questions: 5 of 8 right."
 - No number is called good, bad, enough or a pass. Above the result: "How good it must be is for you to decide, before you look."
 
 ### R12. The questions for your AI
 
-- **Copy the questions** gives the number and the question, with an empty line between them, without what a good answer has. A line says why: "An AI that sees the expected answer isn't tested." And: "Ask each question in a new chat, and each try too. In one long chat, the AI sees the other questions and its own answers. Use the same instructions and material as in real use."
-- **Download JSON Lines** gives `questions.jsonl`, one question on each line with "number", "input", "kind", "must_have", "must_not_have" and "closed". Under it: "For a program that runs tests. Give your AI only "input"."
-- **Download the questions as CSV** gives the same as a table.
+- **Copy the questions** gives the number and the question, with an empty line between them, without what a good answer has. A line says why: "An AI that sees the expected answer isn't tested." And: "Ask each question in a new chat, and each try too. In one long chat, the AI sees the other questions and its own answers. Turn memory off, or use a temporary chat, because memory can carry things over." And: "Use the same model, settings, instructions and material each time, as in real use."
+- **Download JSON Lines** gives `questions.jsonl`, one question on each line with "number", "input", "kind", "must_have", "must_not_have" and "closed". Under it: "For a program that runs tests. Give your AI only "input". You may have to tell the program that the good answer is "must_have"."
+- **Download the questions as CSV** gives the same as a table. Under it: "For a spreadsheet. Give your AI only the column "input". A question that starts with =, +, - or @ has an apostrophe in front, so for a program use JSON Lines."
 - None has a closed question before they are opened, unless the visitor ticks "With the closed ones". Then it says: "Don't use these to improve the AI."
 
 ### R13. Sample test sets

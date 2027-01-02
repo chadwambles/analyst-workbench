@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
@@ -21,7 +21,7 @@ const JUDGMENTS = { right: 'Right', partly: 'Partly', wrong: 'Wrong' };
 const PASTES = {
   results: {
     words: 'Paste results',
-    hint: 'The number of the question and right, partly or wrong, one row for each try.',
+    hint: 'The number of the question and right, partly or wrong, one row for each try. Such as: 1, right',
   },
   answers: {
     words: 'Paste answers',
@@ -30,13 +30,33 @@ const PASTES = {
 };
 const SHOWN = 30;
 const NOTHING = 'There is nothing in the box that fits. Paste two columns.';
+const SHOWN_PROBLEMS = 3;
+// Nothing fits, so the text stays in the box to be changed.
+const noneFits = (problems) => {
+  const more = problems.length - SHOWN_PROBLEMS;
+  return [
+    ...problems.slice(0, SHOWN_PROBLEMS),
+    more > 0 && `And ${more} more like ${more === 1 ? 'it' : 'these'}.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+};
 const triesInWords = (number) => `${number} ${number === 1 ? 'try' : 'tries'}`;
 const placeOf = (version, question) => `${version}-${question}`;
 
 // What was read in a box, before anything is added.
 function Preview({ fits, problems, action, onAdd, onCancel }) {
+  const ref = useRef(null);
+  // The pressed button is gone.
+  useEffect(() => ref.current.focus(), []);
   return (
-    <div className={styles.preview} role="group" aria-label="What was read">
+    <div
+      ref={ref}
+      className={styles.preview}
+      role="group"
+      aria-label="What was read"
+      tabIndex={-1}
+    >
       <p>{fits}</p>
       {problems.length > 0 && (
         <ul className={styles.problems} aria-label="What doesn't fit">
@@ -216,12 +236,14 @@ export default function Judge({
         problems.push(
           "Some are about a closed question that was never opened. They can't go in yet.",
         );
+      if (fits.length === 0) return noneFits(problems);
       setBox({ ...box, read: { fits, problems } });
       return null;
     }
     const { tries, problems } = readResults(text, item);
     if (tries.length === 0 && problems.length === 0) return NOTHING;
     const more = addTries(item, version, tries, newId);
+    if (more.added === 0) return noneFits([...problems, ...more.problems]);
     setBox({
       ...box,
       read: {
@@ -240,6 +262,7 @@ export default function Judge({
       changeAll(
         (own) => addTries(own, version, read.tries, newId).item,
         `Added ${triesInWords(read.added)}.`,
+        version,
       );
       return;
     }
@@ -343,14 +366,23 @@ export default function Judge({
       )}
       <p className={styles.hint}>
         Judge without knowing the version, if you can. Let a second person judge
-        ten of them. If you two differ, change what a good answer must have.
+        ten of them. If you two differ, talk about why. Often, what a good
+        answer must have isn&apos;t sharp enough.
       </p>
       {left.length > 0 && (
         <div className={styles.buttons}>
           <p className={styles.hint}>
             These answers are gone after a refresh. Your judgments stay.
           </p>
-          <Button variant="small" onClick={() => onAnswers([])}>
+          <Button
+            variant="small"
+            onClick={() => {
+              flushSync(() => onAnswers([]));
+              [...boxRef.current.querySelectorAll('button')]
+                .find(({ textContent }) => textContent === PASTES.answers.words)
+                ?.focus();
+            }}
+          >
             Take the answers away
           </Button>
         </div>

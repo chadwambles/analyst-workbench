@@ -49,5 +49,5 @@
 
 /* The words of a plain button line up with the text. */
 .goTo {
-  margin-left: calc(-1 * var(--space-2));
+  margin-left: -10px;
 }

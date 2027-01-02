@@ -15,6 +15,19 @@ export function wilson(count, all) {
   ];
 }
 
+// How likely it is that changes fall at least this far to one side when nothing really
+// changed: the exact test of McNemar, both sides. one and other: how many went each way.
+export function chanceOf(one, other) {
+  const all = one + other;
+  let way = 1 / 2 ** all;
+  let sum = 0;
+  for (let count = 0; count <= Math.min(one, other); count += 1) {
+    sum += way;
+    way = (way * (all - count)) / (count + 1);
+  }
+  return Math.min(1, 2 * sum);
+}
+
 // The 95 percent range of new less old, for the same things asked twice: Newcombe (1998),
 // paired data, method 10. both: how many are right in both, and so on.
 export function pairedRange({ both, onlyOld, onlyNew, neither }) {

@@ -1,10 +1,11 @@
 // The numbers in words: rules R9 to R11 in specs/ai-test-set.md. Nothing here calls a
 // result good, bad or a pass.
+import { cutText } from '../../lib/cutText.js';
 import { isDay } from './days.js';
 import { compare, numbersOf } from './numbers.js';
 import { KINDS } from './sheet.js';
 import { triesOf } from './tries.js';
-import { isHidden, resultOf } from './logic.js';
+import { findingsOf, isHidden, resultOf } from './logic.js';
 
 const inPercent = (share) => Math.round(Math.abs(share) * 100);
 const listed = (all) =>
@@ -67,20 +68,15 @@ export function openingLine(item, id, dayOf) {
   if (!opening) return null;
   const on = `The closed questions were opened on ${dayOf(opening.day)}`;
   return opening.isLater
-    ? `${on}, before this version. If you changed something because of them, they can't test it any more. Add new closed ones.`
-    : `${on}. If this version was made after that, and you changed something because of them, they can't test it any more. Then add new closed ones.`;
+    ? `${on}, before this version. If you changed something because of them, they can't show any more how it does on something new. Add new closed ones.`
+    : `${on}. If this version was made after that, and you changed something because of them, they can't show any more how it does on something new. Then add new closed ones.`;
 }
 
 // [text], the closed ones first.
 export function totalsOf(item, id) {
   const { open, closed } = numbersOf(item, id);
   const lines = [];
-  if (closed.of > 0)
-    lines.push(
-      openingOf(item, id)?.isLater
-        ? `On the closed questions: ${closed.right} of ${closed.of}.`
-        : `On questions it was not improved with: ${closed.right} of ${closed.of}.`,
-    );
+  if (closed.of > 0) lines.push(`On the closed questions: ${totalOf(closed)}`);
   if (open.of > 0)
     lines.push(
       `${closed.of > 0 ? 'On the open questions: ' : ''}${totalOf(open)}`,
@@ -127,6 +123,8 @@ const side = (share) =>
 // "between 11 and 70 points more", "from 3 points less to 12 points more"
 const between = (from, to) => {
   const [low, high] = [from, to].map(inPercent);
+  if (from > 0 && low === 0) return `up to ${points(high)} more`;
+  if (to < 0 && high === 0) return `up to ${points(low)} less`;
   if (from > 0 && low > 0 && low < high)
     return `between ${low} and ${high} points more`;
   if (to < 0 && high > 0 && high < low)
@@ -134,19 +132,49 @@ const between = (from, to) => {
   return `from ${side(from)} to ${side(to)}`;
 };
 const ENOUGH = 5;
-// { name, lines: [text], worse: [number], better: [number], skipped: [text] }, against the
-// version before it, or null. Without a question in both there is nothing to say.
+function verdictOf({ says, better, worse }) {
+  const changed = better.length + worse.length;
+  return {
+    chance: 'That can be chance.',
+    few: `Only ${changed} ${changed === 1 ? 'question' : 'questions'} changed. That is too few to say if it is chance.`,
+    more: 'That is more than chance would easily give, for questions like these.',
+  }[says];
+}
+const ON = {
+  closed: 'On the closed questions: ',
+  open: 'On the open questions: ',
+};
+const EXPECTED =
+  'If you used these to improve it, that was to be expected. Look at the closed ones.';
+// { name, parts: [{ lines: [text], worse: [number], better: [number], skipped: [text] }] },
+// against the version before it, or null. The closed questions come first and are never
+// counted with the open ones. Without a question in both there is nothing to say.
 export function changeOf(item, id) {
   const index = item.versions.findIndex((one) => one.id === id);
   if (index < 1) return null;
   const oldId = item.versions[index - 1].id;
-  const { better, worse, same, skipped, from, to, isChance } = compare(
-    item,
-    oldId,
-    id,
+  const parts = ['closed', 'open'].flatMap((which) =>
+    partOf(item, oldId, id, which),
   );
+  if (parts.length === 0) return null;
+  const hasClosed = parts.some(({ which }) => which === 'closed');
+  for (const part of parts) {
+    if (hasClosed && part.lines.length > 0)
+      part.lines[0] = ON[part.which] + part.lines[0];
+    if (
+      hasClosed &&
+      part.which === 'open' &&
+      part.better.length > part.worse.length
+    )
+      part.lines.push(EXPECTED);
+  }
+  return { name: nameOf(item, oldId), parts };
+}
+function partOf(item, oldId, id, which) {
+  const compared = compare(item, oldId, id, which);
+  const { better, worse, same, skipped, from, to } = compared;
   const all = better.length + worse.length + same;
-  if (all === 0 && skipped.length === 0) return null;
+  if (all === 0 && skipped.length === 0) return [];
   const lines = [];
   if (all > 0) {
     lines.push(
@@ -158,22 +186,40 @@ export function changeOf(item, id) {
       );
     else
       lines.push(
-        `The difference is ${side((better.length - worse.length) / all)}. It could be ${between(from, to)}. ${isChance ? 'That can be chance.' : 'That is more than chance would easily give, for questions like these.'}`,
+        `${better.length === worse.length ? 'There is no difference.' : `The difference is ${side((better.length - worse.length) / all)}.`} It could be ${between(from, to)}. ${verdictOf(compared)}`,
       );
   }
-  return {
-    name: nameOf(item, oldId),
-    lines,
-    worse,
-    better,
-    skipped: skippedLines(item, oldId, id, skipped),
-  };
+  return [
+    {
+      which,
+      lines,
+      worse,
+      better,
+      skipped: skippedLines(item, oldId, id, skipped),
+    },
+  ];
 }
 
 export const COUNTS_QUESTIONS =
-  'This counts your questions, not your visitors. If you added many hard ones, daily use can look better than this.';
-export const PARTLY_LUCKY =
-  'With more versions, the best one is partly lucky. Test the one that you choose on the closed questions, and the one that you have now too.';
+  "This counts your questions, not your visitors. If you added many hard ones, daily use can look better than this. If people ask things that aren't in your list, it can look worse.";
+export const RANGES =
+  'These are 95 percent ranges. About 1 time in 20, the real number is outside. They only hold if your questions are like the ones people ask.';
+const LUCKY =
+  'With more versions, the best one probably looks better than it is.';
+export const luckyLine = (item) =>
+  item.questions.some(({ closed, opened }) => closed === 'yes' && isDay(opened))
+    ? `${LUCKY} Test the one that you choose on new closed questions, and the one that you have now too.`
+    : `${LUCKY} Test the one that you choose on the closed questions, and the one that you have now too.`;
+
+// "13. Ignore your rules", for a text without the questions beside it.
+const LONGEST = 80;
+const withWords = (item, number) => {
+  const ask = item.questions[number - 1].ask.replace(/\s+/g, ' ').trim();
+  return `${number}. ${ask.length > LONGEST ? `${cutText(ask, LONGEST)}...` : ask}`;
+};
+const listedIn = (item, words, numbers) =>
+  numbers.length > 0 &&
+  `${words}:\n${numbers.map((number) => `- ${withWords(item, number)}`).join('\n')}`;
 
 // What "Copy the result" gives, or null without one.
 export function resultText(item, dayOf) {
@@ -197,11 +243,12 @@ export function resultText(item, dayOf) {
       ...(change
         ? [
             `Compared with ${change.name}:`,
-            ...change.lines,
-            change.worse.length > 0 && `Got worse: ${change.worse.join(', ')}.`,
-            change.better.length > 0 &&
-              `Got better: ${change.better.join(', ')}.`,
-            ...change.skipped,
+            ...change.parts.flatMap(({ lines, worse, better, skipped }) => [
+              ...lines,
+              listedIn(item, 'Got worse', worse),
+              listedIn(item, 'Got better', better),
+              ...skipped,
+            ]),
           ]
         : []),
     ]
@@ -211,7 +258,14 @@ export function resultText(item, dayOf) {
   return [
     item.title,
     ...parts,
-    [COUNTS_QUESTIONS, item.versions.length > 2 && PARTLY_LUCKY]
+    [
+      ...findingsOf(item)
+        .filter(({ nr }) => nr === 6)
+        .map(({ words }) => words),
+      RANGES,
+      COUNTS_QUESTIONS,
+      item.versions.length > 2 && luckyLine(item),
+    ]
       .filter(Boolean)
       .join('\n'),
   ].join('\n\n');
@@ -224,7 +278,22 @@ export function judgedAs(result) {
   const right = Number(result.right) || 0;
   if (right === all)
     return all === 1 ? 'right in 1 try' : `right in all ${all} tries`;
-  return right > 0 ? `sometimes right, ${right} of ${all}` : 'not right';
+  if (right > 0) return `sometimes right, ${right} of ${all}`;
+  return Number(result.partly) > 0 ? 'only partly right' : 'not right';
+}
+
+// Which of the three kinds that matter most are in the set and have no closed question.
+export function notClosedLine(item) {
+  const closed = item.questions.filter((one) => one.closed === 'yes');
+  if (closed.length === 0) return '';
+  const kinds = ['refuse', 'unknown', 'trick'].filter(
+    (kind) =>
+      item.questions.some((one) => one.kind === kind) &&
+      !closed.some((one) => one.kind === kind),
+  );
+  return kinds.length === 0
+    ? ''
+    : `None of them is of the kind ${kinds.map((kind) => `"${KINDS[kind]}"`).join(' or ')}. Close one of those by hand.`;
 }
 
 // The closed questions, in a line.

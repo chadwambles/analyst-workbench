@@ -2,6 +2,7 @@ import FineBecause from '../../components/FineBecause.jsx';
 import FoundList from '../../components/FoundList.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { cutText } from '../../lib/cutText.js';
+import styles from './AiTestSet.module.css';
 import { findingsOf, isHidden, sheet } from './logic.js';
 
 const LONGEST = 120;
@@ -33,18 +34,20 @@ export default function Found({ item, change, goTo }) {
       id: 'set',
       words: 'The whole set',
       lines: forSet.map(({ words }) => words),
-      keep: '',
+      isKept: forSet.every(({ isKept }) => isKept),
       under: (
-        <FineBecause
-          about="the whole set"
-          fieldId={`${item.id}-why`}
-          value={item.why}
-          example="such as: we only compare two prompts"
-          limit={sheet.fields.why.limit}
-          onStart={() => {}}
-          onChange={(why) => change((own) => ({ ...own, why }))}
-          onDone={() => {}}
-        />
+        <div className={styles.fine}>
+          <FineBecause
+            about="the whole set"
+            fieldId={`${item.id}-why`}
+            value={item.why}
+            example="such as: we only compare two prompts"
+            limit={sheet.fields.why.limit}
+            onStart={() => {}}
+            onChange={(why) => change((own) => ({ ...own, why }))}
+            onDone={() => {}}
+          />
+        </div>
       ),
     });
   return (
@@ -53,13 +56,21 @@ export default function Found({ item, change, goTo }) {
       place="found"
       note="These are written rules, not AI. Nothing here is sent anywhere. It never sees your AI."
     >
+      <p className={styles.hint}>
+        It can&apos;t see names, addresses or most ID numbers. Look for those
+        yourself.
+      </p>
       {rows.length === 0 ? (
         <p>These rules found nothing.</p>
       ) : (
         <FoundList
           name="What to look at"
           rows={rows}
-          onGoTo={(id) => goTo({ row: id, part: 'ask' })}
+          // Its reason is in the open row, so the row opens too.
+          onGoTo={(id) => {
+            goTo({ row: id, part: 'keep' });
+            goTo({ row: id, part: 'ask' });
+          }}
         />
       )}
     </ResultBox>

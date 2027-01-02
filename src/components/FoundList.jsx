@@ -7,12 +7,15 @@ import styles from './FoundList.module.css';
 // the row says, as text or with FoundMark in it. above: a small line over it.
 // fine: [text], what is right about it. lines: [text], what was found. keep: the
 // reason it can stay, or ''. kept: the word in front of that. onGoTo(id): a button in each
-// row with a number, that goes to it. under: a part of the tool's own, under a row.
+// row with a number, that goes to it. isKept: a reason stands elsewhere. under: a part of the tool's own, under a row.
 export default function FoundList({ name, rows, kept = 'Kept', onGoTo }) {
   // One with a reason to keep it needs no attention.
   useReportFound(
     rows
-      .filter(({ lines, keep = '' }) => lines.length > 0 && keep.trim() === '')
+      .filter(
+        ({ lines, keep = '', isKept }) =>
+          lines.length > 0 && keep.trim() === '' && !isKept,
+      )
       .map(({ id }) => id),
   );
   return (
@@ -30,7 +33,10 @@ export default function FoundList({ name, rows, kept = 'Kept', onGoTo }) {
                 <p key={index}>{line}</p>
               ))}
               {lines.map((line, index) => (
-                <p key={index} className={reason ? styles.closed : styles.open}>
+                <p
+                  key={index}
+                  className={reason || row.isKept ? styles.closed : styles.open}
+                >
                   {line}
                 </p>
               ))}

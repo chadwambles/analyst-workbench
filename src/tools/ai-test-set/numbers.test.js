@@ -201,7 +201,7 @@ describe('R11: two versions', () => {
       worse: [],
       same: 26,
       skipped: [],
-      isChance: false,
+      says: 'more',
     });
     expect(result.from).toBeCloseTo(0.036804, 5);
     expect(result.to).toBeCloseTo(0.333048, 5);
@@ -211,11 +211,11 @@ describe('R11: two versions', () => {
     const list = (one) =>
       setOf([...times(17, both), one, ...times(2, neither)]);
     const up = compare(list(better), 'v1', 'v2');
-    expect(up).toMatchObject({ better: [18], worse: [], isChance: true });
+    expect(up).toMatchObject({ better: [18], worse: [], says: 'chance' });
     expect(up.from).toBeCloseTo(-0.117211, 5);
     expect(up.to).toBeCloseTo(0.230212, 5);
     const down = compare(list(worse), 'v1', 'v2');
-    expect(down).toMatchObject({ better: [], worse: [18], isChance: true });
+    expect(down).toMatchObject({ better: [], worse: [18], says: 'chance' });
     expect(down.from).toBeCloseTo(-0.230212, 5);
     expect(down.to).toBeCloseTo(0.117211, 5);
   });
@@ -223,8 +223,8 @@ describe('R11: two versions', () => {
   test('R11: 10 better of 200 and none worse is more than chance', () => {
     const list = (ten) =>
       setOf([...times(150, both), ...times(10, ten), ...times(40, neither)]);
-    expect(compare(list(better), 'v1', 'v2').isChance).toBe(false);
-    expect(compare(list(worse), 'v1', 'v2').isChance).toBe(false);
+    expect(compare(list(better), 'v1', 'v2').says).toBe('more');
+    expect(compare(list(worse), 'v1', 'v2').says).toBe('more');
   });
 
   test('R11: no difference at all can be chance', () => {
@@ -232,7 +232,7 @@ describe('R11: two versions', () => {
       better: [],
       worse: [],
       same: 32,
-      isChance: true,
+      says: 'chance',
     });
   });
 

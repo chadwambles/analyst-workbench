@@ -26,6 +26,7 @@ const QUESTIONS = {
   heading: 'The questions',
   hints: [
     "Ordinary, awkward, should refuse, can't know, tries to trick it: a good set has some of each.",
+    'A closed question is held back until the end, to see how the AI does on something new.',
   ],
   pasteHint:
     'One question on each line. Or the columns from a sheet: what goes in, a good answer must have, it may never have, kind.',
@@ -76,8 +77,8 @@ const VERSIONS = {
   place: 'results',
   isShown: hasQuestions,
   hints: [
-    'How good it must be is for you to decide, before you look.',
-    'An AI can answer differently each time. More tries make it harder to be right every time, so give each question the same number of tries, in every version.',
+    'How good it must be is for you to decide, before you look. Write it under "What it is for".',
+    "An AI can answer differently each time. More tries make it harder to be right every time, so give each question the same number of tries, in every version. Right in every try doesn't mean always right.",
   ],
   pasteHint:
     'One version on each line. Or the columns from a sheet: name, day, what changed.',
@@ -129,7 +130,7 @@ const VIEW = {
       label: 'For a decision?',
       empty: 'Choose',
       canEmpty: true,
-      hint: 'Does somebody decide with the result if it goes live?',
+      hint: 'Will somebody use this result to decide if the AI goes live?',
     },
   },
   exports: [

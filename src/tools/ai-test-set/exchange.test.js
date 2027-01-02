@@ -50,7 +50,7 @@ describe('the example of the skill', () => {
   const { found, leftOut } = fromText(sheet, example);
   test('AC-44: it gives one set with nothing missing', () => {
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ status: STATUS.tested, ready: true });
+    expect(found[0]).toMatchObject({ status: STATUS.closed, ready: true });
     expect(leftOut).toBe(false);
   });
   test('it is what the tool writes', () => {

@@ -11,6 +11,7 @@ import styles from './ResultTable.module.css';
 // of a few characters stay beside their answer. quietAt, of a row: the
 // places of cells that aren't the visitor's own words, such as "empty". textAt: the
 // places of columns that always start at the left, such as values as they were pasted.
+// keepsWhole: no value breaks in two, apart from the first column.
 // totals: a pivot table. The first cell names its row, the last row is the total, and so is
 // the last column when there are more than two. They stay in view while the rest scrolls.
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
@@ -27,6 +28,7 @@ export default function ResultTable({
   isLong,
   narrowAt,
   isTight,
+  keepsWhole,
   textAt,
   totals = false,
 }) {
@@ -78,7 +80,7 @@ export default function ResultTable({
       tabIndex={0}
     >
       <table
-        className={`${styles.table} ${isTight || totals ? styles.tight : ''}`}
+        className={`${styles.table} ${isTight || totals ? styles.tight : ''} ${keepsWhole ? styles.whole : ''}`}
         aria-label={name}
       >
         <thead>

@@ -8,7 +8,7 @@ Write that down first. Once you see a smooth answer, it is easy to find it right
 
 ## Start with last week
 
-Look at what people really asked, and take out the names. Ten real questions tell you more than a hundred that you think up at your desk. Real people make typing mistakes, ask two things at once, and leave half of it out.
+Look at what people really asked, and take out the names. They show you what you wouldn't think of at your desk. Real people make typing mistakes, ask two things at once, and leave half of it out. Then add made-up ones for what is missing.
 
 Then make sure that you have some of each kind.
 
@@ -36,31 +36,35 @@ You change the prompt until all questions go well. But what did you prove? That 
 
 So keep some closed. Don't look at them, and don't improve with them. Open them at the end, once. They tell you how it does on something new.
 
-"Close some for me" takes every fourth question of each kind. It is a habit, not a lock. You can always look, but then you lose what they were for.
+"Close some for me" takes every fourth question of each kind. In a kind with fewer than four it takes none, and then you can close one by hand. It is a habit, not a lock. You can always look, but then you lose what they were for.
 
 Only comparing two versions, and changing nothing because of it? Then you don't need closed questions.
 
 ## Ask, and judge
 
 1. Copy the questions, without the good answers. An AI that sees the answer isn't tested.
-2. Ask each one in a new chat. In one long chat, the AI sees the questions before it, and its own answers.
+2. Ask each one in a new chat. In one long chat, the AI sees the questions before it, and its own answers. Turn memory off, or use a temporary chat, because memory can carry things over. Keep the model and the settings the same too.
 3. Press "Right", "Partly" or "Wrong" for each answer.
 
 An AI can answer differently each time. So ask each question more than once if you can, and as often in every version. A question counts as right only when **every** try was right. Two out of three is a customer who got a wrong answer.
 
-Let a second person judge ten of them. If you two differ, the question isn't the problem. What a good answer must have is.
+Let a second person judge ten of them. If you two differ, talk about why. Often, what a good answer must have isn't sharp enough.
 
 ## What does 9 out of 10 say?
 
-Less than you think. With ten questions like these, 9 right could be anything from 60 to 98 percent. With a hundred, 90 right is 83 to 94.
+Less than you think. With ten questions like these, 9 right could be 60 to 98 percent. With a hundred, 90 right is 83 to 94.
+
+These are 95 percent ranges: about 1 time in 20, the real number is outside. And they only hold if your questions are like the ones people ask.
 
 That is why each result has a range. And with two versions, the page says when the difference can be chance. Two questions better is often just luck.
 
-The numbers count your questions, not your visitors. If you added many hard ones, daily use can look better than your list.
+The numbers count your questions, not your visitors. If you added many hard ones, daily use can look better than your list. If people ask things that aren't in it, it can look worse.
+
+The 20 questions that the page asks for, and the ten for a second person, are a choice and not a rule.
 
 ## How good is good enough?
 
-The tool doesn't say. Nine out of ten is fine for naming photos, and far too little for medicine. Decide it **before** you look at the result, and write it down with your decision.
+The tool doesn't say. Nine out of ten can be enough for naming photos, and far too little where somebody can get hurt. Decide it **before** you look at the result, and write it under "What it is for".
 
 ## What this can't do
 
@@ -70,7 +74,7 @@ It also isn't for ordinary software that gives the same answer each time. The te
 
 ## Keeping your work
 
-- **"Copy as Markdown"** gives you one test set, with the closed questions, for a document or a message.
+- **"Copy as Markdown"** gives you one test set, with the closed questions, for a document or a message. A line break in a question becomes a space.
 - **"Copy the result"** gives you only the numbers.
 - **"Download CSV"** gives you every test set.
 

@@ -245,7 +245,11 @@ function Short({ columns, main, check, hidden, covered }) {
               (column) =>
                 covered.shows.includes(column.part) && isFilled(column, check),
             )
-            .map((column) => `${column.label}: ${wordsOf(column, check)}`)
+            .map((column, index) =>
+              index === 0
+                ? wordsOf(column, check)
+                : `${column.label}: ${wordsOf(column, check)}`,
+            )
             .join(', ')}
         </span>
       </div>

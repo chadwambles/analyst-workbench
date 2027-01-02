@@ -90,7 +90,7 @@ describe('R11: the total', () => {
       questions: { 6: CLOSED('2027-03-14') },
     });
     expect(totalsOf(item, 'v1')).toEqual([
-      'On questions it was not improved with: 1 of 1.',
+      'On the closed questions: 1 of 1 right, with 1 try each. With fewer than 5 questions, a percentage says too little.',
       expect.stringMatching(/^On the open questions: 5 of 5 right/),
     ]);
   });
@@ -105,21 +105,23 @@ describe('R11: the total', () => {
 describe('R11: two versions', () => {
   test('AC-16: one answer of 20 can be chance', () => {
     const change = changeOf(setOf([many(15, 5), many(16, 4)]), 'v2');
-    expect(change).toMatchObject({ worse: [], better: [16] });
+    expect(change.parts[0]).toMatchObject({ worse: [], better: [16] });
     expect(change.name).toBe('Version 1');
-    expect(change.lines[0]).toBe(
+    expect(change.parts[0].lines[0]).toBe(
       '1 got better, 0 got worse, 19 stayed the same.',
     );
-    expect(change.lines[1]).toMatch(
+    expect(change.parts[0].lines[1]).toMatch(
       /^The difference is 5 points more\. It could be from \d+ points less to \d+ points more\. That can be chance\.$/,
     );
   });
   test('much better is more than chance', () => {
-    const [, line] = changeOf(setOf([many(5, 25), many(28, 2)]), 'v2').lines;
+    const [, line] = changeOf(setOf([many(5, 25), many(28, 2)]), 'v2').parts[0]
+      .lines;
     expect(line).toMatch(
       /be between \d+ and \d+ points more\. That is more than chance would easily give/,
     );
-    const [, less] = changeOf(setOf([many(28, 2), many(5, 25)]), 'v2').lines;
+    const [, less] = changeOf(setOf([many(28, 2), many(5, 25)]), 'v2').parts[0]
+      .lines;
     expect(less).toMatch(
       /points less\. It could be between \d+ and \d+ points less/,
     );
@@ -132,7 +134,7 @@ describe('R11: two versions', () => {
       ]),
       'v2',
     );
-    expect(change).toMatchObject({
+    expect(change.parts[0]).toMatchObject({
       worse: [1],
       better: [4],
       lines: [
@@ -149,13 +151,13 @@ describe('R11: two versions', () => {
       ]),
       'v2',
     );
-    expect(change.worse).toEqual([]);
-    expect(change.skipped).toEqual([
+    expect(change.parts[0].worse).toEqual([]);
+    expect(change.parts[0].skipped).toEqual([
       "Questions 1 and 2 had 1 try before and 3 now, so they aren't compared.",
     ]);
     const one = changeOf(setOf([[[2, 0, 0]], [R]]), 'v2');
-    expect(one.lines).toEqual([]);
-    expect(one.skipped).toEqual([
+    expect(one.parts[0].lines).toEqual([]);
+    expect(one.parts[0].skipped).toEqual([
       "Question 1 had 2 tries before and 1 now, so it isn't compared.",
     ]);
   });
@@ -188,7 +190,7 @@ describe('AC-10: a version after the opening', () => {
     );
   test('with a later day, it says what that means', () => {
     expect(line(['2027-03-02', '2027-03-20'])).toBe(
-      "The closed questions were opened on 14 March 2027, before this version. If you changed something because of them, they can't test it any more. Add new closed ones.",
+      "The closed questions were opened on 14 March 2027, before this version. If you changed something because of them, they can't show any more how it does on something new. Add new closed ones.",
     );
   });
   test('without a day, or on the same day, it can only say "if"', () => {
@@ -212,7 +214,8 @@ test.each([
   [[1, 0, 0], 'right in 1 try'],
   [[3, 0, 0], 'right in all 3 tries'],
   [[2, 0, 1], 'sometimes right, 2 of 3'],
-  [[0, 2, 0], 'not right'],
+  [[0, 2, 0], 'only partly right'],
+  [[0, 0, 2], 'not right'],
 ])('AC-14: the word at the end of a line for %s', (tries, words) => {
   const [right, partly, wrong] = (tries ?? []).map(String);
   expect(judgedAs(tries && { right, partly, wrong })).toBe(words);

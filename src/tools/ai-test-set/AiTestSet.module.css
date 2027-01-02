@@ -117,6 +117,22 @@
   cursor: pointer;
 }
 
+/* A number and its comma stay together. */
+.which {
+  white-space: nowrap;
+}
+
+@media (max-width: 699.98px) {
+  .number {
+    min-width: var(--press);
+    min-height: var(--press);
+  }
+}
+
+.fine > button {
+  margin-left: -10px;
+}
+
 .number:hover {
   background: var(--ground);
 }

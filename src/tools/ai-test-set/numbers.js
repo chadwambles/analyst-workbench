@@ -1,7 +1,7 @@
 // The numbers of a version, and two versions next to each other: rule R11 in
 // specs/ai-test-set.md. They count questions, and a question is right only when all its
 // tries were.
-import { pairedRange, wilson } from '../../lib/stats.js';
+import { chanceOf, pairedRange, wilson } from '../../lib/stats.js';
 import { KINDS } from './sheet.js';
 import { triesOf, verdictOf } from './tries.js';
 
@@ -51,13 +51,15 @@ export function numbersOf(item, version) {
 }
 
 // Numbers of questions are as on the page, from 1 on. from and to are parts of 1, or null
-// when no question counts.
-export function compare(item, oldId, newId) {
+// when no question counts. which: 'open' or 'closed', or all of them. says: 'chance', 'few'
+// when too few changed to say it, or 'more' than chance would easily give.
+export function compare(item, oldId, newId, which) {
   const [old, now] = [oldId, newId].map((id) => resultsOf(item, id));
   const all = { better: [], worse: [], same: 0, skipped: [] };
   let both = 0;
-  item.questions.forEach(({ id }, index) => {
+  item.questions.forEach(({ id, closed }, index) => {
     if (!old.has(id) || !now.has(id)) return;
+    if (which && (which === 'closed') !== (closed === 'yes')) return;
     const pair = [old.get(id), now.get(id)];
     if (triesOf(pair[0]) !== triesOf(pair[1])) {
       all.skipped.push(index + 1);
@@ -69,12 +71,15 @@ export function compare(item, oldId, newId) {
     if (was && is) both += 1;
   });
   const counted = all.same + all.better.length + all.worse.length;
-  if (counted === 0) return { ...all, from: null, to: null, isChance: true };
+  if (counted === 0) return { ...all, from: null, to: null, says: 'chance' };
   const [from, to] = pairedRange({
     both,
     onlyOld: all.worse.length,
     onlyNew: all.better.length,
     neither: all.same - both,
   });
-  return { ...all, from, to, isChance: from <= 0 && to >= 0 };
+  const isOutside = from > 0 || to < 0;
+  const isSure = chanceOf(all.better.length, all.worse.length) < 0.05;
+  const says = (isOutside && (isSure ? 'more' : 'few')) || 'chance';
+  return { ...all, from, to, says };
 }
