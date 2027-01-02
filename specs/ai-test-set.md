@@ -178,7 +178,7 @@ A closed question shows its kind only, and its words when it is opened by itself
 For each version: a name, the day, and what changed. For each question: how many tries were right, partly right and wrong. A press on "Right", "Partly" or "Wrong" counts one try.
 
 - **Paste results:** rows from a sheet with the number of the question and right, partly or wrong, one row for each try. Rows that don't fit are named, and nothing is added until the visitor confirms.
-- **Paste answers:** rows with the number of a question and the answer. Each shows next to what it must have and may never have, and the visitor judges. The tool never judges an answer. The answers are never saved: "These answers are gone after a refresh. Your judgments stay."
+- **Paste answers:** rows with the number of a question and the answer. Each shows next to what it must have and may never have, and the visitor judges. The tool never judges an answer. The answers are never saved: "These answers are gone after a refresh, or when you open another test set. Your judgments stay."
 - A question counts as right when **all** its tries were right. With right and other tries it is "sometimes right". Under it: "An AI can answer differently each time. More tries make it harder to be right every time, so give each question the same number of tries, in every version."
 - Next to the answers: "Judge without knowing the version, if you can. Let a second person judge ten of them. If you two differ, talk about why. Often, what a good answer must have isn't sharp enough."
 
@@ -268,7 +268,7 @@ For each version, and for each kind: how many questions are right, out of those 
 | Export | Scope | Format |
 | --- | --- | --- |
 | Copy as Markdown | Open test set | The layout below |
-| Copy the questions | Open test set | Text, as in R12 |
+| Copy the open questions | Open test set | Text, as in R12 |
 | Download JSON Lines | Open test set | As in R12 |
 | Download the questions as CSV | Open test set | As in R12 |
 | Copy the result | Open test set | The numbers of R11 for each version as text, with the range and what got worse |

@@ -103,7 +103,7 @@ const tool = toolFor(sheet, {
   ],
   text: 'Write questions with what a good answer must have, give them to your own AI, and fill in how often it was right. This tool runs no AI. These are written rules, not AI. Nothing here is sent anywhere.',
   samples: 8,
-  exports: ['Copy the questions', 'Copy the result'],
+  exports: ['Copy the open questions', 'Copy the result'],
 });
 const { check, start } = tool;
 
@@ -386,6 +386,40 @@ test('AC-12: pasted results are looked at first, and what does not fit is named'
   await expect(line(page, 1)).toContainText('no result yet');
 });
 
+test('a question that is closed after the look is left out by name', async ({
+  page,
+}) => {
+  await mine(page, { questions: questions(3) });
+  await press(page, 'Paste results');
+  await field(page, 'Paste results, one per line').fill('2,right\n3,wrong');
+  await press(page, 'Look at these rows');
+  await choice(page, 'Closed, question 2').selectOption('Yes');
+  await press(page, 'Add 2 tries');
+  const read = page.getByRole('group', { name: 'What was read' });
+  await expect(read).toContainText('1 try fits.');
+  await expect(read).toContainText('Question 2 is closed');
+  await press(page, 'Add 1 try');
+  await expect(line(page, 3)).toContainText('not right');
+});
+
+test('a judgment does not take the Undo of a delete away', async ({ page }) => {
+  await mine(page, {
+    questions: questions(2),
+    versions: [version(1), version(2)],
+    results: results(1, [RIGHT, RIGHT]),
+  });
+  await press(page, 'Delete version 1');
+  await judging(page)
+    .getByRole('button', { name: 'Right', exact: true })
+    .click();
+  await expect(line(page, 1)).toContainText('right in 1 try');
+  await undo(page).click();
+  await expect(field(page, 'Name, version 1')).toHaveValue('Prompt 1');
+  await expect
+    .poll(async () => JSON.parse(await saved(page)).sets[0].results.length)
+    .toBe(3);
+});
+
 test('AC-13: pasted answers are never saved, and I judge them', async ({
   page,
 }) => {
@@ -402,7 +436,7 @@ test('AC-13: pasted answers are never saved, and I judge them', async ({
   await expect(list).toContainText('The quokka says yes');
   await expect(list).toContainText('It names the day, and the page');
   await expect(
-    page.getByText('These answers are gone after a refresh.'),
+    page.getByText('These answers are gone after a refresh, or when'),
   ).toBeVisible();
   // It says nothing about them.
   await expect(line(page, 1)).toContainText('no result yet');

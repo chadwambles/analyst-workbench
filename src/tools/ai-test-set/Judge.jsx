@@ -187,6 +187,8 @@ export default function Judge({
         change,
         `Counted as ${JUDGMENTS[judgment].toLowerCase()} for question ${number}.`,
         placeOf(version, question),
+        false,
+        true,
       );
       if (answer) onAnswers(after);
       setTurnTo({
@@ -257,9 +259,9 @@ export default function Judge({
 
   function addRead() {
     const { read } = box;
-    // What was read can be for questions that were deleted since then.
+    // What was read can be for questions that were deleted or closed since then.
     const isThere = ({ question }) =>
-      item.questions.some(({ id }) => id === question);
+      item.questions.some((one) => one.id === question && isInCopy(one));
     if (!(read.tries ?? read.fits).every(isThere))
       return setBox({
         ...box,
@@ -275,7 +277,7 @@ export default function Judge({
                 fits: read.fits.filter(isThere),
                 problems: [
                   ...read.problems,
-                  'A question of these answers is gone.',
+                  'A question of these answers is gone, or closed.',
                 ],
               }),
         },
@@ -395,7 +397,8 @@ export default function Judge({
       {left.length > 0 && (
         <div className={styles.buttons}>
           <p className={styles.hint}>
-            These answers are gone after a refresh. Your judgments stay.
+            These answers are gone after a refresh, or when you open another
+            test set. Your judgments stay.
           </p>
           <Button
             variant="small"

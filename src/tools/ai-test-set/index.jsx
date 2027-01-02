@@ -135,7 +135,7 @@ const VIEW = {
   },
   exports: [
     {
-      words: 'Copy the questions',
+      words: 'Copy the open questions',
       text: (item) =>
         item.questions.some(isInCopy)
           ? questionsText(item, { withClosed: false })
