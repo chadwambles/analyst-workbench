@@ -74,6 +74,7 @@ const isFilled = ({ part }, check) =>
   typeof check[part] === 'string' && check[part].trim() !== '';
 const doesApply = (column, check) => {
   const { applies, part } = column;
+  if (column.isElsewhere?.(check)) return false;
   if (!applies || applies(check)) return true;
   return isFilled(column, check) && check[part] !== startOf(column, check);
 };
@@ -327,7 +328,19 @@ const Row = memo(function Row({
   // Also a press on this row: its buttons move up when the field goes.
   const afterPress = useAfterPress();
   const isHidden = hidden.split(' ');
-  const shows = ({ part }) => held === part || !isHidden.includes(part);
+  // Its other place is still taken while they are typing in the field that is there.
+  const isPlaceTaken = (part) =>
+    [...line, ...waiting].some(
+      (column) => column.part === typed && column.instead?.column.part === part,
+    );
+  const shows = ({ part, isElsewhere }) =>
+    isElsewhere?.(check)
+      ? isPlaceTaken(part)
+      : held === part || !isHidden.includes(part);
+
+  // The one they are typing in stays what it is, so no letter ends up in another field.
+  const fieldIn = (column) =>
+    column.part === typed ? column : shownIn(column, check);
 
   const shown = waiting.filter(shows);
   // Its texts are out of sight until somebody unfolds the row.
@@ -354,13 +367,10 @@ const Row = memo(function Row({
       />
     ) : (
       <Cell
-        column={shownIn(column, check)}
+        column={fieldIn(column)}
         check={check}
         name={name}
-        isNew={
-          isNew &&
-          [column.part, shownIn(column, check).part].includes(focusPart)
-        }
+        isNew={isNew && [column.part, fieldIn(column).part].includes(focusPart)}
         on={on}
       />
     );
@@ -450,6 +460,10 @@ const Row = memo(function Row({
         // back.
         if (target.tagName === 'SELECT') return;
         setTyped(target.dataset.fieldId.slice(check.id.length + 1));
+      }}
+      onChange={({ target }) => {
+        // Another answer can ask for another field, also while the cursor is still in one.
+        if (target.tagName === 'SELECT') setTyped(null);
       }}
       onBlur={({ target, relatedTarget }) => {
         // With Tab, the next field has the focus only after this.
@@ -586,10 +600,10 @@ const Row = memo(function Row({
               .flatMap((column, at) => [
                 <div
                   key={column.part}
-                  className={`${styles.field} ${shownIn(column, check).options || column.narrow ? styles.half : ''}`}
+                  className={`${styles.field} ${fieldIn(column).options || column.narrow ? styles.half : ''}`}
                 >
                   <span className={styles.label} aria-hidden="true">
-                    {column.label}
+                    {fieldIn(column).label}
                   </span>
                   {cell(column)}
                   {calendars(column)}
@@ -711,6 +725,7 @@ const PHONE = '(max-width: 699.98px)';
 // withNext: a value, such as a score, that shares a column with the text after it.
 // heading: the words above such a pair. In a pair the words of a choice stop at the first
 // comma, such as "3" for "3, does it well".
+// isElsewhere(row): the row has this field in another place, see instead.
 // applies(row): whether the field applies. One with something in it always shows,
 // unless that is start, the value that every new row has. start can be a function that
 // gets the row.
