@@ -1,0 +1,885 @@
+{
+  "estimates": [
+    {
+      "id": "sample-returns",
+      "title": "Returns helper",
+      "what": "Answers questions about returns in the web store",
+      "pay": "tokens",
+      "unit": "words",
+      "several": "yes",
+      "currency": "USD",
+      "priceIn": "3.10",
+      "priceOut": "12.40",
+      "priceCached": "0.31",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "Our contract with the supplier, page 4",
+      "day": "2026-12-14",
+      "hour": "38",
+      "checked": "5",
+      "keep": "The contract has fixed prices until the end of 2027",
+      "amounts": [
+        {
+          "id": "sample-returns-g1",
+          "what": "people",
+          "low": "500",
+          "likely": "1,000",
+          "high": "3,000",
+          "from": "Visitors of the returns page"
+        },
+        {
+          "id": "sample-returns-g2",
+          "what": "uses",
+          "low": "1",
+          "likely": "1.5",
+          "high": "3",
+          "from": "A guess of the support team"
+        },
+        {
+          "id": "sample-returns-g3",
+          "what": "in",
+          "low": "15",
+          "likely": "25",
+          "high": "60",
+          "from": "Counted in 20 real questions"
+        },
+        {
+          "id": "sample-returns-g4",
+          "what": "out",
+          "low": "80",
+          "likely": "120",
+          "high": "250",
+          "from": ""
+        },
+        {
+          "id": "sample-returns-g5",
+          "what": "instructions",
+          "low": "900",
+          "likely": "900",
+          "high": "1,200",
+          "from": "The returns policy and our rules"
+        },
+        {
+          "id": "sample-returns-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-returns-g7",
+          "what": "cached",
+          "low": "0",
+          "likely": "40",
+          "high": "60",
+          "from": "The usage page of our try"
+        },
+        {
+          "id": "sample-returns-g8",
+          "what": "again",
+          "low": "0",
+          "likely": "5",
+          "high": "10",
+          "from": ""
+        },
+        {
+          "id": "sample-returns-g9",
+          "what": "steps",
+          "low": "1",
+          "likely": "3",
+          "high": "8",
+          "from": "Chats with the old bot"
+        },
+        {
+          "id": "sample-returns-g10",
+          "what": "added",
+          "low": "10",
+          "likely": "20",
+          "high": "40",
+          "from": "The next question"
+        },
+        {
+          "id": "sample-returns-g11",
+          "what": "minutes",
+          "low": "1",
+          "likely": "2",
+          "high": "4",
+          "from": "We timed ten of them"
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "sample-writing",
+      "title": "Writing help for the office",
+      "what": "A chat assistant that everybody in the office can use",
+      "pay": "person",
+      "unit": "words",
+      "several": "",
+      "currency": "EUR",
+      "priceIn": "",
+      "priceOut": "",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "17.50",
+      "source": "The offer of our supplier, line 3",
+      "day": "2026-12-02",
+      "hour": "",
+      "checked": "100",
+      "keep": "The offer is good for a year",
+      "amounts": [
+        {
+          "id": "sample-writing-g1",
+          "what": "people",
+          "low": "60",
+          "likely": "85",
+          "high": "140",
+          "from": "Everybody with an account"
+        },
+        {
+          "id": "sample-writing-g2",
+          "what": "uses",
+          "low": "10",
+          "likely": "25",
+          "high": "60",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g3",
+          "what": "in",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g4",
+          "what": "out",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g5",
+          "what": "instructions",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g7",
+          "what": "cached",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g8",
+          "what": "again",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-writing-g11",
+          "what": "minutes",
+          "low": "0.5",
+          "likely": "2",
+          "high": "5",
+          "from": "Reading it again before it is sent"
+        }
+      ],
+      "updatedAt": "2027-01-01T08:00:00.000Z"
+    },
+    {
+      "id": "sample-invoices",
+      "title": "Reads the invoices",
+      "what": "Takes the amount, the day and the number from an invoice",
+      "pay": "tokens",
+      "unit": "tokens",
+      "several": "no",
+      "currency": "USD",
+      "priceIn": "0.90",
+      "priceOut": "3.60",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "The price page of our supplier",
+      "day": "2026-08-20",
+      "hour": "32",
+      "checked": "20",
+      "amounts": [
+        {
+          "id": "sample-invoices-g1",
+          "what": "people",
+          "low": "1",
+          "likely": "1",
+          "high": "1",
+          "from": "One mailbox"
+        },
+        {
+          "id": "sample-invoices-g2",
+          "what": "uses",
+          "low": "800",
+          "likely": "950",
+          "high": "1,400",
+          "from": "Invoices of last year"
+        },
+        {
+          "id": "sample-invoices-g3",
+          "what": "in",
+          "low": "1,100",
+          "likely": "1,500",
+          "high": "4,000",
+          "from": "The counter of the supplier"
+        },
+        {
+          "id": "sample-invoices-g4",
+          "what": "out",
+          "low": "80",
+          "likely": "120",
+          "high": "400",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g5",
+          "what": "instructions",
+          "low": "600",
+          "likely": "600",
+          "high": "600",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g7",
+          "what": "cached",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g8",
+          "what": "again",
+          "low": "0",
+          "likely": "2",
+          "high": "5",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-invoices-g11",
+          "what": "minutes",
+          "low": "0.5",
+          "likely": "1",
+          "high": "2",
+          "from": ""
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T07:00:00.000Z"
+    },
+    {
+      "id": "sample-mail",
+      "title": "Sorts the mail",
+      "what": "Sends each email to one of nine teams",
+      "pay": "tokens",
+      "unit": "tokens",
+      "several": "no",
+      "currency": "USD",
+      "priceIn": "0.45",
+      "priceOut": "1.80",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "",
+      "day": "",
+      "hour": "",
+      "checked": "100",
+      "amounts": [
+        {
+          "id": "sample-mail-g1",
+          "what": "people",
+          "low": "1",
+          "likely": "1",
+          "high": "1",
+          "from": "One mailbox"
+        },
+        {
+          "id": "sample-mail-g2",
+          "what": "uses",
+          "low": "3,000",
+          "likely": "4,200",
+          "high": "6,000",
+          "from": "The mail of March"
+        },
+        {
+          "id": "sample-mail-g3",
+          "what": "in",
+          "low": "150",
+          "likely": "300",
+          "high": "2,000",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g4",
+          "what": "out",
+          "low": "5",
+          "likely": "10",
+          "high": "20",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g5",
+          "what": "instructions",
+          "low": "700",
+          "likely": "700",
+          "high": "700",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g7",
+          "what": "cached",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g8",
+          "what": "again",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-mail-g11",
+          "what": "minutes",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": "Nobody checks. A wrong one comes back"
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T06:00:00.000Z"
+    },
+    {
+      "id": "sample-calls",
+      "title": "Sums up calls",
+      "what": "Three lines about each call, for the next colleague",
+      "pay": "tokens",
+      "unit": "words",
+      "several": "no",
+      "currency": "USD",
+      "priceIn": "",
+      "priceOut": "",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "",
+      "day": "",
+      "hour": "",
+      "checked": "100",
+      "amounts": [
+        {
+          "id": "sample-calls-g1",
+          "what": "people",
+          "low": "30",
+          "likely": "40",
+          "high": "45",
+          "from": "The people in the call center"
+        },
+        {
+          "id": "sample-calls-g2",
+          "what": "uses",
+          "low": "200",
+          "likely": "260",
+          "high": "320",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g3",
+          "what": "in",
+          "low": "400",
+          "likely": "700",
+          "high": "2,500",
+          "from": "A call of five minutes"
+        },
+        {
+          "id": "sample-calls-g4",
+          "what": "out",
+          "low": "40",
+          "likely": "50",
+          "high": "80",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g5",
+          "what": "instructions",
+          "low": "250",
+          "likely": "250",
+          "high": "250",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g7",
+          "what": "cached",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g8",
+          "what": "again",
+          "low": "0",
+          "likely": "1",
+          "high": "5",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-calls-g11",
+          "what": "minutes",
+          "low": "0.2",
+          "likely": "0.3",
+          "high": "1",
+          "from": ""
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T05:00:00.000Z"
+    },
+    {
+      "id": "sample-agent",
+      "title": "An agent that books rooms",
+      "what": "Looks for a free room, and asks before it books one",
+      "pay": "tokens",
+      "unit": "tokens",
+      "several": "yes",
+      "currency": "USD",
+      "priceIn": "",
+      "priceOut": "",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "",
+      "day": "",
+      "hour": "",
+      "checked": "100",
+      "amounts": [
+        {
+          "id": "sample-agent-g1",
+          "what": "people",
+          "low": "50",
+          "likely": "120",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g2",
+          "what": "uses",
+          "low": "2",
+          "likely": "4",
+          "high": "10",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g3",
+          "what": "in",
+          "low": "60",
+          "likely": "100",
+          "high": "300",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g4",
+          "what": "out",
+          "low": "900",
+          "likely": "600",
+          "high": "2,000",
+          "from": "A guess, with what it thinks"
+        },
+        {
+          "id": "sample-agent-g5",
+          "what": "instructions",
+          "low": "2,500",
+          "likely": "2,500",
+          "high": "4,000",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g7",
+          "what": "cached",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g8",
+          "what": "again",
+          "low": "0",
+          "likely": "10",
+          "high": "20",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g9",
+          "what": "steps",
+          "low": "3",
+          "likely": "6",
+          "high": "15",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g10",
+          "what": "added",
+          "low": "200",
+          "likely": "500",
+          "high": "2,000",
+          "from": ""
+        },
+        {
+          "id": "sample-agent-g11",
+          "what": "minutes",
+          "low": "0",
+          "likely": "0",
+          "high": "0",
+          "from": ""
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T04:00:00.000Z"
+    },
+    {
+      "id": "sample-tenders",
+      "title": "Questions about a tender",
+      "what": "Answers from a document of 80 pages",
+      "pay": "tokens",
+      "unit": "words",
+      "several": "no",
+      "currency": "USD",
+      "priceIn": "",
+      "priceOut": "",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "",
+      "day": "",
+      "hour": "",
+      "checked": "100",
+      "amounts": [
+        {
+          "id": "sample-tenders-g1",
+          "what": "people",
+          "low": "4",
+          "likely": "4",
+          "high": "4",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g2",
+          "what": "uses",
+          "low": "10",
+          "likely": "",
+          "high": "60",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g3",
+          "what": "in",
+          "low": "30,000",
+          "likely": "35,000",
+          "high": "45,000",
+          "from": "The whole document, each time"
+        },
+        {
+          "id": "sample-tenders-g4",
+          "what": "out",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g5",
+          "what": "instructions",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g7",
+          "what": "cached",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g8",
+          "what": "again",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-tenders-g11",
+          "what": "minutes",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T03:00:00.000Z"
+    },
+    {
+      "id": "sample-photos",
+      "title": "Words for the museum photos",
+      "what": "Five words for each of 12,000 photos",
+      "pay": "",
+      "unit": "words",
+      "several": "",
+      "currency": "",
+      "priceIn": "",
+      "priceOut": "",
+      "priceCached": "",
+      "priceWrite": "",
+      "pricePerson": "",
+      "source": "",
+      "day": "",
+      "hour": "",
+      "checked": "100",
+      "amounts": [
+        {
+          "id": "sample-photos-g1",
+          "what": "people",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g2",
+          "what": "uses",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g3",
+          "what": "in",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g4",
+          "what": "out",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g5",
+          "what": "instructions",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g6",
+          "what": "per100",
+          "low": "130",
+          "likely": "150",
+          "high": "200",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g7",
+          "what": "cached",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g8",
+          "what": "again",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g9",
+          "what": "steps",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g10",
+          "what": "added",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        },
+        {
+          "id": "sample-photos-g11",
+          "what": "minutes",
+          "low": "",
+          "likely": "",
+          "high": "",
+          "from": ""
+        }
+      ],
+      "keep": "",
+      "updatedAt": "2027-01-01T02:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-returns"
+}

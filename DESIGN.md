@@ -842,6 +842,19 @@ One table of answers and one of risks, and the finished list under them. What to
 
 - No risk and no answer has a color for good or bad.
 
+## AI cost estimator
+
+The business case with fixed rows: nobody adds or deletes a guess. Shared parts do the rest.
+
+| Part | What it is |
+| --- | --- |
+| "Your guesses" | `Guesses`: a `ChecksTable` with `fixed`. The name of a guess in `--ink`, and under it its unit in 13px `--ink-3`. "Low", "Likely", "High" and "Where it comes from". Only the guesses that count are there. One that doesn't count anymore stays while it has text of the visitor, and says why it doesn't count. For each person, "Uses" comes under the minutes that it waits for |
+| The line under a guess | 13px `--ink-3`. In a wide table it always shows, because that row has no more to open. On a phone it shows in the open row. What is wrong is in `--warn-ink` |
+| "The time to check", "The prices" | `SheetFields`. Only the fields that count show |
+| "What it costs" | `ResultBox` with a `ResultTable` and "Copy table". The currency is the first heading, so the cells are plain numbers. No row stands out. Nothing is there until all of it can be worked out |
+| "What isn't in it", "How this was worked out" | `Folded`, closed |
+| "Which guess matters most" | `ResultBox` with a numbered list of sentences. No table, because for the cache the low share gives the high cost |
+
 ## The SQL translator
 
 What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.

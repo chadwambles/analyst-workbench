@@ -988,11 +988,11 @@ Cost per month, as low, likely and high. You type the prices, with the day you l
 
 | # | Step | Done when |
 |---|---|---|
-| 88.1 | `ai-checker` works out at least 40 examples by hand. Then the sums, tests first, by `spec-tester` | Every example is the same to the cent |
-| 88.2 | The prices, where they are from and their day | No price, model or maker is anywhere in the tool |
-| 88.3 | Which guess matters most, twice as many people, and how it was worked out | Doing the shown sums by hand gives the result |
-| 88.4 | The screen, on the shared engine, after `ui-designer` designed it: the guesses, the prices and the cost. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 88.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 88.1 ✅ | `ai-checker` works out at least 40 examples by hand. Then the sums, tests first, by `spec-tester` | Every example is the same to the cent |
+| 88.2 ✅ | The prices, where they are from and their day | No price, model or maker is anywhere in the tool |
+| 88.3 ✅ | Which guess matters most, twice as many people, and how it was worked out | Doing the shown sums by hand gives the result |
+| 88.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the guesses, the prices and the cost. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 88.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 88.6 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 | 88.7 | `AWAY-REPORT.md` | It has the preview links, the tests, how often each tool was right on the closed questions, the try in practice, every choice, what is unfinished, and what to test by hand |
 

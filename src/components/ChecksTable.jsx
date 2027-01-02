@@ -381,7 +381,7 @@ const Row = memo(function Row({
   const questions = JSON.parse(asked).filter(
     ({ part, waits, stays, onlyOpen }) =>
       stays
-        ? !onlyOpen || isOpen || isAsking
+        ? !onlyOpen || isOpen || isAsking || (fixed && !isStacked)
         : part !== typed && !(waits && typed),
   );
   // On a phone it comes under the conditions, so the field above it never moves.

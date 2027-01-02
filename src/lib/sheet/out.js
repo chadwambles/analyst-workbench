@@ -9,6 +9,8 @@
 //   isUnder: those steps come under the tables, and not above them
 //   isStep: (text) => true for one of those, so import leaves it out. Without it, a step
 //     has a colon in it
+//   results: { [name]: (item) => text }          lines of their own under the tables, only in
+//     Markdown, such as "Together: USD 412.00". One without text isn't there
 //   lists: { [heading]: (item) => [text] }       lists under all the rest, only in Markdown.
 //     One without a line isn't there
 // }
@@ -306,6 +308,11 @@ export function toMarkdown(given, saved, leftOut = '') {
     !isUnder && list,
     ...filled.map((table) => tableText(sheet, item, table)),
     isUnder && list,
+    Object.entries(sheet.worked?.results ?? {})
+      .map(([name, work]) => [name, work(saved)])
+      .filter(([, words]) => isFilled(words))
+      .map(([name, words]) => `${name}: ${keepSpaces(words)}`)
+      .join('\n'),
     isCodeUnder && codeBlock,
     ...Object.entries(sheet.worked?.lists ?? {}).map(([name, work]) => {
       const own = work(saved);

@@ -605,6 +605,12 @@ const isStep = ({ worked }, line) => {
   return worked.isStep?.(step) ?? /:\s/.test(step);
 };
 
+// A line with what the tool worked out, such as "Together: USD 412.00".
+const isResult = ({ worked }, line) =>
+  Object.keys(worked?.results ?? {}).some((name) =>
+    isSameText(line.replaceAll('*', '').split(':')[0], name),
+  );
+
 // "Speaks for AI:", above a list that the tool worked out.
 const isListName = ({ worked }, line) =>
   line.code === undefined &&
@@ -735,6 +741,7 @@ function itemFromLines(sheet, heading, lines) {
         isStep(sheet, line)
       )
         continue;
+      else if (isResult(sheet, line)) continue;
       else
         problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
     } else header = null;

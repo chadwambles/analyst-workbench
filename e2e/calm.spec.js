@@ -44,6 +44,7 @@ const SCREENS = [
   { path: '/tools/ai-fit/sample', most: 15 },
   { path: '/tools/ai-test-set/sample', most: 20 },
   { path: '/tools/ai-requirements/sample', most: 25 },
+  { path: '/tools/ai-cost/sample', most: 20 },
   // More of the visitor's rows are in view than before, and each has empty cells.
   { path: '/tools/table-diagram/sample', most: 44 },
 ];

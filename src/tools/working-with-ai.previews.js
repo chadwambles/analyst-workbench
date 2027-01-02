@@ -65,6 +65,7 @@ export const tools = [
     description:
       'Estimate the cost of a month from your own prices, as low, likely and high',
     available: false,
+    inPreviews: true,
   },
 ];
 
