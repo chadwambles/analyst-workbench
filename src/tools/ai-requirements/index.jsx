@@ -14,6 +14,8 @@ import { GoThrough, UnderTopics } from './UnderTopics.jsx';
 const { parts } = sheet.tables.topics;
 const isNo = ({ needed }) => needed === 'no';
 const isAsked = (row) => !isNo(row);
+// After "No" the reason is what is asked. Words that are there already stay in view.
+const isOnlyWhy = (row) => isNo(row) && row.what.trim() === '';
 
 const TOPICS_TABLE = {
   table: 'topics',
@@ -54,9 +56,8 @@ const TOPICS_TABLE = {
     what: {
       label: 'What should happen?',
       inShort: true,
-      // After "No", the reason is what is asked.
       instead: {
-        when: isNo,
+        when: isOnlyWhy,
         column: {
           part: 'why',
           label: 'Why',
@@ -88,7 +89,8 @@ const TOPICS_TABLE = {
       label: 'Why',
       prompt: 'such as: only eight people use it',
       waits: true,
-      applies: (row, item) => !isNo(row) && canBeKept(item, row),
+      applies: (row, item) => isNo(row) || canBeKept(item, row),
+      isElsewhere: isOnlyWhy,
     },
   },
   question: (row) => {

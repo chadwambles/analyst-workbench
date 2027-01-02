@@ -270,7 +270,9 @@ test('AC-7: what was found stands with its topic, and can be kept', async ({
   await field(page, 'Why, topic 1').fill('A colleague reads each one');
   await expect(rows.nth(0)).toContainText('Kept: A colleague reads each one');
   await field(page, 'What should happen?, topic 1').fill('A link is under it');
-  await expect(found).toContainText('These rules found nothing.');
+  await expect(found).toContainText(
+    'These rules only know some words, and found nothing.',
+  );
   await expect(found).toContainText('These are written rules, not AI.');
 });
 
@@ -423,9 +425,49 @@ test('AC-12: a risk that applies, with nothing written, is an open question', as
   await expect(part(page, 'The requirements')).not.toContainText(words);
 });
 
+test('after "No" the reason is asked once, and written words stay in view', async ({
+  page,
+}) => {
+  await mine(page, [
+    row('slow', { needed: 'no', what: '', why: 'It runs at night' }),
+    row('down', { needed: 'no', what: 'The form shows', why: 'Never' }),
+    PERSON,
+  ]);
+  for (const number of [1, 2]) {
+    await expect(field(page, `Why, topic ${number}`)).toHaveCount(1);
+  }
+  await expect(field(page, 'What should happen?, topic 1')).toHaveCount(0);
+  const what = field(page, 'What should happen?, topic 2');
+  await expect(what).toHaveValue('The form shows');
+  // Emptied while they are in it, it only makes room for the reason when they leave.
+  await what.press('ControlOrMeta+a');
+  await what.press('Delete');
+  await page.keyboard.type('A page shows');
+  await expect(what).toHaveValue('A page shows');
+  await what.press('ControlOrMeta+a');
+  await what.press('Delete');
+  await expect(what).toBeFocused();
+  await expect(field(page, 'Why, topic 2')).toHaveCount(1);
+  await what.press('Tab');
+  await expect(what).toHaveCount(0);
+  await expect(field(page, 'Why, topic 2')).toHaveValue('Never');
+});
+
+test('a field stands under its own label on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mine(page, [row('slow', { needed: 'no', what: '' }), PERSON]);
+  const why = field(page, 'Why, topic 1');
+  await expect(why).toBeVisible();
+  const open = page.locator('[data-row]').first();
+  await expect(open.getByText('Why', { exact: true })).toBeVisible();
+  await expect(open.getByText('What should happen?')).toHaveCount(0);
+});
+
 test('the risks are answered on the page, and kept', async ({ page }) => {
   await mine(page, [PERSON]);
-  await expect(callout(page)).toContainText('Look at each risk of the list.');
+  await expect(callout(page)).toContainText(
+    '10 of the 10 known risks are left.',
+  );
   await go(page);
   const first = await riskField(page, 1, 'Does it apply?');
   await expect(first).toBeFocused();
@@ -469,7 +511,7 @@ test('AC-13: each needed topic is one numbered requirement', async ({
     'AI-3. LLM02:2026 Sensitive Information Disclosure: No names in the log.',
   ];
   expect(await copied(page, 'Copy the requirements')).toBe(
-    `Mine\n\n${list.join('\n')}`,
+    `Mine\n\nWhat it does: Answers questions.\nFor whom: Customers.\n\n${list.join('\n')}`,
   );
   await expect(
     page.getByRole('list', { name: 'Counts' }).getByRole('listitem'),
@@ -522,7 +564,7 @@ test('AC-16: the button goes to what the callout asks', async ({ page }) => {
   await go(page);
   await expect(field(page, 'Why, topic 1')).toBeFocused();
   await page.keyboard.type('It runs at night');
-  await asks('Look at each risk of the list.');
+  await asks('10 of the 10 known risks are left.');
   await mine(page, [row('down', { what: '' }), PERSON]);
   await asks('What should happen when the AI is down?');
   await go(page);
