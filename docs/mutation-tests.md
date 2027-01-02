@@ -560,4 +560,12 @@ What is left hasn't been gone through one by one.
 - find.js, one sign more or less where two matches are compared: an empty piece is left out after it.
 - names.js, six more names after a greeting: a limit that only has to be there.
 
+## AI answer checker
+
+- sums.js, early exits and fallbacks: a later check gives the same answer.
+- sums.js, "more than" against "or equal": the two numbers can't be equal there.
+- split.js, what is remembered of the last 2,000 texts: without it, only slower.
+- logic.js, the ids of the counts: only React uses them.
+- sums.js, sentences with more than 30 numbers, and a fourth number beside "X of Y": the spec says nothing about them.
+
 What is left hasn't been gone through one by one.

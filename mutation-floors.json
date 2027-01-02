@@ -69,5 +69,6 @@
   "prompt-checker": 91,
   "safe-to-paste": 89,
   "formula": 88,
-  "private": 86
+  "private": 86,
+  "answer-checker": 90
 }

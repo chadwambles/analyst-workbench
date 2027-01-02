@@ -74,6 +74,10 @@ function endsIn(text) {
     const isInside = quotes[quote]?.from < index && to < quotes[quote].to;
     if (isInside) continue;
     const rest = text.slice(to, to + 40).trimStart();
+    // "Yahoo! has 3 offices." and "He asked "Is it open?" and left." go on. After a question
+    // without quotes an answer can come: "Is it open? yes."
+    const canGoOn = !stop.includes('?') || /["\u201d]/.test(all);
+    if (canGoOn && /^\p{Ll}/u.test(rest)) continue;
     if (stop === '.') {
       const before = text.slice(Math.max(0, index - 12), index);
       if (ABBREVIATION.test(before)) continue;
@@ -83,7 +87,6 @@ function endsIn(text) {
         continue;
       if (INITIALS.test(before) && !STARTS_SENTENCE.test(rest) && rest !== '')
         continue;
-      if (/^\p{Ll}/u.test(rest)) continue;
     }
     ends.push(to);
   }

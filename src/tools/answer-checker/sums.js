@@ -45,11 +45,11 @@ const SMALL = 1e-9;
 const isApart = (least, most, otherLeast, otherMost) =>
   most < otherLeast - SMALL || least > otherMost + SMALL;
 
-const plain = (value) =>
-  value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const plain = (value, digits = 2) =>
+  value.toLocaleString('en-US', { maximumFractionDigits: digits });
 // Like the number that the text says.
 const like = ({ sign, scale, word, isPercent }, value) =>
-  `${sign}${plain(value / scale)}${isPercent ? '%' : ''}${word ? ` ${word}` : ''}`;
+  `${sign}${plain(value / scale, 6)}${isPercent ? '%' : ''}${word ? ` ${word}` : ''}`;
 const short = (one) => like(one, one.value);
 const listed = (all) =>
   `${all.slice(0, -1).map(short).join(', ')} and ${short(all.at(-1))}`;
@@ -199,8 +199,10 @@ export function wrongTotals(answer) {
     }
     // A list in a list: the parts of a part count once.
     block.push(/^\s{2,}\S/.test(line.text) ? { ...line, text: 'less' } : line);
-    if (IS_TOTAL.test(line.text.replace(MARK, '').replace(/^\s*\|\s*/, '')))
-      end();
+    // Of a row in a table only the first cell. At the top it is the heading of a column.
+    const isRow = /^\s*\|/.test(line.text);
+    const first = isRow ? cellsOf(line.text)[0] : line.text.replace(MARK, '');
+    if (IS_TOTAL.test(first) && !(isRow && block.length === 1)) end();
   });
   end();
   return found;
@@ -263,7 +265,7 @@ function change(text, numbers) {
       : BEFORE_CHANGE.test(text.slice(said.to, start.from));
   if (
     !isTied ||
-    /^ (?:of|a|an|each|every|more \p{L})\b/iu.test(text.slice(said.to))
+    /^ (?:of|a|an|each|every|more \p{L}+)\b/iu.test(text.slice(said.to))
   )
     return null;
   const isUp = end.value >= start.value;
