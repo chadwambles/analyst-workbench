@@ -569,3 +569,16 @@ What is left hasn't been gone through one by one.
 - sums.js, sentences with more than 30 numbers, and a fourth number beside "X of Y": the spec says nothing about them.
 
 What is left hasn't been gone through one by one.
+
+## Agent instructions writer
+
+- undo.js, asksFirst and onlyAfter, one place more or less where a question ends: an action never starts at that same letter.
+- undo.js, isBefore, isNotWithout and doesWhat, the fallback for a line that doesn't fit: the next line refuses it too.
+- undo.js, isVerb, the words that are also a name: none of them is in the list of actions.
+- undo.js, isStop, objectOf and isAbout, spaces and empty parts: they are taken away again, or hold no word.
+- findings.js, keysIn, a key that is found in two ways: it is in the list already.
+- logic.js, lookAt, leaving out a key and a stop: both have a status that comes before it.
+- logic.js, follow and bringBack, the early returns, and looking at the row again: the same reasons come out.
+- make.js, readMade: only the tests use it.
+
+The rest of what is left hasn't been gone through one by one.

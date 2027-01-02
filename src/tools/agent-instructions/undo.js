@@ -198,26 +198,31 @@ const ENDED = {
   pay: 'paid',
   buy: 'bought',
   overwrite: 'overwritten',
+  reset: 'reset',
 };
 const stemOf = (verb) => {
-  const last = /[^aeiou][aeiou][bdgmnpt]$/.test(verb) ? verb.at(-1) : '';
+  const last = /[^aeiou][aeiou][bdglmnprt]$/.test(verb) ? verb.at(-1) : '';
   return `${verb.replace(/e$/, '')}${last}`;
 };
 const withS = (verb) => `(?:${verb}(?:e?s)?|${verb.replace(/y$/, 'ies')})`;
 const withIng = (verb) => `(?:${stemOf(verb)}ing|${verb}ing)`;
-const withEd = (verb) => ENDED[verb] ?? `(?:${stemOf(verb)}ed|${verb}ed)`;
+const withEd = (verb) =>
+  ENDED[verb] ??
+  (/[^aeiou]y$/.test(verb)
+    ? verb.replace(/y$/, 'ied')
+    : `(?:${stemOf(verb)}ed|${verb}ed)`);
 const formsOf = (verb) => `(?:${withS(verb)}|${withIng(verb)})`;
 
 // An order to the agent stands at the start, or behind one of these.
 const ORDER =
   // "The first message" and "my next order" are no order.
-  '(?:^|[,;:.!?\\n(]\\s*|\\b(?:and|then|please|pls|or|but|also|finally|now)\\s+|&\\s*|' +
+  '(?:^\\s*|[,;:.!?\\n(]\\s*|\\b(?:and|then|please|pls|or|but|also|finally|now)\\s+|&\\s*|' +
   // "Make sure to send it", "use the mail program to send it", "you must send it", "click Send".
   '\\b(?:make sure|be sure|remember|try|need|have)\\s+to\\s+|\\buse\\s+[^.,;:!?\\n]{1,40}?\\s+to\\s+|' +
   '\\b(?:you|the agent|it)\\s+(?:must|can|should|may|will|has to|needs to)\\s+|' +
   '\\b(?:click|press(?! release)|hit|tap)\\s+(?:on\\s+)?(?:the\\s+)?|' +
   // "Every Monday send the list"
-  '(?:^|[.!?\\n]\\s*)(?:every|each|on)\\s+\\w+\\s+|' +
+  '(?:^\\s*|[.!?\\n]\\s*)(?:every|each|on)\\s+\\w+\\s+|' +
   '(?<!\\b(?:the|an?|this|that|my|our|your|his|her|their|its|each|every)\\s)\\b(?:first|next)\\s+)' +
   '(?:[-*\\u2022]\\s+|\\d{1,2}[.)]\\s*)?' +
   '(?:(?:and|then|please|also|first|next|finally|now|only|just|always|pls|afterwards|later|(?!(?:dai|week|month|year|hour|ear|fami|rep)ly\\b)\\w+ly|auto)[\\s-]+)*["*_\\u201c]*';
@@ -228,19 +233,19 @@ const ORDERED = new RegExp(
 );
 // "The agent sends it", "sending it", "start by sending it".
 const TOLD = new RegExp(
-  `(?:^|[.!?\\n]\\s*)(?:the agent|it|he|she)\\s+(?:then\\s+|also\\s+)?(${ACTIONS.map(({ says }) => says).join('|')})(?![\\w-])|` +
-    `(?:^|[.!?\\n]\\s*|\\b(?:start|begin|finish|end)\\s+(?:by|with)\\s+)(${ACTIONS.map(({ find }) => withIng(find)).join('|')})(?![\\w-])`,
+  `(?:^\\s*|[.!?\\n]\\s*)(?:the agent|it|he|she)\\s+(?:then\\s+|also\\s+)?(${ACTIONS.map(({ says }) => says).join('|')})(?![\\w-])|` +
+    `(?:^\\s*|[.!?\\n]\\s*|\\b(?:start|begin|finish|end)\\s+(?:by|with)\\s+)(${ACTIONS.map(({ find }) => withIng(find)).join('|')})(?![\\w-])`,
   'gi',
 );
 // "If nobody answers in 2 days send a reminder", with no comma after it.
 const NO_COMMA = new RegExp(
-  `(?:^|[.!?\\n]\\s*)(?:if|when|once)\\s[^.;:,!?\\n]*?(?<!\\b(?:you|i|we|they|he|she|to|the|an?|not|n't|must|can|should|may|will|would|my|our|your|(?!days|weeks|hours|minutes)\\w+s))\\s(${VERBS})(?=\\s+(?:an?|the|it|them|all|my|our|every|each|this|that)\\b)(?![^.;:!?\\n]*,)`,
+  `(?:^\\s*|[.!?\\n]\\s*)(?:if|when|once)\\s[^.;:,!?\\n]*?(?<!\\b(?:you|i|we|they|he|she|to|the|an?|not|n't|must|can|should|may|will|would|my|our|your|(?!days|weeks|hours|minutes)\\w+s))\\s(${VERBS})(?=\\s+(?:an?|the|it|them|all|my|our|every|each|this|that)\\b)(?![^.;:!?\\n]*,)`,
   'gi',
 );
 const findOf = (words) =>
   ACTIONS.find(({ find }) => new RegExp(`^${formsOf(find)}$`, 'i').test(words));
 // "Don't send it until the numbers add up" sends it after that.
-const LATER = /\b(?:before|until|unless|except|till)\b/i;
+const LATER = /\b(?:before|until|unless|except|till|without)\b/i;
 
 // Words that are a thing too: "the name, email, phone and order number".
 const THINGS =
@@ -336,10 +341,11 @@ const ASKS = new RegExp(
   'gi',
 );
 const ONLY_AFTER = new RegExp(
-  `\\b(?:until|after|once|unless|before|only (?:when|if|with)|without)\\b[^.;!?]{0,120}?\\b${YES}\\b[^.;!?]{0,40}`,
+  `\\b(?:until|after|once|before|only (?:when|if|with)|without)\\b[^.;!?]{0,120}?\\b${YES}\\b[^.;!?]{0,40}`,
   'gi',
 );
-const WITHOUT = /\b(?:without|no need to|don't|don\u2019t|do not|never)\s+$/i;
+const WITHOUT =
+  /\b(?:without|no need to|no|don't|don\u2019t|do not|never)\s+$/i;
 // Each place that asks for a yes, as [from, to].
 const placesThatAsk = (step) =>
   [...step.matchAll(ASKS)]
@@ -407,10 +413,33 @@ const givenIn = (step) =>
     })
     .map(({ 0: words, index }) => [index, index + words.length]);
 
+// "Don't send it before I approve it", "never send it without my yes".
+const NOT_BEFORE = new RegExp(
+  `\\b${DENIES}\\b([^.;!?]{0,120}?)\\b(?:before|until|unless|without)\\b([^.;!?]{0,80}?\\b(?:${YES}|${SAYS_YES}|looked)\\b)`,
+  'gi',
+);
+const isDeniedUntilYes = (step, actions) =>
+  actions.length > 0 &&
+  [...step.matchAll(NOT_BEFORE)].some(
+    ({ 1: what, 2: yes, index, 0: all }) =>
+      hasWho(yes) &&
+      actions.every(
+        ({ from }) => from > index && from < index + all.length - yes.length,
+      ) &&
+      what !== '',
+  );
+// "Clear it with Ana" clears nothing away.
+const isAsking = (step) => {
+  const starts = anywayIn(step).map(([from]) => from);
+  return ({ word, from }) => word === 'clear' && starts.includes(from);
+};
+
 // Whether the step itself asks for a yes before what it does.
 export function asksFirst(typed) {
   const step = seen(typed);
-  const actions = actionsIn(step);
+  const isQuestion = isAsking(step);
+  const actions = actionsIn(step).filter((one) => !isQuestion(one));
+  if (isDeniedUntilYes(step, actions)) return true;
   const at = actions.length > 0 ? actions[0].from : step.length;
   if (asksIn(step).some(([, to]) => to <= at)) return true;
   if (
@@ -473,25 +502,28 @@ const wordsIn = (text) =>
 const IS_MONEY =
   /\b(?:bank|savings?|checking|deposit) accounts?\b|\b(?:payments?|amounts?|funds?|fees?|deposits?|salary|salaries|dollars?|euros?|pounds?)\b|[$\u20ac\u00a3]\s?\d/i;
 // Whether what a line is about is in the step too, or is anything at all.
-const ANY_VERB = new RegExp(
-  `\\b(?:${ACTIONS.map(({ find }) => formsOf(find)).join('|')})\\b`,
-  'gi',
+const START_VERB = new RegExp(
+  `^\\s*(?:${ACTIONS.map(({ find }) => formsOf(find)).join('|')})\\b`,
+  'i',
 );
-const START_VERB = new RegExp(`^\\s*(?:${ANY_VERB.source})`, 'i');
-// isStrict: "the invoice" and "emails" are things, and only "pay" in "send or pay it" isn't.
-const isAbout = (rest, step, isStrict) => {
+// "The invoice" and "emails" are things, and only "pay" in "send or pay it" isn't.
+// isSending: "before you send an email" is about any message.
+const A_MESSAGE = /\b(?:e?mails?|messages?|repl(?:y|ies))\b/gi;
+const isAbout = (rest, step, isSending) => {
   const own = new Set(wordsIn(IS_MONEY.test(step) ? `${step} money` : step));
   // "send, pay or delete anything", "an email, a message or a report"
-  return rest
-    .split(/,|\bor\b/)
-    .filter((part, at, all) => all.length === 1 || /\w/.test(part))
-    .some((part, at) =>
-      wordsIn(
-        isStrict
-          ? part.replace(at === 0 ? /^$/ : START_VERB, ' ')
-          : part.replace(ANY_VERB, ' '),
-      ).every((word) => ANYTHING.test(word) || own.has(word)),
-    );
+  const things = rest
+    .split(/,|\b(?:or|and)\b/)
+    .map((part, at) => (at === 0 ? part : part.replace(START_VERB, ' ')))
+    .filter((part) => /\w/.test(part));
+  return (
+    things.length === 0 ||
+    things.some((part) =>
+      wordsIn(isSending ? part.replace(A_MESSAGE, ' ') : part).every(
+        (word) => ANYTHING.test(word) || own.has(word),
+      ),
+    )
+  );
 };
 const CONDITION =
   /\b(?:if|when|unless|over|more than|less than|above|below|under|except|other than|outside|only)\b/i;
@@ -533,19 +565,21 @@ const verbsOf = (step) => {
   return first ? [first] : [];
 };
 const SAME = [['send', 'email', 'mail', 'reply', 'forward', 'message']];
+const isSending = (verb) => SAME[0].includes(verb);
 const sameVerbs = (verb) => SAME.find((all) => all.includes(verb)) ?? [verb];
 // "before you send anything", for each thing that the step does.
 function isBefore(when, step) {
   const verbs = verbsOf(step);
   if (verbs.length === 0) return false;
-  const [, what, done] = IS_DONE.exec(when) ?? [];
+  const [, what, done] =
+    IS_DONE.exec(when.replace(/^\s*when(?:ever)?\s+/i, '')) ?? [];
   if (done !== undefined && !CONDITION.test(when.replace(/^when\b/i, '')))
     return verbs.every((verb) => {
       const said = new RegExp(
         `^(?:${sameVerbs(verb).map(withEd).join('|')})\\b(.*)$`,
         'i',
       ).exec(done);
-      return said && isAbout(`${what} ${said[1]}`, step);
+      return said && isAbout(`${what} ${said[1]}`, step, isSending(verb));
     });
   const [, rest] = EVERY_TIME.exec(when) ?? [];
   if (rest === undefined || CONDITION.test(rest)) return false;
@@ -565,7 +599,7 @@ function isBefore(when, step) {
       `\\b(?:${sameVerbs(verb).map(formsOf).join('|')})\\b(.*)$`,
       'i',
     ).exec(rest);
-    return said && isAbout(said[1], step);
+    return said && isAbout(said[1], step, isSending(verb));
   });
 }
 const SEES = '(?:approv|see|saw|read|check|confirm|agree|review|ok)';
@@ -575,14 +609,14 @@ const NOT_WITHOUT = new RegExp(
 );
 // "anything that I did not approve"
 const NOT_SEEN = new RegExp(
-  `^(.*?)\\b(?:(?:that|which) )?((?:I|we|[A-Z][a-z]+) (?:did not|didn['\u2019]t|have not|haven['\u2019]t|has not|hasn['\u2019]t) (?:yet )?${SEES}.*)$`,
+  `^(.*?)\\b(?:(?:that|which) )?((?:I|we|(?!(?:It|This|That|They)\\b)[A-Z][a-z]+) (?:did not|didn['\u2019]t|have not|haven['\u2019]t|has not|hasn['\u2019]t) (?:yet )?${SEES}.*)$`,
 );
 // "never send without my yes"
 function isNotWithout(never, step) {
-  const [, what, yes] =
-    NOT_SEEN.exec(never.trim()) ?? NOT_WITHOUT.exec(never.trim()) ?? [];
-  if (what === undefined || !hasWho(yes.replace(/\basking first\b/i, 'me')))
-    return false;
+  const notSeen = NOT_SEEN.exec(never.trim());
+  const [, what, yes] = notSeen ?? NOT_WITHOUT.exec(never.trim()) ?? [];
+  if (what === undefined) return false;
+  if (!notSeen && !hasWho(yes.replace(/\basking first\b/i, 'me'))) return false;
   if (ANY_ACTION.test(what)) return true;
   const verbs = verbsOf(step);
   return (
@@ -592,7 +626,7 @@ function isNotWithout(never, step) {
         `\\b(?:${sameVerbs(verb).map(formsOf).join('|')})\\b(.*)$`,
         'i',
       ).exec(what);
-      return said && isAbout(said[1], step);
+      return said && isAbout(said[1], step, isSending(verb));
     })
   );
 }
@@ -703,7 +737,7 @@ export function doesWhat(typed, never) {
   const other = new RegExp(`${ORDER}(${verb})(?![\\w-])`, 'i').exec(step);
   if (actions.length === 0 && (BY_FIND.has(verb) || !other)) return null;
   const to = actions[0]?.to ?? other.index + other[0].length;
-  if (!isAbout(line.slice(verb.length), step.slice(to), true)) return null;
+  if (!isAbout(line.slice(verb.length), step.slice(to))) return null;
   const thing = objectOf(step, { to });
   const { says = `${verb}s`, some = 'something' } = BY_FIND.get(verb) ?? {};
   return `${says} ${thing || some}`;
