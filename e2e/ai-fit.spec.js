@@ -48,7 +48,7 @@ const tool = toolFor(sheet, {
   mustSay: [
     'Never decide for me',
     'Never give a score',
-    'Ask what a mistake costs, before anything else',
+    'what a mistake costs, before anything else',
     'say that laws can apply',
     "Don't say which laws",
     'Write "I don\'t know" in place of a guess',
@@ -139,7 +139,7 @@ test('AC-6, AC-7: each answer has its line, and nothing counts them', async ({
     list(page, 'Speaks for a rule or a person').getByRole('listitem'),
   ).toHaveText([
     /^The rule can't be written down\./,
-    /^A mistake costs money or trust\. The shop pays for it\./,
+    /^A mistake costs money or trust\. Who pays for it: the shop\./,
     /^This data may not go to an AI service\./,
   ]);
   await expect(list(page, 'Not known yet')).toContainText(
@@ -181,7 +181,7 @@ test('AC-9: what speaks for AI can speak for a rule just as much', async ({
   await mine(page, { rule: 'yes' });
   await expect(
     list(page, 'Speaks for AI').getByRole('listitem').first(),
-  ).toContainText('everything in this list is just as true for a rule');
+  ).toContainText('most of this list also holds for a rule');
 });
 
 test('AC-10: a decision about a person always has the line about laws', async ({

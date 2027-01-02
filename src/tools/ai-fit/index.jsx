@@ -11,7 +11,7 @@ import {
 } from './logic.js';
 import { QUESTIONS } from './questions.js';
 import skill from './SKILL.md?raw';
-import { dataLine, isPerson, needsChecker } from './weigh.js';
+import { decisionLine, isPerson, needsChecker } from './weigh.js';
 import Weigh from './Weigh.jsx';
 
 const today = () => {
@@ -44,7 +44,7 @@ const PARTS = {
   decision: {
     label: 'The decision',
     canEmpty: true,
-    hint: dataLine,
+    hint: decisionLine,
   },
   because: { label: 'Because', prompt: 'what made you choose this?' },
   checker: {
@@ -57,7 +57,11 @@ const PARTS = {
         ? 'Name a person or a role who looks before the answer is used, and who may say no.'
         : null,
   },
-  who: { label: 'Who decided', prompt: 'such as: head of support' },
+  who: {
+    label: 'Who decided',
+    prompt: 'such as: head of support',
+    hint: 'Nothing decided yet? Choose "Decide later", and write who has to decide.',
+  },
   again: {
     label: 'Look at it again on',
     prompt: 'such as 2027-06-30',

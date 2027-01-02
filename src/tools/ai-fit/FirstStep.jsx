@@ -17,7 +17,13 @@ export default function FirstStep({ item, change, changeAll }) {
   const isNew = QUESTIONS.every(({ part }) => item[part] === '');
   const use = (first) => {
     flushSync(() =>
-      changeAll((own) => ({ ...own, first }), 'First step filled in.'),
+      changeAll(
+        (own) => ({ ...own, first }),
+        item.first.trim() === ''
+          ? 'First step filled in.'
+          : 'First step replaced.',
+        'first-step',
+      ),
     );
     const field = fieldRef.current.querySelector('textarea');
     field.focus();
@@ -25,7 +31,12 @@ export default function FirstStep({ item, change, changeAll }) {
   };
   return (
     <section className={styles.first} aria-labelledby={id}>
-      <h2 id={id} className={styles.title}>
+      <h2
+        id={id}
+        className={styles.title}
+        data-place="first-step"
+        tabIndex={-1}
+      >
         A smaller first step
       </h2>
       <div ref={fieldRef}>

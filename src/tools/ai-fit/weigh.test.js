@@ -3,6 +3,7 @@ import { createItem } from '../../lib/sheet/work.js';
 import { sheet } from './logic.js';
 import {
   dataLine,
+  decisionLine,
   firstSteps,
   isPerson,
   listsOf,
@@ -49,7 +50,15 @@ const LAWS =
   "Laws can apply to a decision about a person, also when a written rule makes it or an AI only helps. This tool doesn't check laws and gives no legal advice. Before you start, and before a try with real people, ask somebody who knows the laws where you work.";
 
 const NO_RULE =
-  "The rule can't be written down. That leaves an AI or a person.";
+  "The rule can't be written down. A simple rule won't do the whole job.";
+const NO_RULE_BUT_A_PERSON =
+  "The rule can't be written down. A person can do it without one.";
+const SAME_WITHOUT_A_RULE =
+  "The same input needs the same answer each time. An AI doesn't promise that, and people differ too. Decide how much difference is acceptable, and measure it.";
+const SOME_WITHOUT_A_RULE =
+  "Some inputs need the same answer each time. An AI doesn't promise that, and people differ too.";
+const MOST_FOR_A_RULE =
+  'You can write the rule down, so most of this list also holds for a rule.';
 const UNSEEN = 'A mistake can go unseen.';
 
 // [question, field, answer, for AI, for a rule or a person, not known yet]
@@ -70,7 +79,7 @@ const LINES = [
     'Only a part of the rule can be written down.',
     null,
   ],
-  [1, 'rule', 'no', NO_RULE, NO_RULE, null],
+  [1, 'rule', 'no', NO_RULE, NO_RULE_BUT_A_PERSON, null],
   [
     1,
     'rule',
@@ -112,13 +121,20 @@ const LINES = [
     4,
     'cost',
     'work',
-    'A mistake means doing work again. Count how often that may happen: one in 20 of 200 a day is 10 a day.',
+    'A mistake means doing work again. Count how often that may happen. For example: with 200 a day, 1 wrong in 20 is 10 a day.',
     null,
     null,
   ],
   [4, 'cost', 'money', null, 'A mistake costs money or trust.', null],
   [4, 'cost', 'harm', null, 'A mistake can hurt somebody.', null],
-  [4, 'cost', 'unknown', null, null, 'Ask what the last mistake cost.'],
+  [
+    4,
+    'cost',
+    'unknown',
+    null,
+    null,
+    'Ask what the worst mistake could cost, and who would pay for it.',
+  ],
   [5, 'data', 'yes', null, null, null],
   [5, 'data', 'partly', null, 'Only a part of the data may go there.', null],
   [
@@ -126,7 +142,7 @@ const LINES = [
     'data',
     'no',
     null,
-    'This data may not go to an AI service. That rules one out, unless whoever looks after the data approves it.',
+    'This data may not go to an AI service. Ask whoever looks after the data if there is another way, such as AI on your own computers.',
     null,
   ],
   [
@@ -175,7 +191,7 @@ const LINES = [
     'examples',
     'partly',
     null,
-    'You have only a few examples with the right answer. Enough to find big problems, not to say how often it is right.',
+    "You have only some examples with the right answer. With about 20 you can find the big problems. It still doesn't show how often it is right.",
     null,
   ],
   [
@@ -205,7 +221,7 @@ const withoutQuestion = ({ question, text }) => ({
   text: text.replace(`${QUESTIONS[question]} `, ''),
 });
 const isAboutTheList = ({ text }) =>
-  text === ALSO_FOR_A_RULE || text === PARTLY_FOR_A_RULE;
+  [ALSO_FOR_A_RULE, MOST_FOR_A_RULE, PARTLY_FOR_A_RULE].includes(text);
 const only = (question, text) => (text === null ? [] : [{ question, text }]);
 
 // Every set of answers to these questions. choices: { [field]: [answer] }
@@ -256,12 +272,12 @@ describe('AC-6: each answer gives its line', () => {
     [
       'money',
       'The customer',
-      'A mistake costs money or trust. The customer pays for it.',
+      'A mistake costs money or trust. Who pays for it: The customer.',
     ],
     [
       'harm',
       'The patient',
-      'A mistake can hurt somebody. The patient pays for it.',
+      'A mistake can hurt somebody. Who pays for it: The patient.',
     ],
     ['money', '', 'A mistake costs money or trust.'],
     ['harm', '   ', 'A mistake can hurt somebody.'],
@@ -289,7 +305,7 @@ describe('AC-6: each answer gives its line', () => {
       { question: 3, text: 'Somebody sees a mistake before it does harm.' },
       {
         question: 4,
-        text: 'A mistake means doing work again. Count how often that may happen: one in 20 of 200 a day is 10 a day.',
+        text: 'A mistake means doing work again. Count how often that may happen. For example: with 200 a day, 1 wrong in 20 is 10 a day.',
       },
       { question: 6, text: 'You can tell a right answer from a wrong one.' },
       { question: 7, text: 'You have examples to test it with.' },
@@ -322,6 +338,9 @@ describe('AC-7: no score and no yes', () => {
     LAWS,
     ALSO_FOR_A_RULE,
     PARTLY_FOR_A_RULE,
+    MOST_FOR_A_RULE,
+    SAME_WITHOUT_A_RULE,
+    SOME_WITHOUT_A_RULE,
     ...LINES.flatMap(([, , , ...texts]) => texts),
   ]);
   const SCORE =
@@ -355,9 +374,10 @@ describe('AC-7: no score and no yes', () => {
       ]) {
         seen.add(line.text);
         const { question, text } = withoutQuestion(line);
-        // The spec has no line for "Partly" at question 2.
-        const isOpen = question === 2 && answers.same === 'partly';
-        if (!isOpen && !KNOWN.has(text)) others.add(text);
+        const isOnlyARule = question === 2 && answers.same === 'partly';
+        if (!isOnlyARule && !KNOWN.has(text)) others.add(text);
+        // Nobody is told that only a rule will do when there is none.
+        if (answers.rule === 'no') expect(text).not.toContain('Only a rule');
       }
     }
     expect([...parts].sort()).toEqual([
@@ -376,7 +396,7 @@ describe('AC-7: no score and no yes', () => {
 
 describe('AC-9: what speaks for AI can speak for a rule too', () => {
   test.each([
-    ['yes', ALSO_FOR_A_RULE],
+    ['yes', MOST_FOR_A_RULE],
     ['partly', PARTLY_FOR_A_RULE],
   ])('the rule can be written down: %s', (rule, text) => {
     const { forAi } = listsOf(best({ rule }));
@@ -385,6 +405,21 @@ describe('AC-9: what speaks for AI can speak for a rule too', () => {
     expect(forAi.slice(1).map(({ question }) => question)).toEqual([
       2, 3, 4, 6, 7,
     ]);
+  });
+
+  test('all of it, when the same input needs the same answer', () => {
+    const { forAi } = listsOf(best({ rule: 'yes', same: 'yes' }));
+    expect(forAi[0]).toEqual({ question: 1, text: ALSO_FOR_A_RULE });
+  });
+
+  test.each([
+    ['yes', SAME_WITHOUT_A_RULE],
+    ['partly', SOME_WITHOUT_A_RULE],
+  ])('without a rule, the same answer each time: %s', (same, text) => {
+    expect(listsOf(best({ rule: 'no', same })).forOther).toContainEqual({
+      question: 2,
+      text,
+    });
   });
 
   test.each(['no', 'unknown'])('not when the answer is "%s"', (rule) => {
@@ -405,8 +440,15 @@ describe('AC-10: the line about laws', () => {
 const ASK =
   'Ask whoever looks after data first. Until then, try it only with made-up cases. That shows how it works, and not how good it is on your real work.';
 const WRITE =
-  'Write the rule down and try it on 20 finished cases. If it gets them right, you may not need an AI.';
-const CLEAR = 'A rule does the clear cases, and the AI only looks at the rest.';
+  'Write the rule down and try it on 20 finished cases, with a few odd ones. If it gets them right, try more before you look at an AI.';
+const CLEAR =
+  'A rule does the clear cases. A person does the rest, or checks what an AI suggests for it.';
+const ONLY_PART =
+  'Use only the part of the data that may go there. Ask which part that is.';
+const ABOUT_LAWS =
+  'Ask somebody who knows the laws where you work, before you try it with real people.';
+const SOME =
+  'Let a person check a part of the answers, picked at random, and count the mistakes.';
 const SUGGEST = 'The AI only suggests, and a person decides each time.';
 const COLLECT =
   'Collect 20 finished cases first, with the right answer and a few odd ones.';
@@ -425,9 +467,18 @@ describe('AC-11: a smaller first step', () => {
     ['a part of the rule can be', { rule: 'partly' }, [CLEAR]],
     ['a mistake costs money', { cost: 'money' }, [SUGGEST]],
     ['a mistake can hurt somebody', { cost: 'harm' }, [SUGGEST]],
-    ['nobody sees a mistake', { noticed: 'no' }, [SUGGEST]],
-    ['somebody may see a mistake', { noticed: 'partly' }, [SUGGEST]],
-    ['nobody knows who sees it', { noticed: 'unknown' }, [SUGGEST]],
+    ['nobody knows the cost', { cost: 'unknown' }, [SUGGEST]],
+    ['nobody sees a small mistake', { noticed: 'no' }, [SOME]],
+    ['somebody may see a small one', { noticed: 'partly' }, [SOME]],
+    ['nobody knows who sees it', { noticed: 'unknown' }, [SOME]],
+    ['a part of the data', { data: 'partly' }, [ONLY_PART]],
+    ['it is about a person', { people: 'yes' }, [ABOUT_LAWS]],
+    ['nobody knows if it is', { people: 'unknown' }, [ABOUT_LAWS]],
+    [
+      'a part of the rule, and harm',
+      { rule: 'partly', cost: 'harm' },
+      ['A rule does the clear cases, and a person does the rest.', SUGGEST],
+    ],
     ['harm that nobody sees', { cost: 'harm', noticed: 'no' }, [SUGGEST]],
     ['there are no examples', { examples: 'no' }, [COLLECT]],
     ['there are some examples', { examples: 'partly' }, [COLLECT]],
@@ -435,17 +486,17 @@ describe('AC-11: a smaller first step', () => {
     [
       'a part of the data, and a rule',
       { data: 'partly', rule: 'yes' },
-      [WRITE],
+      [ONLY_PART, WRITE],
     ],
     [
       'a rule, money and no examples',
       { rule: 'yes', cost: 'money', examples: 'no' },
-      [WRITE, SUGGEST, COLLECT],
+      [WRITE, COLLECT],
     ],
     [
       'a part of a rule, not seen and some examples',
       { rule: 'partly', noticed: 'no', examples: 'partly' },
-      [CLEAR, SUGGEST, COLLECT],
+      [CLEAR, SOME, COLLECT],
     ],
     [
       'harm and no examples',
@@ -489,7 +540,7 @@ describe('AC-12: data that may not go to an AI service', () => {
       const steps = firstSteps(jobOf(answers));
       return (
         steps[0] !== ASK ||
-        steps.some((step) => ![ASK, WRITE, COLLECT].includes(step))
+        steps.some((step) => ![ASK, ABOUT_LAWS, WRITE, COLLECT].includes(step))
       );
     });
     expect(wrong).toEqual([]);
@@ -588,5 +639,27 @@ describe('AC-13: who checks it', () => {
     'HR',
   ])('"%s" counts', (text) => {
     expect(isPerson(text)).toBe(true);
+  });
+});
+
+describe('what stands beside a choice for AI', () => {
+  const HURT = 'You answered that a mistake can hurt somebody';
+  const line = (answers) => decisionLine(best({ decision: 'ai', ...answers }));
+  test('nothing when nothing serious was answered', () => {
+    expect(line({})).toBe('');
+  });
+  test('harm, and that it can go unseen', () => {
+    expect(line({ cost: 'harm' })).toBe(`${HURT}.`);
+    expect(line({ cost: 'harm', noticed: 'no' })).toBe(
+      `${HURT}, and that it can go unseen.`,
+    );
+  });
+  test('all of it, the data first', () => {
+    expect(line({ data: 'unknown', cost: 'harm', people: 'yes' })).toBe(
+      `You don't know yet if this data may go to an AI service. Ask before you use real data. ${HURT}. Laws can apply, because this is about a person or nobody knows if it is. Ask before you start.`,
+    );
+  });
+  test('not beside another choice', () => {
+    expect(line({ decision: 'person', cost: 'harm', people: 'yes' })).toBe('');
   });
 });

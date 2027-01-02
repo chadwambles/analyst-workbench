@@ -123,12 +123,12 @@ Each has "Yes", "Partly", "No" and "I don't know", unless the table says somethi
 | # | Question | Under it |
 | --- | --- | --- |
 | 1 | Can you write the rule down? | "If the amount is over 500, ask the manager" is a rule. "If the customer sounds angry" isn't, because somebody has to judge that. Choose "Partly" when only some of it is like the first. |
-| 2 | Does the same input always need the same answer? | An AI can answer the same question in another way tomorrow. |
+| 2 | Does the same input always need the same answer? | Take one input, such as one letter, and give it to two people. Must the answer be the same? An AI can answer the same question in another way tomorrow. |
 | 3 | Does somebody see a mistake before it does harm? | Not "the customer will notice". And somebody who looks at hundreds a day misses some. |
 | 4 | What does a mistake cost? | "Little", "Somebody has to do work again", "Money or trust", "It can hurt somebody" or "I don't know". Next to it: "Who pays for it?" |
 | 5 | May this data go to an AI service? | Ask who looks after data at your work. Names and contracts often may not. |
 | 6 | Can you tell a right answer from a wrong one? | If two people who know the work would disagree, choose "Partly". |
-| 7 | Do you have examples with the right answer? | You need them to test it. 20 is a start and finds the big problems. It doesn't show how often it is right: even with 20 out of 20, about 1 in 7 can still be wrong. |
+| 7 | Do you have examples with the right answer? | You need them to test it. 20 is a start and can show the big problems. It doesn't show how often it is right: even with 20 out of 20, about 1 in 7 can still be wrong. |
 | 8 | Does it decide something about a person, or help somebody decide? | Such as hiring, shifts, pay, marks, a loan, insurance, housing, health or benefits. Putting people in an order counts too. "Yes", "No" or "I don't know". |
 
 "Notes" is for what doesn't fit, up to 1,000 characters.
@@ -139,18 +139,18 @@ Worked out from the answers, one line for each, with the question it comes from.
 
 | Question | Speaks for AI | Speaks for a rule or a person | Not known yet |
 | --- | --- | --- | --- |
-| 1, a rule | No: "The rule can't be written down. That leaves an AI or a person." | Yes: "You can write the rule down. A simple rule gives the same answer each time, and is usually cheaper to run." Partly: "Only a part of the rule can be written down." No: the same line as for AI | Try to write it down for ten real cases. |
-| 2, the same answer | No: "More than one answer can be right." | Yes: "The same input needs the same answer each time. Only a rule promises that. An AI doesn't, and people differ too." Partly: "Some inputs need the same answer each time. Only a rule promises that." | Ask who uses the answer. |
+| 1, a rule | No: "The rule can't be written down. A simple rule won't do the whole job." | Yes: "You can write the rule down. A simple rule gives the same answer each time, and is usually cheaper to run." Partly: "Only a part of the rule can be written down." No: "The rule can't be written down. A person can do it without one." | Try to write it down for ten real cases. |
+| 2, the same answer | No: "More than one answer can be right." | Yes: "The same input needs the same answer each time. Only a rule promises that. An AI doesn't, and people differ too." Partly: "Some inputs need the same answer each time. Only a rule promises that." When the rule can't be written down, yes: "The same input needs the same answer each time. An AI doesn't promise that, and people differ too. Decide how much difference is acceptable, and measure it." and partly: "Some inputs need the same answer each time. An AI doesn't promise that, and people differ too." | Ask who uses the answer. |
 | 3, seen in time | Yes: "Somebody sees a mistake before it does harm." | No, or partly: "A mistake can go unseen." | Follow one answer, and see who looks at it. |
-| 4, the cost | Little: "A mistake costs little." Work again: "A mistake means doing work again. Count how often that may happen: one in 20 of 200 a day is 10 a day." | "A mistake costs money or trust." or "A mistake can hurt somebody." With "Who pays for it?" filled in: "[Who] pays for it." | Ask what the last mistake cost. |
-| 5, the data | Nothing. That it may is no reason to do it | No: "This data may not go to an AI service. That rules one out, unless whoever looks after the data approves it." Partly: "Only a part of the data may go there." | Ask before anybody tries it with real data. |
+| 4, the cost | Little: "A mistake costs little." Work again: "A mistake means doing work again. Count how often that may happen. For example: with 200 a day, 1 wrong in 20 is 10 a day." | "A mistake costs money or trust." or "A mistake can hurt somebody." With "Who pays for it?" filled in: "Who pays for it: [who]." | Ask what the worst mistake could cost, and who would pay for it. |
+| 5, the data | Nothing. That it may is no reason to do it | No: "This data may not go to an AI service. Ask whoever looks after the data if there is another way, such as AI on your own computers." Partly: "Only a part of the data may go there." | Ask before anybody tries it with real data. |
 | 6, right or wrong | Yes: "You can tell a right answer from a wrong one." | Partly: "People can disagree about what is right. Agree first on what a good answer must have, or a test says little." No: "Nobody can tell a right answer from a wrong one yet. Until somebody can, a test says nothing, whoever does the job." | Let two people judge the same five answers. |
-| 7, examples | Yes: "You have examples to test it with." | Partly: "You have only a few examples with the right answer. Enough to find big problems, not to say how often it is right." No: "There are no examples with the right answer yet. Make them, or compare with how people do it now, before you trust it." | Look for finished work from the last months. |
+| 7, examples | Yes: "You have examples to test it with." | Partly: "You have only some examples with the right answer. With about 20 you can find the big problems. It still doesn't show how often it is right." No: "There are no examples with the right answer yet. Make them, or compare with how people do it now, before you trust it." | Look for finished work from the last months. |
 | 8, about a person | Nothing | Nothing. R9 has its own line above the lists | Ask who is affected by the answer. |
 
 - The lists have no total, no colors for good and bad, and no order of weight. Above them: "These lists don't decide. One line can count more than all the others."
-- When the rule can be written down, the first list starts with: "You can write the rule down, so everything in this list is just as true for a rule." When it can partly: "A rule can do a part of this. What is below also holds for that part."
-- "The rule can't be written down" stands in both lists, because it speaks for a person as much as for an AI.
+- When the rule can be written down, the first list starts with: "You can write the rule down, so everything in this list is just as true for a rule." When more than one answer can be right: "You can write the rule down, so most of this list also holds for a rule." When it can partly: "A rule can do a part of this. What is below also holds for that part."
+- "The rule can't be written down" has a line in both lists, because it speaks for a person as much as for an AI.
 - A line of a list with nothing in it says so: "Nothing in your answers speaks for AI."
 - Always: "These are written rules, not AI. Nothing here is sent anywhere. This tool doesn't check laws."
 
@@ -165,19 +165,22 @@ When question 8 is "Yes" or "I don't know", this shows above the lists and can't
 | When | Suggestion |
 | --- | --- |
 | The data may not go there, or nobody knows | "Ask whoever looks after data first. Until then, try it only with made-up cases. That shows how it works, and not how good it is on your real work." |
-| The rule can be written down | "Write the rule down and try it on 20 finished cases. If it gets them right, you may not need an AI." |
-| The rule can be written down partly | "A rule does the clear cases, and the AI only looks at the rest." |
-| A mistake costs money or trust or can hurt somebody, or nobody is sure to see it in time | "The AI only suggests, and a person decides each time." |
+| Only a part of the data may go there | "Use only the part of the data that may go there. Ask which part that is." |
+| Question 8 is "Yes" or "I don't know" | "Ask somebody who knows the laws where you work, before you try it with real people." |
+| The rule can be written down | "Write the rule down and try it on 20 finished cases, with a few odd ones. If it gets them right, try more before you look at an AI." |
+| The rule can be written down partly | "A rule does the clear cases. A person does the rest, or checks what an AI suggests for it." When a mistake can hurt somebody: "A rule does the clear cases, and a person does the rest." |
+| A mistake costs money or trust or can hurt somebody, or nobody knows what it costs. Not when the rule can be written down | "The AI only suggests, and a person decides each time." |
+| A mistake costs little or only work, and nobody is sure to see it in time. Not when the rule can be written down | "Let a person check a part of the answers, picked at random, and count the mistakes." |
 | There are no examples, only some, or nobody knows | "Collect 20 finished cases first, with the right answer and a few odd ones." |
 | Nothing above fits, and the data may go there | "Let it run next to the way you work now, until you have compared at least 20 cases. Nobody uses its answers yet." |
 
-When the data may not go to an AI service, or nobody knows, only the first two and the one about examples are suggested. None of them needs real data in an AI.
+When the data may not go to an AI service, or nobody knows, only the first one and those about laws, writing the rule down and examples are suggested. None of them needs real data in an AI.
 
 ### R11. The decision
 
 "The decision" has "Use AI", "Try it small first", "Use a rule", "A person does it" and "Decide later". The visitor chooses, and nothing is chosen before. With "Because", "Who decided" and "Look at it again on".
 
-- The tool never suggests one and never says that the decision is wrong. When the choice is "Use AI" or "Try it small first", one line shows for the data. For "No": "You answered that this data may not go to an AI service. That also holds for a small try." For "Partly": "Only a part of the data may go to an AI service. That also holds for a small try." For "I don't know": "You don't know yet if this data may go to an AI service. Ask before you use real data."
+- The tool never suggests one and never says that the decision is wrong. When the choice is "Use AI" or "Try it small first", one line shows for the data. For "No": "You answered that this data may not go to an AI service. That also holds for a small try." For "Partly": "Only a part of the data may go to an AI service. That also holds for a small try." For "I don't know": "You don't know yet if this data may go to an AI service. Ask before you use real data." After it, when a mistake can hurt somebody: "You answered that a mistake can hurt somebody, and that it can go unseen." (or without the last part), and when question 8 is "Yes" or "I don't know": "Laws can apply, because this is about a person or nobody knows if it is. Ask before you start."
 - When "Look at it again on" has passed, the list of jobs shows "Look again" next to the title. The status stays.
 
 ### R12. Who checks it
@@ -254,7 +257,7 @@ When the data may not go to an AI service, or nobody knows, only the first two a
 - **May this data go to an AI service?** I don't know
 - **Can you tell a right answer from a wrong one?** Yes
 - **Do you have examples with the right answer?** Yes
-- **Does it decide something about a person?** No
+- **Does it decide something about a person, or help somebody decide?** No
 - **First step:** Ask the privacy team. Until then, try it with 20 made-up emails
 - **Decision:** Try it small first
 - **Because:** A wrong team costs a day, and we can see it
@@ -264,7 +267,7 @@ When the data may not go to an AI service, or nobody knows, only the first two a
 Speaks for AI:
 - A rule can do a part of this. What is below also holds for that part.
 - Somebody sees a mistake before it does harm.
-- A mistake means doing work again. Count how often that may happen: one in 20 of 200 a day is 10 a day.
+- A mistake means doing work again. Count how often that may happen. For example: with 200 a day, 1 wrong in 20 is 10 a day.
 - You can tell a right answer from a wrong one.
 - You have examples to test it with.
 
@@ -276,7 +279,7 @@ Not known yet:
 - May this data go to an AI service? Ask before anybody tries it with real data.
 ```
 
-The three lists are in the Markdown, and import leaves them out, because the tool works them out. An unfinished job exports too, without its empty lines.
+The three lists are in the Markdown, and import leaves them out, because the tool works them out. When question 8 is "Yes" or "I don't know", "Before you start:" with the line of R9 comes before them. A list with nothing in it says so, once another has a line. An unfinished job exports too, without its empty lines.
 
 ## Screens
 
@@ -351,7 +354,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your jobs" with a
 - **AC-37 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-38 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
 - **AC-39 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one job with nothing missing, with no errors.
-- **AC-40 (refuses)** Given `SKILL.md`, then it says never to decide for the person or to give a score, to ask what a mistake costs before anything else, to say that laws can apply to decisions about people without naming what they are, and to write "I don't know" in place of a guess.
+- **AC-40 (refuses)** Given `SKILL.md`, then it says never to decide for the person or to give a score, to ask what a mistake costs before anything else about the job, to say that laws can apply to decisions about people without naming what they are, and to write "I don't know" in place of a guess.
 - **AC-41 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-42 (allows)** Given the row is open, when I choose "Download skill", then I get `check-ai-fit.zip`, which holds only `check-ai-fit/SKILL.md`, with a name and a description that agents accept.
 

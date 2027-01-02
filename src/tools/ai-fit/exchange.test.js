@@ -95,3 +95,41 @@ test('every status is in the samples, and the first one is ready', () => {
   expect(sheet.status(first)).toBe('Ready');
   expect(new Set(samples.jobs.map(sheet.status)).size).toBe(7);
 });
+
+describe('what a manager reads in the copied text', () => {
+  const text = (parts) => toMarkdown(sheet, { ...first, ...parts });
+  test('the line about laws comes before the lists', () => {
+    const about = text({ people: 'yes' });
+    expect(about).toContain('Before you start:\n- Laws can apply');
+    expect(about.indexOf('Before you start:')).toBeLessThan(
+      about.indexOf('Speaks for AI:'),
+    );
+    expect(text({ people: 'no' })).not.toContain('Before you start:');
+  });
+  test('a list with nothing in it says so, and import leaves it out', () => {
+    const none = text({
+      rule: 'no',
+      same: 'yes',
+      noticed: 'no',
+      cost: 'harm',
+      tell: 'no',
+      examples: 'no',
+      people: 'yes',
+    });
+    expect(none).toContain('Speaks for AI:\n- The rule');
+    const { found, leftOut } = fromText(sheet, text({ data: 'yes' }));
+    expect(found[0].problem).toBeFalsy();
+    expect(leftOut).toBe(false);
+    expect(text({ data: 'yes' })).toContain(
+      "Not known yet:\n- There is nothing that you said you don't know.",
+    );
+  });
+});
+
+test('an answer with a full stop, as an agent can write it', () => {
+  const { found } = fromText(
+    sheet,
+    toMarkdown(sheet, first).replace(/(written|write).*\?\*\* Partly/, '$&.'),
+  );
+  expect(found[0].value.rule).toBe('partly');
+});

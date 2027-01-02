@@ -3,7 +3,7 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { QUESTIONS } from './questions.js';
-import { askOf, isPerson, listsOf, needsChecker } from './weigh.js';
+import { askOf, isPerson, listsOf, needsChecker, NOTHING } from './weigh.js';
 
 export const STATUS = {
   describe: 'Describe the job',
@@ -169,7 +169,16 @@ const fields = {
 };
 const hasNothing = (item) =>
   Object.keys(fields).every((part) => !isFilled(item[part]));
-const textOf = ({ text: words }) => words;
+// An empty list says so, once one of the others has something in it.
+function linesOr(item, id) {
+  const { forAi, forOther, unknown } = listsOf(item);
+  const lists = { forAi, forOther, unknown };
+  const lines = lists[id].map(({ question, text: words }) =>
+    id === 'unknown' ? `${askOf(question)} ${words}` : words,
+  );
+  const isStarted = Object.values(lists).some((all) => all.length > 0);
+  return lines.length === 0 && isStarted ? [NOTHING[id]] : lines;
+}
 
 export const sheet = {
   key: 'jobs',
@@ -195,13 +204,10 @@ export const sheet = {
   text: {
     worked: {
       lists: {
-        'Speaks for AI': (item) => listsOf(item).forAi.map(textOf),
-        'Speaks for a rule or a person': (item) =>
-          listsOf(item).forOther.map(textOf),
-        'Not known yet': (item) =>
-          listsOf(item).unknown.map(
-            (line) => `${askOf(line.question)} ${line.text}`,
-          ),
+        'Before you start': (item) => listsOf(item).above,
+        'Speaks for AI': (item) => linesOr(item, 'forAi'),
+        'Speaks for a rule or a person': (item) => linesOr(item, 'forOther'),
+        'Not known yet': (item) => linesOr(item, 'unknown'),
       },
     },
   },

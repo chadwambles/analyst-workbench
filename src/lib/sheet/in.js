@@ -67,6 +67,12 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
     ) ?? [];
   const other = Object.keys(also).find((words) => isSameText(words, text));
   if (value ?? other) return { value: value ?? also[other] };
+  // "Partly.", as an agent can write it.
+  if (/[^.]\.\s*$/.test(text))
+    return readChoice(
+      { name, choices, start, also },
+      text.trimEnd().slice(0, -1),
+    );
   return {
     problem: `${quote(text.trim())} is not known for "${toLabel(name)}". It can be ${listWords(Object.values(choices))}.`,
   };

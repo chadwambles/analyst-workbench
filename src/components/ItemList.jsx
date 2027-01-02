@@ -108,7 +108,12 @@ export default function ItemList({
               >
                 <span className={styles.title}>
                   {title}
-                  {mark && <small className={styles.mark}> {mark}</small>}
+                  {mark && (
+                    <>
+                      {' '}
+                      <small className={styles.mark}>{mark}</small>
+                    </>
+                  )}
                 </span>
                 <span className={styles.status}>
                   <Sign name={ready ? 'check' : 'dot'} />

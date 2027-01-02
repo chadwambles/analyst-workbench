@@ -34,28 +34,31 @@ export default function Weigh({ item }) {
             These lists don&apos;t decide. One line can count more than all the
             others.
           </p>
-          <div className={styles.lists}>
-            {LISTS.map(([id, heading]) => (
-              <section key={id} aria-label={heading}>
-                <h3 className={styles.heading}>{heading}</h3>
-                {lists[id].length === 0 ? (
-                  <p className={styles.small}>{NOTHING[id]}</p>
-                ) : (
-                  <ul className={styles.list}>
-                    {lists[id].map(({ question, text }) => {
-                      const ask = askOf(question);
-                      const [first, second] =
-                        id === 'unknown' ? [ask, text] : [text, ask];
-                      return (
-                        <li key={text}>
-                          {first} <span className={styles.small}>{second}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
-            ))}
+          <div className={styles.frame}>
+            <div className={styles.lists}>
+              {LISTS.map(([id, heading]) => (
+                <section key={id} aria-label={heading}>
+                  <h3 className={styles.heading}>{heading}</h3>
+                  {lists[id].length === 0 ? (
+                    <p className={styles.small}>{NOTHING[id]}</p>
+                  ) : (
+                    <ul className={styles.list}>
+                      {lists[id].map(({ question, text }) => {
+                        const ask = askOf(question);
+                        const [first, second] =
+                          id === 'unknown' ? [ask, text] : [text, ask];
+                        return (
+                          <li key={text}>
+                            {first}{' '}
+                            <span className={styles.small}>{second}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
           </div>
         </>
       )}

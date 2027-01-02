@@ -8,25 +8,27 @@ So take one job. Not "customer service", but "decide which team gets a new email
 
 ## There are three candidates, not one
 
-**A rule.** "If the amount is over 500, ask the manager." You can write it down, it gives the same answer every time, and it usually costs next to nothing. Many things that people want an AI for are a rule that nobody wrote down yet.
+**A rule.** "If the amount is over 500, ask the manager." You can write it down, it gives the same answer every time, and it usually costs next to nothing. Often, what people want an AI for is a rule that nobody wrote down yet.
 
-**A person.** Slow, and very good at odd cases.
+**A person.** Slower, and often better at odd cases.
 
 **An AI.** Handy when nobody can write the rule down, but somebody can see if the answer is right. "Is this customer angry?" has no rule. You do know it when you read it.
 
-Often it is a mix. A rule does the clear cases, and somebody or something else the rest.
+Often it is a mix. A rule does the clear cases, and a person the rest.
+
+For numbers or a planning, such as how much to order, a forecast or a planning program may fit better. This tool doesn't compare those. By AI it means a model that reads or writes text, pictures or sound.
 
 ## "The customer will notice"
 
 That isn't checking. That is finding out.
 
-Think of who looks at the answer before it does something, and how much time they have. Somebody who approves 300 answers a day presses "OK" 300 times. After a week they don't read anymore.
+Think of who looks at the answer before it does something, and how much time they have. Somebody who approves 300 answers a day presses "OK" 300 times. After a while, many don't read anymore.
 
 If a mistake can hurt somebody, the tool asks for a name or a role. Somebody who has the time, knows the work, and may say no.
 
 ## Twenty cases are a start
 
-You need examples with the right answer, or you can't test anything. Twenty is a good start. They show you the big problems in an afternoon.
+You need examples with the right answer, or you can't test anything. Twenty is a good start. They can show you the big problems in an afternoon.
 
 They don't show how often it is right. Even if it gets all twenty right, about 1 in 7 can still be wrong. Want to know it better? Then you need more examples.
 
@@ -34,7 +36,7 @@ They don't show how often it is right. Even if it gets all twenty right, about 1
 
 Who gets the job, the loan, the early shift, the higher mark. Here laws can apply, also when an AI only makes a list and a person chooses. And also when it isn't an AI, but a simple rule.
 
-Which laws depends on where you work, and they change. This tool doesn't know them. Ask somebody who does, before you try it with real people.
+Which laws depends on where you work, and they change. This tool doesn't know them. Ask somebody who does, before you try it with real people. Laws can also apply when it isn't about a person, such as when visitors talk to an AI.
 
 ## "I don't know" is a good answer
 

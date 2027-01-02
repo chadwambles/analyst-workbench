@@ -9,12 +9,17 @@
   line-height: var(--text-small-line);
 }
 
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
 .lists {
   display: grid;
   gap: var(--space-5);
 }
 
-@media (width >= 1060px) {
+@container (min-width: 900px) {
   .lists {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -24,6 +29,11 @@
   margin-bottom: var(--space-1);
   font-size: var(--text-body);
   line-height: var(--text-body-line);
+}
+
+/* Level with the first line of the list beside it. */
+.heading + .small {
+  padding-top: var(--space-2);
 }
 
 .list,
@@ -69,7 +79,7 @@
 
 .steps button {
   flex: none;
-  margin: -4px -10px -4px 0;
+  margin: -6px -10px -6px 0;
 }
 
 @media (max-width: 699.98px) {
