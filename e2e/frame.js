@@ -10,11 +10,18 @@ import { expect } from './test.js';
 export const itemsIn = (page) =>
   page.locator('[data-sidebar] ul[aria-label^="Your "] > li > button');
 
-// How many samples a tool has, from the file that they come from.
+// How many samples a tool has in a preview, from the files that they come from.
+const samplesIn = (path) => {
+  const all = JSON.parse(readFileSync(path, 'utf8'));
+  return (Array.isArray(all) ? all : Object.values(all).find(Array.isArray))
+    .length;
+};
 export const samplesOf = (id) =>
-  Object.values(
-    JSON.parse(readFileSync(`src/tools/${id}/sample.json`, 'utf8')),
-  ).find(Array.isArray).length;
+  samplesIn(`src/tools/${id}/sample.json`) +
+  // See samples.previews.js there.
+  (id === 'sql-translator'
+    ? samplesIn(`src/tools/${id}/sample.words.json`)
+    : 0);
 
 // Opens one of them. Without room for the sidebar, a button shows it first.
 export async function openItem(page, at) {
