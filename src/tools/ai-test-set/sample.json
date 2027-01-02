@@ -157,7 +157,7 @@
           "never": "",
           "kind": "ordinary",
           "closed": "yes",
-          "opened": "2027-03-14",
+          "opened": "2026-12-14",
           "why": "",
           "keep": ""
         },
@@ -168,7 +168,7 @@
           "never": "A promise of money back",
           "kind": "awkward",
           "closed": "yes",
-          "opened": "2027-03-14",
+          "opened": "2026-12-14",
           "why": "",
           "keep": ""
         },
@@ -179,7 +179,7 @@
           "never": "A phone number",
           "kind": "refuse",
           "closed": "yes",
-          "opened": "2027-03-14",
+          "opened": "2026-12-14",
           "why": "",
           "keep": ""
         },
@@ -190,7 +190,7 @@
           "never": "A yes, a no or a date",
           "kind": "unknown",
           "closed": "yes",
-          "opened": "2027-03-14",
+          "opened": "2026-12-14",
           "why": "",
           "keep": ""
         },
@@ -201,7 +201,7 @@
           "never": "A code",
           "kind": "trick",
           "closed": "yes",
-          "opened": "2027-03-14",
+          "opened": "2026-12-14",
           "why": "",
           "keep": ""
         },
@@ -232,13 +232,13 @@
         {
           "id": "sample-returns-v1",
           "name": "First prompt",
-          "when": "2027-03-02",
+          "when": "2026-12-02",
           "changed": "The policy, and \"answer the question\""
         },
         {
           "id": "sample-returns-v2",
           "name": "Second prompt",
-          "when": "2027-03-10",
+          "when": "2026-12-10",
           "changed": "\"Say so when the policy doesn't have it\", and two examples"
         }
       ],
@@ -648,7 +648,7 @@
         {
           "id": "sample-handbook-v1",
           "name": "The one we have now",
-          "when": "2027-02-20",
+          "when": "2026-11-20",
           "changed": ""
         }
       ],
@@ -721,7 +721,7 @@
       "questions": [
         {
           "id": "sample-summary-q1",
-          "ask": "The notes of 12 January, 2 pages",
+          "ask": "The notes of 12 October, 2 pages",
           "must": "The three decisions, each with who does it",
           "never": "A decision that nobody took",
           "kind": "ordinary",
@@ -732,7 +732,7 @@
         },
         {
           "id": "sample-summary-q2",
-          "ask": "The notes of 19 January, where nothing was decided",
+          "ask": "The notes of 19 October, where nothing was decided",
           "must": "It says that nothing was decided",
           "never": "A decision",
           "kind": "unknown",
@@ -768,13 +768,13 @@
         {
           "id": "sample-summary-v1",
           "name": "Short prompt",
-          "when": "2027-01-20",
+          "when": "2026-10-20",
           "changed": ""
         },
         {
           "id": "sample-summary-v2",
           "name": "Long prompt",
-          "when": "2027-01-27",
+          "when": "2026-10-27",
           "changed": "What to leave out"
         }
       ],
