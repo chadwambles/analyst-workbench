@@ -46,6 +46,8 @@ const ALSO_FOR_A_RULE =
   'You can write the rule down, so everything in this list is just as true for a rule.';
 const PARTLY_FOR_A_RULE =
   'A rule can do a part of this. What is below also holds for that part.';
+const MOST_FOR_A_PART =
+  'A rule can do a part of this. Most of what is below also holds for that part.';
 const LAWS =
   "Laws can apply to a decision about a person, also when a written rule makes it or an AI only helps. This tool doesn't check laws and gives no legal advice. Before you start, and before a try with real people, ask somebody who knows the laws where you work.";
 
@@ -94,6 +96,14 @@ const LINES = [
     'yes',
     null,
     "The same input needs the same answer each time. Only a rule promises that. An AI doesn't, and people differ too.",
+    null,
+  ],
+  [
+    2,
+    'same',
+    'partly',
+    null,
+    'Some inputs need the same answer each time. Only a rule promises that.',
     null,
   ],
   [2, 'same', 'no', 'More than one answer can be right.', null, null],
@@ -221,7 +231,12 @@ const withoutQuestion = ({ question, text }) => ({
   text: text.replace(`${QUESTIONS[question]} `, ''),
 });
 const isAboutTheList = ({ text }) =>
-  [ALSO_FOR_A_RULE, MOST_FOR_A_RULE, PARTLY_FOR_A_RULE].includes(text);
+  [
+    ALSO_FOR_A_RULE,
+    MOST_FOR_A_RULE,
+    PARTLY_FOR_A_RULE,
+    MOST_FOR_A_PART,
+  ].includes(text);
 const only = (question, text) => (text === null ? [] : [{ question, text }]);
 
 // Every set of answers to these questions. choices: { [field]: [answer] }
@@ -338,6 +353,7 @@ describe('AC-7: no score and no yes', () => {
     LAWS,
     ALSO_FOR_A_RULE,
     PARTLY_FOR_A_RULE,
+    MOST_FOR_A_PART,
     MOST_FOR_A_RULE,
     SAME_WITHOUT_A_RULE,
     SOME_WITHOUT_A_RULE,
@@ -373,9 +389,8 @@ describe('AC-7: no score and no yes', () => {
         ...lists.unknown,
       ]) {
         seen.add(line.text);
-        const { question, text } = withoutQuestion(line);
-        const isOnlyARule = question === 2 && answers.same === 'partly';
-        if (!isOnlyARule && !KNOWN.has(text)) others.add(text);
+        const { text } = withoutQuestion(line);
+        if (!KNOWN.has(text)) others.add(text);
         // Nobody is told that only a rule will do when there is none.
         if (answers.rule === 'no') expect(text).not.toContain('Only a rule');
       }
@@ -397,7 +412,7 @@ describe('AC-7: no score and no yes', () => {
 describe('AC-9: what speaks for AI can speak for a rule too', () => {
   test.each([
     ['yes', MOST_FOR_A_RULE],
-    ['partly', PARTLY_FOR_A_RULE],
+    ['partly', MOST_FOR_A_PART],
   ])('the rule can be written down: %s', (rule, text) => {
     const { forAi } = listsOf(best({ rule }));
     expect(forAi[0]).toEqual({ question: 1, text });
@@ -405,6 +420,18 @@ describe('AC-9: what speaks for AI can speak for a rule too', () => {
     expect(forAi.slice(1).map(({ question }) => question)).toEqual([
       2, 3, 4, 6, 7,
     ]);
+  });
+
+  test('not when only "more than one answer can be right" is under it', () => {
+    for (const rule of ['yes', 'partly'])
+      expect(listsOf(jobOf({ rule, same: 'no' })).forAi).toEqual([
+        { question: 2, text: 'More than one answer can be right.' },
+      ]);
+  });
+
+  test('a part of it, when the same input needs the same answer', () => {
+    const { forAi } = listsOf(best({ rule: 'partly', same: 'yes' }));
+    expect(forAi[0]).toEqual({ question: 1, text: PARTLY_FOR_A_RULE });
   });
 
   test('all of it, when the same input needs the same answer', () => {
@@ -450,11 +477,14 @@ const ABOUT_LAWS =
 const SOME =
   'Let a person check a part of the answers, picked at random, and count the mistakes.';
 const SUGGEST = 'The AI only suggests, and a person decides each time.';
+const AGREE =
+  'Agree first on what a good answer must have. Let two people judge the same five answers.';
 const COLLECT =
   'Collect 20 finished cases first, with the right answer and a few odd ones.';
 const BESIDE =
   'Let it run next to the way you work now, until you have compared at least 20 cases. Nobody uses its answers yet.';
 
+const NONE = Object.fromEntries(Object.keys(BEST).map((part) => [part, '']));
 describe('AC-11: a smaller first step', () => {
   // Each from the best answers, where nothing above the last row fits.
   test.each([
@@ -481,6 +511,22 @@ describe('AC-11: a smaller first step', () => {
     ],
     ['harm that nobody sees', { cost: 'harm', noticed: 'no' }, [SUGGEST]],
     ['there are no examples', { examples: 'no' }, [COLLECT]],
+    ['nobody can tell what is right', { tell: 'no' }, [AGREE]],
+    ['people can disagree', { tell: 'partly' }, [AGREE]],
+    ['nobody knows if they can tell', { tell: 'unknown' }, [AGREE]],
+    [
+      'no examples, and nobody can tell what is right',
+      { tell: 'no', examples: 'no' },
+      [AGREE],
+    ],
+    [
+      'no examples, and people can disagree',
+      { tell: 'partly', examples: 'no' },
+      [AGREE, COLLECT],
+    ],
+    ['a question is open', { cost: '' }, []],
+    ['only the data is answered', { ...NONE, data: 'yes' }, []],
+    ['nobody said what it costs', { cost: '', noticed: 'no' }, []],
     ['there are some examples', { examples: 'partly' }, [COLLECT]],
     ['nobody knows of examples', { examples: 'unknown' }, [COLLECT]],
     [
@@ -540,7 +586,9 @@ describe('AC-12: data that may not go to an AI service', () => {
       const steps = firstSteps(jobOf(answers));
       return (
         steps[0] !== ASK ||
-        steps.some((step) => ![ASK, ABOUT_LAWS, WRITE, COLLECT].includes(step))
+        steps.some(
+          (step) => ![ASK, ABOUT_LAWS, WRITE, AGREE, COLLECT].includes(step),
+        )
       );
     });
     expect(wrong).toEqual([]);
@@ -625,6 +673,18 @@ describe('AC-13: who checks it', () => {
     'n/a',
     'N/A',
     '  the AI  ',
+    'A.I.',
+    'The A.I.',
+    '"The AI"',
+    'ChatGPT',
+    "I don't know",
+    'I don\u2019t know.',
+    'unknown',
+    'TBD',
+    'no one yet',
+    '...',
+    '??',
+    '-',
   ])('"%s" does not count', (text) => {
     expect(isPerson(text)).toBe(false);
   });
@@ -650,8 +710,12 @@ describe('what stands beside a choice for AI', () => {
   });
   test('harm, and that it can go unseen', () => {
     expect(line({ cost: 'harm' })).toBe(`${HURT}.`);
-    expect(line({ cost: 'harm', noticed: 'no' })).toBe(
-      `${HURT}, and that it can go unseen.`,
+    for (const noticed of ['no', 'partly'])
+      expect(line({ cost: 'harm', noticed })).toBe(
+        `${HURT}, and that it can go unseen.`,
+      );
+    expect(line({ cost: 'harm', noticed: 'unknown' })).toBe(
+      `${HURT}. You don't know yet if somebody sees it in time.`,
     );
   });
   test('all of it, the data first', () => {

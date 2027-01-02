@@ -63,14 +63,15 @@ What the answers speak for:
 
 ## Smaller first steps
 
-- The data may not go there, or nobody knows: ask whoever looks after data first, and try it only with made-up cases until then. Then suggest only this one, the one about laws, the one about writing the rule down and the one about examples.
+- The data may not go there, or nobody knows: ask whoever looks after data first, and try it only with made-up cases until then. Then suggest only this one, the one about laws, the one about writing the rule down, the one about a good answer and the one about examples.
 - Only a part of the data may go there: use only that part, and ask which part it is.
 - It is about a person, or nobody knows: ask somebody who knows the laws where you work, before you try it with real people.
-- The rule can be written down: write it down and try it on 20 finished cases, with a few odd ones. If it gets them right, try more before you look at an AI. Leave out the three steps after this one.
+- The rule can be written down: write it down and try it on 20 finished cases, with a few odd ones. If it gets them right, try more before you look at an AI. Leave out the steps about a rule for a part, about suggesting and about checking a part of the answers.
+- Nobody can tell a right answer from a wrong one, or people can disagree, or nobody knows: agree first on what a good answer must have. Let two people judge the same five answers.
 - It can partly: a rule does the clear cases. A person does the rest, or checks what an AI suggests for it. When a mistake can hurt somebody, a person does the rest.
 - A mistake costs money or trust, can hurt somebody, or nobody knows what it costs: the AI only suggests, and a person decides each time.
 - A mistake costs little or only work, but can go unseen: a person checks a part of the answers, picked at random, and counts the mistakes.
-- There are few examples: collect 20 finished cases first, with the right answer and a few odd ones. They can show the big problems. They don't show how often it is right.
+- There are no or few examples, or nobody knows: collect 20 finished cases first, with the right answer and a few odd ones. They can show the big problems. They don't show how often it is right. Leave this out when nobody can tell a right answer.
 - Nothing of this fits: let it run next to the way you work now, and compare at least 20 cases. Nobody uses its answers yet.
 
 ## Format

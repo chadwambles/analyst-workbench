@@ -241,7 +241,10 @@ function closedProblem({ closed }, found, hasMoved) {
 
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
 // where is where it was in the file, in words. Returns what ImportPanel shows.
-export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
+export function itemFrom(
+  sheet,
+  { title: typed, fields, rows, listed = [], problem },
+) {
   const title = oneLine(typed) || sheet.untitled;
   const sayNo = (reason) => ({ title, problem: reason });
   if (problem) return sayNo(problem);
@@ -308,13 +311,31 @@ export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   );
   return {
     title,
-    detail: [words.length > 0 && `${words.join(', ')}.`, sheet.about?.(item)]
+    detail: [
+      words.length > 0 && `${words.join(', ')}.`,
+      sheet.about?.(item),
+      aboutListed(sheet, item, listed),
+    ]
       .filter(Boolean)
       .join(' '),
     status,
     ready: isReady(sheet, status),
     value: item,
   };
+}
+
+// What stood in a list that the tool works out and isn't from the tool, in words.
+function aboutListed({ worked }, item, listed) {
+  const own = Object.values(worked?.lists ?? {}).flatMap((get) => get(item));
+  const others = listed.filter((text) =>
+    own.every((words) => !isSameText(words, text)),
+  );
+  if (others.length === 0) return '';
+  const more = others.length - 2;
+  return `Left out, because the lists are worked out here: ${others
+    .slice(0, 2)
+    .map((text) => quote(text))
+    .join(' ')}${more > 0 ? ` and ${more} more` : ''}.`;
 }
 
 // Which table a row of the CSV belongs to: { table }, { problem }, or {} for an
@@ -605,7 +626,7 @@ function itemFromLines(sheet, heading, lines) {
   const field =
     names.length > 0 &&
     new RegExp(
-      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})(?:\\*{0,2}:\\*{0,2}|(?<=\\?)\\*{0,2})(?:\\s+(.*))?$`,
+      `^\\s*(?:(?:[-*+]${sheet.worked?.lists ? '|\\d+[.)]' : ''})\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})(?:\\*{0,2}:\\*{0,2}|(?<=\\?)\\*{0,2})(?:\\s+(.*))?$`,
       'i',
     );
   const fields = {};
@@ -615,15 +636,33 @@ function itemFromLines(sheet, heading, lines) {
   let underHeading = null;
   let isPart = false;
   let isInList = false; // One that the tool worked out.
+  const listed = [];
+  const isNamed =
+    names.length > 0 &&
+    new RegExp(
+      `^\\s*[-*+]\\s+(?:${names.map(([name]) => escapeForRegex(name)).join('|')}):\\s`,
+      'i',
+    );
   for (const line of lines) {
+    const isText = line.code === undefined;
+    if (isInList && isText && !isFilled(line)) continue;
     if (
       isInList &&
-      line.code === undefined &&
-      /^\s*[-*+]\s+(?!\*\*)/.test(line)
-    )
+      isText &&
+      /^\s*[-*+]\s+(?!\*\*)/.test(line) &&
+      !(isNamed && isNamed.test(line))
+    ) {
+      listed.push(toPlainText(line.replace(/^\s*[-*+]\s+/, '')));
       continue;
+    }
     isInList = isListName(sheet, line);
     if (isInList) continue;
+    // Such as from an AI that writes everything in a table.
+    if (isText && isTableLine(line) && tablesOf(sheet).length === 0) {
+      isPart = true;
+      problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
+      continue;
+    }
     if (line.code !== undefined) {
       isPart = true;
       header = null;
@@ -705,6 +744,7 @@ function itemFromLines(sheet, heading, lines) {
     title: toPlainText(heading),
     fields,
     rows,
+    listed,
     problem: closedProblem(sheet, [said], false) ?? problem,
   });
 }

@@ -187,9 +187,15 @@ describe('AC-13: a person who checks it', () => {
     },
   );
 
-  test.each(['yes', 'unknown'])('about a person: %s', (people) => {
-    expectStep(done({ people }), PERSON);
-    expectStep(done({ people, checker: 'the customer' }), PERSON);
+  test.each([
+    ['yes', PERSON],
+    [
+      'unknown',
+      [PERSON[0], PERSON[1].replace('This is', 'This may be'), PERSON[2]],
+    ],
+  ])('about a person: %s', (people, step) => {
+    expectStep(done({ people }), step);
+    expectStep(done({ people, checker: 'the customer' }), step);
   });
 
   test('it is asked before the decision', () => {

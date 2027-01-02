@@ -24,7 +24,7 @@ That isn't checking. That is finding out.
 
 Think of who looks at the answer before it does something, and how much time they have. Somebody who approves 300 answers a day presses "OK" 300 times. After a while, many don't read anymore.
 
-If a mistake can hurt somebody, the tool asks for a name or a role. Somebody who has the time, knows the work, and may say no.
+If a mistake can hurt somebody, or it is about a person, the tool asks for a name or a role. Somebody who has the time, knows the work, and may say no.
 
 ## Twenty cases are a start
 

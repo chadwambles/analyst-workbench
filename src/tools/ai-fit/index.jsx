@@ -52,8 +52,8 @@ const PARTS = {
     hint: 'Somebody who has the time, knows the work, and may say no.',
     prompt: 'such as: team lead',
     applies: needsChecker,
-    problem: ({ checker }) =>
-      isFilled(checker) && !isPerson(checker)
+    problem: (item) =>
+      needsChecker(item) && isFilled(item.checker) && !isPerson(item.checker)
         ? 'Name a person or a role who looks before the answer is used, and who may say no.'
         : null,
   },

@@ -188,14 +188,17 @@ test('AC-10: a decision about a person always has the line about laws', async ({
   page,
 }) => {
   await mine(page);
-  await expect(weigh(page)).not.toContainText(LAWS);
+  const laws = page.getByText(LAWS);
+  await expect(laws).toHaveCount(0);
   for (const answer of ['Yes', "I don't know"]) {
     await choice(page, askOf('people')).selectOption(answer);
-    await expect(weigh(page)).toContainText(LAWS);
+    await expect(laws).toBeVisible();
   }
-  // Nothing closes it but the fold of the whole part.
-  await expect(weigh(page).getByRole('button')).toHaveCount(1);
-  await expect(weigh(page)).not.toContainText(/\bAct\b|GDPR|regulation/);
+  // It stays when the lists are folded.
+  await weigh(page).getByRole('button').click();
+  await expect(weigh(page).getByText("These lists don't decide.")).toBeHidden();
+  await expect(laws).toBeVisible();
+  await expect(laws).not.toContainText(/\bAct\b|GDPR|regulation/);
 });
 
 test('AC-11: a suggested step goes in the field, and Undo takes it back', async ({
@@ -217,6 +220,35 @@ test('AC-11: a suggested step goes in the field, and Undo takes it back', async 
   await expect(first).toHaveValue(
     'The AI only suggests, and a person decides each time. Always.',
   );
+});
+
+test('pressing twice takes one suggestion, and Undo gives my own words back', async ({
+  page,
+}) => {
+  const own = 'MY OWN WORDS '.repeat(28).trim();
+  await mine(page, {
+    rule: 'yes',
+    same: 'no',
+    noticed: 'no',
+    cost: 'harm',
+    data: 'unknown',
+    examples: 'no',
+    people: 'yes',
+    checker: 'The nurse',
+    first: own,
+  });
+  const first = field(page, 'First step');
+  const use = suggested(page).first().getByRole('button');
+  await use.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await use.boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
+  await expect(first).toHaveValue(/^Ask whoever looks after data first\./);
+  // On purpose, one after the other.
+  await page.waitForTimeout(600);
+  await suggested(page).nth(1).getByRole('button').click();
+  await expect(first).toHaveValue(/^Ask somebody who knows the laws/);
+  await undo(page).click();
+  await expect(first).toHaveValue(own);
 });
 
 test('AC-12: without an OK for the data, nothing needs real data', async ({
@@ -263,6 +295,17 @@ test('AC-13: a mistake that can hurt somebody needs a person who checks', async 
   await field(page, 'Because').fill('Too risky');
   await expect(who).toHaveCount(0);
   await expect(callout(page)).toHaveCount(0);
+});
+
+test('nothing asks for a person who checks when nobody has to', async ({
+  page,
+}) => {
+  await mine(page, { cost: 'harm', checker: 'The AI' });
+  const ask = page.getByText('Name a person or a role who looks before');
+  await expect(ask).toBeVisible();
+  await choice(page, 'The decision').selectOption('A person does it');
+  await expect(ask).toHaveCount(0);
+  await expect(field(page, 'Who checks it')).toHaveValue('The AI');
 });
 
 test('AC-14: every decision can be ready', async ({ page }) => {

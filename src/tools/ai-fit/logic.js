@@ -72,10 +72,14 @@ const rules = fromGaps(
     {
       status: STATUS.checker,
       when: (item) => needsChecker(item) && !isPerson(item.checker),
-      ask: ({ cost }) =>
-        cost === 'harm'
-          ? 'A mistake here can hurt somebody. Who checks the answer before it is used?'
-          : 'This is about a person. Who checks the answer before it is used?',
+      ask: ({ cost, people }) => {
+        const may = people === 'unknown' ? 'This may be' : 'This is';
+        const why =
+          cost === 'harm'
+            ? 'A mistake here can hurt somebody.'
+            : `${may} about a person.`;
+        return `${why} Who checks the answer before it is used?`;
+      },
       ...goTo('checker'),
     },
     {

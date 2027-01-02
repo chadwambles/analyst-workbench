@@ -2,11 +2,11 @@ import { useId, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import { TextField } from '../../components/FormField.jsx';
+import { skipSecondClick } from '../../components/skipSecondClick.js';
 import { isSameText } from '../../lib/sheet/work.js';
 import styles from './AiFit.module.css';
 import { sheet } from './logic.js';
-import { QUESTIONS } from './questions.js';
-import { firstSteps } from './weigh.js';
+import { firstSteps, isAllAnswered, isNew } from './weigh.js';
 
 // R10: a smaller first step, to write or to take from the suggestions under the field. They
 // are under it, so the field never moves.
@@ -14,8 +14,9 @@ export default function FirstStep({ item, change, changeAll }) {
   const id = useId();
   const fieldRef = useRef(null);
   const steps = firstSteps(item);
-  const isNew = QUESTIONS.every(({ part }) => item[part] === '');
-  const use = (first) => {
+  const use = (first, event) => {
+    // Another suggestion can move under the pointer.
+    skipSecondClick(event.nativeEvent);
     flushSync(() =>
       changeAll(
         (own) => ({ ...own, first }),
@@ -23,6 +24,7 @@ export default function FirstStep({ item, change, changeAll }) {
           ? 'First step filled in.'
           : 'First step replaced.',
         'first-step',
+        true,
       ),
     );
     const field = fieldRef.current.querySelector('textarea');
@@ -53,9 +55,11 @@ export default function FirstStep({ item, change, changeAll }) {
       </div>
       {steps.length === 0 ? (
         <p className={styles.small}>
-          {isNew
+          {isNew(item)
             ? 'Answer the questions, and suggestions come here.'
-            : 'No suggestion fits these answers. Write your own.'}
+            : isAllAnswered(item)
+              ? 'No suggestion fits these answers. Write your own.'
+              : 'Answer the other questions, and suggestions come here.'}
         </p>
       ) : (
         <ul className={styles.steps} aria-label="Suggested first steps">
@@ -66,7 +70,7 @@ export default function FirstStep({ item, change, changeAll }) {
                 <Button
                   variant="small"
                   aria-label={`Use this: ${text}`}
-                  onClick={() => use(text)}
+                  onClick={(event) => use(text, event)}
                 >
                   Use this
                 </Button>

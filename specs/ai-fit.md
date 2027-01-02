@@ -94,7 +94,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Describe the job | What goes in, and what has to come out? Take one job, not a department. | Go to "What goes in" |
 | Answer the questions | Can you write the rule down? "I don't know" is an answer too. | Go to that question |
 | Name who checks it | A mistake here can hurt somebody. Who checks the answer before it is used? | Go to "Who checks it" |
-|  | This is about a person. Who checks the answer before it is used? | Go to "Who checks it" |
+|  | This is about a person. (Or "This may be about a person." when nobody knows.) Who checks the answer before it is used? | Go to "Who checks it" |
 | Write down the decision | What do you do, and why? The tool doesn't decide for you. | Go to "The decision" |
 | Say who decided | Who made this decision? | Go to "Who decided" |
 | Say when to look again | AI and your work both change. When do you look at this again? | Go to "Look at it again on" |
@@ -149,7 +149,7 @@ Worked out from the answers, one line for each, with the question it comes from.
 | 8, about a person | Nothing | Nothing. R9 has its own line above the lists | Ask who is affected by the answer. |
 
 - The lists have no total, no colors for good and bad, and no order of weight. Above them: "These lists don't decide. One line can count more than all the others."
-- When the rule can be written down, the first list starts with: "You can write the rule down, so everything in this list is just as true for a rule." When more than one answer can be right: "You can write the rule down, so most of this list also holds for a rule." When it can partly: "A rule can do a part of this. What is below also holds for that part."
+- When the rule can be written down, the first list starts with: "You can write the rule down, so everything in this list is just as true for a rule." When more than one answer can be right: "You can write the rule down, so most of this list also holds for a rule." When it can partly: "A rule can do a part of this. What is below also holds for that part." (or "Most of what is below" when more than one answer can be right). When "More than one answer can be right." is the only line, none of these shows.
 - "The rule can't be written down" has a line in both lists, because it speaks for a person as much as for an AI.
 - A line of a list with nothing in it says so: "Nothing in your answers speaks for AI."
 - Always: "These are written rules, not AI. Nothing here is sent anywhere. This tool doesn't check laws."
@@ -168,26 +168,27 @@ When question 8 is "Yes" or "I don't know", this shows above the lists and can't
 | Only a part of the data may go there | "Use only the part of the data that may go there. Ask which part that is." |
 | Question 8 is "Yes" or "I don't know" | "Ask somebody who knows the laws where you work, before you try it with real people." |
 | The rule can be written down | "Write the rule down and try it on 20 finished cases, with a few odd ones. If it gets them right, try more before you look at an AI." |
+| Nobody can tell a right answer from a wrong one, or people can disagree, or nobody knows | "Agree first on what a good answer must have. Let two people judge the same five answers." |
 | The rule can be written down partly | "A rule does the clear cases. A person does the rest, or checks what an AI suggests for it." When a mistake can hurt somebody: "A rule does the clear cases, and a person does the rest." |
 | A mistake costs money or trust or can hurt somebody, or nobody knows what it costs. Not when the rule can be written down | "The AI only suggests, and a person decides each time." |
 | A mistake costs little or only work, and nobody is sure to see it in time. Not when the rule can be written down | "Let a person check a part of the answers, picked at random, and count the mistakes." |
-| There are no examples, only some, or nobody knows | "Collect 20 finished cases first, with the right answer and a few odd ones." |
-| Nothing above fits, and the data may go there | "Let it run next to the way you work now, until you have compared at least 20 cases. Nobody uses its answers yet." |
+| There are no examples, only some, or nobody knows. Not when nobody can tell a right answer | "Collect 20 finished cases first, with the right answer and a few odd ones." |
+| All eight questions are answered, nothing above fits, and the data may go there | "Let it run next to the way you work now, until you have compared at least 20 cases. Nobody uses its answers yet." |
 
-When the data may not go to an AI service, or nobody knows, only the first one and those about laws, writing the rule down and examples are suggested. None of them needs real data in an AI.
+When the data may not go to an AI service, or nobody knows, only the first one and those about laws, writing the rule down, agreeing on a good answer and examples are suggested. None of them needs real data in an AI.
 
 ### R11. The decision
 
 "The decision" has "Use AI", "Try it small first", "Use a rule", "A person does it" and "Decide later". The visitor chooses, and nothing is chosen before. With "Because", "Who decided" and "Look at it again on".
 
-- The tool never suggests one and never says that the decision is wrong. When the choice is "Use AI" or "Try it small first", one line shows for the data. For "No": "You answered that this data may not go to an AI service. That also holds for a small try." For "Partly": "Only a part of the data may go to an AI service. That also holds for a small try." For "I don't know": "You don't know yet if this data may go to an AI service. Ask before you use real data." After it, when a mistake can hurt somebody: "You answered that a mistake can hurt somebody, and that it can go unseen." (or without the last part), and when question 8 is "Yes" or "I don't know": "Laws can apply, because this is about a person or nobody knows if it is. Ask before you start."
+- The tool never suggests one and never says that the decision is wrong. When the choice is "Use AI" or "Try it small first", one line shows for the data. For "No": "You answered that this data may not go to an AI service. That also holds for a small try." For "Partly": "Only a part of the data may go to an AI service. That also holds for a small try." For "I don't know": "You don't know yet if this data may go to an AI service. Ask before you use real data." After it, when a mistake can hurt somebody: "You answered that a mistake can hurt somebody, and that it can go unseen." (or without the last part, and for "I don't know": "You don't know yet if somebody sees it in time."), and when question 8 is "Yes" or "I don't know": "Laws can apply, because this is about a person or nobody knows if it is. Ask before you start."
 - When "Look at it again on" has passed, the list of jobs shows "Look again" next to the title. The status stays.
 
 ### R12. Who checks it
 
 "Who checks it" is a role or a name. Under it: "Somebody who has the time, knows the work, and may say no." It is needed when a mistake can hurt somebody, or question 8 is "Yes" or "I don't know", unless the decision is "A person does it" or "Decide later".
 
-"The AI", "nobody", "the user", "the customer" and "n/a" don't count when that is the whole text, and the page says: "Name a person or a role who looks before the answer is used, and who may say no." "The nurse who uses it" is fine.
+"The AI", "ChatGPT", "nobody", "the user", "the customer", "I don't know", "unknown" and "n/a" don't count when that is the whole text, and the page says: "Name a person or a role who looks before the answer is used, and who may say no." "The nurse who uses it" is fine.
 
 ### R13. Sample jobs
 
@@ -205,12 +206,11 @@ When the data may not go to an AI service, or nobody knows, only the first one a
 - Import only ever adds. It never changes or replaces a job already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each job found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 jobs" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: job. Ignored, because the tool works them out: missing.
-- Rows with the same "job number" belong together. Without that column, neighboring rows with the same title become one job.
-- Each row is a job. Answers are in the words of the page, in any letter case.
+- Each row is a job, also with the same title or job number as another. Answers are in the words of the page, in any letter case.
 - A date is written as 2027-03-31. Another form is named in the preview, and nothing is guessed.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
-- Pasted text: a heading starts a new job. Code block marks around the text are ignored. Text that is not part of a job is named, and never put in a field.
-- Text over the length limits in "Data" is never cut without saying so. That job is listed as not imported, with the part that is too long. So is one with more rows than fit.
+- Pasted text: a heading starts a new job. Code block marks around the text are ignored. Text that is not part of a job is named, and never put in a field. So is a line in one of the three lists that the tool doesn't write itself.
+- Text over the length limits in "Data" is never cut without saying so. That job is listed as not imported, with the part that is too long.
 - Imported jobs get new ids, go to the end of the list in file order, and the first one opens.
 - "Undo" removes the whole import for 8 seconds. It goes away when an imported job is changed.
 - Files over 1 MB are refused.
@@ -331,7 +331,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your jobs" with a
 ### Exports (step 85.4)
 
 - **AC-22 (allows)** Given a job, when I choose "Copy as Markdown", then the clipboard holds it in the layout under "Exports", and a confirmation appears.
-- **AC-23 (allows)** Given jobs with and without rows, when I download CSV, then it has the columns in the listed order, and one row for a job without any.
+- **AC-23 (allows)** Given jobs, when I download CSV, then it has the columns in the listed order, and one row for each job.
 - **AC-24 (edge)** Given text containing a comma, a double quote and a formula that starts with "=", when I download CSV, then that cell is intact when opened in Excel, and no formula runs.
 - **AC-25 (refuses)** Given existing jobs, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-26 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
