@@ -1,8 +1,8 @@
 # While you were away: Working with AI
 
-All eight tools are built, each on its own branch, one on top of the other. They are "Coming soon", none of the branches is merged, and the live site shows nothing of the group.
+All eight tools are built, each on its own branch, one on top of the other. They are "Coming soon", and the live site shows nothing of the group. Since 2 January 2027 they are all merged, after the full run on 88 passed.
 
-**The mutation tests of all tools found one thing too low:** the engine that the newer tools share had 91.6, and its floor is 93. The new tools tested its new parts, but it had too few tests of its own. 38 new tests bring it to 93.5. No rule and no floor changed. All other tools and shared parts were above their floor. After that all 77 tools and shared parts were tried again, and all are at or above their floor. What is left is the full run. It will say "not passed" until you approve the 32 new pictures.
+**The mutation tests of all tools found one thing too low:** the engine that the newer tools share had 91.6, and its floor is 93. The new tools tested its new parts, but it had too few tests of its own. 38 new tests bring it to 93.5. No rule and no floor changed. All other tools and shared parts were above their floor. After that all 77 tools and shared parts were tried again, and all are at or above their floor. The full run passed on 2 January 2027, with the 32 new pictures that you approved.
 
 |     | Tool                      | Logic tests passed | Failed | Mutation score                     | Lowest it may be |
 | --- | ------------------------- | ------------------ | ------ | ---------------------------------- | ---------------- |
@@ -17,7 +17,7 @@ All eight tools are built, each on its own branch, one on top of the other. They
 
 The logic tests are those of the whole site on that branch. A mutation score says how many of 100 small, deliberate mistakes in the code a test notices. The scores of 83, 86, 87 and 88 were measured just before their last small repairs.
 
-**Browser tests at GitHub, on 88, which has all eight tools:** 52,746 passed and 0 failed, in the engines of Chrome, Firefox and Safari. 2,640 were skipped, because they are for another screen width or browser. **Pictures:** 264 passed, and 32 failed because they are new and not approved. That is [the run](https://github.com/chadwambles/analyst-workbench/actions/runs/53248132358). After it came the 38 new tests for the engine, the two repaired tests of the lookup builder and the workbook checker, this report and the status. Nothing in the tools or the engine itself changed. Branches 81 to 87 are pushed too, and their own runs at GitHub weren't finished when this was written.
+**Browser tests at GitHub, on 88, which has all eight tools:** 52,746 passed and 0 failed, in the engines of Chrome, Firefox and Safari. 2,640 were skipped, because they are for another screen width or browser. **Pictures:** 264 passed, and 32 failed because they were new and not approved yet. With your approval, all passed in the run after it. That is [the first run](https://github.com/chadwambles/analyst-workbench/actions/runs/53248132358). After it came the 38 new tests for the engine, the two repaired tests of the lookup builder and the workbook checker, this report and the status. Nothing in the tools or the engine itself changed. Branches 81 to 87 are pushed too, and their own runs at GitHub weren't finished when this was written.
 
 ## Preview
 
@@ -42,7 +42,7 @@ Everything is in the last one. Sign in with your own Vercel account. Each link o
 6. **Excel, 5 minutes.** Open one CSV and one template of each tool.
 7. **A real phone and real Safari:** typing, Copy, and the lists to choose from. And once with a screen reader.
 
-The new pictures of the pages wait for your approval. Until then, the picture test at GitHub fails on purpose.
+You approved the 32 new pictures of the pages on 2 January 2027.
 
 ## How often they were right
 
@@ -194,8 +194,6 @@ Everything works without an answer. I took the choice in brackets.
 
 ## Unfinished
 
-- The full run on 88, see the top. The last step of 82 to 88 stays unticked in `PLAN.md` until it passes.
-- The 32 new pictures wait for your approval.
 - In the samples of the test set builder, some days are in March 2027, so they are still to come.
 
 - Nobody tried a real phone, real Safari on a Mac, a screen reader, or the CSVs and templates of this group in Excel.
