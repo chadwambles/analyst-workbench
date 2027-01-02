@@ -103,9 +103,10 @@ const countWords = ({ item, items }, number) =>
 //   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), onChanged(item, id, part, value), about a row before it changes, and
-//     settle(after, before, id, part), which gives the item with what else has to change, or
+//     settle(after, before, id, part), which gives the item with what else has to change,
+//     and undoesAnswers, when an answer can replace what the visitor wrote, or
 //     { fold, place, parts, summary(item), startsOpen(item) } for a section that folds.
-//     startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message, place), for a
+//     startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), tidy(change), the same for what the tool does by itself, changeAll(change, message, place), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
@@ -253,6 +254,12 @@ export default function SheetTool({
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
   }
 
+  // For what the tool does by itself, such as dropping what is no longer used. Undo stays.
+  const tidy = (change) =>
+    work.update((current) =>
+      sheets.updateItem(sheet, current, item.id, change, now()),
+    );
+
   // place: the data-place of what the focus goes to after Undo.
   function changeAll(change, message, place) {
     edit(change);
@@ -380,7 +387,13 @@ export default function SheetTool({
   function handleDeleteRow(table, id) {
     const held = sheets.holdRow(sheet, item, table, id);
     edit((own) => sheets.deleteRows(sheet, own, table, [id]));
-    setUndoable({ id: newId(), message: 'Deleted.', itemId: item.id, held });
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      itemId: item.id,
+      held,
+      was: item,
+    });
   }
 
   function handleDelete() {
@@ -466,13 +479,13 @@ export default function SheetTool({
       setUndoable(null);
       return closeEditor();
     }
-    const { itemId, held, table, addedIds, deletedFrom, before, place } =
+    const { itemId, held, was, table, addedIds, deletedFrom, before, place } =
       undoable;
     const undo = (own) => {
       if (before) return before;
-      return held
-        ? sheets.restoreRow(sheet, own, held)
-        : sheets.deleteRows(sheet, own, table, addedIds);
+      if (!held) return sheets.deleteRows(sheet, own, table, addedIds);
+      const after = sheets.restoreRow(sheet, own, held);
+      return sheet.bringBack?.(after, was, held.row.id) ?? after;
     };
     work.update((current) =>
       deletedFrom
@@ -781,6 +794,7 @@ export default function SheetTool({
           key={index}
           item={item}
           change={edit}
+          tidy={tidy}
           changeAll={changeAll}
           addRows={handleAddWorked}
           copy={handleCopy}
@@ -838,7 +852,7 @@ export default function SheetTool({
             !sheet.tables[table].parts[name].choices &&
             was.trim() !== '' &&
             was !== value;
-          if (isAnswer && isOwnText)
+          if (part.undoesAnswers && isAnswer && isOwnText)
             changeAll(change, 'Your text was replaced.');
           else edit(change);
         }}

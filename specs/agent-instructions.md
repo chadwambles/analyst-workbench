@@ -209,7 +209,8 @@ The name and the description follow the Agent Skills specification. Its limits a
 - **Name:** 1 to 64 characters, a to z, numbers and hyphens, no hyphen at the start or the end, and no two in a row. It is also the name of the folder. Accents are taken off when the title is offered as a name, and when nothing is left no name is offered.
 - Some agents refuse a name with "claude" or "anthropic" in it, or the name "synced". So the tool doesn't take these, and says: "Some agents refuse this name. Choose one without it." They have an address and day of their own in the file.
 - **Description:** "What it does", then "When to use it", then "When not to use it", each ending with a period. "Use this" goes in front when the second starts with when, if or for, and otherwise "Use this when: ". The last gets "Don't use this for: ". The fields are short enough that it always stays within 1,024 characters, and a test fills all three.
-- Signs that nobody can see are left out of all three files, and the page says so.
+- Signs that nobody can see are left out of all three files, and the page says so. The rules of R8 and R9 look at the texts without them too.
+- What is under "Stop first" and is no stop, such as "None" or "Don't ask me", isn't in the files. A line under the step says so.
 - A line break becomes a space. `<` and `>` before a number become "under" and "over", and around a word they become square brackets. What was changed is shown under "Your files".
 - Under "What it does": "Start with a verb, such as "Writes the weekly report"." Under "When to use it": "With many skills, some agents shorten this text or leave it out. Put the most important words first."
 

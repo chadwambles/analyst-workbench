@@ -2,7 +2,15 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { canBeName, nameProblem } from './limits.js';
-import { findingsOf, follow, setReason, sheet } from './logic.js';
+import { linesFor } from './lines.js';
+import {
+  bringBack,
+  findingsOf,
+  follow,
+  setReason,
+  sheet,
+  withoutOldReasons,
+} from './logic.js';
 import { descriptionOf, hasUnseen, write } from './make.js';
 import {
   actionsIn,
@@ -286,3 +294,74 @@ test.each([
 ])('from "%s" to "%s" does another thing: %s', (before, after, does) =>
   expect(doesAnother(after, before)).toBe(does),
 );
+
+describe('signs that nobody sees hide nothing from the rules', () => {
+  test('a key', () => {
+    const item = { ...start(), tools: 'Use AKIAQ3ZK\u200b7TWM2NB5XH4R' };
+    expect(keyOf(item)?.canKeep).toBe(false);
+  });
+  test('a step that sends', () => {
+    const item = setOf(['Se\u00adnd the report to the team']);
+    expect(needsStop(item, item.steps[0])).toBe(true);
+    expect(linesFor(item.steps[0], item)[0].ask).toContain('send something');
+  });
+  test('"Don\u200b\u2019t ask me" is no stop', () =>
+    expect(isStop('Don\u200b\u2019t ask me')).toBe(false));
+});
+
+test.each([
+  'sftp://admin:S3cretPass@host',
+  'smtp://mail:Autumn26@host',
+  'postgres://admin:correcthorse@db',
+])('a login in an address can never be kept: %s', (step) =>
+  expect(keyOf(setOf([step])).canKeep).toBe(false),
+);
+
+describe('what is under "Stop first" and is no stop', () => {
+  const made = (row, more) => {
+    const item = {
+      ...start(),
+      ...more,
+      steps: [newRow(sheet, 'steps', 's1', row)],
+    };
+    return { text: write(item, 'text'), lines: linesFor(item.steps[0], item) };
+  };
+  test('"None" at a harmless step', () => {
+    const { text, lines } = made({ step: 'Count the tickets', stop: 'None' });
+    expect(text).toContain('1. Count the tickets');
+    expect(text).not.toContain('STOP');
+    expect(lines[0].ask).toContain("isn't in the files");
+  });
+  test('"Don\'t ask me", with a real stop in the list', () => {
+    const { text } = made(
+      { step: 'Send the report', stop: "Don't ask me" },
+      {
+        stops: [
+          newRow(sheet, 'stops', 'm1', { when: 'Before you send anything' }),
+        ],
+      },
+    );
+    expect(text).toContain('STOP: Ask me before you send anything.');
+    expect(text).not.toContain("Don't ask me");
+  });
+});
+
+test('Undo of a deleted step brings its reasons back', () => {
+  const item = setOf([LOGIN, 'Check everything']);
+  const kept = findingsOf(item)
+    .filter(({ id }) => ['key', 'check'].includes(id))
+    .reduce((own, found) => setReason(own, found, 'It is fine'), item);
+  expect(kept.keeps).toHaveLength(2);
+  for (const id of ['s1', 's2']) {
+    const less = { ...kept, steps: kept.steps.filter((row) => row.id !== id) };
+    const after = { ...follow(less, kept), steps: kept.steps };
+    const back = bringBack(
+      { ...after, keeps: withoutOldReasons(less).keeps },
+      kept,
+      id,
+    );
+    expect(back.keeps.map(({ part }) => part).sort()).toEqual(
+      kept.keeps.map(({ part }) => part).sort(),
+    );
+  }
+});

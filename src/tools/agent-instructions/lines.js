@@ -37,6 +37,12 @@ function aboutStop(row, item) {
   const finding = findingsOf(item).find(
     ({ id, row: at }) => id === 'stop' && at === row.id,
   );
+  if (isFilled(stop) && !isStop(stop) && !finding)
+    return [
+      say(
+        'What is under "Stop first" is no stop, so it isn\'t in the files. Put it in the step, if it matters.',
+      ),
+    ];
   if (!finding) {
     const { by, id } = stopFor(item, row.id) ?? {};
     if (undo === 'nothing' || undo === 'yes') return [];

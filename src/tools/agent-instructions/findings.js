@@ -46,12 +46,15 @@ const OTHER_FORMS = [
   /\bhooks\.slack\.com\/(?:services|workflows)\/([\w/]{16,})/gi,
   /\baws_secret_access_key\b["']?\s*[:=]\s*["']?([\w+/=]{16,})/gi,
   /\bBearer +([\w.~+/=-]{16,})/gi,
-  /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver|ftps?|https?):\/\/[^\s:/@]*:([^\s@/]{4,})@/gi,
 ];
-const formsIn = (text) =>
-  OTHER_FORMS.flatMap((form) =>
-    [...text.matchAll(form)].map(([, words]) => words),
-  ).filter((words) => !isNoSecret(words) && !/^[a-z]+$/i.test(words));
+const LOGIN = /\b[a-z][a-z\d+.-]{1,20}:\/\/[^\s:/@]*:([^\s@/]{4,})@/gi;
+const formsIn = (text) => {
+  const wordsOf = (form) => [...text.matchAll(form)].map(([, words]) => words);
+  return [
+    ...OTHER_FORMS.flatMap(wordsOf).filter((words) => !/^[a-z]+$/i.test(words)),
+    ...wordsOf(LOGIN),
+  ].filter((words) => !isNoSecret(words));
+};
 const isKnownKey = (words) =>
   KEY_STARTS.some(({ start }) => words.startsWith(start)) ||
   KEY_FORMS.some(({ form }) => new RegExp(form.source).test(words));

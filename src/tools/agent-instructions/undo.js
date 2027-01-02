@@ -1,5 +1,6 @@
 // Which steps do something that often can't be undone, and what stops them. Rule R8 in
 // specs/agent-instructions.md. It knows a list of words, so it asks and doesn't claim.
+import { asSeen, seen } from './unseen.js';
 import { isFilled } from '../../lib/sheet/work.js';
 
 // What comes after a word that is no such action there.
@@ -276,7 +277,8 @@ const isOther = (action, rest, before) => {
 };
 
 // [{ word, from, to }], in the order of the step.
-export function actionsIn(step) {
+export function actionsIn(typed) {
+  const step = seen(typed);
   const found = ordersIn(step);
   for (const form of [TOLD, NO_COMMA])
     for (const match of step.matchAll(form)) {
@@ -406,7 +408,8 @@ const givenIn = (step) =>
     .map(({ 0: words, index }) => [index, index + words.length]);
 
 // Whether the step itself asks for a yes before what it does.
-export function asksFirst(step) {
+export function asksFirst(typed) {
+  const step = seen(typed);
   const actions = actionsIn(step);
   const at = actions.length > 0 ? actions[0].from : step.length;
   if (asksIn(step).some(([, to]) => to <= at)) return true;
@@ -449,7 +452,8 @@ const TAKES_PART = new RegExp(
   `\\b(?:me|my|ask|show|wait|until|approval|${YES})\\b`,
   'i',
 );
-export function isStop(text) {
+export function isStop(typed) {
+  const text = seen(typed);
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length < 3 && !/^ask\s+(?:me|us|first)\b/i.test(text.trim()))
     return false;
@@ -594,7 +598,8 @@ function isNotWithout(never, step) {
 }
 
 // What stops a step: null, or { by, id }, with the id of the step or the line that does.
-export function stopFor({ steps, stops, nevers }, stepId) {
+export function stopFor(item, stepId) {
+  const { steps, stops, nevers } = asSeen(item);
   const at = steps.findIndex(({ id }) => id === stepId);
   if (at === -1) return null;
   const { step, stop } = steps[at];
@@ -648,7 +653,8 @@ const STOPS = {
   agree: 'Show me the whole text and what it means, and wait for my yes.',
 };
 export const isSuggested = (stop) => Object.values(STOPS).includes(stop);
-export function suggestStop(step) {
+export function suggestStop(typed) {
+  const step = seen(typed);
   const [first] = actionsIn(step);
   if (!first) return '';
   const { stop, word } = actionOf(first);
@@ -669,7 +675,8 @@ const objectOf = (step, { to }) => {
     : words;
 };
 // "sends an email", or "sends something".
-export function saysOf(step, isShort) {
+export function saysOf(typed, isShort) {
+  const step = seen(typed);
   const [first] = actionsIn(step);
   if (!first) return '';
   const { says, some } = actionOf(first);
@@ -687,7 +694,8 @@ export function asksOf(step) {
 export const DENIED_FIRST =
   /^(?:it )?(?:may never|must never|must not|can never|never|don't|don\u2019t|do not|not|no(?=\s+\p{L}))\s+/iu;
 // Whether a step does what a line says it may never do: the same action and the same thing.
-export function doesWhat(step, never) {
+export function doesWhat(typed, never) {
+  const step = seen(typed);
   const line = never.trim().replace(DENIED_FIRST, '');
   const [verb] = line.toLowerCase().match(/^[a-z]+/) ?? [];
   if (!verb) return null;

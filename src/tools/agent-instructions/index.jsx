@@ -143,6 +143,7 @@ const VIEW = {
       columns: STEPS,
       question: linesFor,
       settle: settleStep,
+      undoesAnswers: true,
     },
     { Show: OnlyWords, isShown: ({ steps }) => steps.length > 0 },
     {

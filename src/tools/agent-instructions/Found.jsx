@@ -25,7 +25,7 @@ export function OnlyWords() {
 }
 
 // R9: findings 2 to 8. The first one is under its step and in the bar.
-export default function Found({ item, change, goTo, sayFailed }) {
+export default function Found({ item, change, tidy, goTo, sayFailed }) {
   const all = findingsOf(item);
   const missing = all.filter(({ id }) => id === 'stop').length;
   // What stops every file comes first.
@@ -69,7 +69,7 @@ export default function Found({ item, change, goTo, sayFailed }) {
         return change((own) => setReason(own, found, why));
       }}
       onForget={() =>
-        withoutOldReasons(item) !== item && change(withoutOldReasons)
+        withoutOldReasons(item) !== item && tidy(withoutOldReasons)
       }
     />
   );

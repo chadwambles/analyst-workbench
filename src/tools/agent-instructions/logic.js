@@ -10,6 +10,7 @@ import { canBeName, isName, nameProblem } from './limits.js';
 import { FINDINGS } from './names.js';
 import { shape } from './sheet.js';
 import { asksOf, needsStop, saysOf } from './undo.js';
+import { asSeen } from './unseen.js';
 
 export const STATUS = {
   key: 'Take out the key',
@@ -49,7 +50,7 @@ export function findingsOf(item) {
   if (!known.has(item))
     known.set(
       item,
-      findingsIn(item).map((found) => {
+      findingsIn(asSeen(item)).map((found) => {
         const reason = reasonFor(item, found)?.why ?? '';
         return {
           ...found,
@@ -84,6 +85,27 @@ export function follow(after, before) {
     return part === undefined ? [] : [{ ...keep, part }];
   });
   return hasChanged ? { ...after, keeps } : after;
+}
+// The reasons that went away with a row, when Undo brings that row back.
+export function bringBack(after, was, id) {
+  const gone = was.keeps.filter((keep) =>
+    after.keeps.every((own) => own.id !== keep.id),
+  );
+  const back = gone.flatMap((keep) => {
+    const old = findingsOf(was).find(
+      (found) => found.row === id && reasonFor(was, found)?.id === keep.id,
+    );
+    const now =
+      old &&
+      findingsOf(after).find(
+        (found) =>
+          found.id === old.id && found.row === id && found.reason === '',
+      );
+    return now ? [{ ...keep, part: partOf(now, after) }] : [];
+  });
+  return back.length === 0
+    ? after
+    : { ...after, keeps: [...after.keeps, ...back] };
 }
 export const isFullOfReasons = ({ keeps }) =>
   keeps.length >= shape.tables.keeps.limit;
@@ -279,6 +301,7 @@ const hasNothing = (item) =>
 export const sheet = {
   ...shape,
   follow,
+  bringBack,
   status: rules.status,
   nothing: { words: 'Nothing here yet.', when: hasNothing },
   csv: {

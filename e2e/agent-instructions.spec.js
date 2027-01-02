@@ -224,6 +224,36 @@ test('"Use this" over my own words can be undone', async ({ page }) => {
   await expect(stop).toHaveValue('Be careful');
 });
 
+test('Undo also comes after a reason that is no longer needed', async ({
+  page,
+}) => {
+  await mine(
+    page,
+    [{ step: 'Delete the files as you see fit', stop: 'be careful' }],
+    {
+      outside: 'no',
+    },
+  );
+  await found(page)
+    .getByRole('button', { name: "That's fine, because" })
+    .click();
+  await page.keyboard.type('Only I use it');
+  await page.keyboard.press('Tab');
+  const stop = field(page, 'Stop first, step 1');
+  await rowOf(page, 1)
+    .getByRole('button', { name: 'Use this', exact: true })
+    .click();
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await undo.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  await page.mouse.up();
+  await expect(stop).toHaveValue('be careful');
+  await expect(page.getByLabel(/^That's fine, because/)).toHaveValue(
+    'Only I use it',
+  );
+});
+
 test.describe('with a finger', () => {
   test.skip(
     ({ browserName }) => browserName === 'firefox',
