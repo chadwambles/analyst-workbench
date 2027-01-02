@@ -597,3 +597,17 @@ The rest of what is left hasn't been gone through one by one.
 - says.js, openingLine, the end of the pattern: those words are only at the end.
 - says.js, verdictOf, "Only 1 question": one change is never outside what chance gives.
 - says.js, withWords, a question of exactly 80 characters: the spec has no number for where it is cut.
+
+## AI feature requirements
+
+- findings.js, sentencesOf and withoutIf, spaces, empty parts, and the start and end of a pattern: the text is tidied first, an empty part promises nothing, and the first match is the same one.
+- findings.js, promiseIn, the list for a topic without vague words, and countsOnUser, the space in place of what was found: what stands there is never read.
+- findings.js, isNotDone, "only" with a comma behind it: the spec only says "right beside it".
+- logic.js, findingsOf: what is remembered of the last look only saves time.
+- logic.js, aboutOf, a topic without a name: the callout asks for the name before it gets there.
+- logic.js, openRisk and aboutNextRisk, the words of a risk without a row: they are only read after an answer.
+- requirements.js, openRisksOf, leaving out a risk with the answer of its topic: such a risk always has "Yes" and words, so it is no question either.
+- requirements.js, partsOf, a space at the very start, and the look for half an emoji behind a space: a text never starts with a space, and no half emoji stands in front of one.
+- risks.js, withRisk, a new row without an answer: the page asks for the answer first.
+- sheet.js, asTopics and settle, and topics.js, nameOfTopic, no trim: the text was trimmed when it was read, or is trimmed where it is shown.
+- sheet.js, settle of pasted text, the reason of a risk with "No": withOneText puts the words in the same place. A reason that is too long is refused before that, by the limit of its column.

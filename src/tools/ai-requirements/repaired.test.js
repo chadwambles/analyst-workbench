@@ -273,3 +273,41 @@ test('the copied list says what the feature is', () => {
     'Returns\n\nWhat it does: Answers questions.\nFor whom: Customers.',
   );
 });
+
+test('a promise that leaves room for mistakes is not "never wrong"', () => {
+  const nrs = (topic, what) =>
+    findingsIn({
+      topics: [
+        {
+          id: 'a',
+          topic,
+          name: '',
+          needed: 'yes',
+          what,
+          measure: '',
+          test: 'On 200 questions',
+          who: '',
+          why: '',
+        },
+      ],
+    }).map(({ nr }) => nr);
+  expect(nrs('good', 'The answers must be almost always right')).toEqual([1]);
+  expect(nrs('good', 'The answers are nearly always correct')).toEqual([1]);
+  expect(nrs('wrong', 'The AI is almost always right')).toEqual([]);
+  expect(nrs('good', 'The AI is almost never wrong')).toEqual([]);
+  expect(nrs('good', 'Less than 100% accurate is fine')).toEqual([]);
+  expect(nrs('wrong', 'The AI is always accurate in 95% of cases')).toEqual([]);
+  expect(nrs('wrong', 'The AI is always accurate in 100% of cases')).toEqual([
+    3,
+  ]);
+  expect(nrs('good', 'It is almost always right and never wrong')).toEqual([3]);
+});
+
+test('topics without a name are not the same topic', () => {
+  const own = (id, name) => ({ id, topic: 'own', name });
+  const about = (topics) => sheet.about({ topics, risks: [] });
+  expect(about([own('a', ''), own('b', ' ')])).toBe('');
+  expect(about([own('a', 'Jokes'), own('b', 'jokes')])).toContain(
+    'is there more than once',
+  );
+});

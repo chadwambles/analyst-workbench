@@ -133,6 +133,7 @@ export const shape = {
     const twice = topics.filter(
       (row) =>
         row.topic === 'own' &&
+        isFilled(row.name) &&
         topics.some(
           (one) => isSameText(nameOfTopic(one), row.name) && one !== row,
         ),

@@ -114,14 +114,21 @@ const NEVER_WRONG = new RegExp(
   ]
     .map((one) => `(?<![\\p{L}\\p{N}])${one}(?![\\p{L}\\p{N}])`)
     .join('|'),
-  'iu',
+  'giu',
 );
+// "Almost always right" and "always right in 95% of cases" promise less than that.
+const SOFTER = /(?<!\p{L})(?:almost|nearly|less than|under|below) $/iu;
+const IN_MOST = new RegExp(`^ (?:in|for) (?!100)${PERCENT}`, 'iu');
 const OF_AI = whole(
   'ai|answers?|replies|reply|chat ?bot|bot|assistant|model|feature|tool|outputs?|summar(?:y|ies)|results?',
 );
 const isPerfect = ({ topic, what }) =>
   sentencesOf(what).some((sentence) => {
-    const found = NEVER_WRONG.exec(sentence);
+    const found = [...sentence.matchAll(NEVER_WRONG)].find(
+      ({ index, 0: words }) =>
+        !SOFTER.test(sentence.slice(0, index)) &&
+        !IN_MOST.test(sentence.slice(index + words.length)),
+    );
     if (!found) return false;
     const before = sentence.slice(0, found.index);
     return (
