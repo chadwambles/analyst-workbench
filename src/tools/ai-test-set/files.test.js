@@ -401,24 +401,11 @@ describe('the files of the tool itself', () => {
       expect(found).toHaveLength(1);
       expect(leftOut).toBeFalsy();
       expect(found[0].problem).toBeUndefined();
-      // The layout has no place for the reasons why something is fine.
-      const { questions, ...others } = said(set);
-      expect(said(found[0].value)).toMatchObject({
-        title: others.title,
-        purpose: others.purpose,
-        decides: others.decides,
-        versions: others.versions,
-        results: others.results,
-        questions: questions.map((question) =>
-          Object.fromEntries(
-            Object.entries(question).filter(([part]) => part !== 'keep'),
-          ),
-        ),
-      });
+      expect(said(found[0].value)).toEqual(said(set));
     }
   });
 
-  test('AC-33: the example of the spec can be pasted', () => {
+  test('AC-33: tables without a heading above them can be pasted', () => {
     const text = `## Questions for the returns helper
 
 - **What it is for:** Answers questions about returns from our policy

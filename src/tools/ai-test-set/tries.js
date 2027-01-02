@@ -1,4 +1,6 @@
 // R10 in specs/ai-test-set.md: what the tries of one question in one version come to.
+import { isDay } from './days.js';
+
 const count = (text) => Number(text) || 0;
 export const triesOf = ({ right, partly, wrong }) =>
   count(right) + count(partly) + count(wrong);
@@ -10,3 +12,7 @@ export function verdictOf(result) {
   if (right === all) return 'right';
   return right > 0 ? 'sometimes' : 'notRight';
 }
+
+// R9. Only a real day counts as opened, so "-" in a file opens nothing.
+export const isHidden = ({ closed, opened }) =>
+  closed === 'yes' && !isDay(opened);

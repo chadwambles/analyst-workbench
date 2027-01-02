@@ -80,7 +80,7 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
 
 // The row that "2. Approved", "2" or "Approved" means. Rows may have been
 // sorted since, so a name that fits only one row counts for more than a number.
-function readRow({ tables }, { rowOf, empty }, text, rows) {
+function readRow({ tables }, { rowOf, empty, byNumber: isNumber }, text, rows) {
   if (!isFilled(text)) return { value: '' };
   const { item, items, parts } = tables[rowOf];
   const [part] = Object.keys(parts);
@@ -91,6 +91,8 @@ function readRow({ tables }, { rowOf, empty }, text, rows) {
       .replace(new RegExp(`^${item} (?=\\d+$)`, 'i'), '')
       .match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
   const byNumber = rows[Number(number) - 1];
+  // Files have only the number, and a row can be named "1" too.
+  if (isNumber && byNumber && !name) return { value: byNumber.id };
   // Exactly as the tool writes it, so that comes before a row with this name.
   if (byNumber && dot && isSameText(byNumber[part], name)) {
     return { value: byNumber.id };

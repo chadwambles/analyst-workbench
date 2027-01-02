@@ -38,7 +38,7 @@ test('AC-32: every sample comes back from a CSV', () => {
   );
 });
 
-test('AC-33: every sample comes back from its Markdown, but for a reason to keep something', () => {
+test('AC-33: every sample comes back from its Markdown, with the reasons too', () => {
   for (const set of samples.sets) {
     const { found } = fromText(sheet, toMarkdown(sheet, set));
     expect(plain(found[0].value)).toEqual(plain(set));

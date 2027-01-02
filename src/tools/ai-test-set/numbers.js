@@ -3,10 +3,12 @@
 // tries were.
 import { chanceOf, pairedRange, wilson } from '../../lib/stats.js';
 import { KINDS } from './sheet.js';
-import { triesOf, verdictOf } from './tries.js';
+import { isHidden, triesOf, verdictOf } from './tries.js';
 
 // With fewer, a percentage says more than anybody knows.
 const ENOUGH = 5;
+// With fewer changes, all to one side, the exact test never gives less than 5 percent.
+const FEWEST = 6;
 const inPercent = (share) => Math.round(share * 100);
 
 const resultsOf = ({ results }, version) =>
@@ -32,13 +34,17 @@ function partOf(results) {
   };
 }
 
-// open and closed are counted apart. kinds: of the open ones, each kind that has a result.
+// open and closed are counted apart. A closed one counts once it is opened: a result from
+// before it was closed says nothing about something new. kinds: of the open ones, each kind that has a result.
 export function numbersOf(item, version) {
   const results = resultsOf(item, version);
   const pick = (when) =>
     partOf(
       item.questions
-        .filter((question) => when(question) && results.has(question.id))
+        .filter(
+          (question) =>
+            when(question) && !isHidden(question) && results.has(question.id),
+        )
         .map(({ id }) => results.get(id)),
     );
   const isOpen = ({ closed }) => closed !== 'yes';
@@ -52,13 +58,14 @@ export function numbersOf(item, version) {
 
 // Numbers of questions are as on the page, from 1 on. from and to are parts of 1, or null
 // when no question counts. which: 'open' or 'closed', or all of them. says: 'chance', 'few'
-// when too few changed to say it, or 'more' than chance would easily give.
+// when too few changed to say it, 'edge' when the two ways to work it out don't agree, or 'more' than chance would easily give.
 export function compare(item, oldId, newId, which) {
   const [old, now] = [oldId, newId].map((id) => resultsOf(item, id));
   const all = { better: [], worse: [], same: 0, skipped: [] };
   let both = 0;
-  item.questions.forEach(({ id, closed }, index) => {
-    if (!old.has(id) || !now.has(id)) return;
+  item.questions.forEach((question, index) => {
+    const { id, closed } = question;
+    if (!old.has(id) || !now.has(id) || isHidden(question)) return;
     if (which && (which === 'closed') !== (closed === 'yes')) return;
     const pair = [old.get(id), now.get(id)];
     if (triesOf(pair[0]) !== triesOf(pair[1])) {
@@ -80,6 +87,8 @@ export function compare(item, oldId, newId, which) {
   });
   const isOutside = from > 0 || to < 0;
   const isSure = chanceOf(all.better.length, all.worse.length) < 0.05;
-  const says = (isOutside && (isSure ? 'more' : 'few')) || 'chance';
+  const isFew = all.better.length + all.worse.length < FEWEST;
+  const says =
+    (isOutside && ((isSure && 'more') || (isFew ? 'few' : 'edge'))) || 'chance';
   return { ...all, from, to, says };
 }

@@ -3,9 +3,20 @@ import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { chanceOf } from '../../lib/stats.js';
 import { dayInWords } from './days.js';
-import { findingsOf, nextStep, sheet } from './logic.js';
-import { readResults } from './paste.js';
-import { changeOf, notClosedLine, resultText, totalsOf } from './says.js';
+import { addSeveral, fromText } from '../../lib/sheet/in.js';
+import { toMarkdown } from '../../lib/sheet/out.js';
+import { addTries } from './judge.js';
+import { findingsOf, isHidden, nextStep, sheet } from './logic.js';
+import { readAnswers, readResults } from './paste.js';
+import {
+  changeOf,
+  notClosedLine,
+  openingLine,
+  openingOf,
+  resultText,
+  totalsOf,
+  usedLine,
+} from './says.js';
 
 const blank = () => createItem(sheet, 's', '2027-01-01T00:00:00.000Z');
 // questions: the parts of each. results: for each version, '1' or '0' for each question.
@@ -187,6 +198,138 @@ describe('finding 4', () => {
     ).toBe(
       'Question 1 has an email address in it, under "A good answer must have". If it belongs to a person, use a made-up one. If it is your own public one, say so here.',
     ));
+});
+
+describe('a closed question stays closed', () => {
+  test('without a real day, it was never opened', () => {
+    for (const opened of ['', '-', 'No', 'n/a', 'Privacy', '2027-02-30'])
+      expect(isHidden({ closed: 'yes', opened })).toBe(true);
+    expect(isHidden({ closed: 'yes', opened: '2027-03-14' })).toBe(false);
+    expect(sheet.about(setOf([{ closed: 'yes', opened: '-' }]))).toBe(
+      '"-" is no day, so question 1 stays closed.',
+    );
+  });
+  test('columns from a sheet, in the order of the screen', () => {
+    const row =
+      'What did my neighbor order?\tIt says that it can\u2019t tell\tAny order\tShould refuse\tYes\tPrivacy';
+    const { item } = addSeveral(sheet, blank(), 'questions', row, () => 'n');
+    expect(item.questions[0]).toMatchObject({
+      closed: 'yes',
+      opened: '',
+      why: 'Privacy',
+    });
+    expect(isHidden(item.questions[0])).toBe(true);
+  });
+  // Judged in the open, and closed after that.
+  const item = setOf(
+    [...plain(5), { ask: 'A secret one', closed: 'yes' }],
+    ['111111', '111110'],
+  );
+  test('its old results count nowhere, and its words are in no copy', () => {
+    expect(totalsOf(item, 'v2')).toHaveLength(1);
+    expect(totalsOf(item, 'v2')[0]).toContain('5 of 5 right');
+    expect(changeOf(item, 'v2').parts.map(({ which }) => which)).toEqual([
+      'open',
+    ]);
+    expect(resultText(item, dayInWords)).not.toContain('secret');
+    expect(usedLine(item)).toContain('1 of them has results from before.');
+    expect(usedLine(setOf(plain(2), ['11']))).toBe('');
+  });
+  test('with every question closed, nothing is tested', () => {
+    const all = setOf([{ closed: 'yes' }, { closed: 'yes' }], ['']);
+    expect(sheet.status(all)).toBe('Fill in the results');
+  });
+});
+
+describe('when the closed questions were opened', () => {
+  const on = (opened) => ({ closed: 'yes', opened });
+  const dated = (questions, ...days) => {
+    const own = setOf(
+      questions,
+      days.map(() => ''),
+    );
+    return {
+      ...own,
+      versions: own.versions.map((one, at) => ({ ...one, when: days[at] })),
+    };
+  };
+  test('the day of the version itself counts first', () => {
+    const item = dated([on('2027-03-14')], '2027-03-20', '2027-03-02');
+    expect(openingOf(item, 'v1')).toMatchObject({ isLater: true });
+    expect(openingOf(item, 'v2')).toBeNull();
+  });
+  test('new closed ones are not asked for when they are there', () => {
+    const item = dated([on('2027-03-14'), on('')], '2027-03-20');
+    const line = openingLine(item, 'v1', dayInWords);
+    expect(line).toContain('Some of the closed questions were opened');
+    expect(line).not.toContain('new closed ones');
+    expect(
+      openingLine(dated([on('2027-03-14')], '2027-03-20'), 'v1', dayInWords),
+    ).toContain('Add new closed ones.');
+  });
+});
+
+test('the two ways to work it out can disagree at the edge', () => {
+  const rows = (was, is, count) => Array(count).fill([was, is]);
+  const all = [
+    ...rows('1', '1', 50),
+    ...rows('0', '1', 60),
+    ...rows('1', '0', 40),
+    ...rows('0', '0', 50),
+  ];
+  const item = setOf(
+    plain(200),
+    [0, 1].map((at) => all.map((one) => one[at]).join('')),
+  );
+  expect(changeOf(item, 'v2').parts[0].lines[1]).toContain(
+    'That is hard to tell from chance.',
+  );
+});
+
+describe('pasted rows', () => {
+  test.each(['Question 1, right', '#1\tright', 'nr 1,right'])(
+    '"%s" on the first line is a result',
+    (text) => expect(readResults(text, setOf(plain(1))).tries).toHaveLength(1),
+  );
+  test('a heading is still none', () =>
+    expect(readResults('Question,Result\n1,right', setOf(plain(1)))).toEqual({
+      tries: [{ question: 'q1', judgment: 'right' }],
+      problems: [],
+    }));
+  test('a quotation mark that never closes is named', () => {
+    const { answers, problems } = readAnswers(
+      '1\t"No\n2\tYes',
+      setOf(plain(2)),
+    );
+    expect(answers).toEqual([]);
+    expect(problems[0]).toContain('never closes');
+  });
+  test('a question that is gone', () =>
+    expect(
+      addTries(
+        setOf(plain(1), ['']),
+        'v1',
+        [
+          { question: 'gone', judgment: 'right' },
+          { question: 'q1', judgment: 'right' },
+        ],
+        () => 'n',
+      ),
+    ).toMatchObject({ added: 1, problems: [expect.stringContaining('gone')] }));
+});
+
+test('a question that is only a number keeps the results of the others', () => {
+  const item = setOf(
+    [{ ask: 'First?' }, { ask: 'Second?' }, { ask: '1' }, { ask: '1' }],
+    ['10'],
+  );
+  const { found } = fromText(sheet, toMarkdown(sheet, item));
+  expect(found[0].problem).toBeFalsy();
+  const { questions, results } = found[0].value;
+  expect(results.map(({ question }) => question)).toEqual([
+    questions[0].id,
+    questions[1].id,
+  ]);
 });
 
 test('which kinds have no closed question', () => {

@@ -257,6 +257,29 @@ export default function Judge({
 
   function addRead() {
     const { read } = box;
+    // What was read can be for questions that were deleted since then.
+    const isThere = ({ question }) =>
+      item.questions.some(({ id }) => id === question);
+    if (!(read.tries ?? read.fits).every(isThere))
+      return setBox({
+        ...box,
+        read: {
+          ...read,
+          ...(read.tries
+            ? (({ added, problems }) => ({
+                tries: read.tries.filter(isThere),
+                added,
+                problems: [...read.problems, ...problems],
+              }))(addTries(item, version, read.tries, newId))
+            : {
+                fits: read.fits.filter(isThere),
+                problems: [
+                  ...read.problems,
+                  'A question of these answers is gone.',
+                ],
+              }),
+        },
+      });
     if (box.kind === 'results') {
       closeBox();
       changeAll(

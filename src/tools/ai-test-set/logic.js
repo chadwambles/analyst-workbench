@@ -5,9 +5,10 @@ import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { findingsIn } from './findings.js';
 import { KINDS, shape } from './sheet.js';
-import { triesOf, verdictOf } from './tries.js';
+import { isDay } from './days.js';
+import { isHidden, triesOf, verdictOf } from './tries.js';
 
-export { verdictOf } from './tries.js';
+export { isHidden, verdictOf } from './tries.js';
 
 export const STATUS = {
   add: 'Add a question',
@@ -29,8 +30,6 @@ export function findingsOf(item) {
 }
 
 // R9
-export const isHidden = ({ closed, opened }) =>
-  closed === 'yes' && !isFilled(opened);
 export const isInCopy = (question) => !isHidden(question);
 
 const withQuestions = (item, change) => ({
@@ -84,6 +83,8 @@ export const withoutTries = (item, question, version) => ({
 
 const isTested = (item) => {
   const open = item.questions.filter(isInCopy);
+  // With every question closed there is nothing to judge yet.
+  if (open.length === 0) return false;
   return item.versions.some(({ id }) =>
     open.every((question) => {
       const result = resultOf(item, question.id, id);
@@ -203,6 +204,18 @@ export const sheet = {
       : status;
   },
   alsoReady: [STATUS.closed],
+  // As the screen has them. "Opened on" has no column there.
+  partsToPaste: (_, table) =>
+    Object.keys(shape.tables[table].parts).filter((part) => part !== 'opened'),
+  about: ({ questions }) =>
+    questions
+      .map(({ closed, opened }, index) =>
+        closed === 'yes' && isFilled(opened) && !isDay(opened)
+          ? `"${opened.trim()}" is no day, so question ${index + 1} stays closed.`
+          : '',
+      )
+      .filter(Boolean)
+      .join(' '),
   settle,
   csv: {
     worked: {

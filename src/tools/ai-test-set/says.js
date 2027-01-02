@@ -57,19 +57,29 @@ export function openingOf(item, id) {
   if (days.length === 0) return null;
   const from = item.versions.findIndex((one) => one.id === id);
   const own = item.versions[from].when.trim();
-  const isBefore = item.versions
-    .slice(from)
-    .some(({ when }) => isDay(when) && when.trim() < days[0]);
+  const isLater = isDay(own) && own > days[0];
+  const isBefore =
+    !isLater &&
+    item.versions
+      .slice(from)
+      .some(({ when }) => isDay(when) && when.trim() < days[0]);
   if (isBefore) return null;
-  return { day: days[0], isLater: isDay(own) && own > days[0] };
+  // Whether others were closed after that, or are opened on another day.
+  const hasOthers =
+    item.questions.some(isHidden) || days.some((day) => day !== days[0]);
+  return { day: days[0], isLater, hasOthers };
 }
 export function openingLine(item, id, dayOf) {
   const opening = openingOf(item, id);
   if (!opening) return null;
-  const on = `The closed questions were opened on ${dayOf(opening.day)}`;
-  return opening.isLater
+  const { hasOthers, day, isLater } = opening;
+  const on = `${hasOthers ? 'Some of the' : 'The'} closed questions were opened on ${dayOf(day)}`;
+  const line = isLater
     ? `${on}, before this version. If you changed something because of them, they can't show any more how it does on something new. Add new closed ones.`
     : `${on}. If this version was made after that, and you changed something because of them, they can't show any more how it does on something new. Then add new closed ones.`;
+  return hasOthers
+    ? line.replace(/ (?:Then add|Add) new closed ones\.$/, '')
+    : line;
 }
 
 // [text], the closed ones first.
@@ -86,6 +96,9 @@ export function totalsOf(item, id) {
 
 // [{ id, cells }] for the table of kinds.
 export const KIND_COLUMNS = ['Kind', 'Right', 'Percent', 'Could be'];
+// The closed ones are counted apart, above it.
+export const kindsName = (item, id) =>
+  numbersOf(item, id).closed.of > 0 ? 'By kind, the open questions' : 'By kind';
 export const kindRows = (item, id) =>
   Object.entries(numbersOf(item, id).kinds).map(([kind, part]) => ({
     id: kind,
@@ -137,6 +150,7 @@ function verdictOf({ says, better, worse }) {
   return {
     chance: 'That can be chance.',
     few: `Only ${changed} ${changed === 1 ? 'question' : 'questions'} changed. That is too few to say if it is chance.`,
+    edge: 'That is hard to tell from chance.',
     more: 'That is more than chance would easily give, for questions like these.',
   }[says];
 }
@@ -236,6 +250,7 @@ export function resultText(item, dayOf) {
       changed.trim() && `What changed: ${changed.trim()}`,
       openingLine(item, id, dayOf),
       ...totalsOf(item, id),
+      numbersOf(item, id).open.of > 0 && `${kindsName(item, id)}:`,
       ...kindRows(item, id).map(
         ({ cells: [kind, right, percent, range] }) =>
           `- ${kind}: ${right}, ${percent}${range && `, could be ${range}`}`,
@@ -280,6 +295,20 @@ export function judgedAs(result) {
     return all === 1 ? 'right in 1 try' : `right in all ${all} tries`;
   if (right > 0) return `sometimes right, ${right} of ${all}`;
   return Number(result.partly) > 0 ? 'only partly right' : 'not right';
+}
+
+// A closed question with results was already used in the open.
+export function usedLine(item) {
+  const used = item.questions.filter(
+    (one) =>
+      isHidden(one) &&
+      item.results.some(
+        (result) => result.question === one.id && triesOf(result),
+      ),
+  ).length;
+  return used === 0
+    ? ''
+    : `${used} of them ${used === 1 ? 'has' : 'have'} results from before. Those don't count until you open ${used === 1 ? 'it' : 'them'}. New questions that the AI was never improved with say more.`;
 }
 
 // Which of the three kinds that matter most are in the set and have no closed question.

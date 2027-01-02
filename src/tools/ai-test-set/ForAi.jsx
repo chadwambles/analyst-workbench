@@ -9,6 +9,8 @@ import { isHidden, isInCopy } from './logic.js';
 export default function ForAi({ item, copy, download }) {
   const [ticked, setTicked] = useState(false);
   const hasHidden = item.questions.some(isHidden);
+  // A question that is closed later needs a new choice.
+  if (ticked && !hasHidden) setTicked(false);
   const withClosed = ticked && hasHidden;
   const isEmpty = !withClosed && !item.questions.some(isInCopy);
   const options = { withClosed };

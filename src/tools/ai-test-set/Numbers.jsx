@@ -7,6 +7,7 @@ import {
   COUNTS_QUESTIONS,
   KIND_COLUMNS,
   kindRows,
+  kindsName,
   openingLine,
   luckyLine,
   totalsOf,
@@ -56,9 +57,12 @@ export default function Numbers({ item, version, goTo }) {
           {words}
         </p>
       ))}
+      {kinds.length > 0 && kindsName(item, version) !== 'By kind' && (
+        <p className={styles.hint}>{kindsName(item, version)}</p>
+      )}
       {kinds.length > 0 && (
         <ResultTable
-          name="By kind"
+          name={kindsName(item, version)}
           columns={KIND_COLUMNS}
           rows={kinds}
           isTight

@@ -49,6 +49,10 @@ export function addTries(item, version, tries, newId) {
   const problems = new Set();
   for (const { question, judgment } of tries) {
     const index = item.questions.findIndex(({ id }) => id === question);
+    if (index === -1) {
+      problems.add('A question of these rows is gone. The others can go in.');
+      continue;
+    }
     if (isHidden(item.questions[index])) {
       problems.add(
         `Question ${index + 1} is closed, and was never opened. Its results can't go in yet.`,

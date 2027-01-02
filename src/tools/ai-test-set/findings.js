@@ -102,6 +102,7 @@ const fewLine = (number, hasClosed) =>
 export function findingsIn(item) {
   const { questions, decides, why } = item;
   const all = questions.length;
+  const open = questions.filter(({ closed }) => closed !== 'yes').length;
   const forSet = [];
   const addForSet = (nr, words) =>
     forSet.push({ nr, rows: [], words, isKept: isFilled(why) });
@@ -117,13 +118,7 @@ export function findingsIn(item) {
       "Keep some closed until the end. A question that helped you to improve the AI can't show any more how it does on something new. Only comparing, and changing nothing? Then you don't need them.",
     );
   if (decides === 'yes' && all > 0 && all < FEW)
-    addForSet(
-      6,
-      fewLine(
-        questions.filter(({ closed }) => closed !== 'yes').length || all,
-        questions.some(({ closed }) => closed === 'yes'),
-      ),
-    );
+    addForSet(6, fewLine(open || all, open > 0 && open < all));
 
   const first = new Map();
   const forRows = questions.flatMap((question, index) => {
