@@ -244,6 +244,20 @@ export function withoutOverlap(all, order = ORDER) {
   return taken.sort((a, b) => a.from - b.from);
 }
 
+// one: what is found when a long dash is an ordinary one. It counts where the first look
+// found nothing, or only a part of this same number. Two numbers stay two.
+const HAS_CHECK = new Set(['card', 'iban']);
+function longerThan(first, one) {
+  const inIt = first.filter(({ from, to }) => from < one.to && one.from < to);
+  if (inIt.length === 0) return [one];
+  const isChecked = HAS_CHECK.has(one.kind) && one.isSure;
+  const [part] = inIt;
+  const isPart =
+    inIt.length === 1 && one.from <= part.from && part.to <= one.to;
+  if (!isPart || !(isChecked || part.kind === one.kind)) return [];
+  return [{ ...one, isSure: isChecked }];
+}
+
 // [{ kind, from, to, isSure }] in the order of the text. Almost one of these isn't sure.
 export function findForms(text, kinds = ORDER) {
   const own = clean(text);
@@ -255,17 +269,15 @@ export function findForms(text, kinds = ORDER) {
     [...SPELLED].some((kind) => FINDERS[kind] === find),
   );
   if (plain.text !== own.text) all.push(...placed(plain, more));
+  const digits = finders.filter((find) => WITH_DIGITS.includes(find));
   const dashes = withLongDashes(plain);
-  if (dashes.text !== plain.text) {
-    // Two numbers with a long dash between them stay two.
-    const first = [...placed(own, WITH_DIGITS), ...placed(plain, WITH_DIGITS)];
+  if (digits.length > 0 && dashes.text !== plain.text) {
+    const first = withoutOverlap([
+      ...placed(own, WITH_DIGITS),
+      ...placed(plain, WITH_DIGITS),
+    ]);
     all.push(
-      ...placed(
-        dashes,
-        finders.filter((find) => WITH_DIGITS.includes(find)),
-      ).filter(
-        ({ from, to }) => !first.some((one) => one.from < to && from < one.to),
-      ),
+      ...placed(dashes, digits).flatMap((one) => longerThan(first, one)),
     );
   }
   return withoutOverlap(all.filter(({ kind }) => kinds.includes(kind)));

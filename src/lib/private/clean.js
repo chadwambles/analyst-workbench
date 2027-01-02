@@ -53,11 +53,12 @@ export const clean = (text) => {
   return { ...own, text: asOne(own.text) };
 };
 
-// The same with a long dash as an ordinary one. It can be a pause between two numbers, so
-// this is looked at next to the text as it is.
+export const ANY_DASH = /[-\u05be\u2010-\u2015\u2212\ufe58\ufe63]/g;
+// The same with a long dash as an ordinary one. With spaces around it, it is a pause, and
+// between two numbers it can be one too. So this is looked at next to the text as it is.
 export const withLongDashes = (own) => ({
   ...own,
-  text: own.text.replace(/[\u05be\u2014\u2015\ufe58]/g, '-'),
+  text: own.text.replace(/(?<!\s)[\u05be\u2014\u2015\ufe58](?!\s)/g, '-'),
 });
 
 // The same without the marks of Markdown, with a coded "@", and with Chinese, Japanese and

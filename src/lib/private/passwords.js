@@ -67,13 +67,19 @@ const lineAt = (text, from) => {
 const cutEnd = (value) =>
   value.replace(/(?:<\/[a-z]{1,10}>.*|["'`|,;)\]}]+|\*\*|__)$/i, '');
 
+// Two backslashes are one sign of the value.
+function isEscaped(line, at) {
+  let from = at;
+  while (line[from - 1] === '\\') from -= 1;
+  return (at - from) % 2 === 1;
+}
+
 // { from, value, isQuoted }, or null.
 function quotedAt(line) {
   const close = QUOTES[line[0]];
   let end = close ? line.indexOf(close, 1) : -1;
   // One with a backslash in front is a part of it, when another one follows.
-  // Two backslashes are one sign of it.
-  while (end > 0 && /(?<!\\)(?:\\\\)*\\$/.test(line.slice(0, end))) {
+  while (end > 0 && isEscaped(line, end)) {
     const next = line.indexOf(close, end + 1);
     if (next === -1) break;
     end = next;

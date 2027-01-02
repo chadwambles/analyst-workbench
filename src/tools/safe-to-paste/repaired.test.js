@@ -293,6 +293,11 @@ test('a backup of everything brings no words in that are not kept', () => {
   };
   const read = saved.complete(all)[sheet.key];
   expect(read.map(({ words }) => words.length)).toEqual([0, 1]);
+  // A broken one doesn't take the good ones with it.
+  const broken = { ...all, [sheet.key]: [null, 'x', list('b', 'yes')] };
+  const left = saved.complete(broken)[sheet.key];
+  expect(left.slice(0, 2)).toEqual([null, 'x']);
+  expect(left[2].words).toHaveLength(1);
 });
 
 describe('a long dash', () => {
@@ -320,4 +325,18 @@ describe('a long dash', () => {
 test('a company with an accent as a sign of its own keeps its first word', () => {
   const text = 'We met Cafe\u0301 Nord GmbH today';
   expect(companiesIn(text)).toEqual(['Cafe\u0301 Nord']);
+});
+
+test.each([
+  ['4111 1111 1111 1111 and 4111\u20141111\u20141111\u20141111', []],
+  ['X-7 and X\u20147', own('X-7')],
+])('any dash in a value is the same value: %s', (text, words) => {
+  expect(valuesOf(start(text, words))).toHaveLength(1);
+});
+
+test('one long dash in a long text costs no second', () => {
+  const text = `${'1-'.repeat(12500)}\u2014${'call 202-555-0100 now '.repeat(1100)}`;
+  const from = performance.now();
+  findAll(text, []);
+  expect(performance.now() - from).toBeLessThan(1000);
 });

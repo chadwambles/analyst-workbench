@@ -149,3 +149,52 @@ test('a Hebrew dash in front is no part of an address', () => {
     ['email', 'kim@brambleford.example'],
   ]);
 });
+
+// What the second look at them found.
+describe('a number with one long dash in it is found whole', () => {
+  test.each([
+    ['phone', '+44 20 7946\u20140958'],
+    ['card', '4111 1111 1111\u20141111'],
+    ['iban', 'DE89 3704 0044 0532 0130\u201400'],
+  ])('%s', (kind, number) => {
+    expect(seen(`Call ${number} today`)).toEqual([[kind, number]]);
+  });
+  test('also after the word account', () => {
+    const text = 'Account 4111 1111 1111\u20141111 is closed';
+    expect(seen(text)).toEqual([['card', '4111 1111 1111\u20141111']]);
+  });
+  test('a year or a count after one is no part of another kind', () => {
+    expect(seen('It was 123-45-6789\u201412 people')).toEqual([
+      ['ssn', '123-45-6789'],
+    ]);
+  });
+  test('only the check of a card or an IBAN makes the longer one sure', () => {
+    const sure = (text) => findForms(text).map(({ isSure }) => isSure);
+    expect(sure('Call +44 20 7946\u20140958 today')).toEqual([false]);
+    expect(sure('Card 4111 1111 1111\u20141111 today')).toEqual([true]);
+  });
+});
+
+test('two backslashes at the end of a key do not hide its closing quote', () => {
+  expect(seen('"secret": "Plum77plum77\\\\", "user": "ines"')).toEqual([
+    ['key', 'Plum77plum77\\\\'],
+  ]);
+});
+
+test('50,000 characters with many quotes that are not the end take no second', () => {
+  for (const text of [
+    `login:kim/"${'\\"'.repeat(25000)}`,
+    `my password "${'\\"'.repeat(25000)}1a`,
+    `secret="${'\\'.repeat(50000)}`,
+  ]) {
+    const start = performance.now();
+    findForms(text);
+    expect(performance.now() - start).toBeLessThan(1000);
+  }
+});
+
+test('a long dash with spaces around it is a pause, and joins nothing', () => {
+  expect(seen('Call +44 20 7946 0958 \u2014 900 people wait')).toEqual([
+    ['phone', '+44 20 7946 0958'],
+  ]);
+});

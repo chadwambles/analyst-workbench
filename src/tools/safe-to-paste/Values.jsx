@@ -305,7 +305,11 @@ export default function Values({
             ? 'Left'
             : value.choice === 'replace' && words.get(value.key),
         isPicked: show.key === value.key,
-        isAlways: value.choice === '' || staysHidden(value),
+        // The bar can go to one of a pair.
+        isAlways:
+          value.choice === '' ||
+          staysHidden(value) ||
+          (value.choice === 'replace' && pair !== undefined),
 
         body: (
           <Body

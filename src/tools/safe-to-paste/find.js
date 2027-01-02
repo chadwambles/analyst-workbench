@@ -1,6 +1,6 @@
 // What looks private in a text: the forms of R8, the suggestions of R9 and the visitor's
 // own words, in specs/safe-to-paste.md.
-import { clean } from '../../lib/private/clean.js';
+import { ANY_DASH, clean } from '../../lib/private/clean.js';
 import { findForms } from '../../lib/private/forms.js';
 import { DATE } from '../../lib/private/numbers.js';
 import { KEY_STARTS, PUBLIC_STARTS } from '../../lib/private/starts.js';
@@ -73,7 +73,6 @@ const LETTER = '[\\p{L}\\p{N}\\p{M}]';
 const IS_LETTER = new RegExp(LETTER, 'u');
 // As whole words, in any letter case. Spaces in it can be any, and so can the kind of
 // apostrophe and dash.
-const ANY_DASH = /[-\u05be\u2010-\u2015\u2212\ufe58]/g;
 export const wholeWord = (word) => {
   const own = word.trim();
   const signs = own

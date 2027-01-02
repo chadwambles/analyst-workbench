@@ -1,17 +1,19 @@
 // Every value once: rules R10 and R11 in specs/safe-to-paste.md.
 
+import { ANY_DASH, clean } from '../../lib/private/clean.js';
+
 // In these a capital letter makes another one.
 const EXACT = new Set(['key', 'privatekey', 'password', 'link']);
 const NUMBERS = new Set(['card', 'iban', 'account', 'ssn', 'itin', 'phone']);
 
-import { clean } from '../../lib/private/clean.js';
-
 // What is the same for two ways of writing one value.
 export function keyOf({ kind }, words) {
   if (EXACT.has(kind)) return `${kind}:${words}`;
-  const small = clean(words).text.normalize('NFC').toLowerCase();
-  if (NUMBERS.has(kind))
-    return `number:${small.replace(/[\s().\-/\u2010-\u2013]/g, '')}`;
+  const small = clean(words)
+    .text.normalize('NFC')
+    .toLowerCase()
+    .replace(ANY_DASH, '-');
+  if (NUMBERS.has(kind)) return `number:${small.replace(/[\s()./-]/g, '')}`;
   return `text:${small.replace(/\s+/g, ' ').trim()}`;
 }
 

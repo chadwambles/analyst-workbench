@@ -332,6 +332,20 @@ test('AC-16: nothing calls a text safe, and the line to read it is there', async
   expect(said).not.toMatch(/\b(?:safe|clean|anonymous|ready to share)\b/i);
 });
 
+test('the bar goes to a name that is behind "Show the other"', async ({
+  page,
+}) => {
+  const many = Array.from({ length: 40 }, (_, at) => `kim${at}@brightfen.net`);
+  await start(page, {
+    text: `${many.join('\n')}\nDear Maria Lopez,\nDear Lopez,`,
+  });
+  await page.getByRole('button', { name: /^Replace all/ }).click();
+  await press(page, 'Go to "Lopez"');
+  await expect(
+    lines(page, 'Replaced and left').filter({ hasText: /^Lopez/ }),
+  ).toBeFocused();
+});
+
 test('the heading says so when real values are left in the text', async ({
   page,
 }) => {
