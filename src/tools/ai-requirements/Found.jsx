@@ -27,12 +27,17 @@ export default function Found({ item, goTo }) {
     <ResultBox
       heading="What was found"
       place="found"
+      hint={
+        rows.length > 0 &&
+        'Change the words. Or open the topic and say under "Why" why they are fine.'
+      }
       note="These are written rules, not AI. Nothing here is sent anywhere."
     >
       {rows.length === 0 ? (
         <p>
-          These rules found nothing. Go through it with somebody who has to
-          support it.
+          These rules only know some words, and found nothing. Check yourself
+          that each answer says what somebody sees, with a number where it can
+          have one. Then go through it with somebody who has to support it.
         </p>
       ) : (
         <FoundList

@@ -84,10 +84,21 @@ export const openQuestionsOf = (item) => [
   ...openRisksOf(item),
 ];
 
+const FEATURE = {
+  does: 'What it does',
+  who: 'For whom',
+  material: 'Where its material comes from',
+  owner: 'Who owns it',
+};
+
 export function requirementsText(item) {
   const open = openQuestionsOf(item);
   return [
     item.title,
+    Object.entries(FEATURE)
+      .filter(([part]) => isFilled(item[part]))
+      .map(([part, name]) => `${name}: ${ended(tidy(item[part]))}`)
+      .join('\n'),
     requirementsOf(item)
       .map(({ number, text }) => `${number}. ${text}`)
       .join('\n'),

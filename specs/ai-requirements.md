@@ -108,7 +108,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Say what should happen | What should happen when the AI is down? | Go to that topic |
 | Name who takes over | Who can step in when it goes wrong? Name a team or a role. | Go to "A person takes over" |
 | Look at what was found | "The AI must be accurate" has no number. How often, and how do you measure it? | Go to that topic |
-| Go through the risks | Can a text that the AI reads tell it what to do? Look at each risk of the list. | Go to "Known risks" |
+| Go through the risks | 8 of the 10 known risks are left. Then the question of the next one. | Go to "Known risks" |
 |  | You said that this risk applies. What do you do about it? | Go to that risk |
 |  | Why doesn't this risk apply? | Go to that risk |
 
@@ -164,7 +164,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | 6 | A number without a test | Topic 12 has a count such as "19 of 20" or "1 in 50", or a share in a sentence about right, wrong, good, errors, mistakes or answers. And "How is the number tested?" is empty or says only "later" or "we will see", and the topic doesn't say "judged by", "test questions" or "test set" anywhere. Not next to finding 3 | "How will you find out if it gets there? Say on which questions, and who judges them. The AI test set builder can help." |
 
 - Each can be kept with a reason, apart from finding 4 on "A person takes over".
-- When nothing is found: "These rules found nothing. Go through it with somebody who has to support it."
+- When nothing is found: "These rules only know some words, and found nothing. Check yourself that each answer says what somebody sees, with a number where it can have one. Then go through it with somebody who has to support it."
+- Under "It is slow", quickly, fast, soon or in time without a number is finding 1 too. So is almost always, nearly always, mostly or usually under "How good it must be".
 - Always: "These are written rules, not AI. Nothing here is sent anywhere."
 
 ### R9. Known risks
@@ -197,14 +198,14 @@ The ten risks of the newest OWASP list for applications with large language mode
 
 Each needed topic with words, and each risk with "Yes" and words, becomes one requirement with a number: AI-1, AI-2, in the order of the page. The words are the visitor's own. The tool puts nothing in their mouth, and only adds the topic in front: "When it is down: the form still works, and a person reads it within a day. Measured by: a test each month. Who: support team."
 
-- **Copy the requirements** gives them as a numbered list, with the open questions under it.
+- **Copy the requirements** gives what the feature is, the numbered list, and the open questions under it.
 - **Download for the requirement checker** gives a CSV with the columns "list", "requirement" and "reference", which the requirement checker imports. It gets one requirement in each row.
 - **Download for the traceability matrix** gives a CSV with "matrix", "kind", "reference" and "text".
 - Each file keeps the limits of the tool that takes it: 500 characters for the requirement checker, and 240 for the traceability matrix. A longer requirement is cut between words into as many parts as it needs, with the same number and a letter: AI-3a, AI-3b, AI-3c.
 - A topic that is needed or has no choice yet, and has no words, is in the list as an open question with what it asks. So is "A person takes over" when nobody is named.
 - A risk with "Yes" and no words is one too: "LLM02:2026 Sensitive Information Disclosure applies, and nothing is written down yet."
 - The visitor carries the file over. Nothing is passed on by itself.
-- The numbers follow the order, so they can change when a topic is taken out. The page says: "Copy the list when the numbers can stay."
+- The numbers follow the order, so they can change when a topic is taken out. The page says: "Copy the list last, because its numbers can still change."
 
 ### R11. Sample features
 
@@ -286,7 +287,7 @@ An unfinished feature exports too. Empty cells stay empty.
 
 Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your features" with a New feature button, and the editor.
 
-- **Empty state:** "What happens when the AI is wrong?", then "Describe one feature with AI, and go through 13 things that people forget. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.", with "Start your first feature", "See it with sample features", "Import features" and "Restore backup".
+- **Empty state:** "What happens when the AI is wrong?", then "Describe one feature with AI, and go through 13 things that people forget and 10 known risks. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.", with "Start your first feature", "See it with sample features", "Import features" and "Restore backup".
 - **Editor:** title, with "Export" and a menu with "Duplicate feature" and "Delete feature" beside it, then "The feature", "What should happen", "What was found", "Known risks" folded, "The requirements", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a feature shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the feature open, and a new visit starts at the list.
 - **Words that find it:** "requirements for AI", "AI feature", "chatbot requirements", "what if the AI is wrong", "OWASP LLM", "human in the loop".

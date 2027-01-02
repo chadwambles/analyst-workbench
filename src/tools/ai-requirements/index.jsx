@@ -51,7 +51,20 @@ const TOPICS_TABLE = {
       // Every feature needs somebody who can step in.
       only: (value, { topic }) => value === 'yes' || topic !== 'person',
     },
-    what: { label: 'What should happen?', applies: isAsked, inShort: true },
+    what: {
+      label: 'What should happen?',
+      inShort: true,
+      // After "No", the reason is what is asked.
+      instead: {
+        when: isNo,
+        column: {
+          part: 'why',
+          label: 'Why',
+          prompt: 'such as: only eight people use it',
+          limit: parts.why.limit,
+        },
+      },
+    },
     measure: {
       label: 'How do you measure it?',
       prompt: 'such as: a test each month',
@@ -75,7 +88,7 @@ const TOPICS_TABLE = {
       label: 'Why',
       prompt: 'such as: only eight people use it',
       waits: true,
-      applies: (row, item) => isNo(row) || canBeKept(item, row),
+      applies: (row, item) => !isNo(row) && canBeKept(item, row),
     },
   },
   question: (row) => {
@@ -108,7 +121,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What happens when the AI is wrong?',
-    text: 'Describe one feature with AI, and go through 13 things that people forget. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.',
+    text: 'Describe one feature with AI, and go through 13 things that people forget and 10 known risks. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.',
   },
   skill: {
     text: skill,

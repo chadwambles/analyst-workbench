@@ -109,6 +109,16 @@ export function openRisk(item) {
   }
   return null;
 }
+// "8 of the 10 known risks are left. Next: ..."
+function aboutNextRisk(item) {
+  const left = OWASP.risks.filter(({ code }) => {
+    const row = item.risks.find(({ risk }) => risk === code);
+    return (
+      riskOf(item, row ?? { risk: code, applies: '', what: '' }).applies === ''
+    );
+  });
+  return `${left.length} of the ${OWASP.risks.length} known risks ${left.length === 1 ? 'is' : 'are'} left. ${left[0].question}`;
+}
 const ABOUT_RISK = {
   what: 'You said that this risk applies. What do you do about it?',
   why: "Why doesn't this risk apply?",
@@ -190,9 +200,7 @@ const rules = fromGaps(
     {
       status: STATUS.risks,
       when: openRisk,
-      ask: (item) =>
-        ABOUT_RISK[openRisk(item).part] ??
-        'Can a text that the AI reads tell it what to do? Look at each risk of the list.',
+      ask: (item) => ABOUT_RISK[openRisk(item).part] ?? aboutNextRisk(item),
       action: (item) =>
         openRisk(item).part === 'applies'
           ? 'Go to "Known risks"'

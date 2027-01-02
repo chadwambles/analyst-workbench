@@ -558,7 +558,7 @@ describe('AC-16: the status and the callout', () => {
   ];
   const RISKS = [
     'Go through the risks',
-    'Can a text that the AI reads tell it what to do? Look at each risk of the list.',
+    '10 of the 10 known risks are left. Which texts does it read that somebody else wrote, and what is the most that an order hidden in one could make it do?',
     'Go to "Known risks"',
   ];
   const DO_ABOUT = [
@@ -587,7 +587,11 @@ describe('AC-16: the status and the callout', () => {
     expectStep(change('slow', { why: 'It works at night' }), SAY);
     expectStep(change('down', { what: 'The form still works' }), NAME);
     expectStep(change('person', { who: 'Support team' }), FOUND);
-    expectStep(change('wrong', { why: 'We measure it later' }), RISKS);
+    expectStep(change('wrong', { why: 'We measure it later' }), [
+      RISKS[0],
+      '1 of the 10 known risks is left. Which private or secret things can it get at, and who could see them in an answer or in a log?',
+      RISKS[2],
+    ]);
     const last = change('LLM02:2026', { applies: 'unknown' });
     expect(sheet.status(last)).toBe('Ready to discuss');
   });
@@ -649,7 +653,11 @@ describe('AC-16: the status and the callout', () => {
 
   test('AC-16: a risk has to be answered when its topic is not needed', () => {
     const topic = { needed: 'no', what: '', why: 'It reads nothing' };
-    expectStep(done({ trick: topic }), RISKS);
+    expectStep(done({ trick: topic }), [
+      RISKS[0],
+      `1 of the 10 known risks is left. ${RISKS[1].split('left. ')[1]}`,
+      RISKS[2],
+    ]);
     const risk = { applies: 'no', why: 'It reads nothing' };
     expect(sheet.status(done({ trick: topic, 'LLM01:2026': risk }))).toBe(
       'Ready to discuss',

@@ -2,8 +2,13 @@
 import { describe, expect, test } from 'vitest';
 import { csvRows } from '../../lib/sheet/out.js';
 import { createItem, newRow } from '../../lib/sheet/work.js';
+import { findingsIn } from './findings.js';
 import { canBeKept, findingsOf, nextStep, sheet } from './logic.js';
-import { openQuestionsOf, requirementsOf } from './requirements.js';
+import {
+  openQuestionsOf,
+  requirementsOf,
+  requirementsText,
+} from './requirements.js';
 import { withOneText, withRisk } from './risks.js';
 
 const withTopic = (topic, parts) => ({
@@ -225,4 +230,46 @@ test('R3: without room for the topics, the button goes to one to delete', () => 
     action: 'Go to the last topic',
     goTo: { row: 't29' },
   });
+});
+
+test('words that count nothing are found where a number is asked for', () => {
+  const said = (topic, what) =>
+    findingsIn({
+      topics: [
+        {
+          id: 'a',
+          topic,
+          name: '',
+          needed: 'yes',
+          what,
+          measure: '',
+          test: '',
+          who: '',
+          why: '',
+        },
+      ],
+    }).map(({ words }) => words);
+  expect(said('slow', 'It shows a message quickly.')).toEqual([
+    'Within how many seconds?',
+  ]);
+  expect(said('good', 'It must be right almost always.')).toEqual([
+    'How often, and how do you measure it?',
+  ]);
+  expect(said('slow', 'After 3 seconds it quickly shows the form')).toEqual([]);
+  expect(said('wrong', 'A colleague usually reads it first')).toEqual([]);
+});
+
+test('the copied list says what the feature is', () => {
+  const text = requirementsText({
+    title: 'Returns',
+    does: 'Answers questions',
+    who: 'Customers',
+    material: '',
+    owner: '',
+    topics: [],
+    risks: [],
+  });
+  expect(text).toBe(
+    'Returns\n\nWhat it does: Answers questions.\nFor whom: Customers.',
+  );
 });

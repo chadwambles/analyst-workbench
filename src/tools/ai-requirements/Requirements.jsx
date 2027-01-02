@@ -29,7 +29,7 @@ export default function Requirements({ item, copy, download }) {
       copy={copy}
       note={
         all.length > 0 &&
-        'The numbers follow the order, so they can change. Copy the list when the numbers can stay.'
+        'Copy the list last, because its numbers can still change.'
       }
     >
       {all.length > 0 && (

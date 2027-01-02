@@ -108,7 +108,7 @@ const tool = toolFor(typedFirst, {
     'Copy the requirements',
     'Download',
   ],
-  text: 'Describe one feature with AI, and go through 13 things that people forget. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.',
+  text: 'Describe one feature with AI, and go through 13 things that people forget and 10 known risks. You get a list of requirements. These are written rules, not AI. Nothing here is sent anywhere.',
   samples: 9,
   exports: ['Copy the requirements'],
 });

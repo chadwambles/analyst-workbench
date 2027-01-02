@@ -33,6 +33,19 @@ const ACCURACY = whole(
 const QUICK = whole(
   '(?:answers?|responds?|repl(?:y|ies)|reacts?) (?:very |really )?(?:quickly|fast)',
 );
+// Under the topic that asks for a number, these are none.
+const VAGUE = {
+  slow: [
+    whole('quickly|fast|soon|in time|as quick(?:ly)? as possible'),
+    'fast',
+  ],
+  good: [
+    whole(
+      '(?:almost|nearly) always|mostly|usually|most of the time|as often as possible',
+    ),
+    'accurate',
+  ],
+};
 // What says how often, or how fast.
 const MEASURE = new RegExp(
   `${BEFORE_NUMBER}(?:${PERCENT}|${X_OF_Y}|${A_NUMBER} ?(?:seconds?|minutes?|milliseconds?|ms|s|hours?|stars?|points?|mistakes?|errors?)(?!\\p{L}))`,
@@ -62,6 +75,8 @@ function promiseIn({ topic, what, measure }) {
       MUST.exec(said) ?? (isAboutAi ? is : null) ?? GIVES.exec(said) ?? [];
     if (fit) return fit.toLowerCase();
     if (QUICK.test(said)) return 'fast';
+    const [vague, about] = VAGUE[topic] ?? [];
+    if (vague?.test(said)) return about;
     if (ACCURACY.test(said)) return 'accurate';
   }
   return null;
