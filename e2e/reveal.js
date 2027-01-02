@@ -17,7 +17,7 @@ export function wantedOf(locator) {
 }
 
 const MENUS = [
-  [/^(Copy as Markdown|Download CSV)$/, () => 'Export'],
+  [/^(Copy as Markdown|Copy the result|Download CSV)$/, () => 'Export'],
   [/^(Duplicate|Delete) (?!.* \d+$)/, () => 'More for this'],
   [/^(Import .*|Download backup|Restore backup)$/, () => 'More for your'],
 ];

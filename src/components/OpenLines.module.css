@@ -123,6 +123,7 @@
 
 .cut .open .name {
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .values .open .name {

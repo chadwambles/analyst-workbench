@@ -953,7 +953,11 @@ export function toolFor(sheet, t) {
         await page.keyboard.press('Tab');
         expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
       }
-      await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+      await expectMenu(page, 'Export', [
+        'Copy as Markdown',
+        ...(t.exports ?? []),
+        'Download CSV',
+      ]);
       await expectMenu(page, `More for this ${item}`, [
         `Duplicate ${item}`,
         `Delete ${item}`,

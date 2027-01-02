@@ -59,13 +59,12 @@ function Preview({ fits, problems, action, onAdd, onCancel }) {
   );
 }
 
-// One question with its answer, if there is one, and the three judgments.
+// What is under an open question: its answer, if there is one, and the three judgments.
 function Question({ question, answer, tries, answers, onJudge, onTakeBack }) {
-  const { ask, must, never } = question;
+  const { must, never } = question;
   const isFull = tries >= MOST_TRIES;
   return (
     <>
-      <p className={styles.whole}>{ask}</p>
       <div className={answer ? styles.sides : undefined}>
         {answer && (
           <div className={styles.part}>

@@ -124,6 +124,15 @@ const side = (share) =>
   inPercent(share) === 0
     ? 'the same'
     : `${points(inPercent(share))} ${share < 0 ? 'less' : 'more'}`;
+// "between 11 and 70 points more", "from 3 points less to 12 points more"
+const between = (from, to) => {
+  const [low, high] = [from, to].map(inPercent);
+  if (from > 0 && low > 0 && low < high)
+    return `between ${low} and ${high} points more`;
+  if (to < 0 && high > 0 && high < low)
+    return `between ${high} and ${low} points less`;
+  return `from ${side(from)} to ${side(to)}`;
+};
 const ENOUGH = 5;
 // { name, lines: [text], worse: [number], better: [number], skipped: [text] }, against the
 // version before it, or null. Without a question in both there is nothing to say.
@@ -149,7 +158,7 @@ export function changeOf(item, id) {
       );
     else
       lines.push(
-        `The difference is ${side((better.length - worse.length) / all)}. It could be ${side(from)} to ${side(to)}. ${isChance ? 'That can be chance.' : 'That is more than chance would easily give, for questions like these.'}`,
+        `The difference is ${side((better.length - worse.length) / all)}. It could be ${between(from, to)}. ${isChance ? 'That can be chance.' : 'That is more than chance would easily give, for questions like these.'}`,
       );
   }
   return {

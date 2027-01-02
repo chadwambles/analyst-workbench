@@ -961,12 +961,12 @@ Questions with the answers you expect, and a result for each version. It has que
 
 | # | Step | Done when |
 |---|---|---|
-| 86.1 | The questions and the seven findings, tests first, by `spec-tester` | Each finding has three sets that it flags and three that it leaves alone |
-| 86.2 | Closed questions | They are in no copy for the AI before they are opened |
-| 86.3 | Versions, results, and pasting results and answers | No pasted answer is saved |
-| 86.4 | The numbers and their ranges, with the code of the test result reader moved to `src/lib/`, and the files for an AI | The published values come out, with the range for paired data for two versions. The test result reader gives the same as before |
-| 86.5 | The screen, on the shared engine, after `ui-designer` designed it: the questions, the results of each version and what got worse. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 86.6 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 86.1 ✅ | The questions and the seven findings, tests first, by `spec-tester` | Each finding has three sets that it flags and three that it leaves alone |
+| 86.2 ✅ | Closed questions | They are in no copy for the AI before they are opened |
+| 86.3 ✅ | Versions, results, and pasting results and answers | No pasted answer is saved |
+| 86.4 ✅ | The numbers and their ranges, with the code of the test result reader moved to `src/lib/`, and the files for an AI | The published values come out, with the range for paired data for two versions. The test result reader gives the same as before |
+| 86.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the results of each version and what got worse. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 86.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 86.7 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 87: AI feature requirements

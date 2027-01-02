@@ -111,12 +111,18 @@ describe('R11: two versions', () => {
       '1 got better, 0 got worse, 19 stayed the same.',
     );
     expect(change.lines[1]).toMatch(
-      /^The difference is 5 points more\. It could be \d+ points less to \d+ points more\. That can be chance\.$/,
+      /^The difference is 5 points more\. It could be from \d+ points less to \d+ points more\. That can be chance\.$/,
     );
   });
   test('much better is more than chance', () => {
     const [, line] = changeOf(setOf([many(5, 25), many(28, 2)]), 'v2').lines;
-    expect(line).toContain('That is more than chance would easily give');
+    expect(line).toMatch(
+      /be between \d+ and \d+ points more\. That is more than chance would easily give/,
+    );
+    const [, less] = changeOf(setOf([many(28, 2), many(5, 25)]), 'v2').lines;
+    expect(less).toMatch(
+      /points less\. It could be between \d+ and \d+ points less/,
+    );
   });
   test('AC-17: only questions with a result in both count', () => {
     const change = changeOf(
