@@ -130,7 +130,7 @@ A new group, after SQL, which was the eighth heading. All eight are finished and
 
 ## The next eight tools: Working with AI
 
-A new group, after Spreadsheets, so the site has nine headings. Tools for people who work with AI. They use written rules, send nothing anywhere and ask for no key. All eight are "Coming soon" until the product owner opens them, and the live site shows nothing of the group before that. `PLAN.md` has the milestones, 81 to 88.
+A new group, after Spreadsheets, so the site has nine headings. Tools for people who work with AI. They use written rules, send nothing anywhere and ask for no key. All eight are built, and milestone 89 opens them. Until then the live site shows nothing of the group. `PLAN.md` has the milestones, 81 to 89.
 
 | # | Tool | What it does |
 |---|---|---|

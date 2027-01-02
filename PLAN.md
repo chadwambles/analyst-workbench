@@ -996,6 +996,18 @@ Cost per month, as low, likely and high. You type the prices, with the day you l
 | 88.6 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 | 88.7 | `AWAY-REPORT.md` | It has the preview links, the tests, how often each tool was right on the closed questions, the try in practice, every choice, what is unfinished, and what to test by hand |
 
+## Milestone 89: Open the tools for working with AI
+
+Approved on 2 January 2027. All eight open together, because the prompt checker sends people to Safe to paste. The live home page may have 23 things to press, one more than before, for the new group. The seven small choices in `AWAY-REPORT.md` stay as they are. The CSV masker and words to SQL stay closed. Saved work keeps its format, and there are no new packages. Nothing is merged until the product owner says so.
+
+| # | Step | Done when |
+|---|---|---|
+| 89.1 ✅ | The specs: from "Coming soon" to live | The specs match this plan |
+| 89.2 | What the product owner finds when trying the tools, and the days in the samples of the test set builder that are still to come | Each repair of a rule has a test that failed first |
+| 89.3 | Open the eight: the group, search words, page titles, guides, templates, sitemap and counts. Before this, the product owner tries Safe to paste with a real text | A live build has all their pages, and says that 71 tools are ready |
+| 89.4 | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass at GitHub, and the product owner approves the pictures |
+| 89.5 | The closing checks on the live build, above all `privacy-checker` on Safe to paste, then `README.md`, `STATUS.md` and the full run | `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |

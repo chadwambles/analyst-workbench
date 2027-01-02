@@ -407,7 +407,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your instruction 
 - **AC-47 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-48 (allows)** Given only a keyboard, then I can make an instruction set, copy it, delete it and bring it back.
 - **AC-49 (allows)** Given a screen 390px wide and texts at their limit without a space, when I open an instruction set, then the page does not scroll sideways.
-- **AC-50 (refuses)** Given the live site, while this tool is "Coming soon", then its pages, its name and the "Working with AI" heading are not in any file of it.
+- **AC-50 (allows)** Given the live site, when I open this tool, then its page, samples, guide, template and agent instructions are there, and "What do you need to do?" finds it.
 
 ### Sample instruction sets (step 84.6)
 
