@@ -192,7 +192,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | 7 | A step asks for what it may never do | The same action and the same thing are in a step and in "What it may never do", and that line has no condition: no without, unless, until, before, outside, other than, except, more than, over or if | "Step 3 deletes files, and it may never do that." |
 | 8 | Very long | The made `SKILL.md` has over 500 lines or over 13,000 characters | "It's long. The standard advises under 500 lines and about 5,000 tokens. Take out what the agent knows already, or move a part to a file of its own by hand." |
 
-- Findings 2 to 5, 7 and 8 can be kept with a reason. So can a word after "password:", because it can be something else. A key in a known form can't, and while it is there no file is made.
+- Findings 2 to 5, 7 and 8 can be kept with a reason. So can a word after "password:", because it can be something else. A key in a known form can't, and while it is there none of the three files is made. A CSV, a copy as Markdown and a backup do have it, and the page says so. Known forms are also an Azure `AccountKey=`, a Slack webhook, `aws_secret_access_key`, `Bearer` with a key behind it, and an address with a login in it.
+- A reason for a password or a key says where it is and never has it in it. It is only for what stands there: with another text in that place the reason goes, and it goes along when the step moves.
 - When nothing is found: "These rules found nothing. Try it with something that can't go wrong first."
 - Always: "These are written rules, not AI. Nothing here is sent anywhere."
 - Always under the files: "Instructions are not a lock. What an agent must not be able to do belongs in its permissions."
@@ -208,6 +209,7 @@ The name and the description follow the Agent Skills specification. Its limits a
 - **Name:** 1 to 64 characters, a to z, numbers and hyphens, no hyphen at the start or the end, and no two in a row. It is also the name of the folder. Accents are taken off when the title is offered as a name, and when nothing is left no name is offered.
 - Some agents refuse a name with "claude" or "anthropic" in it, or the name "synced". So the tool doesn't take these, and says: "Some agents refuse this name. Choose one without it." They have an address and day of their own in the file.
 - **Description:** "What it does", then "When to use it", then "When not to use it", each ending with a period. "Use this" goes in front when the second starts with when, if or for, and otherwise "Use this when: ". The last gets "Don't use this for: ". The fields are short enough that it always stays within 1,024 characters, and a test fills all three.
+- Signs that nobody can see are left out of all three files, and the page says so.
 - A line break becomes a space. `<` and `>` before a number become "under" and "over", and around a word they become square brackets. What was changed is shown under "Your files".
 - Under "What it does": "Start with a verb, such as "Writes the weekly report"." Under "When to use it": "With many skills, some agents shorten this text or leave it out. Put the most important words first."
 

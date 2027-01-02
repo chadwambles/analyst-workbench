@@ -1,6 +1,7 @@
 import FoundToKeep from '../../components/FoundToKeep.jsx';
 import styles from './AgentInstructions.module.css';
 import {
+  actionFor,
   findingsOf,
   goToFound,
   isFullOfReasons,
@@ -41,11 +42,11 @@ export default function Found({ item, change, goTo, sayFailed }) {
         // The words of the tool, and not a piece of the visitor's text.
         words: undefined,
         end: isHere ? '' : place[0].toUpperCase() + place.slice(1),
-        says: canKeep ? words : `${words} While it is here, no file is made.`,
-        action:
-          !isHere &&
-          (id === 'outside' ? 'Go to that question' : `Go to ${place}`),
-        goTo: id === 'outside' ? { part: 'outside' } : goToFound(found),
+        says: canKeep
+          ? words
+          : `${words} While it is here, none of the three files is made. A CSV, a copy as Markdown and a backup do have it.`,
+        action: !isHere && actionFor(item, found),
+        goTo: goToFound(found),
       };
     });
   return (

@@ -26,6 +26,8 @@ export const isName = (name) =>
   name.length <= valueOf('name') &&
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) &&
   !name.includes('\n');
+// Names that Windows keeps for itself. A folder can't have one.
+const IS_KEPT = /^(?:con|prn|aux|nul|com\d|lpt\d)$/;
 const isRefused = (name) => {
   const { parts, whole } = valueOf('names');
   return whole.includes(name) || parts.some((part) => name.includes(part));
@@ -35,11 +37,13 @@ export function nameProblem(name) {
   if (name === '') return '';
   if (!isName(name))
     return 'Use small letters, numbers and single hyphens, and no hyphen at the start or the end.';
+  if (IS_KEPT.test(name))
+    return "Windows can't make a folder with this name. Choose another one.";
   return isRefused(name)
     ? 'Some agents refuse this name. Choose one without it.'
     : '';
 }
-export const canBeName = (name) => isName(name) && !isRefused(name);
+export const canBeName = (name) => isName(name) && nameProblem(name) === '';
 
 // The title as a name, or '' when nothing is left of it.
 export const nameFrom = (title) =>

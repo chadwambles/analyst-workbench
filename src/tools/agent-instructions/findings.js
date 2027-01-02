@@ -2,7 +2,7 @@
 // of the rule, and then of the page.
 import { findKeys } from '../../lib/private/keys.js';
 import { findLinks, findPrivateKeys } from '../../lib/private/links.js';
-import { findPasswords } from '../../lib/private/passwords.js';
+import { findPasswords, isNoSecret } from '../../lib/private/passwords.js';
 import { KEY_FORMS, KEY_STARTS } from '../../lib/private/starts.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { valueOf } from './limits.js';
@@ -40,25 +40,58 @@ export function textsOf(item) {
   ];
 }
 
+// Forms that need what stands around them. Each has the secret, or is one.
+const OTHER_FORMS = [
+  /\bAccountKey=([\w+/=]{20,})/gi,
+  /\bhooks\.slack\.com\/(?:services|workflows)\/([\w/]{16,})/gi,
+  /\baws_secret_access_key\b["']?\s*[:=]\s*["']?([\w+/=]{16,})/gi,
+  /\bBearer +([\w.~+/=-]{16,})/gi,
+  /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver|ftps?|https?):\/\/[^\s:/@]*:([^\s@/]{4,})@/gi,
+];
+const formsIn = (text) =>
+  OTHER_FORMS.flatMap((form) =>
+    [...text.matchAll(form)].map(([, words]) => words),
+  ).filter((words) => !isNoSecret(words) && !/^[a-z]+$/i.test(words));
 const isKnownKey = (words) =>
   KEY_STARTS.some(({ start }) => words.startsWith(start)) ||
   KEY_FORMS.some(({ form }) => new RegExp(form.source).test(words));
-// 'known' for a key in a known form, 'maybe' for what can be something else, or null.
-export function keyIn(text) {
-  if (!isFilled(text)) return null;
-  if (findPrivateKeys(text).length > 0) return 'known';
-  const keys = findKeys(text).filter(({ isSure }) => isSure);
-  if (keys.some(({ from, to }) => isKnownKey(text.slice(from, to))))
-    return 'known';
-  const isMaybe =
-    keys.length > 0 ||
-    findLinks(text).some(({ isSure }) => isSure) ||
-    findPasswords(text).some(({ from, to }) => {
-      const word = text.slice(from, to);
-      return word.length >= 6 && !/\s/.test(word) && /[^\p{L}]/u.test(word);
-    });
-  return isMaybe ? 'maybe' : null;
+// kind: 'known' for a key in a known form, 'maybe' for what can be something else, or null.
+// words: what was found, so a reason is for these only. Nothing keeps them.
+export function keysIn(text) {
+  if (!isFilled(text)) return { kind: null, words: [] };
+  const wordsOf = ({ from, to }) => text.slice(from, to);
+  const known = [
+    ...findPrivateKeys(text).map(wordsOf),
+    ...formsIn(text),
+    ...findKeys(text)
+      .filter(({ isSure }) => isSure)
+      .map(wordsOf)
+      .filter(isKnownKey),
+  ];
+  const maybe = [
+    ...findKeys(text)
+      .filter(({ isSure }) => isSure)
+      .map(wordsOf),
+    ...findLinks(text)
+      .filter(({ isSure }) => isSure)
+      .map(wordsOf),
+    ...findPasswords(text)
+      .map(wordsOf)
+      .filter(
+        (word) =>
+          word.length >= 6 && !/\s/.test(word) && /[^\p{L}]/u.test(word),
+      ),
+  ];
+  const kind = (known.length > 0 && 'known') || (maybe.length > 0 && 'maybe');
+  return { kind: kind || null, words: [...known, ...maybe] };
 }
+export const keyIn = (text) => keysIn(text).kind;
+// The keys at one place of a set, to see if they are still the same ones.
+export const keysAt = (item, { at, row }) =>
+  textsOf(item)
+    .filter((one) => one.at === at && one.row === row)
+    .flatMap(({ text }) => keysIn(text).words)
+    .join('\n');
 
 const SMALL = new Set(
   'a an the of for to in on at by with and or it its this that is are use used when if'.split(

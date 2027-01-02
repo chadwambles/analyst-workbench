@@ -210,6 +210,66 @@ test('AC-6, AC-10: a step that sends asks for a stop, and takes the one it sugge
   await expect(callout(page)).toHaveCount(0);
 });
 
+test('"Use this" over my own words can be undone', async ({ page }) => {
+  await mine(page, [{ step: 'Send it to the team' }]);
+  const stop = field(page, 'Stop first, step 1');
+  await stop.fill('Be careful');
+  await stop.press('Tab');
+  await rowOf(page, 1)
+    .getByRole('button', { name: 'Use this', exact: true })
+    .click();
+  await expect(stop).toHaveValue(STOP);
+  await expect(page.getByText('Your text was replaced.')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(stop).toHaveValue('Be careful');
+});
+
+test.describe('with a finger', () => {
+  test.skip(
+    ({ browserName }) => browserName === 'firefox',
+    'Firefox has no phone in Playwright.',
+  );
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  test('a double tap answers one step, and not the next one under the finger', async ({
+    page,
+  }) => {
+    await mine(page, [
+      { step: 'Send the report' },
+      { step: 'Delete the customer files' },
+    ]);
+    const button = rowOf(page, 1).getByRole('button', {
+      name: 'It changes nothing',
+      exact: true,
+    });
+    await button.evaluate((one) => one.scrollIntoView({ block: 'center' }));
+    const { x, y, width, height } = await button.boundingBox();
+    const tap = () => page.touchscreen.tap(x + width / 2, y + height / 2);
+    await tap();
+    await page.waitForTimeout(200);
+    await tap();
+    await expect(callout(page)).toContainText('Does step 2 delete something?');
+    await expect(
+      rowOf(page, 2).getByRole('button', { name: 'It can be undone' }),
+    ).toBeVisible();
+  });
+});
+
+test('an answer goes away when the step does something else', async ({
+  page,
+}) => {
+  await mine(page, [{ step: 'Send the report' }]);
+  await rowOf(page, 1)
+    .getByRole('button', { name: 'It changes nothing', exact: true })
+    .click();
+  await expect(callout(page)).toHaveCount(0);
+  await field(page, 'Step, step 1').fill('Delete every customer');
+  await expect(callout(page)).toContainText('Does step 1 delete something?');
+});
+
 test('AC-7, AC-8: words that send nothing ask nothing, and "be careful" is no stop', async ({
   page,
 }) => {
@@ -296,7 +356,9 @@ test('AC-12: with a key in it there is no file, and the key is not repeated', as
   await expect(callout(page)).toContainText(
     'There is a password or a key in "What it can use".',
   );
-  await expect(found(page)).toContainText('While it is here, no file is made.');
+  await expect(found(page)).toContainText(
+    'While it is here, none of the three files is made.',
+  );
   await expect(found(page)).not.toContainText(key);
   await expect(
     found(page).getByRole('button', { name: /^That's fine/ }),

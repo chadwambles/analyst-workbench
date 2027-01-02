@@ -376,7 +376,11 @@ const Row = memo(function Row({
             key={answer.words}
             variant="quiet"
             once
-            onClick={() => on.current.answer(check.id, part, answer)}
+            onClick={(event) => {
+              // The answer of the next row can move under the finger.
+              skipSecondClick(event.nativeEvent);
+              on.current.answer(check.id, part, answer);
+            }}
           >
             {answer.words}
           </Button>
@@ -700,6 +704,8 @@ const PHONE = '(max-width: 699.98px)';
 // isShort: the words of a choice stop at the first comma, as in a pair.
 // isQuiet: an empty choice says something, such as "Not sure", and is no gap.
 // onDelete is optional. Without it there are no Delete buttons.
+// onChange gets the row, the part, the value, and true when it comes from an answer, which
+// can take the place of what the visitor wrote.
 //
 // Made of divs with the roles of a table, because a browser no longer sees a table in
 // rows that unfold.
@@ -841,7 +847,7 @@ export default function ChecksTable({
         );
         flushSync(() => {
           if (act) onAct(id, act);
-          if (value !== undefined) onChange(id, ownPart, value);
+          if (value !== undefined) onChange(id, ownPart, value, true);
           // The field it goes in may be folded away.
           if (isFolded && !staysClosed)
             setOpened((all) => ({ ...all, [id]: true }));

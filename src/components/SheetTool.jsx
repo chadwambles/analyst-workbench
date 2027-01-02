@@ -818,7 +818,7 @@ export default function SheetTool({
         onAdd={() => handleAddRow(table, part.newRow?.(item))}
         onAddSeveral={(text) => handleAddSeveral(part, text)}
         onChangeAll={changeAll}
-        onChange={(id, name, value) => {
+        onChange={(id, name, value, isAnswer) => {
           // One that is chosen again is not one to bring back.
           setUndoable((toast) =>
             toast?.held
@@ -829,10 +829,18 @@ export default function SheetTool({
               : toast,
           );
           part.onChanged?.(item, id, name, value);
-          edit((own) => {
+          const change = (own) => {
             const after = sheets.changeRow(sheet, own, table, id, name, value);
             return part.settle?.(after, own, id, name) ?? after;
-          });
+          };
+          const was = item[table].find((row) => row.id === id)?.[name] ?? '';
+          const isOwnText =
+            !sheet.tables[table].parts[name].choices &&
+            was.trim() !== '' &&
+            was !== value;
+          if (isAnswer && isOwnText)
+            changeAll(change, 'Your text was replaced.');
+          else edit(change);
         }}
         // A button of a row that changes more than that row. See rowActions in SheetTable.
         onAct={(act) => {

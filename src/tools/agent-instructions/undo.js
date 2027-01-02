@@ -473,16 +473,20 @@ const ANY_VERB = new RegExp(
   `\\b(?:${ACTIONS.map(({ find }) => formsOf(find)).join('|')})\\b`,
   'gi',
 );
-const isAbout = (rest, step) => {
+const START_VERB = new RegExp(`^\\s*(?:${ANY_VERB.source})`, 'i');
+// isStrict: "the invoice" and "emails" are things, and only "pay" in "send or pay it" isn't.
+const isAbout = (rest, step, isStrict) => {
   const own = new Set(wordsIn(IS_MONEY.test(step) ? `${step} money` : step));
   // "send, pay or delete anything", "an email, a message or a report"
   return rest
     .split(/,|\bor\b/)
     .filter((part, at, all) => all.length === 1 || /\w/.test(part))
-    .some((part) =>
-      wordsIn(part.replace(ANY_VERB, ' ')).every(
-        (word) => ANYTHING.test(word) || own.has(word),
-      ),
+    .some((part, at) =>
+      wordsIn(
+        isStrict
+          ? part.replace(at === 0 ? /^$/ : START_VERB, ' ')
+          : part.replace(ANY_VERB, ' '),
+      ).every((word) => ANYTHING.test(word) || own.has(word)),
     );
 };
 const CONDITION =
@@ -504,6 +508,17 @@ const AS_A_THING = {
   cancel: 'cancell?ations?',
   book: 'bookings?',
 };
+
+// Whether a step does something else than before, and not only in other words. Then an
+// answer about the old one says nothing about it.
+export const doesAnother = (after, before) => {
+  const was = new Set(actionsIn(before).map(({ word }) => word));
+  return actionsIn(after).some(({ word }) => !was.has(word));
+};
+// A word that says what to do, and isn't also a name.
+export const isVerb = (word) =>
+  ACTIONS.some((one) => one.find === word || one.word === word) &&
+  !['mark', 'bill', 'grant'].includes(word);
 
 // What is done in a step: the words of R8, or its first word when it only says that it
 // can't be undone.
@@ -632,6 +647,7 @@ const STOPS = {
   access: 'Show me whose it is and what stops working, and wait for my yes.',
   agree: 'Show me the whole text and what it means, and wait for my yes.',
 };
+export const isSuggested = (stop) => Object.values(STOPS).includes(stop);
 export function suggestStop(step) {
   const [first] = actionsIn(step);
   if (!first) return '';
@@ -679,7 +695,7 @@ export function doesWhat(step, never) {
   const other = new RegExp(`${ORDER}(${verb})(?![\\w-])`, 'i').exec(step);
   if (actions.length === 0 && (BY_FIND.has(verb) || !other)) return null;
   const to = actions[0]?.to ?? other.index + other[0].length;
-  if (!isAbout(line.slice(verb.length), step.slice(to))) return null;
+  if (!isAbout(line.slice(verb.length), step.slice(to), true)) return null;
   const thing = objectOf(step, { to });
   const { says = `${verb}s`, some = 'something' } = BY_FIND.get(verb) ?? {};
   return `${says} ${thing || some}`;

@@ -5,7 +5,7 @@ import { newId } from '../../lib/ids.js';
 import { cutText } from '../../lib/cutText.js';
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
-import { findingsIn } from './findings.js';
+import { findingsIn, keyIn, keysAt } from './findings.js';
 import { canBeName, isName, nameProblem } from './limits.js';
 import { FINDINGS } from './names.js';
 import { shape } from './sheet.js';
@@ -27,10 +27,12 @@ export const STATUS = {
 export const MADE_WITH = [STATUS.look, STATUS.ready];
 
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
-// The words that a finding is about, as a reason has them. A reason for a key never does:
-// it says where.
-const partOf = ({ id, part, at, row }, item) => {
-  if (id !== 'key') return cutText(oneLine(part), 200);
+// The words that a finding is about, as a reason has them. A reason never has a key or a
+// password in it: then it says where.
+const saysWhere = ({ id, part }) => id === 'key' || keyIn(part) !== null;
+const partOf = (found, item) => {
+  const { part, at, row } = found;
+  if (!saysWhere(found)) return cutText(oneLine(part), 200);
   const index = row === '' ? -1 : item[at].findIndex((one) => one.id === row);
   return index === -1 ? at : `${shape.tables[at].item} ${index + 1}`;
 };
@@ -58,6 +60,30 @@ export function findingsOf(item) {
       }),
     );
   return known.get(item);
+}
+// A reason that says where is for what was there. It goes along when its row moves, and goes
+// away when the words are others.
+export function follow(after, before) {
+  if (after.keeps.length === 0) return after;
+  const old = findingsOf(before).filter(saysWhere);
+  let hasChanged = false;
+  const keeps = after.keeps.flatMap((keep) => {
+    const was = old.find((found) => reasonFor(before, found)?.id === keep.id);
+    if (!was) return [keep];
+    const now = findingsOf(after).find(
+      (found) =>
+        found.id === was.id &&
+        found.at === was.at &&
+        found.row === was.row &&
+        found.part === was.part &&
+        keysAt(after, found) === keysAt(before, was),
+    );
+    const part = now && partOf(now, after);
+    if (part === keep.part) return [keep];
+    hasChanged = true;
+    return part === undefined ? [] : [{ ...keep, part }];
+  });
+  return hasChanged ? { ...after, keeps } : after;
 }
 export const isFullOfReasons = ({ keeps }) =>
   keeps.length >= shape.tables.keeps.limit;
@@ -113,11 +139,17 @@ const FIRST_PART = { steps: 'step', nevers: 'never', stops: 'when' };
 export function goToFound(found) {
   const { id, at, row, field } = found;
   if (at === '') return { place: 'files' };
+  if (id === 'outside') return { part: 'outside' };
   if (at === 'title') return 'title';
   if (row === '') return { part: at };
   if (at === 'keeps') return { place: 'kept' };
   return { row, part: id === 'check' ? 'check' : (field ?? FIRST_PART[at]) };
 }
+
+export const actionFor = (item, found) =>
+  found.id === 'outside'
+    ? 'Go to that question'
+    : `Go to ${placeOf(item, found)}`;
 
 const ASKS = {
   judgment(item, found) {
@@ -220,7 +252,7 @@ const rules = fromGaps(
       status: STATUS.look,
       when: (item) => lookAt(item).length > 0,
       ask: (item) => askFor(item, lookAt(item)[0]),
-      action: (item) => `Go to ${placeOf(item, lookAt(item)[0])}`,
+      action: (item) => actionFor(item, lookAt(item)[0]),
       goTo: (item) => goToFound(lookAt(item)[0]),
     },
   ],
@@ -246,6 +278,7 @@ const hasNothing = (item) =>
   ) && Object.keys(shape.fields).every((part) => !isFilled(item[part]));
 export const sheet = {
   ...shape,
+  follow,
   status: rules.status,
   nothing: { words: 'Nothing here yet.', when: hasNothing },
   csv: {

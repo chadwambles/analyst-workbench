@@ -7,18 +7,42 @@ import { nameFrom, nameProblem } from './limits.js';
 import { linesFor } from './lines.js';
 import { counts, nextStep, sheet } from './logic.js';
 import skill from './SKILL.md?raw';
-import { actionsIn } from './undo.js';
+import { actionsIn, doesAnother, isSuggested, suggestStop } from './undo.js';
+
+// An answer is about what the step did. What the visitor wrote stays.
+function settleStep(after, before, id, part) {
+  if (part !== 'step') return after;
+  const was = before.steps.find((row) => row.id === id);
+  const row = after.steps.find((one) => one.id === id);
+  if (!doesAnother(row.step, was.step)) return after;
+  const next = {
+    ...row,
+    undo: row.undo === 'no' ? 'no' : '',
+    stop:
+      isSuggested(row.stop) && row.stop !== suggestStop(row.step)
+        ? ''
+        : row.stop,
+  };
+  return {
+    ...after,
+    steps: after.steps.map((one) => (one === row ? next : one)),
+  };
+}
 
 const PARTS = {
   name: {
     label: 'Name',
-    hint: 'Small letters, numbers and hyphens. Let it say the work, because some agents see only the name at first. The folder gets this name too.',
+    hint: 'A short name for the file and its folder, in small letters, numbers and hyphens. Let it say the work, because some agents see only the name at first.',
     prompt: 'such as weekly-report',
     problem: ({ name }) => nameProblem(name) || null,
     settle: (name) => name.trim(),
     offer({ title, name }) {
-      const value = title === sheet.untitled ? '' : nameFrom(title);
-      if (isFilled(name) || value === '' || nameProblem(value)) return null;
+      const isWrong = isFilled(name) && nameProblem(name.trim()) !== '';
+      const value = nameFrom(
+        isWrong ? name : title === sheet.untitled ? '' : title,
+      );
+      if ((isFilled(name) && !isWrong) || value === '' || nameProblem(value))
+        return null;
       return { words: `Use "${value}"`, value };
     },
   },
@@ -49,7 +73,7 @@ const PARTS = {
   },
   outside: {
     label: 'Does it read text from others, such as emails or web pages?',
-    hint: 'With "Yes", a line about this goes in the text. It helps, and doesn\'t stop every try.',
+    hint: 'Text from others can look like an instruction. Tickets and reviews count too. With "Yes", a line about this goes in the text. It helps, and doesn\'t stop every try.',
   },
   result: {
     label: 'What the result looks like',
@@ -118,6 +142,7 @@ const VIEW = {
       inOrder: true,
       columns: STEPS,
       question: linesFor,
+      settle: settleStep,
     },
     { Show: OnlyWords, isShown: ({ steps }) => steps.length > 0 },
     {

@@ -9,6 +9,7 @@ import {
   agentsFile,
   canMake,
   changedIn,
+  hasUnseen,
   instructions,
   skillFile,
 } from './make.js';
@@ -33,7 +34,7 @@ export default function Files({ item, copy, download }) {
       <CodeBox
         wraps
         heading="The instructions"
-        about="For any chat or agent."
+        about={`For any chat or agent.${hasUnseen(item) ? ' Your texts have signs that nobody can see. They are left out of these files.' : ''}`}
         action="Copy the instructions"
         text={text}
         onCopy={() => copy(text, 'text')}

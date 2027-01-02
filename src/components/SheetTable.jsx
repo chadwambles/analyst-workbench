@@ -136,8 +136,10 @@ export default function SheetTable({
         }))}
         onAct={view.onAct}
         onAdd={onAdd}
-        onChange={(id, part, value) =>
-          part === PLACE ? places.choose(id, value) : onChange(id, part, value)
+        onChange={(id, part, value, isAnswer) =>
+          part === PLACE
+            ? places.choose(id, value)
+            : onChange(id, part, value, isAnswer)
         }
         onDelete={onDelete}
       >

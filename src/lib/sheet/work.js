@@ -321,11 +321,13 @@ export const selectItem = (sheet, data, id) =>
     ? { ...data, selectedId: id }
     : data;
 
-// change takes the item and returns the new one.
+// change takes the item and returns the new one. sheet.follow(after, before) can change what
+// goes with it, such as a reason for a text that is gone.
 export function updateItem(sheet, data, id, change, now) {
   const item = data[sheet.key].find((one) => one.id === id);
-  const next = item && change(item);
-  if (next === item) return data;
+  const changed = item && change(item);
+  if (changed === item) return data;
+  const next = sheet.follow?.(changed, item) ?? changed;
   return {
     ...data,
     [sheet.key]: data[sheet.key].map((one) =>
