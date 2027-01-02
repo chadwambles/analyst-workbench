@@ -190,7 +190,9 @@ const WITH_COLONS =
   /(?<![\p{L}\d:_.])(?=[\p{L}\d]{0,4}:)[\da-f:]{2,39}(?:\.\d{1,3}){0,3}(?![\p{L}\d_:])/giu;
 function isLongAddress(words) {
   const sides = words.split('::');
-  if (sides.length > 2 || !/\d/.test(words)) return false;
+  if (sides.length > 2) return false;
+  // "dead::beef" can be one. "Fee::" is a word with two colons.
+  if (!/\d/.test(words) && sides.some((side) => side === '')) return false;
   const last = words.slice(words.lastIndexOf(':') + 1);
   const isMixed = last.includes('.');
   if (isMixed && !new RegExp(`^(?:${PART}\\.){3}${PART}$`).test(last))
@@ -215,6 +217,6 @@ export function findIps(text) {
   }
   for (const { 0: words, index } of text.matchAll(WITH_COLONS))
     if (isLongAddress(words))
-      found.push(match('ip', index, index + words.length, true));
+      found.push(match('ip', index, index + words.length, /\d/.test(words)));
   return found;
 }

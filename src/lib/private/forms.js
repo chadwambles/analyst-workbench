@@ -185,7 +185,7 @@ function findIbans(text) {
         )[0]
       : words;
     const count = almost.replace(/[ .-]/g, '').length;
-    if (count >= 15 && count <= 34 && /\d{3}/.test(almost.slice(4)))
+    if (count >= 15 && /\d{3}/.test(almost.slice(4)))
       found.push(match('iban', index, index + almost.length, false));
   }
   for (const start of text.matchAll(IBAN_START)) {

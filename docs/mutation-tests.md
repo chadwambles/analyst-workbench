@@ -535,3 +535,29 @@ What is left hasn't been gone through one by one.
 - findings.js, otherTask, materialName and absentIn, checks that come twice: only material and places have a name, and the sign is always one whole word.
 - findings.js, onlyNotIn, blocksOf and examplesIn, the early returns and the first sort: without them the same list comes out.
 - findings.js, hidePrivate: the other kinds always have a sign or a digit.
+
+## What finds private things in a text (private)
+
+- A change that runs out of time doesn't count as noticed here, as in the CSV masker. Most of those make a loop that never ends.
+- The patterns and lists that are read once, when the file loads, aren't tried. Tests with examples cover them.
+- Every finder, the list it starts with: something in it that is no match has no kind, and is left out at the end.
+- forms.js, findIbans, an IBAN in its usual form: openIbanAt finds the same one again, so it is found without the first look too.
+- forms.js, findForms, which finders look at the text without marks a second time: the same matches come out.
+- forms.js and links.js, how far back a name or the beginning of a link is read: a limit that only keeps it quick.
+- numbers.js and passwords.js, the start or end of a pattern where the value was cut there already: nothing else can stand there.
+- passwords.js, lines of more than 500 characters as a heading, and cells after 2,000: limits that only keep it quick.
+
+What is left hasn't been gone through one by one.
+
+## Safe to paste
+
+- A change that runs out of time doesn't count as noticed here either.
+- samples.js, the invented texts: other words there would be as good.
+- page.js, usePage: only React uses it. What is remembered of the last text is let go without a sign on the page.
+- steps.js, the names of the counts: only React uses them.
+- session.js, what is remembered of the last look: without it, only slower.
+- session.js, the kind of a word that was marked: any kind that isn't a number or a key compares in the same way.
+- find.js, one sign more or less where two matches are compared: an empty piece is left out after it.
+- names.js, six more names after a greeting: a limit that only has to be there.
+
+What is left hasn't been gone through one by one.

@@ -433,7 +433,9 @@ const isSecret = (value) => {
 const privateIn = (prompt) =>
   findForms(prompt, FORMS).filter(({ kind, from, to, isSure }) => {
     const words = prompt.slice(from, to);
-    if (!isSure) return false;
+    // "$ummer2026!" looks like code, and is a password too.
+    const isOddPassword = kind === 'password' && /^[$[].*\d/.test(words);
+    if (!isSure && !isOddPassword) return false;
     // A long order number can have the right check digit.
     if (kind === 'card')
       return !/\b(?:order|invoice|ticket|case|tracking)(?: (?:number|no\.?|id))?:? $/i.test(
