@@ -1,0 +1,57 @@
+.hint {
+  max-width: var(--read);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.under,
+.risks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.topics {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--read);
+  margin: 0;
+}
+
+.topics dt {
+  font-weight: 600;
+}
+
+.topics dd {
+  margin: 0;
+}
+
+.risk {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.asks {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+
+.title {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.read {
+  max-width: var(--read);
+}

@@ -1,0 +1,1634 @@
+{
+  "features": [
+    {
+      "id": "sample-returns",
+      "title": "Answers about returns",
+      "does": "Answers questions about returns from our policy",
+      "who": "Customers of the web store",
+      "material": "The returns policy, updated by the legal team",
+      "owner": "Head of support",
+      "topics": [
+        {
+          "id": "sample-returns-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "Under each answer is a link to the line of the policy it came from, and a button \"This is wrong\" that sends the question and the answer to support",
+          "measure": "Number of reports, counted each Monday",
+          "test": "",
+          "who": "Support team",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It says \"I can't find that in our policy\" and shows the form",
+          "measure": "30 questions that have no answer in the policy, asked before each change",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "yes",
+          "what": "After 3 seconds it says that it is looking. After 15 seconds the form shows",
+          "measure": "The times in the log",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The form still works, and a person reads it within a day",
+          "measure": "A test each month",
+          "test": "",
+          "who": "Support team",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "The policy changes once a year, and the page shows its date"
+        },
+        {
+          "id": "sample-returns-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "yes",
+          "what": "It says what it can help with, and shows the link to all help pages",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "yes",
+          "what": "It can only read the policy. It can't see orders or change one, so a trick gets no more than a strange answer",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "\"Talk to a person\" is under each answer, also before the first question. Support can switch the whole thing off with one button",
+          "measure": "A test of the button each month",
+          "test": "",
+          "who": "Team lead of support",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "The first line is \"I am an AI assistant. I can be wrong.\"",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "The question goes to the AI service, without a name or an order number. We keep questions and answers for 30 days, and only support can read them",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It only answers, and does nothing by itself"
+        },
+        {
+          "id": "sample-returns-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "Right on 95% of our test questions. The worst mistake is to promise money back",
+          "measure": "The test set, before each change",
+          "test": "200 real questions, judged by two people from support",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "Somebody reads 20 answers a week. Below 18 good ones it is switched off. Each new model goes through the test set first",
+          "measure": "A line in the weekly report",
+          "test": "",
+          "who": "Team lead of support",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-t14",
+          "topic": "own",
+          "name": "In another language",
+          "needed": "yes",
+          "what": "It answers in English and Spanish. For any other language it shows the form",
+          "measure": "20 of the test questions are in Spanish",
+          "test": "",
+          "who": "",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-returns-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-r2",
+          "risk": "LLM02:2026",
+          "applies": "yes",
+          "what": "It has no orders, names or addresses, and the log is without names",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-r3",
+          "risk": "LLM03:2026",
+          "applies": "no",
+          "what": "",
+          "why": "It only answers. It can't change or send anything"
+        },
+        {
+          "id": "sample-returns-r4",
+          "risk": "LLM04:2026",
+          "applies": "yes",
+          "what": "The supplier tells us 30 days before a model changes, and we test again",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-r5",
+          "risk": "LLM05:2026",
+          "applies": "no",
+          "what": "",
+          "why": "It only reads the policy, and only the legal team can change that"
+        },
+        {
+          "id": "sample-returns-r6",
+          "risk": "LLM06:2026",
+          "applies": "yes",
+          "what": "20 questions an hour for each visitor, and a limit on the bill for each day",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-returns-r8",
+          "risk": "LLM08:2026",
+          "applies": "no",
+          "what": "",
+          "why": "There is nothing secret in its instructions"
+        },
+        {
+          "id": "sample-returns-r9",
+          "risk": "LLM09:2026",
+          "applies": "no",
+          "what": "",
+          "why": "Its one document is public"
+        },
+        {
+          "id": "sample-returns-r10",
+          "risk": "LLM10:2026",
+          "applies": "yes",
+          "what": "The answer is shown as plain text, so nothing in it can run",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T09:00:00.000Z"
+    },
+    {
+      "id": "sample-mail",
+      "title": "Sorts the incoming mail",
+      "does": "Reads each email to the city and sends it to one of nine teams",
+      "who": "The people of the mail room",
+      "material": "The list of teams, and 500 old emails",
+      "owner": "Head of the mail room",
+      "topics": [
+        {
+          "id": "sample-mail-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "People will notice when an email is not for them",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It leaves the email in the mail room, with its two best guesses",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "Nobody waits for it. It runs at night"
+        },
+        {
+          "id": "sample-mail-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The mail room sorts by hand, as it did before",
+          "measure": "",
+          "test": "",
+          "who": "Mail room",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "yes",
+          "what": "A team that changes its name tells the mail room, and the list is checked each month",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "yes",
+          "what": "Spam stays in the mail room",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "yes",
+          "what": "It can only choose a team from the list, whatever an email tells it to do",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "Anyone in the mail room can change the team, and switch the sorting off",
+          "measure": "",
+          "test": "",
+          "who": "Mail room",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "Each sorted email has a mark \"Sorted by AI\"",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "The whole email goes to the AI service, which keeps nothing. We keep the chosen team for a year",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "yes",
+          "what": "It may send emails to the teams",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "Its choices must be accurate",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "We agreed on the number in the contract, 9 of 10"
+        },
+        {
+          "id": "sample-mail-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "A look at 50 emails each month",
+          "measure": "",
+          "test": "",
+          "who": "Head of the mail room",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-mail-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r2",
+          "risk": "LLM02:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r4",
+          "risk": "LLM04:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r6",
+          "risk": "LLM06:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-mail-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T08:00:00.000Z"
+    },
+    {
+      "id": "sample-calls",
+      "title": "Sums up calls with customers",
+      "does": "Writes three lines about each call, for the next colleague",
+      "who": "40 people in the call center",
+      "material": "The text of the call",
+      "owner": "Manager of the call center",
+      "topics": [
+        {
+          "id": "sample-calls-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "The colleague can open the text of the call with one press, and change the three lines",
+          "measure": "Number of changed ones each week",
+          "test": "",
+          "who": "Call center",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It leaves a line open, and marks it in orange",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It is ready before the next call, or not at all"
+        },
+        {
+          "id": "sample-calls-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The colleague types the lines, as before",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "The text is a minute old"
+        },
+        {
+          "id": "sample-calls-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "Nobody asks it something"
+        },
+        {
+          "id": "sample-calls-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "yes",
+          "what": "Whatever a customer says, it can only write three lines",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "Each colleague can change or delete the lines",
+          "measure": "",
+          "test": "",
+          "who": "The colleague who had the call",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "Above the lines stands \"Written by AI\". The customer hears it before the call starts",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "The text of the call goes to the AI service. We keep it for 14 days and the lines for a year",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It writes, and a colleague saves"
+        },
+        {
+          "id": "sample-calls-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "It leaves out nothing that was promised in 48 of 50 calls",
+          "measure": "",
+          "test": "50 calls each quarter, judged by two team leads",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "The team leads read ten each week, and decide together if it stays on",
+          "measure": "",
+          "test": "",
+          "who": "Team leads",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-calls-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r2",
+          "risk": "LLM02:2026",
+          "applies": "yes",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r4",
+          "risk": "LLM04:2026",
+          "applies": "unknown",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r6",
+          "risk": "LLM06:2026",
+          "applies": "no",
+          "what": "",
+          "why": "Only our own calls go in"
+        },
+        {
+          "id": "sample-calls-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r11",
+          "risk": "LLM07:2025",
+          "applies": "yes",
+          "what": "The instructions have nothing secret in them",
+          "why": ""
+        },
+        {
+          "id": "sample-calls-r12",
+          "risk": "LLM06:2025",
+          "applies": "no",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T07:00:00.000Z"
+    },
+    {
+      "id": "sample-price",
+      "title": "Suggests a price",
+      "does": "Suggests a price for a repair, from a photo and three answers",
+      "who": "The sellers in our six shops",
+      "material": "The price list and the repairs of last year",
+      "owner": "Sales manager",
+      "topics": [
+        {
+          "id": "sample-price-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "The seller sees the three last prices beside it, and types another one",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It shows no price, and says which detail is missing",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "yes",
+          "what": "After 5 seconds the seller can go on without it",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The seller uses the price list",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "yes",
+          "what": "Above the price is the day of the price list. After 90 days it gives none",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It has one button and no text box"
+        },
+        {
+          "id": "sample-price-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It reads only our own list"
+        },
+        {
+          "id": "sample-price-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "Somebody can switch it off",
+          "measure": "",
+          "test": "",
+          "who": "the team",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "\"Suggested by AI\" is beside the price",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "Nothing is kept, and no name of a customer is sent",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "yes",
+          "what": "Nothing. It only suggests, and a seller decides",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "Within 5 euro of what the manager would ask, in 45 of 50 cases",
+          "measure": "",
+          "test": "50 old orders, judged by the manager",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "The manager looks at ten prices each month",
+          "measure": "",
+          "test": "",
+          "who": "Sales manager",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-price-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r2",
+          "risk": "LLM02:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r4",
+          "risk": "LLM04:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r6",
+          "risk": "LLM06:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-price-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T06:00:00.000Z"
+    },
+    {
+      "id": "sample-web",
+      "title": "Writes the text for a product",
+      "does": "Writes 80 words about a new product, from the sheet of the maker",
+      "who": "The web team",
+      "material": "The product sheets",
+      "owner": "Web editor",
+      "topics": [
+        {
+          "id": "sample-web-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "Nothing goes on the site before an editor has read it",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It shows no price, and says which detail is missing",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "yes",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The seller uses the price list",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "yes",
+          "what": "Above the price is the day of the price list. After 90 days it gives none",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It has one button and no text box"
+        },
+        {
+          "id": "sample-web-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It reads only our own list"
+        },
+        {
+          "id": "sample-web-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "An editor changes it, or throws it away",
+          "measure": "",
+          "test": "",
+          "who": "Web editor",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "\"Suggested by AI\" is beside the price",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "Nothing is kept, and no name of a customer is sent",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "An editor publishes"
+        },
+        {
+          "id": "sample-web-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "No made-up facts in 49 of 50 texts",
+          "measure": "",
+          "test": "50 texts next to their product sheets, read by two editors",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "The manager looks at ten prices each month",
+          "measure": "",
+          "test": "",
+          "who": "Sales manager",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-web-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r2",
+          "risk": "LLM02:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r4",
+          "risk": "LLM04:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r6",
+          "risk": "LLM06:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-web-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T05:00:00.000Z"
+    },
+    {
+      "id": "sample-handbook",
+      "title": "Search in the staff handbook",
+      "does": "Finds the page of the handbook that answers a question, and quotes it",
+      "who": "Everybody who works here",
+      "material": "The staff handbook",
+      "owner": "HR",
+      "topics": [
+        {
+          "id": "sample-handbook-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "It shows the page itself, with the sentence marked",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It shows no price, and says which detail is missing",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "yes",
+          "what": "After 5 seconds the seller can go on without it",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "yes",
+          "what": "The old search still works",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It has one button and no text box"
+        },
+        {
+          "id": "sample-handbook-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It reads only our own list"
+        },
+        {
+          "id": "sample-handbook-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "yes",
+          "what": "HR can take a page out of it",
+          "measure": "",
+          "test": "",
+          "who": "HR",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "yes",
+          "what": "\"Suggested by AI\" is beside the price",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "yes",
+          "what": "Nothing is kept, and no name of a customer is sent",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "no",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": "It only shows pages"
+        },
+        {
+          "id": "sample-handbook-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "yes",
+          "what": "Within 5 euro of what the manager would ask, in 45 of 50 cases",
+          "measure": "",
+          "test": "50 old orders, judged by the manager",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "yes",
+          "what": "The manager looks at ten prices each month",
+          "measure": "",
+          "test": "",
+          "who": "Sales manager",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-handbook-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r2",
+          "risk": "LLM02:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r4",
+          "risk": "LLM04:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r6",
+          "risk": "LLM06:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-handbook-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T04:00:00.000Z"
+    },
+    {
+      "id": "sample-letters",
+      "title": "Drafts letters to tenants",
+      "does": "Drafts an answer to a letter about a repair or the rent",
+      "who": "The office of the housing company",
+      "material": "",
+      "owner": "Head of the office",
+      "topics": [
+        {
+          "id": "sample-letters-t1",
+          "topic": "wrong",
+          "name": "",
+          "needed": "yes",
+          "what": "Somebody from the office reads each letter before it is sent",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t2",
+          "topic": "unsure",
+          "name": "",
+          "needed": "yes",
+          "what": "It leaves a gap in the letter, and says what is missing",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t3",
+          "topic": "slow",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t4",
+          "topic": "down",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t5",
+          "topic": "old",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t6",
+          "topic": "other",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t7",
+          "topic": "trick",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t8",
+          "topic": "person",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t9",
+          "topic": "says",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t10",
+          "topic": "kept",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t11",
+          "topic": "alone",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t12",
+          "topic": "good",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-t13",
+          "topic": "after",
+          "name": "",
+          "needed": "",
+          "what": "",
+          "measure": "",
+          "test": "",
+          "who": "",
+          "why": ""
+        }
+      ],
+      "risks": [
+        {
+          "id": "sample-letters-r1",
+          "risk": "LLM01:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r2",
+          "risk": "LLM02:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r3",
+          "risk": "LLM03:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r4",
+          "risk": "LLM04:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r5",
+          "risk": "LLM05:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r6",
+          "risk": "LLM06:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r7",
+          "risk": "LLM07:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r8",
+          "risk": "LLM08:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r9",
+          "risk": "LLM09:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        },
+        {
+          "id": "sample-letters-r10",
+          "risk": "LLM10:2026",
+          "applies": "",
+          "what": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-01-01T03:00:00.000Z"
+    },
+    {
+      "id": "sample-jobs",
+      "title": "First draft of a job ad",
+      "does": "Writes a job ad from ten short answers",
+      "who": "Managers who need somebody new",
+      "material": "Our last 30 job ads",
+      "owner": "HR",
+      "topics": [],
+      "risks": [],
+      "updatedAt": "2027-01-01T02:00:00.000Z"
+    },
+    {
+      "id": "sample-photos",
+      "title": "Words for the museum photos",
+      "does": "Gives five words to each scanned photo",
+      "who": "",
+      "material": "",
+      "owner": "",
+      "topics": [],
+      "risks": [],
+      "updatedAt": "2027-01-01T01:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-returns"
+}

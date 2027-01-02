@@ -975,11 +975,11 @@ What should happen when the AI is wrong, unsure, slow or down? A person can alwa
 
 | # | Step | Done when |
 |---|---|---|
-| 87.1 | The 13 topics and the six findings, tests first, by `spec-tester` | Each finding has three answers that it flags and three that it leaves alone |
-| 87.2 | The risks of the newest OWASP list, in one file with its address, year and day | `ai-checker` compares it with the list itself. The page names the year |
-| 87.3 | The requirements, and the files for the requirement checker and the traceability matrix | Both tools import their file with no message |
-| 87.4 | The screen, on the shared engine, after `ui-designer` designed it: the topics, the risks and the requirements. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
-| 87.5 | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
+| 87.1 ✅ | The 13 topics and the six findings, tests first, by `spec-tester` | Each finding has three answers that it flags and three that it leaves alone |
+| 87.2 ✅ | The risks of the newest OWASP list, in one file with its address, year and day | `ai-checker` compares it with the list itself. The page names the year |
+| 87.3 ✅ | The requirements, and the files for the requirement checker and the traceability matrix | Both tools import their file with no message |
+| 87.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the topics, the risks and the requirements. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
+| 87.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 87.6 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 88: AI cost estimator

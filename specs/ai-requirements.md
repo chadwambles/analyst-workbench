@@ -205,7 +205,7 @@ Each needed topic with words, and each risk with "Yes" and words, becomes one re
 
 ### R11. Sample features
 
-- A "See it with sample features" button on the empty state opens `/tools/ai-requirements/sample`: the same tool with 8 invented features, some finished and some with something missing. Every status is there.
+- A "See it with sample features" button on the empty state opens `/tools/ai-requirements/sample`: the same tool with 9 invented features, because there are nine statuses, some finished and some with something missing. Every status is there.
 - A line at the top of that page says "These are sample features. Change anything you like. Your own features are kept separately.", with a "Go to your own features" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's features.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample features" puts them all back.
@@ -368,7 +368,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your features" wi
 
 ### Sample features (step 87.5)
 
-- **AC-47 (allows)** Given no features, when I choose "See it with sample features", then the tool opens with 8 sample features, and every status is there.
+- **AC-47 (allows)** Given no features, when I choose "See it with sample features", then the tool opens with 9 sample features, and every status is there.
 - **AC-48 (refuses)** Given I have features of my own, when I change or delete a sample, then my own features are unchanged, and "Go to your own features" shows them.
 
 ## Out of scope

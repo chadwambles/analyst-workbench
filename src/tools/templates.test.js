@@ -982,6 +982,25 @@ test.each([
     'No,Yes',
   ],
   [
+    'ai-requirements',
+    [
+      'feature',
+      'what it does',
+      'for whom',
+      'where its material comes from',
+      'who owns it',
+      'row kind',
+      'topic or risk',
+      'is it needed',
+      'what should happen',
+      'how you measure it',
+      'how the number is tested',
+      'who',
+      'why',
+    ],
+    'topic,risk',
+  ],
+  [
     'workbook-checker',
     [
       'name',

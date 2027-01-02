@@ -29,7 +29,14 @@ function columnsFor(sheet, item, table, view) {
       column.options = (row) =>
         start
           ? words
-          : [['', empty, row[part] !== '' && !looks.canEmpty], ...words];
+          : [
+              ['', empty, row[part] !== '' && !looks.canEmpty],
+              ...words.filter(
+                ([value]) =>
+                  value === row[part] ||
+                  (looks.only?.(value, row, item) ?? true),
+              ),
+            ];
     }
     if (rowOf) {
       const [name] = Object.keys(sheet.tables[rowOf].parts);
@@ -54,7 +61,8 @@ function columnsFor(sheet, item, table, view) {
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
 // see ChecksTable }, in the order they show, or a function that gets the item and
 // returns that. applies also gets the item. pasteHint, inOrder and main: see
-// ChecksTable, which also has question, which gets the item and its rows too, and onAct.
+// ChecksTable. addWords too. only(value, row, item): whether a row may have that choice.
+// ChecksTable also has question, which gets the item and its rows too, and onAct.
 // covered: see ChecksTable. place: a name that "Go to" finds the heading by.
 // rowActions: see ChecksTable, but isShown also gets the item, and run(item, id) gives
 // { item, message, goTo }, or { problem } in words. more: { words, isShown(item), change(item),
@@ -137,6 +145,7 @@ export default function SheetTable({
         question={
           view.question && ((row) => view.question(row, item, places.placed))
         }
+        addWords={view.addWords}
         rowActions={view.rowActions?.map(({ words, isShown, run }) => ({
           words,
           isShown: (row, index) => isShown(row, index, item),

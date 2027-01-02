@@ -828,6 +828,20 @@ Two plain tables, and between them one question at a time to judge. What to noti
 - No number is called good or bad, and worse isn't orange.
 - Pasted answers are on the page only, and a line above them says so.
 
+## AI feature requirements
+
+One table of answers and one of risks, and the finished list under them. What to notice: first the answers, then the question that has no answer yet, then the list.
+
+| Part | Look |
+|---|---|
+| "The 13 topics" | While there are no topics: a `ResultBox` with their names and questions, and one button that adds them |
+| "What should happen" | `SheetTable`. The question of a topic is a 13px `--ink-3` line under its row until that has an answer, and stays until the visitor has left the row. A finished table has no such lines. A topic of one's own has a field for its name in place of the dropdown |
+| "What was found" | `FoundList`, orange until there is a reason, each with "Go to it" |
+| "Known risks" | `Folded`, with "3 of 10 answered" on its line. In it a `ChecksTable` with `fixed` rows: the code and name in `--ink`, and under it the question in 13px `--ink-3`. A risk that a topic answers has no fields, only a line that says so. Risks of an older list have a table of their own under it. The credit is last, in 13px `--ink-3` |
+| "The requirements" | `TextResult`, a numbered paragraph each, and the open questions as a list. The two files are under one "Download" |
+
+- No risk and no answer has a color for good or bad.
+
 ## The SQL translator
 
 What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.

@@ -117,6 +117,7 @@ export const WORDS = {
   5: 'Up to which amount, and how many a day? Or must it ask somebody first?',
   6: 'How will you find out if it gets there? Say on which questions, and who judges them. The AI test set builder can help.',
 };
+export const hasShare = (what) => SHARE.test(tidy(what));
 const NEEDS_NAME = ['person', 'after'];
 
 // [{ nr, row, words, isKept }], in the order of the page.
@@ -141,7 +142,7 @@ export function findingsIn({ topics }) {
     if (isNever) add(3);
     if (NEEDS_NAME.includes(topic) && namesNobody(who)) add(4);
     if (topic === 'alone' && actsWithoutLimit(what)) add(5);
-    if (topic === 'good' && SHARE.test(tidy(what)) && !isFilled(test)) add(6);
+    if (topic === 'good' && hasShare(what) && !isFilled(test)) add(6);
     return found;
   });
 }

@@ -8,7 +8,8 @@ import { riskOf } from './risks.js';
 import { frontOf } from './topics.js';
 
 // "A test each month" to "Measured by: a test each month."
-const ended = (text) => (/[.!?\u2026]$/.test(text) ? text : `${text}.`);
+const ended = (text) =>
+  /[.!?\u2026]["'\u2019\u201D)]?$/.test(text) ? text : `${text}.`;
 const said = (front, text) =>
   isFilled(text) ? ` ${front}: ${ended(tidy(text))}` : '';
 

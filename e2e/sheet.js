@@ -24,6 +24,8 @@ import { expect, test } from './test.js';
 //   other: { part, value, label }: another column of it, and a value for it
 //   good: { title, text }: a Ready item as Markdown, as the spec writes it
 //   csv: { name, header, item, lines }: an item, and its lines in the file
+//   addWords: on the button that adds a row, when that isn't "Add a row"
+//   newLabel: the field that a new row starts in, when that isn't label
 //   skill: its name. mustSay: [text]. example: { title, detail }
 //   stops: the names that Tab reaches in the item of good, between its menus and the
 //     agent instructions. A row has its fields and its "Delete", see unfoldRows.
@@ -175,7 +177,7 @@ export function toolFor(sheet, t) {
   const addRow = (page) =>
     page
       .getByRole('button', {
-        name: `Add ${/^[aeiou]/.test(row) ? 'an' : 'a'} ${row}`,
+        name: t.addWords ?? `Add ${/^[aeiou]/.test(row) ? 'an' : 'a'} ${row}`,
         exact: true,
       })
       // The callout can have one too, above it.
@@ -977,6 +979,7 @@ export function toolFor(sheet, t) {
         .context()
         .grantPermissions(['clipboard-read', 'clipboard-write']);
       const { keyboard } = page;
+      const made = cell(page, 1, t.newLabel);
       await page.goto(path);
       const go = async (name) => {
         await page.getByRole('button', { name, exact: true }).focus();
@@ -992,17 +995,17 @@ export function toolFor(sheet, t) {
         await addRow(page).focus();
         await keyboard.press('Enter');
       }
-      await expect(cell(page, 1)).toBeFocused();
+      await expect(made).toBeFocused();
       await keyboard.type('First');
       await keyboard.press('Tab');
       await go('Copy as Markdown');
       await expect(status(page)).toContainText('Copied.');
       if (!t.main) {
         await go(`Delete ${row} 1`);
-        await expect(cell(page, 1)).toHaveCount(0);
+        await expect(made).toHaveCount(0);
         await page.waitForTimeout(200); // Nobody presses the next key sooner.
         await keyboard.press('ControlOrMeta+z');
-        await expect(cell(page, 1)).toHaveValue('First');
+        await expect(made).toHaveValue('First');
       }
       await go(`Delete ${item}`);
       await expect(page.getByRole('button', { name: Start })).toBeVisible();
@@ -1011,7 +1014,7 @@ export function toolFor(sheet, t) {
       await expect(undo(page)).toBeFocused();
       await keyboard.press('Enter');
       await expect(title(page)).toHaveValue('Typed');
-      await expect(cell(page, 1)).toHaveValue('First');
+      await expect(made).toHaveValue('First');
     },
 
     async narrow(page) {

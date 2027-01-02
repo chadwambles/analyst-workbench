@@ -57,6 +57,7 @@ export const tools = [
     description:
       'Decide what happens when the AI is wrong, unsure, slow or down',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'ai-cost',

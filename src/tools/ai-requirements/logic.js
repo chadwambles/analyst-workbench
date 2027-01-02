@@ -148,6 +148,13 @@ const rules = fromGaps(
       (row) => isNeeded(row) && !isFilled(row.what),
       aboutOf,
     ),
+    {
+      status: STATUS.name,
+      when: ({ topics }) => !topics.some(isAlways),
+      ask: 'Who can step in when it goes wrong? Every feature needs the topic "A person takes over".',
+      action: (item) => addWords(missingTopics(item)),
+      goTo: (item) => ({ press: addWords(missingTopics(item)) }),
+    },
     inTopic(
       STATUS.name,
       'who',
@@ -174,9 +181,10 @@ const rules = fromGaps(
         openRisk(item).part === 'applies'
           ? 'Go to "Known risks"'
           : 'Go to that risk',
-      goTo: (item) => ({
-        place: `risk-${openRisk(item).code}-${openRisk(item).part}`,
-      }),
+      goTo: (item) => {
+        const { code, part } = openRisk(item);
+        return { within: 'risks', row: code, part };
+      },
     },
   ],
   { rowNames: { topics: 'topic' }, ready: STATUS.ready },

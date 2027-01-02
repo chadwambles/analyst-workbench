@@ -67,6 +67,9 @@ const wordsOf = (column, check) =>
         ([value]) => value === check[column.part],
       )?.[1] ?? '')
     : check[column.part];
+// The column that a row has there, see instead below.
+const shownIn = (column, check) =>
+  column.instead?.when(check) ? column.instead.column : column;
 const isFilled = ({ part }, check) =>
   typeof check[part] === 'string' && check[part].trim() !== '';
 const doesApply = (column, check) => {
@@ -76,13 +79,6 @@ const doesApply = (column, check) => {
 };
 
 function Cell({ column, check, name, isNew, on, className = '' }) {
-  if (column.instead?.when(check))
-    return (
-      <Cell
-        {...{ check, name, isNew, on, className }}
-        column={column.instead.column}
-      />
-    );
   const { part, label, prompt, limit, onLeave, lineBreak, exact, isPrivate } =
     column;
   const shared = {
@@ -234,7 +230,8 @@ function Brief({ main, before, strong, more }) {
 
 // What a closed row says when its fields are under each other: the words of one
 // column, and the short ones in a line.
-function Short({ columns, main, check, hidden, covered }) {
+function Short({ columns: all, main, check, hidden, covered }) {
+  const columns = all.map((column) => shownIn(column, check));
   if (covered)
     return (
       <div role="cell" className={styles.short}>
@@ -325,6 +322,8 @@ const Row = memo(function Row({
   const [held, setHeld] = useState(null);
   // The one they are typing in. What is asked about it comes when they have left it.
   const [typed, setTyped] = useState(null);
+  // Whether they came to a line that stays until they leave the row.
+  const [isAsking, setIsAsking] = useState(false);
   // Also a press on this row: its buttons move up when the field goes.
   const afterPress = useAfterPress();
   const isHidden = hidden.split(' ');
@@ -355,10 +354,10 @@ const Row = memo(function Row({
       />
     ) : (
       <Cell
-        column={column}
+        column={shownIn(column, check)}
         check={check}
         name={name}
-        isNew={isNew && column.part === focusPart}
+        isNew={isNew && shownIn(column, check).part === focusPart}
         on={on}
       />
     );
@@ -377,7 +376,10 @@ const Row = memo(function Row({
     );
   // One that waits comes when nothing is typed in the row.
   const questions = JSON.parse(asked).filter(
-    ({ part, waits }) => part !== typed && !(waits && typed),
+    ({ part, waits, stays, onlyOpen }) =>
+      stays
+        ? !onlyOpen || isOpen || isAsking
+        : part !== typed && !(waits && typed),
   );
   // On a phone it comes under the conditions, so the field above it never moves.
   const isUnder =
@@ -435,6 +437,8 @@ const Row = memo(function Row({
       onFocus={({ target }) => {
         if (!target.dataset.fieldId) return;
         before.current = target.value;
+        if (JSON.parse(asked).some(({ stays, onlyOpen }) => stays && !onlyOpen))
+          setIsAsking(true);
         setHeld(target.dataset.fieldId.slice(check.id.length + 1));
       }}
       onInput={({ target }) => {
@@ -444,12 +448,16 @@ const Row = memo(function Row({
         if (target.tagName === 'SELECT') return;
         setTyped(target.dataset.fieldId.slice(check.id.length + 1));
       }}
-      onBlur={({ target }) => {
+      onBlur={({ target, relatedTarget }) => {
         if (!target.dataset.fieldId) return;
+        // With Tab, the next field has the focus only after this.
+        const isStaying = rowRef.current.contains(relatedTarget);
         afterPress(() => {
           if (document.activeElement === target) return;
           setHeld(null);
           setTyped(null);
+          if (!isStaying && !rowRef.current?.contains(document.activeElement))
+            setIsAsking(false);
         });
       }}
       onKeyDown={({ key, target, nativeEvent }) => {
@@ -713,8 +721,10 @@ const PHONE = '(max-width: 699.98px)';
 // isWrong that is a warning. While they type in it, that waits until the visitor has left the
 // field, and with waits until they have left any field of the row. isStrong: it stands out
 // from a line that only says something. An answer is its words, or { words, value } for
-// another value in that part, { words, goTo } to only go to a field of the row, or { words,
+// another value in that part. stays: it is a line to read while they answer, so it stays until
+// they have left the row, and onlyOpen: then it is only in an open row. Or { words, goTo } to only go to a field of the row, or { words,
 // act } for onAct(id, act). With staysClosed the row isn't unfolded for it.
+// addWords: the words on the button that adds a row, when that isn't "Add a check".
 // rowActions: [{ words, isShown(row, index), run(id) }], more buttons beside "Delete" in an
 // unfolded row.
 // full: why no more rows can be added, or nothing.
@@ -763,6 +773,7 @@ export default function ChecksTable({
   fixed,
   hidesHead = false,
   rowActions = [],
+  addWords = `Add ${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}`,
   children,
   onAdd,
   onChange,
@@ -850,7 +861,10 @@ export default function ChecksTable({
   // A new row is unfolded when its first field would not show otherwise.
   const isFocusHidden = !line.some(
     (column) =>
-      partsIn(column).includes(focusPart) || column.text?.part === focusPart,
+      partsIn(column).includes(focusPart) ||
+      [column.text, column.instead?.column].some(
+        (other) => other?.part === focusPart,
+      ),
   );
   const isOpen = (id) =>
     isSingle
@@ -1053,7 +1067,7 @@ export default function ChecksTable({
             disabled={Boolean(full)}
             onClick={onAdd}
           >
-            Add {/^[aeiou]/.test(item) ? 'an' : 'a'} {item}
+            {addWords}
           </Button>
           {children}
         </div>

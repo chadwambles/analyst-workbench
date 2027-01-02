@@ -73,7 +73,8 @@ const countWords = ({ item, items }, number) =>
 //   empty: { heading, text }
 //   skill: { text, task, item }, see AgentInstructions
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
-//     of a table to add a row to, { add: table, parts } for a row that starts with
+//     of a table to add a row to, { within, row, part } for a field in a folded section,
+//     by the data-place of that, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
 //     { line, part } for a line in a field, whose place goes to Show as went,
 //     { part, at } for a character in a field, and { part, marks } for a field with a part
@@ -107,7 +108,7 @@ const countWords = ({ item, items }, number) =>
 //     settle(after, before, id, part), which gives the item with what else has to change,
 //     and undoesAnswers, when an answer can replace what the visitor wrote, or
 //     { fold, place, parts, summary(item), startsOpen(item) } for a section that folds.
-//     startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), tidy(change), the same for what the tool does by itself, changeAll(change, message, place, isOnTop, givesWay), for a
+//     isEmptyAtFirst: see Folded. startsAgain(item): when this changes, it is as open as at the start. Or { Show } for a part of the tool's own. It gets item, change(change), tidy(change), the same for what the tool does by itself, changeAll(change, message, place, isOnTop, givesWay), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type), went, rows: { newId, newPart,
 //     add(table, parts), remove(table, id) } for a table that it shows itself,
@@ -332,6 +333,8 @@ export default function SheetTool({
       return editorRef.current
         .querySelector(`[data-row="${CSS.escape(goTo.row)}"] [data-number]`)
         ?.focus();
+    // What is in a folded section can be there only once that is open.
+    if (goTo.within) goToPlace(editorRef.current, goTo.within);
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {
@@ -781,6 +784,7 @@ export default function SheetTool({
           place={part.place}
           summary={part.summary?.(item)}
           startsOpen={part.startsOpen?.(item)}
+          isEmptyAtFirst={part.isEmptyAtFirst}
         >
           {part.parts.map(showPart)}
         </Folded>

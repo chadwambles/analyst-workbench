@@ -1,5 +1,6 @@
 // What a feature holds, on the page and in files. logic.js adds what is asked about it.
-import { isFilled, isSameText } from '../../lib/sheet/work.js';
+import { addSeveral } from '../../lib/sheet/in.js';
+import { isSameText } from '../../lib/sheet/work.js';
 import { fullName, nameOf } from './owasp.js';
 import { nameOfTopic, TOPICS } from './topics.js';
 
@@ -64,6 +65,20 @@ const named = (item) => ({
   topics: item.topics.map((row) => ({ ...row, topic: nameOfTopic(row) })),
   risks: item.risks.map((row) => ({ ...row, risk: fullName(row.risk) })),
 });
+// A listed topic is there once. A second one keeps its words as a topic of its own.
+const asTopics = (rows, isNew = () => true) => {
+  const taken = new Set(
+    rows.filter((row) => !isNew(row)).map(({ topic }) => topic),
+  );
+  return rows.map((row) => {
+    if (!isNew(row)) return row;
+    const known = TOPICS.find(({ name }) => isSameText(name, row.topic));
+    if (!known || taken.has(known.id))
+      return { ...row, topic: 'own', name: row.topic.trim() };
+    taken.add(known.id);
+    return { ...row, topic: known.id, name: '' };
+  });
+};
 const CODE = /^\s*(LLM\d+:\d{4})(?![\p{L}\p{N}])/iu;
 // The item that was read, with its topics and risks as they are saved, or { problem }.
 function settle(item) {
@@ -78,18 +93,7 @@ function settle(item) {
       return { problem: `${code} is in it more than once.` };
     risks.push({ ...row, risk: code });
   }
-  const topics = item.topics.map((row) => {
-    const known = TOPICS.find(({ name }) => isSameText(name, row.topic));
-    return known
-      ? { ...row, topic: known.id, name: '' }
-      : { ...row, topic: 'own', name: row.topic.trim() };
-  });
-  const twice = TOPICS.find(
-    ({ id }) => topics.filter(({ topic }) => topic === id).length > 1,
-  );
-  return twice
-    ? { problem: `"${twice.name}" is in it more than once.` }
-    : { ...item, topics, risks };
+  return { ...item, topics: asTopics(item.topics), risks };
 }
 
 const OLD = /:2025$/;
@@ -135,9 +139,7 @@ export const shape = {
       return {
         ...own,
         risks: own.risks.map((row) =>
-          row.applies === 'no' && isFilled(row.why)
-            ? { ...row, what: row.why }
-            : row,
+          row.applies === 'no' ? { ...row, what: row.why } : row,
         ),
       };
     },
@@ -155,3 +157,19 @@ export const shape = {
   },
   csv: { tables: tablesFor(), forFiles: named, settle },
 };
+
+// For "Add several at once", where a topic has its name.
+export function addPastedTopics(item, table, text, makeId) {
+  const given = {
+    ...shape,
+    tables: shape.csv.tables,
+    partsToPaste: () =>
+      Object.keys(TOPIC_PARTS).filter((part) => part !== 'name'),
+  };
+  const result = addSeveral(given, item, table, text, makeId);
+  if (result.problem) return result;
+  const topics = asTopics(result.item.topics, ({ id }) =>
+    result.ids.includes(id),
+  );
+  return { ...result, item: { ...result.item, topics } };
+}
