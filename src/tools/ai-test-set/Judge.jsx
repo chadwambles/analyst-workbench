@@ -216,6 +216,9 @@ export default function Judge({
       ?.focus();
   }
 
+  // Not one that is gone, or that is closed and was never opened.
+  const isThere = ({ question }) =>
+    item.questions.some((one) => one.id === question && isInCopy(one));
   const openBox = (kind) => setBox({ kind, text: '', read: null });
   function closeBox() {
     const { words } = PASTES[box.kind];
@@ -249,7 +252,8 @@ export default function Judge({
     setBox({
       ...box,
       read: {
-        tries,
+        // The others are named, so adding the rest doesn't ask about them again.
+        tries: tries.filter(isThere),
         added: more.added,
         problems: [...problems, ...more.problems],
       },
@@ -260,8 +264,6 @@ export default function Judge({
   function addRead() {
     const { read } = box;
     // What was read can be for questions that were deleted or closed since then.
-    const isThere = ({ question }) =>
-      item.questions.some((one) => one.id === question && isInCopy(one));
     if (!(read.tries ?? read.fits).every(isThere))
       return setBox({
         ...box,

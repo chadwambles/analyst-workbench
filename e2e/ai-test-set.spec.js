@@ -386,6 +386,25 @@ test('AC-12: pasted results are looked at first, and what does not fit is named'
   await expect(line(page, 1)).toContainText('no result yet');
 });
 
+test('AC-12: a closed question among the results is named once, and one press adds the rest', async ({
+  page,
+}) => {
+  await mine(page, { questions: questions(3, { 2: { closed: 'yes' } }) });
+  await press(page, 'Paste results');
+  await field(page, 'Paste results, one per line').fill('1\tright\n2\tright');
+  await press(page, 'Look at these rows');
+  const read = page.getByRole('group', { name: 'What was read' });
+  await expect(read.getByRole('listitem')).toHaveText([
+    "Question 2 is closed, and was never opened. Its results can't go in yet.",
+  ]);
+  await press(page, 'Add 1 try');
+  await expect(read).toHaveCount(0);
+  await expect(line(page, 1)).toContainText('right in 1 try');
+  await expect
+    .poll(async () => JSON.parse(await saved(page)).sets[0].results.length)
+    .toBe(1);
+});
+
 test('a question that is closed after the look is left out by name', async ({
   page,
 }) => {

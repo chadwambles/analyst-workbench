@@ -72,3 +72,9 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* A name made of a title can be one long word. */
+.offers > button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

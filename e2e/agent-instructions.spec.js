@@ -594,6 +594,14 @@ test('AC-51: the samples show every status', ({ page }) => check.samples(page));
 test('AC-52: the samples leave my own sets alone', ({ page }) =>
   check.ownApart(page));
 
+test('AC-49: neither does the name made of a long word in the title', async ({
+  page,
+}) => {
+  await mine(page, [], { title: 'w'.repeat(80), name: '' });
+  await expect(page.getByRole('button', { name: /^Use "www/ })).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
 test('AC-49: neither do long words in the files', async ({ page }) => {
   await mine(page, [{ step: `Send ${'x'.repeat(480)}`, stop: STOP }], {
     title: 'x'.repeat(80),
