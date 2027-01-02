@@ -1,0 +1,123 @@
+// The numbered requirements, as text and as the files that two other tools import: R10 in
+// specs/ai-requirements.md. The words are the visitor's own.
+import { toCsv } from '../../lib/export.js';
+import { isFilled } from '../../lib/sheet/work.js';
+import { tidy } from '../../lib/words.js';
+import { fullName, riskWith } from './owasp.js';
+import { riskOf } from './risks.js';
+import { frontOf } from './topics.js';
+
+// "A test each month" to "Measured by: a test each month."
+const ended = (text) => (/[.!?\u2026]$/.test(text) ? text : `${text}.`);
+const said = (front, text) =>
+  isFilled(text) ? ` ${front}: ${ended(tidy(text))}` : '';
+
+// [{ number, text, source }]
+export function requirementsOf(item) {
+  const topics = item.topics
+    .filter(({ needed, what }) => needed === 'yes' && isFilled(what))
+    .map((row) => {
+      const front = tidy(frontOf(row));
+      return {
+        source: row.id,
+        text: `${front === '' ? '' : `${front}: `}${ended(tidy(row.what))}${said('Measured by', row.measure)}${said('How the number is tested', row.test)}${said('Who', row.who)}`,
+      };
+    });
+  const risks = item.risks.flatMap((row) => {
+    const { applies, what, isFromTopic } = riskOf(item, row);
+    return applies === 'yes' && !isFromTopic && isFilled(what)
+      ? [
+          {
+            source: row.id,
+            text: `${fullName(row.risk)}: ${ended(tidy(what))}`,
+          },
+        ]
+      : [];
+  });
+  return [...topics, ...risks].map((one, index) => ({
+    number: `AI-${index + 1}`,
+    ...one,
+  }));
+}
+
+export const openQuestionsOf = (item) =>
+  item.risks.flatMap((row) => {
+    const { applies, what, isFromTopic } = riskOf(item, row);
+    if (isFromTopic) return [];
+    if (applies === 'yes' && !isFilled(what))
+      return [
+        `${fullName(row.risk)} applies, and nothing is written down yet.`,
+      ];
+    if (applies !== 'unknown') return [];
+    const question = riskWith(row.risk)?.question;
+    return [
+      `${fullName(row.risk)}: nobody knows yet if it applies.${question ? ` ${question}` : ''}`,
+    ];
+  });
+
+export function requirementsText(item) {
+  const open = openQuestionsOf(item);
+  return [
+    item.title,
+    requirementsOf(item)
+      .map(({ number, text }) => `${number}. ${text}`)
+      .join('\n'),
+    open.length > 0 &&
+      `Open questions:\n${open.map((text) => `- ${text}`).join('\n')}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+// A text in parts that fit, cut between words. A word that is longer than a part is cut too.
+function partsOf(text, limit) {
+  const parts = [];
+  let rest = text;
+  while (rest.length > limit) {
+    const space = rest.lastIndexOf(' ', limit);
+    let at = space > 0 ? space : limit;
+    // Half an emoji is no sign.
+    if (space <= 0 && /[\uD800-\uDBFF]/.test(rest[at - 1])) at -= 1;
+    parts.push(rest.slice(0, at));
+    rest = rest.slice(at).trimStart();
+  }
+  return [...parts, rest];
+}
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+const inParts = (item, limit) =>
+  requirementsOf(item).flatMap(({ number, text }) => {
+    const parts = partsOf(text, limit);
+    return parts.length === 1
+      ? [{ reference: number, text }]
+      : parts.map((part, index) => ({
+          reference: `${number}${LETTERS[index]}`,
+          text: part,
+        }));
+  });
+
+const column = (key, label = key) => ({ key, label, isReference: true });
+const CHECKER_LIMIT = 500;
+export const checkerCsv = (item) =>
+  toCsv(
+    [
+      column('title', 'list'),
+      column('text', 'requirement'),
+      column('reference'),
+    ],
+    inParts(item, CHECKER_LIMIT).map((one) => ({ ...one, title: item.title })),
+  );
+const MATRIX_LIMIT = 240;
+export const matrixCsv = (item) =>
+  toCsv(
+    [
+      column('title', 'matrix'),
+      { key: 'kind', label: 'kind' },
+      column('reference'),
+      column('text'),
+    ],
+    inParts(item, MATRIX_LIMIT).map((one) => ({
+      ...one,
+      title: item.title,
+      kind: 'requirement',
+    })),
+  );
