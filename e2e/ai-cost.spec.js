@@ -351,10 +351,13 @@ test('AC-16: each status has its words, and its button goes there', async ({
   await go(page);
   await expect(choice(page, 'How do you pay?')).toBeFocused();
   await choice(page, 'How do you pay?').selectOption(
+    'For what goes in and out',
+  );
+  await expect(page.getByText('who use the AI, in a month')).toBeVisible();
+  await choice(page, 'How do you pay?').selectOption(
     'For each person and month',
   );
   await asks('How many people will use it? A guess is fine.');
-  await expect(page.getByText('who use the AI, in a month')).toBeVisible();
   await type('Likely, People', '10');
   await field(page, 'Low, People').fill('12');
   await asks('For "People", low is higher than likely.');

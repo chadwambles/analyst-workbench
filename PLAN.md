@@ -912,7 +912,7 @@ Find private things in a text and put a made-up word in their place. Later, put 
 | 82.6 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the text with its matches, the copy, and the answer with the real values. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 82.7 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 82.8 ✅ | Open the closed half of the questions | No email address, key, card or account number in a listed form is missed without a word. The number of names found and missed, at the first opening, is in the report and on the page |
-| 82.9 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 82.9 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 83: AI answer checker
 
@@ -926,7 +926,7 @@ Split an answer into claims, and keep track of which ones you checked, and where
 | 83.4 ✅ | The list of what was checked, and the note for under a report | The numbers in the note add up to all claims, for random answers |
 | 83.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the claims with their checks, and what was found. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 83.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 83.7 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 83.7 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 84: Agent instructions writer
 
@@ -941,7 +941,7 @@ Write instructions or a skill for an agent: when to use it, steps, limits, when 
 | 84.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the steps with their stops, and the files. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 84.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
 | 84.7 ✅ | Open the closed half of the questions | No untrue finding, and nothing called missing that is there |
-| 84.8 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 84.8 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 85: AI fit check
 
@@ -953,7 +953,7 @@ Is AI right for this job, or is a simple rule enough? It shows what speaks for a
 | 85.2 ✅ | The first step, who checks it, and the decision | A mistake that can hurt somebody needs a person who checks |
 | 85.3 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the three lists and the decision. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 85.4 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 85.5 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 85.5 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 86: AI test set builder
 
@@ -967,7 +967,7 @@ Questions with the answers you expect, and a result for each version. It has que
 | 86.4 ✅ | The numbers and their ranges, with the code of the test result reader moved to `src/lib/`, and the files for an AI | The published values come out, with the range for paired data for two versions. The test result reader gives the same as before |
 | 86.5 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the questions, the results of each version and what got worse. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 86.6 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 86.7 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 86.7 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 87: AI feature requirements
 
@@ -980,7 +980,7 @@ What should happen when the AI is wrong, unsure, slow or down? A person can alwa
 | 87.3 ✅ | The requirements, and the files for the requirement checker and the traceability matrix | Both tools import their file with no message |
 | 87.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the topics, the risks and the requirements. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 87.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 87.6 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 87.6 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
 
 ## Milestone 88: AI cost estimator
 
@@ -993,8 +993,8 @@ Cost per month, as low, likely and high. You type the prices, with the day you l
 | 88.3 ✅ | Which guess matters most, twice as many people, and how it was worked out | Doing the shown sums by hand gives the result |
 | 88.4 ✅ | The screen, on the shared engine, after `ui-designer` designed it: the guesses, the prices and the cost. Then `ui-designer` checks it | Works at 390px and by keyboard, and matches `DESIGN.md` at both widths |
 | 88.5 ✅ | Import, export, samples, guide, template, agent instructions, skill, page titles and the words that find it | They match the other tools. The example in the skill imports with no errors |
-| 88.6 | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
-| 88.7 | `AWAY-REPORT.md` | It has the preview links, the tests, how often each tool was right on the closed questions, the try in practice, every choice, what is unfinished, and what to test by hand |
+| 88.6 ✅ | `ai-checker` checks the finished findings and texts, and reads the agent instructions as an agent would. Then `breaker`, `first-timer` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. What `ai-checker` can't confirm is in the report. `npm run milestone` passes |
+| 88.7 ✅ | `AWAY-REPORT.md` | It has the preview links, the tests, how often each tool was right on the closed questions, the try in practice, every choice, what is unfinished, and what to test by hand |
 
 ## Milestone 89: Open the tools for working with AI
 
