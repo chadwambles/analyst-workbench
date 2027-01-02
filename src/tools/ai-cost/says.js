@@ -39,7 +39,7 @@ const count = (number) =>
 export function aboutCost(item) {
   const said = [];
   const { ranged, all } = rangesOf(item);
-  if (ranged * 2 < all)
+  if (all > 1 && ranged * 2 < all)
     said.push(
       `${ranged === 0 ? 'None' : `Only ${ranged}`} of your ${all} guesses ${ranged > 1 ? 'have' : 'has'} a low and a high. ${ranged === 0 ? 'They' : 'The others'} count as exact, so the real cost can be much further from likely than this shows.`,
     );
@@ -84,7 +84,7 @@ export function matterLines(item) {
     under: [
       rows.length > 0
         ? 'Find out more about the first one.'
-        : 'Give a guess a low and a high, and see here which one matters most.',
+        : 'Give a guess that counts a low and a high, and see here which one matters most.',
       names,
     ]
       .filter(Boolean)

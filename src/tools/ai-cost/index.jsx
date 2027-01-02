@@ -2,6 +2,7 @@ import SheetTool from '../../components/SheetTool.jsx';
 import { isOverZero } from './guesses.js';
 import Guesses from './Guesses.jsx';
 import {
+  newEstimate,
   counts,
   isOld,
   nextStep,
@@ -12,12 +13,11 @@ import {
 import { dayOfToday } from './days.js';
 import { isCacheUsed } from './prices.js';
 import Result from './Result.jsx';
-import { newAmounts } from './sheet.js';
 import skill from './SKILL.md?raw';
 
 let nr = 0;
 // Ids only have to be different within one estimate.
-const AMOUNTS = newAmounts(() => `guess-${(nr += 1)}`);
+const NEW = newEstimate({}, () => `guess-${(nr += 1)}`);
 
 const isForTokens = ({ pay }) => pay === 'tokens';
 const isForPerson = ({ pay }) => pay === 'person';
@@ -34,7 +34,7 @@ const price = (part, label, applies, more) => ({
 const hasCheck = (item) =>
   isOverZero(item, 'minutes') ||
   item.hour.trim() !== '' ||
-  item.checked !== '100';
+  item.checked !== NEW.checked;
 
 const VIEW = {
   name: 'AI cost estimator',
@@ -51,7 +51,7 @@ const VIEW = {
     task: 'work out what an AI costs in a month',
     item: 'an estimate of what AI will cost',
   },
-  starts: [{ words: 'Start your first estimate', parts: { amounts: AMOUNTS } }],
+  starts: [{ words: 'Start your first estimate', parts: NEW }],
   nextStep,
   counts,
   parts: {

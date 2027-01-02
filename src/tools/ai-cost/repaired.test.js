@@ -185,3 +185,22 @@ test('a file of its own has no column that is not used', () => {
   );
   expect(read.unused).toEqual([]);
 });
+
+test('a note that starts like a result is not one', () => {
+  const block = (line) =>
+    `## Mail\n\n| Guess | Likely |\n| --- | --- |\n| People | 3 |\n\n${line}\n`;
+  const outside = (line) =>
+    /not part of/.test(fromText(sheet, block(line)).found[0].problem);
+  expect(outside('Together: ask Sam if this is right')).toBe(true);
+  expect(outside('Together')).toBe(true);
+  expect(outside('Together: USD 412.00')).toBe(false);
+  expect(outside('Together: USD 412.00 a month.')).toBe(false);
+  expect(
+    outside('**A month, from low to high:** USD 1.00 to USD 2,000.50'),
+  ).toBe(false);
+});
+
+test('one guess is not "none of your 1 guesses"', () => {
+  const item = estimate({ people: '50' }, { pay: 'person', pricePerson: '20' });
+  expect(aboutCost(item).join(' ')).not.toContain('guesses');
+});

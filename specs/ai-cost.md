@@ -110,7 +110,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 
 ### R4. Counts
 
-The bottom bar shows, for the open estimate: the likely cost in a month with its currency with the time to check ("USD 412 a month, likely, with the time to check", or "and nobody checks" when that is 0), and the range ("USD 137 to 2,472"). From a billion on it is short: "USD 1.235 trillion". Before everything is there, it says how many numbers are missing ("3 to fill in").
+The bottom bar shows, for the open estimate: the likely cost in a month with its currency with the time to check ("USD 412 a month, likely, with the time to check", or "and nobody checks" when that is 0), and the range ("USD 137 to 2,472"). From a billion on it is short: "USD 1.235 trillion", and from a million billion on only "more than a million billion". Before everything is there, it says how many numbers are missing ("3 to fill in").
 
 ### R5. Deleting
 
@@ -145,9 +145,10 @@ Each has "Low", "Likely" and "High", and "Where it comes from", which can be emp
 
 - "Does one use have several steps?" has "No, one question and one answer" and "Yes, a conversation or an agent".
 - A number can have commas between groups of three and digits after the point. Percentages are from 0 to 100. Steps are whole numbers from 1 on, and nothing is negative.
-- Under "Comes out": "Many models think before they answer. You pay for that as what comes out, also when you don't see it, and it can be many times longer than the answer. Look at the count of a real try, and type tokens."
+- Under "Comes out": "Many models think before they answer. You pay for that as what comes out, also when you don't see it, and it can be many times longer than the answer. Don't know if yours does? Type the length of the answer, and ask the supplier. With the count of a real try, choose "Tokens" under "Counted in"."
 - Under "Tokens for 100 words": "A token is a piece of a word. This is a guess for plain English. Other languages take more, often half as much again, and some many times more. For Chinese, Japanese or Thai, or for code and tables, choose "Tokens" and use the counter of the supplier."
 - Under "From the cache": "The share that the supplier reads from its cache. Don't know? Type 0. Short texts aren't kept, and what is kept is often gone after some minutes. The bill or the usage page shows the real share."
+- Under "Tried again": "For when an answer failed, or wasn't good enough. Don't know? Type 0."
 - Under "Steps": "For a conversation: how many questions one person asks in a row. If a few uses take many more steps, put that in "High"."
 - "Answers that somebody checks", in percent, and "Cost of an hour" stand under the table, and have no low and high. A new estimate has 100 percent. An import without it leaves it empty, and it is asked for.
 

@@ -52,7 +52,7 @@ const tool = toolFor(sheet, {
   status: STATUS.pay,
   statuses: Object.values(STATUS),
   main: 'what',
-  more: { amounts: guesses() },
+  more: { amounts: guesses(), checked: '100' },
   cell: (page) => field(page, 'What it is for'),
   heading: 'What will the AI cost?',
   good: { title: TITLE, text: GOOD },
@@ -71,6 +71,7 @@ const tool = toolFor(sheet, {
         day: '2027-01-02',
         keep: 'Fixed',
         hour: '30',
+        checked: '100',
         amounts: guesses({ people: '10', uses: '100', minutes: '3' }),
       },
     ],
@@ -418,6 +419,49 @@ test('a guess with something in it stays, and says that it does not count', asyn
   await expect(
     table.getByText("This doesn't count now, because one use has one step."),
   ).toHaveCount(2);
+});
+
+test('R7: a new estimate has every answer checked', async ({ page }) => {
+  test.skip(page.viewportSize().width < 700, 'A phone opens a row first');
+  await page.goto(tool.path);
+  await page.getByRole('button', { name: 'Start your first estimate' }).click();
+  await choice(page, 'How do you pay?').selectOption(
+    'For each person and month',
+  );
+  const table = part(page, 'Your guesses');
+  for (const [name, typed] of [
+    ['People', '10'],
+    ['Minutes to check one answer', '4'],
+  ])
+    await table.getByLabel(`Likely, ${name}`, { exact: true }).fill(typed);
+  await expect(field(page, 'Answers that somebody checks')).toHaveValue('100');
+});
+
+test('a press is not missed when an emptied guess goes', async ({ page }) => {
+  test.skip(page.viewportSize().width < 700, 'A phone opens a row first');
+  await mine(page, {
+    pay: 'person',
+    pricePerson: '20',
+    numbers: { uses: '5', minutes: '0' },
+  });
+  const uses = part(page, 'Your guesses').getByLabel('Likely, Uses', {
+    exact: true,
+  });
+  for (const column of ['Low', 'High'])
+    await expect(
+      part(page, 'Your guesses').getByLabel(`${column}, Uses`, { exact: true }),
+    ).toHaveValue('');
+  await uses.fill('');
+  await expect(uses).toBeVisible();
+  const sums = page.getByRole('button', { name: 'How this was worked out' });
+  await expect(sums).toHaveAttribute('aria-expanded', 'false');
+  await sums.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await sums.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(sums).toHaveAttribute('aria-expanded', 'true');
+  await expect(uses).toHaveCount(0);
 });
 
 test('AC-18: a refresh keeps the work and the open estimate', ({ page }) =>

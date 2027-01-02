@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ChecksTable from '../../components/ChecksTable.jsx';
+import { useAfterPress } from '../../lib/useAfterPress.js';
 import { changeRow } from '../../lib/sheet/work.js';
 import styles from './AiCost.module.css';
 import { GUESSES, isAsNew, isCounted, rowOf, WHATS } from './guesses.js';
@@ -123,6 +124,7 @@ const inOrder = ({ pay }) =>
 export default function Guesses({ item, change }) {
   // A row that somebody is emptying stays until they have left it.
   const [held, setHeld] = useState(null);
+  const afterPress = useAfterPress();
   const rowAt = (element) => element?.closest('[data-row]')?.dataset.row;
   const rows = inOrder(item)
     .filter(
@@ -147,7 +149,13 @@ export default function Guesses({ item, change }) {
       aria-label={HEADING}
       onFocus={({ target }) => setHeld(rowAt(target) ?? null)}
       onBlur={({ target, relatedTarget }) => {
-        if (rowAt(target) !== rowAt(relatedTarget)) setHeld(null);
+        if (rowAt(target) === rowAt(relatedTarget)) return;
+        // A row that goes moves the page, and a press would miss its button.
+        afterPress(() => {
+          // In another window, the field here still has the focus.
+          if (document.activeElement === target) return;
+          setHeld((id) => (id === rowAt(target) ? null : id));
+        });
       }}
     >
       <h2 className={styles.heading}>{HEADING}</h2>

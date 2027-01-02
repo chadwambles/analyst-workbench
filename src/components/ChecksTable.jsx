@@ -728,7 +728,7 @@ const PHONE = '(max-width: 699.98px)';
 // field, and with waits until they have left any field of the row. isStrong: it stands out
 // from a line that only says something. An answer is its words, or { words, value } for
 // another value in that part. stays: it is a line to read while they answer, so it stays until
-// they have left the row, and onlyOpen: then it is only in an open row. Or { words, goTo } to only go to a field of the row, or { words,
+// they have left the row, and onlyOpen: then it is only in an open row, or in every wide one with fixed. Or { words, goTo } to only go to a field of the row, or { words,
 // act } for onAct(id, act). With staysClosed the row isn't unfolded for it.
 // addWords: the words on the button that adds a row, when that isn't "Add a check".
 // rowActions: [{ words, isShown(row, index), run(id) }], more buttons beside "Delete" in an

@@ -605,11 +605,20 @@ const isStep = ({ worked }, line) => {
   return worked.isStep?.(step) ?? /:\s/.test(step);
 };
 
-// A line with what the tool worked out, such as "Together: USD 412.00".
-const isResult = ({ worked }, line) =>
-  Object.keys(worked?.results ?? {}).some((name) =>
-    isSameText(line.replaceAll('*', '').split(':')[0], name),
+// A line with what the tool worked out, such as "Together: USD 412.00". With other words
+// behind the name it is a note of somebody.
+const AMOUNT = '.{0,3}\\s*\\d[\\d.,]*';
+const IS_AMOUNT = new RegExp(
+  `^${AMOUNT}(?: to ${AMOUNT})?(?: an? (?:month|year))?\\.?$`,
+  'u',
+);
+const isResult = ({ worked }, line) => {
+  const [name, ...after] = line.replaceAll('*', '').split(':');
+  return (
+    Object.keys(worked?.results ?? {}).some((own) => isSameText(name, own)) &&
+    IS_AMOUNT.test(after.join(':').trim())
   );
+};
 
 // "Speaks for AI:", above a list that the tool worked out.
 const isListName = ({ worked }, line) =>
