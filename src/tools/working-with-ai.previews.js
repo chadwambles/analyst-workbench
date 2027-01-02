@@ -49,6 +49,7 @@ export const tools = [
     description:
       'Collect questions with the answers you expect, and compare two versions',
     available: false,
+    inPreviews: true,
   },
   {
     id: 'ai-requirements',

@@ -159,6 +159,10 @@ export const counts = (item) => [
 
 // Two rows for the same question and version are one result.
 function settle(item) {
+  if (item.results.some((one) => one.question === '' || one.version === ''))
+    return {
+      problem: 'A result needs the number of a question and a version.',
+    };
   const results = [];
   for (const row of item.results) {
     const own = results.find(

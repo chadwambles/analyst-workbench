@@ -1,0 +1,92 @@
+import ResultTable from '../../components/ResultTable.jsx';
+import styles from './AiTestSet.module.css';
+import { dayInWords } from './days.js';
+import {
+  changeOf,
+  COUNTS_QUESTIONS,
+  KIND_COLUMNS,
+  kindRows,
+  openingLine,
+  PARTLY_LUCKY,
+  totalsOf,
+} from './says.js';
+
+// "Got worse: 4, 9." Each number goes to its question.
+function Which({ words, numbers, item, goTo }) {
+  if (numbers.length === 0) return null;
+  return (
+    <p>
+      {words}:{' '}
+      {numbers.map((number, index) => (
+        <span key={number}>
+          <button
+            type="button"
+            className={styles.number}
+            aria-label={`Go to question ${number}`}
+            onClick={() =>
+              goTo({ row: item.questions[number - 1].id, part: 'ask' })
+            }
+          >
+            {number}
+          </button>
+          {index < numbers.length - 1 ? ', ' : '.'}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+// R11: the numbers of one version.
+export default function Numbers({ item, version, goTo }) {
+  const totals = totalsOf(item, version);
+  const opening = openingLine(item, version, dayInWords);
+  if (totals.length === 0)
+    return opening && <p className={styles.read}>{opening}</p>;
+  const change = changeOf(item, version);
+  const kinds = kindRows(item, version);
+  return (
+    <div className={styles.numbers}>
+      {opening && <p className={styles.read}>{opening}</p>}
+      {totals.map((words) => (
+        <p key={words} className={styles.read}>
+          {words}
+        </p>
+      ))}
+      {kinds.length > 0 && (
+        <ResultTable
+          name="By kind"
+          columns={KIND_COLUMNS}
+          rows={kinds}
+          isTight
+        />
+      )}
+      {change && (
+        <div className={styles.change}>
+          <h3 className={styles.title}>Compared with {change.name}</h3>
+          {change.lines.map((words) => (
+            <p key={words}>{words}</p>
+          ))}
+          <Which
+            words="Got worse"
+            numbers={change.worse}
+            item={item}
+            goTo={goTo}
+          />
+          <Which
+            words="Got better"
+            numbers={change.better}
+            item={item}
+            goTo={goTo}
+          />
+          {change.skipped.map((words) => (
+            <p key={words}>{words}</p>
+          ))}
+        </div>
+      )}
+      <p className={styles.hint}>{COUNTS_QUESTIONS}</p>
+      {item.versions.length > 2 && (
+        <p className={styles.hint}>{PARTLY_LUCKY}</p>
+      )}
+    </div>
+  );
+}

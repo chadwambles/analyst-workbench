@@ -234,7 +234,22 @@ function Brief({ main, before, strong, more }) {
 
 // What a closed row says when its fields are under each other: the words of one
 // column, and the short ones in a line.
-function Short({ columns, main, check, hidden }) {
+function Short({ columns, main, check, hidden, covered }) {
+  if (covered)
+    return (
+      <div role="cell" className={styles.short}>
+        <span className={styles.quiet}>{covered.words}</span>
+        <span className={styles.details}>
+          {columns
+            .filter(
+              (column) =>
+                covered.shows.includes(column.part) && isFilled(column, check),
+            )
+            .map((column) => `${column.label}: ${wordsOf(column, check)}`)
+            .join(', ')}
+        </span>
+      </div>
+    );
   const first =
     columns.find(({ part }) => part === main) ??
     columns.find(({ part }) => part !== PLACE);
@@ -292,6 +307,7 @@ const Row = memo(function Row({
   actions,
   asked,
   brief,
+  cover,
   isSingle,
   fixed,
   on,
@@ -311,8 +327,14 @@ const Row = memo(function Row({
   const shows = ({ part }) => held === part || !isHidden.includes(part);
 
   const shown = waiting.filter(shows);
+  // Its texts are out of sight until somebody unfolds the row.
+  const covered = cover && !isOpen ? JSON.parse(cover) : null;
+  const isCovered = ({ part }) =>
+    covered !== null && !covered.shows.includes(part);
+  const coverAt = covered ? line.findIndex(isCovered) : -1;
   const filled = shown.filter(
     (column) =>
+      !isCovered(column) &&
       column.part !== PLACE &&
       isFilled(column, check) &&
       check[column.part] !== startOf(column, check),
@@ -472,14 +494,20 @@ const Row = memo(function Row({
           </button>
         </div>
       )}
-      {line.map((column) => (
+      {line.map((column, at) => (
         <div
           key={column.part}
           role="cell"
           className={`${styles.cell} ${column.size === 'amount' ? styles.amount : ''} ${column.isPair ? styles.pair : ''}`}
         >
-          {shows(column) && cell(column)}
-          {column.isPair && shows(column.text) && cell(column.text)}
+          {at === coverAt && (
+            <span className={styles.cover}>{covered.words}</span>
+          )}
+          {!isCovered(column) && shows(column) && cell(column)}
+          {!isCovered(column) &&
+            column.isPair &&
+            shows(column.text) &&
+            cell(column.text)}
         </div>
       ))}
       {fixed && isStacked && (
@@ -504,6 +532,7 @@ const Row = memo(function Row({
           main={main}
           check={check}
           hidden={hidden.split(' ')}
+          covered={covered}
         />
       )}
       {!isStacked && !isOpen && filled.length > 0 && (
@@ -694,6 +723,8 @@ const PHONE = '(max-width: 699.98px)';
 // limit, onChange, question: { ask, answer, isWrong, onAnswer } }, with a field in the last
 // column.
 // short(row): what a closed row says on a phone: { main, before, strong, more }.
+// covered: { when(row), words, shows: [part] }: a folded row with these words in place of its
+// texts, and only the parts in shows. Unfold it, and they are all there.
 // isSingle: there is one row, which has no number, no buttons and nothing to unfold.
 // fixed: { heading, name(row), Show, details(row), isDone(row) } when the rows come from
 // somewhere else, so nobody adds or deletes one. In place of a number they start with what
@@ -723,6 +754,7 @@ export default function ChecksTable({
   question,
   last,
   short,
+  covered,
   isSingle = false,
   fixed,
   hidesHead = false,
@@ -987,6 +1019,9 @@ export default function ChecksTable({
                     short && isStacked
                       ? JSON.stringify(short(check))
                       : undefined
+                  }
+                  cover={
+                    covered?.when(check) ? JSON.stringify(covered) : undefined
                   }
                   isSingle={isSingle}
                   fixed={fixed}

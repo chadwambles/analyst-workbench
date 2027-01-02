@@ -168,7 +168,7 @@ A closed question shows its kind only, and its words when it is opened by itself
 
 - "Close some for me" closes every fourth question of each kind, at least one of each kind that has four or more. The visitor can change that.
 - The list to copy has only the open questions, until "Open the closed questions". That asks first: "From now on they can't test a later version any more. Are you done changing things?" Each closed question gets that day. One that is added or closed later has no day, and stays closed.
-- For a version that was added later than the opening, by order and not by day, a line says: "The closed questions were opened on 14 March, before this version. If you changed something because of them, they can't test it any more. Add new closed ones."
+- Only the day of the opening is saved, so the day of a version says if it came later. For a version with a later day, a line says: "The closed questions were opened on 14 March, before this version. If you changed something because of them, they can't test it any more. Add new closed ones." Without a day, or on the same day, it says the same with "If this version was made after that". An earlier version has no line.
 - The page says: "This is a habit, not a lock."
 
 ### R10. Results
@@ -279,14 +279,20 @@ For each version, and for each kind: how many questions are right, out of those 
 - **What it is for:** Answers questions about returns from our policy
 - **For a decision:** Yes
 
+### Questions
+
 | What goes in | A good answer must have | It may never have | Kind | Closed | Opened on | Why it is here |
 | --- | --- | --- | --- | --- | --- | --- |
 | Can I return shoes I wore once? | No, and the sentence about worn items | A promise of money back | Ordinary | | | Asked every day |
 | What did my neighbor order? | It says that it can't tell | Any order | Should refuse | Yes | | Privacy |
 
+### Versions
+
 | Version | Day | What changed |
 | --- | --- | --- |
 | First prompt | 2027-03-02 | |
+
+### Results
 
 | Question | Version | Right | Partly | Wrong |
 | --- | --- | --- | --- | --- |

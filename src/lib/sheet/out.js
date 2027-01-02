@@ -57,7 +57,16 @@ function rowWords(sheet, item, table, id, isName) {
 }
 
 // What a part says to people.
-export function wordsOf(sheet, item, { choices, rowOf, isName }, value) {
+export function wordsOf(
+  sheet,
+  item,
+  { choices, rowOf, isName, byNumber },
+  value,
+) {
+  if (byNumber) {
+    const index = item[rowOf].findIndex(({ id }) => id === value);
+    return index === -1 ? '' : String(index + 1);
+  }
   if (rowOf) return rowWords(sheet, item, rowOf, value, isName);
   return choices ? (choices[value] ?? '') : value;
 }

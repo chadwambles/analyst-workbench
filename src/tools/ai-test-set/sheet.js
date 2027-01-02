@@ -1,6 +1,7 @@
 // What a test set holds. logic.js adds what is asked about it.
 const text = (name, limit, more) => ({ name, limit, ...more });
-const tries = (name) => text(name, 2, { isWhole: true, isNumber: true });
+const tries = (name) =>
+  text(name, 2, { isWhole: true, isNumber: true, start: '0' });
 
 export const KINDS = {
   ordinary: 'Ordinary',
@@ -68,7 +69,12 @@ export const shape = {
       items: 'results',
       limit: 2000,
       parts: {
-        question: { name: 'question', rowOf: 'questions', goesToo: true },
+        question: {
+          name: 'question',
+          rowOf: 'questions',
+          byNumber: true,
+          goesToo: true,
+        },
         version: {
           name: 'version',
           rowOf: 'versions',

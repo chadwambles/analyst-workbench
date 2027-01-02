@@ -115,6 +115,16 @@
   white-space: nowrap;
 }
 
+.cut .line:not(.open) .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cut .open .name {
+  overflow-wrap: anywhere;
+}
+
 .values .open .name {
   overflow-wrap: anywhere;
   white-space: pre-wrap;

@@ -51,7 +51,8 @@
 //                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
-//   { name, rowOf }           a row of another table of the item, by its id
+//   { name, rowOf }           a row of another table of the item, by its id. byNumber: files have only
+//                             its number
 //                             empty: the words for none, when an import can have them
 //                             clears: [part], what was said about the old one, so
 //                             they start again when another is chosen

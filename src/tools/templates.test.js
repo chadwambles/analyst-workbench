@@ -965,6 +965,23 @@ test.each([
     "Yes,Partly,No,I don't know",
   ],
   [
+    'ai-test-set',
+    [
+      'test set',
+      'what it is for',
+      'for a decision',
+      'row kind',
+      'what goes in',
+      'a good answer must have',
+      'it may never have',
+      'kind',
+      'closed',
+      'why it is here',
+      "why it's fine",
+    ],
+    'No,Yes',
+  ],
+  [
     'workbook-checker',
     [
       'name',

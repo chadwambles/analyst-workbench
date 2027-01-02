@@ -55,6 +55,7 @@ function columnsFor(sheet, item, table, view) {
 // see ChecksTable }, in the order they show, or a function that gets the item and
 // returns that. applies also gets the item. pasteHint, inOrder and main: see
 // ChecksTable, which also has question, which gets the item and its rows too, and onAct.
+// covered: see ChecksTable. place: a name that "Go to" finds the heading by.
 // rowActions: see ChecksTable, but isShown also gets the item, and run(item, id) gives
 // { item, message, goTo }, or { problem } in words. more: { words, isShown(item), change(item),
 // message } for one more button, that changes many rows at once }. newPart: the part to go on with in a new row, or its first.
@@ -108,7 +109,13 @@ export default function SheetTable({
       onPointerDown={places.onPointerDown}
       onBlur={places.onBlur}
     >
-      <h2 className={styles.heading}>{view.heading}</h2>
+      <h2
+        className={styles.heading}
+        data-place={view.place}
+        tabIndex={view.place && -1}
+      >
+        {view.heading}
+      </h2>
       {view.hints?.map((hint) => (
         <p key={hint} className={styles.hint}>
           {hint}
@@ -116,6 +123,7 @@ export default function SheetTable({
       ))}
       <ChecksTable
         main={view.main}
+        covered={view.covered}
         name={view.heading}
         item={names.item}
         checks={places.placed}

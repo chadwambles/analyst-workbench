@@ -609,3 +609,9 @@
     padding-block: 11px;
   }
 }
+
+.cover {
+  display: block;
+  padding: var(--space-2) 0;
+  color: var(--ink-3);
+}
