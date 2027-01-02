@@ -61,6 +61,14 @@ import columnFixer from './column-fixer/resources.js';
 import pivotPlanner from './pivot-planner/resources.js';
 import workbookChecker from './workbook-checker/resources.js';
 import formulaConverter from './formula-converter/resources.js';
+import promptChecker from './prompt-checker/resources.js';
+import safeToPaste from './safe-to-paste/resources.js';
+import answerChecker from './answer-checker/resources.js';
+import agentInstructions from './agent-instructions/resources.js';
+import aiFit from './ai-fit/resources.js';
+import aiTestSet from './ai-test-set/resources.js';
+import aiRequirements from './ai-requirements/resources.js';
+import aiCost from './ai-cost/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -128,4 +136,12 @@ export const resources = [
   pivotPlanner,
   workbookChecker,
   formulaConverter,
+  promptChecker,
+  safeToPaste,
+  answerChecker,
+  agentInstructions,
+  aiFit,
+  aiTestSet,
+  aiRequirements,
+  aiCost,
 ];

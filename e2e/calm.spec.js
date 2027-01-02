@@ -7,8 +7,8 @@ import { expect, test } from './test.js';
 // 29, 34, 36, 29, 32, 48 and 36. The target was at
 // most half, and no screen meets it: these are what it is now. Fewer is always fine.
 const SCREENS = [
-  // It was 21 with seven headings, and is 22 with the eight of the live site. The
-  // product owner approved one more for the eighth, and one more for the ninth.
+  // It was 21 with seven headings. The product owner approved one more for the eighth, and
+  // one more for the ninth.
   { path: '/', most: 23 },
   { path: '/tools/user-story-writer/sample', most: 18 },
   { path: '/tools/risk-log/sample', most: 23 },

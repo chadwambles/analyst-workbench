@@ -304,6 +304,54 @@ const ALL = [
     'formula-conversion-template.xlsx',
   ],
   [
+    'Prompt checker',
+    "Your prompt isn't bad. It's half of a conversation",
+    'prompt list template',
+    'prompt-list-template.xlsx',
+  ],
+  [
+    'Safe to paste',
+    "The name is easy. The rest of the story isn't",
+    'word list template',
+    'word-list-template.xlsx',
+  ],
+  [
+    'AI answer checker',
+    'The sentence that sounds right is the one to check',
+    'answer checklist template',
+    'answer-checklist-template.xlsx',
+  ],
+  [
+    'Agent instructions writer',
+    'An agent does what you wrote, not what you meant',
+    'instruction set template',
+    'instruction-set-template.xlsx',
+  ],
+  [
+    'AI fit check',
+    'First ask what a mistake costs',
+    'AI fit check template',
+    'ai-fit-check-template.xlsx',
+  ],
+  [
+    'AI test set builder',
+    'Write down what right is, before you ask',
+    'AI test set builder template',
+    'ai-test-set-check-template.xlsx',
+  ],
+  [
+    'AI feature requirements',
+    'What happens when the AI is wrong?',
+    'AI feature requirements template',
+    'ai-requirements-template.xlsx',
+  ],
+  [
+    'AI cost estimator',
+    'The price of one answer is the small number',
+    'AI cost estimator template',
+    'ai-cost-estimator-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -386,20 +434,7 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-// Those of a group without any links have no tool to come after.
-export const SOON = [
-  { name: 'CSV masker', after: 'File comparer' },
-  ...[
-    'Prompt checker',
-    'Safe to paste',
-    'AI answer checker',
-    'Agent instructions writer',
-    'AI fit check',
-    'AI test set builder',
-    'AI feature requirements',
-    'AI cost estimator',
-  ].map((name) => ({ name, group: 'Working with AI' })),
-];
+export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
 
 // The headings, each with how many of the tools above are under it.
 let before = 0;
@@ -410,7 +445,7 @@ export const GROUPS = [
   ['Data files', 7],
   ['SQL', 6],
   ['Spreadsheets', 8],
-  ['Working with AI', 0],
+  ['Working with AI', 8],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
@@ -423,18 +458,19 @@ export const GROUPS = [
     one,
     ...soon.filter(({ after }) => after === one).map((tool) => tool.name),
   ]);
-  shown.push(
-    ...SOON.filter(({ group }) => group === name).map((tool) => tool.name),
-  );
   return { name, start, tools: own, shown };
 });
 
 // The name as it reads in the middle of a sentence.
-const inSentence = (name) => {
+export const inSentence = (name) => {
   // The tool, and not the notes it makes.
   if (name === 'Release notes') return 'release notes tool';
   if (name === 'Quality requirements') return 'quality requirements tool';
-  return /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+  if (['Safe to paste', 'AI feature requirements'].includes(name))
+    return `${name} tool`;
+  return /^([A-Z]{3}|AI )/.test(name)
+    ? name
+    : name[0].toLowerCase() + name.slice(1);
 };
 
 export const GUIDES = ALL.map(

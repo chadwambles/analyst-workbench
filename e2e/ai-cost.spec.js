@@ -13,7 +13,7 @@ import {
   press,
   toolFor,
 } from './sheet.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/ai-cost.md has a test here or in the tool's own folder. What
@@ -522,13 +522,26 @@ test('AC-47: the samples show every status', ({ page }) => check.samples(page));
 test('AC-48: the samples leave my own estimates alone', ({ page }) =>
   check.ownApart(page));
 
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-46: nothing of this tool is there', async ({ page }) => {
-    const given = await page.goto('/tools/ai-cost');
-    expect(given.status()).toBe(404);
-    await page.goto('/');
-    await expect(page.getByText('AI cost estimator')).toHaveCount(0);
-    await expect(page.getByText('Working with AI')).toHaveCount(0);
-  });
+  test('AC-46: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'ai-cost',
+      name: 'AI cost estimator',
+      need: 'token cost',
+    }));
+  test('AC-46: the samples open', ({ page }) => check.samples(page));
+  test('AC-46: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-46: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-46: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-46: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-46: everything works with only a keyboard', ({ page }) =>
+    check.keyboard(page));
+  test('AC-46: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });

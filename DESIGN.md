@@ -126,13 +126,13 @@ A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templ
    - Without pins, "Your work" is as wide as the page. With only pins, "Pinned" is, and has "All your work" at the end of its line.
 3. The groups.
 
-**The groups:** nine on the left, and eight on the live site until the first tool under "Working with AI" opens, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+**The groups:** nine on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
 
 - The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard. With work, Tab goes from the field to "All your work", the items, the pins, and then the groups.
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
 - While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 23, or 22 with the eight headings of the live site, in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all nine groups are in that screen, also when every title takes two lines.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 23 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all nine groups are in that screen, also when every title takes two lines.
 - What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
 - Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 

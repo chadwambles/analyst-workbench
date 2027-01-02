@@ -4,7 +4,7 @@ import template from './template.xlsx?url&inline';
 
 export default {
   toolId: 'safe-to-paste',
-  toolName: 'Safe to paste', // As it reads in the middle of a sentence.
+  toolName: 'Safe to paste tool', // As it reads in the middle of a sentence.
   guide,
   template: {
     name: 'Word list template',

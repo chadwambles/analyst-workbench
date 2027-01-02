@@ -1,5 +1,3 @@
-import * as workingWithAi from './working-with-ai.previews.js';
-
 // The words people use for what each tool does, for "What do you need to do?". Rule R5
 // in specs/easy-to-come-back.md. Between commas is one word, or a few that belong
 // together. Endings don't matter: "compare" also finds "comparing". The words in a
@@ -134,5 +132,20 @@ export const needs = {
     'check an excel file, find errors in excel, hidden sheets, external links in excel, audit a spreadsheet, hard-coded numbers, number typed over a formula, workbook from a colleague',
   'formula-converter':
     'excel to sql, excel formula to google sheets, excel to dax, convert formula, sumifs in sql, vlookup in sql, power bi formula, google sheets formula to excel, formula to a query',
-  ...workingWithAi.needs,
+  'prompt-checker':
+    'check my prompt, improve my prompt, prompt engineering, write a better prompt, why is the AI answer bad, chatgpt prompt, prompt for claude, my prompt does not work, system prompt, vague prompt',
+  'safe-to-paste':
+    'remove names before chatgpt, hide personal data, anonymize text, redact, can I paste this into AI, remove private information, mask a text, hide names in an email, take out passwords and keys, confidential text',
+  'answer-checker':
+    'is this AI answer true, check an AI answer, fact check, hallucination, check sources, did chatgpt make this up, verify what an AI wrote, made-up source, can I trust this answer',
+  'agent-instructions':
+    'write a skill, SKILL.md, AGENTS.md, agent instructions, instructions for claude, custom gpt instructions, system prompt for an agent, teach an agent, make an AI ask first',
+  'ai-fit':
+    'should we use AI, is AI right for this, AI use case, AI or automation, where can we use AI, AI business case, do we need AI, rule or AI',
+  'ai-test-set':
+    'test an AI, AI evaluation, evals, test questions for a chatbot, compare two prompts, golden set, is the new prompt better, test a chatbot, did the new model get worse',
+  'ai-requirements':
+    'requirements for AI, AI feature, chatbot requirements, what if the AI is wrong, OWASP LLM, human in the loop, AI risks, prompt injection, specify an AI assistant',
+  'ai-cost':
+    'how much does AI cost, token cost, AI budget, API cost calculator, cost of a chatbot, words to tokens, price of an AI feature, cost of an agent',
 };

@@ -1156,6 +1156,150 @@ export const pageMeta = [
       'Try the formula converter with 16 sample formulas already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/prompt-checker',
+    title: titled('Prompt checker'),
+    description:
+      'Paste a prompt and see what is vague, missing or contradictory, with words to add. It uses written rules, not an AI. No account.',
+  },
+  {
+    path: '/tools/prompt-checker/guide',
+    title: titled("Your prompt isn't bad. It's half of a conversation"),
+    description:
+      'A three-minute read on what you leave out when you ask an AI something, and how to put it back.',
+  },
+  {
+    path: '/tools/prompt-checker/sample',
+    title: titled('Prompt checker with sample prompts'),
+    description:
+      'Try the prompt checker with 12 sample prompts already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/safe-to-paste',
+    title: titled('Safe to paste'),
+    description:
+      'Put made-up words in place of private things before you give a text to an AI. It can miss some, so read the text yourself too. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/safe-to-paste/guide',
+    title: titled("The name is easy. The rest of the story isn't"),
+    description:
+      'A three-minute read on what still points to a person after you take out the name.',
+  },
+  {
+    path: '/tools/safe-to-paste/sample',
+    title: titled('Safe to paste with sample lists'),
+    description:
+      'Try Safe to paste with 6 sample lists already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/answer-checker',
+    title: titled('AI answer checker'),
+    description:
+      'Split the answer of an AI into claims you can look up, and keep track of which ones a person checked. No account.',
+  },
+  {
+    path: '/tools/answer-checker/guide',
+    title: titled('The sentence that sounds right is the one to check'),
+    description:
+      'A three-minute read on which sentences of an AI answer to check, and what counts as a check.',
+  },
+  {
+    path: '/tools/answer-checker/sample',
+    title: titled('AI answer checker with sample answers'),
+    description:
+      'Try the AI answer checker with 10 sample answers already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/agent-instructions',
+    title: titled('Agent instructions writer'),
+    description:
+      "Write a skill or instructions for an AI agent, and see which steps may need a stop because they can't be undone. No account.",
+  },
+  {
+    path: '/tools/agent-instructions/guide',
+    title: titled('An agent does what you wrote, not what you meant'),
+    description:
+      "A three-minute read on the steps of an agent that can't be taken back, and what to put in front of them.",
+  },
+  {
+    path: '/tools/agent-instructions/sample',
+    title: titled('Agent instructions writer with sample sets'),
+    description:
+      'Try the agent instructions writer with 10 sample sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/ai-fit',
+    title: titled('AI fit check'),
+    description:
+      'Answer eight questions about one job, and see what speaks for AI, for a simple rule or for a person. No account.',
+  },
+  {
+    path: '/tools/ai-fit/guide',
+    title: titled('First ask what a mistake costs'),
+    description:
+      'A three-minute read on what a mistake costs, and why a rule is often enough.',
+  },
+  {
+    path: '/tools/ai-fit/sample',
+    title: titled('AI fit check with sample jobs'),
+    description:
+      'Try the AI fit check with 10 sample jobs already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/ai-test-set',
+    title: titled('AI test set builder'),
+    description:
+      'Collect questions with what a good answer must have, and compare two versions of a prompt or model fairly. No account.',
+  },
+  {
+    path: '/tools/ai-test-set/guide',
+    title: titled('Write down what right is, before you ask'),
+    description:
+      'A four-minute read on writing down what is right before you ask, and on when a better score is only chance.',
+  },
+  {
+    path: '/tools/ai-test-set/sample',
+    title: titled('AI test set builder with sample sets'),
+    description:
+      'Try the AI test set builder with 8 sample sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/ai-requirements',
+    title: titled('AI feature requirements'),
+    description:
+      'Decide what happens when the AI in a feature is wrong, unsure, slow or down, with 13 topics that people forget. No account.',
+  },
+  {
+    path: '/tools/ai-requirements/guide',
+    title: titled('What happens when the AI is wrong?'),
+    description:
+      'A four-minute read on the requirements that only a feature with AI needs.',
+  },
+  {
+    path: '/tools/ai-requirements/sample',
+    title: titled('AI feature requirements with sample features'),
+    description:
+      'Try the AI feature requirements tool with 9 sample features already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/ai-cost',
+    title: titled('AI cost estimator'),
+    description:
+      'Estimate the cost of a month from prices that you look up yourself, as low, likely and high, with the time to check. No account.',
+  },
+  {
+    path: '/tools/ai-cost/guide',
+    title: titled('The price of one answer is the small number'),
+    description:
+      'A three-minute read on why the price of one answer is often a small part of the cost.',
+  },
+  {
+    path: '/tools/ai-cost/sample',
+    title: titled('AI cost estimator with sample estimates'),
+    description:
+      'Try the AI cost estimator with 8 sample estimates already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/your-work',
     title: titled('Your work'),
     description:

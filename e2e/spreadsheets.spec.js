@@ -1,6 +1,5 @@
 // The eight tools for spreadsheets, on a build like the live site. AC-60 in
 // specs/formula-explainer.md.
-import { countScreen } from '../scripts/count-screen.js';
 import { groups } from '../src/tools/registry.js';
 import { chooseGroup } from './frame.js';
 import { LIVE } from './live.js';
@@ -39,22 +38,6 @@ test.describe('the live site', () => {
       await expect(
         page.getByRole('main').getByRole('heading').first(),
       ).toBeVisible();
-    }
-  });
-
-  test('its home page has at most 22 things to press', async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(
-      page.viewportSize().width !== 1280 || browserName !== 'chromium',
-      'Counted on one screen',
-    );
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    for (const tab of await page.getByRole('tab').all()) {
-      await tab.click();
-      expect((await countScreen(page, [])).site).toBeLessThanOrEqual(22);
     }
   });
 });

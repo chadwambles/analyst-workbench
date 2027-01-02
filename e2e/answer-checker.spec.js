@@ -11,7 +11,7 @@ import {
   toolFor,
   undo,
 } from './sheet.js';
-import { LIVE } from './live.js';
+import { expectOpen, LIVE } from './live.js';
 import { expect, test } from './test.js';
 
 // Every criterion in specs/answer-checker.md has a test here or in the tool's own folder.
@@ -726,15 +726,26 @@ test('AC-50: neither does an open claim with every line under it', async ({
   expect(await savedText(page)).toContain('xxx');
 });
 
+// The same work on a build like the live one. What works the same everywhere is tested
+// above, on a preview.
 test.describe('the live site', () => {
   test.use({ baseURL: LIVE });
-  test('AC-51: nothing of this tool is there', async ({ page }) => {
-    const { status } = await page
-      .goto('/tools/answer-checker')
-      .then((given) => ({ status: given.status() }));
-    expect(status).toBe(404);
-    await page.goto('/');
-    await expect(page.getByText('AI answer checker')).toHaveCount(0);
-    await expect(page.getByText('Working with AI')).toHaveCount(0);
-  });
+  test('AC-51: everything of this tool is there', ({ page }) =>
+    expectOpen(page, {
+      id: 'answer-checker',
+      name: 'AI answer checker',
+      need: 'hallucination',
+    }));
+  test('AC-51: the samples open', ({ page }) => check.samples(page));
+  test('AC-51: a CSV comes back whole', ({ page }) => check.csvBack(page));
+  test('AC-51: copied Markdown comes back whole', ({ page }) =>
+    check.markdownBack(page));
+  test('AC-51: import adds, and Undo takes only that back', ({ page }) =>
+    check.importAdds(page));
+  test('AC-51: the example in the skill imports', ({ page }) =>
+    check.skillExample(page));
+  test('AC-51: everything works with only a keyboard', ({ page }) =>
+    check.keyboard(page));
+  test('AC-51: the longest texts never scroll the page sideways', ({ page }) =>
+    check.narrow(page));
 });

@@ -1004,7 +1004,7 @@ Approved on 2 January 2027. All eight open together, because the prompt checker 
 |---|---|---|
 | 89.1 ✅ | The specs: from "Coming soon" to live | The specs match this plan |
 | 89.2 ✅ | What the product owner finds when trying the tools, and the days in the samples of the test set builder that are still to come | Each repair of a rule has a test that failed first |
-| 89.3 | Open the eight: the group, search words, page titles, guides, templates, sitemap and counts. Before this, the product owner tries Safe to paste with a real text | A live build has all their pages, and says that 71 tools are ready |
+| 89.3 ✅ | Open the eight: the group, search words, page titles, guides, templates, sitemap and counts. Before this, the product owner tries Safe to paste with a real text | A live build has all their pages, and says that 71 tools are ready |
 | 89.4 | Browser tests on the live build in three browsers, desktop and phone, and new pictures | They pass at GitHub, and the product owner approves the pictures |
 | 89.5 | The closing checks on the live build, above all `privacy-checker` on Safe to paste, then `README.md`, `STATUS.md` and the full run | `npm run milestone` passes |
 

@@ -2,7 +2,7 @@
 // use a preview, which can have more. See scripts/variants.js.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GUIDES, NAMES } from './names.js';
+import { GUIDES, NAMES, inSentence } from './names.js';
 import { expect } from './test.js';
 
 export const PREVIEW = 'http://localhost:5199';
@@ -24,7 +24,7 @@ export async function expectOpen(page, { id, name, need }) {
   expect(GUIDES[NAMES.indexOf(name)]).toContain(title);
   for (const path of ['/guides', '/templates']) {
     await page.goto(path);
-    await expect(main).toContainText(`or the ${name.toLowerCase()}.`);
+    await expect(main).toContainText(`or the ${inSentence(name)}.`);
   }
   await page.goto('/');
   await main

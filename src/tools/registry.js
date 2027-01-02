@@ -1,5 +1,3 @@
-import * as workingWithAi from './working-with-ai.previews.js';
-
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
 // Set available to true to turn a tool into a link. One with inPreviews has its pages
 // in previews and in the browser tests, and is still "Coming soon" everywhere.
@@ -445,7 +443,62 @@ export const tools = [
       'Turn a formula into SQL, DAX or Google Sheets, and see what will differ',
     available: true,
   },
-  ...workingWithAi.tools,
+  {
+    id: 'prompt-checker',
+    name: 'Prompt checker',
+    description:
+      'See what is vague, missing or contradictory in a prompt before you send it',
+    available: true,
+  },
+  {
+    id: 'safe-to-paste',
+    name: 'Safe to paste',
+    description:
+      'Put made-up words in place of private things before a text goes to an AI',
+    available: true,
+  },
+  {
+    id: 'answer-checker',
+    name: 'AI answer checker',
+    description:
+      'Split an answer into claims, and keep track of which ones you checked',
+    available: true,
+  },
+  {
+    id: 'agent-instructions',
+    name: 'Agent instructions writer',
+    description:
+      "Write a skill or instructions for an agent, with a stop before what can't be undone",
+    available: true,
+  },
+  {
+    id: 'ai-fit',
+    name: 'AI fit check',
+    description:
+      'Weigh up if AI is right for a job, or if a simple rule is enough',
+    available: true,
+  },
+  {
+    id: 'ai-test-set',
+    name: 'AI test set builder',
+    description:
+      'Collect questions with the answers you expect, and compare two versions',
+    available: true,
+  },
+  {
+    id: 'ai-requirements',
+    name: 'AI feature requirements',
+    description:
+      'Decide what happens when the AI is wrong, unsure, slow or down',
+    available: true,
+  },
+  {
+    id: 'ai-cost',
+    name: 'AI cost estimator',
+    description:
+      'Estimate the cost of a month from your own prices, as low, likely and high',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -553,7 +606,20 @@ export const groups = [
       'formula-converter',
     ],
   },
-  ...workingWithAi.groups,
+  {
+    id: 'working-with-ai',
+    name: 'Working with AI',
+    tools: [
+      'prompt-checker',
+      'safe-to-paste',
+      'answer-checker',
+      'agent-instructions',
+      'ai-fit',
+      'ai-test-set',
+      'ai-requirements',
+      'ai-cost',
+    ],
+  },
   {
     id: 'measuring',
     name: 'Measuring',

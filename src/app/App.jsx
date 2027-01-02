@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import { pages as files } from '../tools/files.previews.js';
+import { pages as files } from '../tools/files.js';
 import { openTools } from '../tools/open.js';
 import { toolPath } from '../tools/registry.js';
 import HomePage from './HomePage.jsx';
