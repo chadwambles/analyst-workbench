@@ -2,7 +2,7 @@
 
 All eight tools are built, each on its own branch, one on top of the other. They are "Coming soon", none of the branches is merged, and the live site shows nothing of the group.
 
-**The mutation tests of all tools found one thing too low:** the engine that the newer tools share had 91.6, and its floor is 93. The new tools tested its new parts, but it had too few tests of its own. 38 new tests bring it to 93.5. No rule and no floor changed. All other tools and shared parts were above their floor. New tests in the engine make every tool be tried again, and that is still running. Only then can the full run end. It will say "not passed" until you approve the 32 new pictures.
+**The mutation tests of all tools found one thing too low:** the engine that the newer tools share had 91.6, and its floor is 93. The new tools tested its new parts, but it had too few tests of its own. 38 new tests bring it to 93.5. No rule and no floor changed. All other tools and shared parts were above their floor. After that all 77 tools and shared parts were tried again, and all are at or above their floor. What is left is the full run. It will say "not passed" until you approve the 32 new pictures.
 
 |     | Tool                      | Logic tests passed | Failed | Mutation score                     | Lowest it may be |
 | --- | ------------------------- | ------------------ | ------ | ---------------------------------- | ---------------- |
@@ -17,7 +17,7 @@ All eight tools are built, each on its own branch, one on top of the other. They
 
 The logic tests are those of the whole site on that branch. A mutation score says how many of 100 small, deliberate mistakes in the code a test notices. The scores of 83, 86, 87 and 88 were measured just before their last small repairs.
 
-**Browser tests at GitHub, on 88, which has all eight tools:** 52,746 passed and 0 failed, in the engines of Chrome, Firefox and Safari. 2,640 were skipped, because they are for another screen width or browser. **Pictures:** 264 passed, and 32 failed because they are new and not approved. That is [the run](https://github.com/chadwambles/analyst-workbench/actions/runs/53248132358). After it, only this report and the status changed. Branches 81 to 87 are pushed too, and their own runs at GitHub weren't finished when this was written.
+**Browser tests at GitHub, on 88, which has all eight tools:** 52,746 passed and 0 failed, in the engines of Chrome, Firefox and Safari. 2,640 were skipped, because they are for another screen width or browser. **Pictures:** 264 passed, and 32 failed because they are new and not approved. That is [the run](https://github.com/chadwambles/analyst-workbench/actions/runs/53248132358). After it came the 38 new tests for the engine, the two repaired tests of the lookup builder and the workbook checker, this report and the status. Nothing in the tools or the engine itself changed. Branches 81 to 87 are pushed too, and their own runs at GitHub weren't finished when this was written.
 
 ## Preview
 
@@ -85,7 +85,7 @@ The other five have no closed questions. This is how they were checked:
 - **GitHub's first run of 88 failed in 11 of its 36 browser parts.** Most of it was in the tests: older texts, a wrong count of samples, and a test that was too quick for the page. One fault was real: in AI feature requirements, "Why" was on the page twice after "No". My first repair of that could put your next words in the wrong field. I saw it before committing, and a test guards it now.
 - **One of my repairs in 88 was wrong.** A new cost estimate no longer started with "100 percent checked", while the tests passed. The reviewer saw it. It is repaired, and a browser test now looks at the page itself.
 - **Two agents tried once to look in the code, which they weren't allowed to.** One search was blocked. The other showed file names only.
-- **Tests that changed:** some expected an older text or rule. They are named under "Choices". No floor or limit was lowered. Three shared tests asked for more than nine samples. Now each tool must show exactly as many as its files hold. The shared table test has a lower number for Safe to paste and the AI answer checker, because fewer of their samples have a table. AI fit check has no table, and is left out of it.
+- **Tests that changed:** some expected an older text or rule. They are named under "Choices". No floor or limit was lowered. Two older tests, of the lookup builder and the workbook checker, look for digits in the saved work, and could find them by chance in the time of the last change. That happened once at GitHub, on branch 83. They now leave out the ids and that time, and check all the rest as before. Three shared tests asked for more than nine samples. Now each tool must show exactly as many as its files hold. The shared table test has a lower number for Safe to paste and the AI answer checker, because fewer of their samples have a table. AI fit check has no table, and is left out of it.
 
 ## Found outside these milestones, not touched
 

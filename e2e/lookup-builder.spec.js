@@ -211,6 +211,13 @@ async function startPrices(page) {
 }
 const saved = (page) =>
   page.evaluate(() => localStorage.getItem('aw:lookup-builder:v1'));
+// Without the ids and the time of the last change. Those can have any digits in them, such as
+// 7.10 in 07:06:27.109.
+const savedWords = async (page) =>
+  (await saved(page)).replace(
+    /"(?:id|selectedId|firstPaste|secondPaste|updatedAt)":"[^"]*"/g,
+    '',
+  );
 
 test('AC-1: the first lookup is made, open, and ready for its title', ({
   page,
@@ -271,7 +278,7 @@ test('a first row that looks like data is asked about before its values are save
     'The first row looks like data, not like headings.',
   );
   await page.waitForTimeout(700);
-  expect(await saved(page)).not.toContain('4711');
+  expect(await savedWords(page)).not.toContain('4711');
   await press(page, 'Paste something else');
   await expect(box(page, FIRST)).toBeFocused();
   await give(page, FIRST, ORDERS);
@@ -290,7 +297,7 @@ test('AC-8: a refresh keeps the formula and the counts, and no value of a row', 
     ),
   ).toBeVisible();
   await page.waitForTimeout(700);
-  const text = await saved(page);
+  const text = await savedWords(page);
   expect(text).toContain('Product');
   for (const value of ['P-01', 'P-17', 'Pen', 'Bag', '6.25', '7.10'])
     expect(text).not.toContain(value);

@@ -12,7 +12,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 13 to 80 are finished. 67 opened the timeline builder and the SQL translator, the translator with SQL to words only. 68 gave the CSV masker the tests it was missing, and fixed what they found. 69 took away the white page that Chrome could show while a newer version of the site came. 70 made the formula explainer, the first of eight tools for spreadsheets. 71 made the formula error helper, 72 the lookup builder, 73 the conditional formula builder, 74 the date and number fixer, 75 the pivot planner, 76 the workbook checker, and 77 the formula converter. 78 built what was decided about them: the date and number fixer asks whether 27-03-14 has its year in front, the pivot planner asks what the period in 1.234 means, and four of them have "Copy what was found". 79 opened the first four, after 91 formulas were tried in Google Sheets, and repaired what that showed. 80 opened the other four.
 
-**Working with AI, 81 to 88:** all eight tools are built and checked, one branch each, none merged. They are "Coming soon" and only previews have them. GitHub's browser tests of 88 all pass. Left: the mutation tests of all tools on 88, once more after 38 new tests for the shared engine, 32 new pictures to approve, and then `npm run milestone`. Everything else is in `AWAY-REPORT.md`.
+**Working with AI, 81 to 88:** all eight tools are built and checked, one branch each, none merged. They are "Coming soon" and only previews have them. GitHub's browser tests of 88 all pass. The mutation tests of all tools on 88 pass. Left: 32 new pictures to approve, and then `npm run milestone`. Everything else is in `AWAY-REPORT.md`.
 
 ## What only previews have
 

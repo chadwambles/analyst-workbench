@@ -705,9 +705,9 @@ test('AC-26, AC-27: no value of a cell is saved until I ask, and no folder ever'
 }) => {
   await budget(page);
   // An id is made of random letters and digits, which can have 412 in it. So can the
-  // one of the chosen workbook.
+  // one of the chosen workbook, and the time of the last change.
   const kept = async () =>
-    (await saved(page)).replace(/"(?:id|selectedId)":"[^"]*"/g, '');
+    (await saved(page)).replace(/"(?:id|selectedId|updatedAt)":"[^"]*"/g, '');
   const before = await kept();
   expect(before).not.toContain('412');
   expect(before).not.toMatch(/Dana|Public|Users/);
