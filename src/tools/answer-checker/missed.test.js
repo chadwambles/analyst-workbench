@@ -9,6 +9,7 @@ test('a percentage with a subject of its own is never compared', () => {
   const rose = 'Sales rose from $200 to $250, 40%';
   expect(wrongSum(`${rose} more visitors came.`)).toBeNull();
   expect(wrongSum(`${rose} more.`)?.words).toContain('25% more');
+});
 
 test('a wrong total in a table is found, also with a row under it', () => {
   const table = (...rows) =>
