@@ -2,7 +2,6 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import {
   COLUMNS,
-  GUESSES,
   highIn,
   isCounted,
   isOverZero,
@@ -114,6 +113,10 @@ export function costOf(item) {
   );
 }
 
+// Somebody checks, also when an hour costs nothing.
+export const isChecked = (item) =>
+  isOverZero(item, 'minutes') && readPercent(item.checked) > 0;
+
 const isForTokens = (item) =>
   item.pay === 'tokens' && missingIn(item).length === 0;
 
@@ -137,15 +140,20 @@ const monthWith = (item, change) => {
   const get = (what) => change[what] ?? likely(what);
   return work(item, get, get('cached')).month;
 };
-// The names of the guesses that count and have no range.
 const hasRange = (item, what) => {
   const { low, high } = numbersOf(item, what);
   return low !== high;
 };
-export const withoutRange = (item) =>
-  WHATS.filter((what) => isCounted(item, what) && !hasRange(item, what)).map(
-    (what) => GUESSES[what].name,
+// { ranged, all }: how many of the guesses that aren't 0 have a low and a high.
+export function rangesOf(item) {
+  const counted = WHATS.filter(
+    (what) => isCounted(item, what) && isOverZero(item, what),
   );
+  return {
+    ranged: counted.filter((what) => hasRange(item, what)).length,
+    all: counted.length,
+  };
+}
 export function whatMatters(item) {
   if (missingIn(item).length > 0) return [];
   return WHATS.filter((what) => isCounted(item, what) && hasRange(item, what))
@@ -157,6 +165,7 @@ export function whatMatters(item) {
         high: monthWith(item, { [what]: high }),
       };
     })
+    .filter(({ low, high }) => plainAmount(low) !== plainAmount(high))
     .sort((a, b) => Math.abs(b.high - b.low) - Math.abs(a.high - a.low));
 }
 export const twiceAsMany = (item) =>
@@ -166,7 +175,9 @@ export const twiceAsMany = (item) =>
 
 const inEnglish = (number, options) => number.toLocaleString('en-US', options);
 // Two digits after the point, or the first two that aren't zero.
-export function plainAmount(number) {
+export function plainAmount(exact) {
+  // An exact half, such as 1.995, can be a little less after a few sums.
+  const number = Number(exact.toPrecision(14));
   const short = Number(number.toPrecision(2));
   return number === 0 || short >= 0.01
     ? inEnglish(number, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -177,9 +188,16 @@ export const showAmount = (number, currency) =>
 
 // ---- How this was worked out ----
 
-// As many digits as somebody needs to do the next sum.
-const shown = (number) =>
-  inEnglish(Number(number.toPrecision(10)), { maximumFractionDigits: 20 });
+// As many digits as somebody needs to do the next sum, and still have the right cents.
+const shown = (number) => {
+  const before = Math.trunc(Math.abs(number)).toLocaleString('en-US', {
+    useGrouping: false,
+  }).length;
+  const digits = Math.min(Math.max(10, before + 6), 15);
+  return inEnglish(Number(number.toPrecision(digits)), {
+    maximumFractionDigits: 20,
+  });
+};
 
 function sumsOfUse(item, get) {
   const { tokensIn, tokensOut, steps } = tokensOf(item, get);

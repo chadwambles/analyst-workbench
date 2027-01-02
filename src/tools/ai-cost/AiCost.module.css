@@ -11,6 +11,10 @@
   line-height: var(--text-heading-line);
 }
 
+.heading + .hint {
+  margin-top: calc(-1 * var(--space-1));
+}
+
 .hint {
   max-width: var(--read);
   color: var(--ink-3);
@@ -20,6 +24,7 @@
 
 .read {
   max-width: var(--read);
+  overflow-wrap: anywhere;
 }
 
 .guess {
@@ -48,4 +53,5 @@
   max-width: var(--read);
   margin: 0;
   padding-left: var(--space-5);
+  overflow-wrap: anywhere;
 }

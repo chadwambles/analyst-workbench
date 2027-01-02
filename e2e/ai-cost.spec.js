@@ -100,8 +100,8 @@ const tool = toolFor(sheet, {
   stops: (page) => [
     'What it is for',
     'How do you pay?',
-    'Counted in',
     'Does one use have several steps?',
+    'Counted in',
     ...WHATS.map((what) => GUESSES[what].name)
       .filter(
         (name) =>
@@ -287,7 +287,7 @@ test('AC-12: the guess that changes the cost most is on top', async ({
     /^Uses: between USD /,
   ]);
   await expect(part(page, 'Which guess matters most')).toContainText(
-    "Guesses without a low and a high aren't in this list: Goes in",
+    "These aren't in this list, because their low and high are the same or make no difference: Goes in",
   );
 });
 
@@ -395,9 +395,9 @@ test('a number that is no number says so, and a comma is never guessed', async (
   await expect(part(page, 'What it costs')).toHaveCount(0);
   await page.goto(tool.path);
   await tool.openImport(page);
-  await pasteText(page, GOOD.replace('2.00', '2,15'));
+  await pasteText(page, GOOD.replace('3.10', '3,15'));
   await expect(canAdd(page)).toContainText(
-    '"2,15" under "Price in" has a comma where a point should be.',
+    '"3,15" under "Price in" has a comma where a point should be.',
   );
 });
 

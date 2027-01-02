@@ -384,9 +384,12 @@ describe('AC-16: the status and the callout', () => {
   test.each([
     ['no source', { source: '' }],
     ['a source of only spaces', { source: '  ' }],
-    ['no day', { day: '' }],
   ])('%s', (_, fields) => {
     expectStep(done(fields), FOUND);
+  });
+
+  test('only no day', () => {
+    expectStep(done({ day: '' }), [FOUND[0], FOUND[1], 'Go to "On"']);
   });
 
   test('no minutes to check', () => {

@@ -23,13 +23,18 @@ export const GUESSES = {
 export const WHATS = Object.keys(GUESSES);
 export const COLUMNS = ['low', 'likely', 'high'];
 
-export const readNumber = (text) =>
-  typedNumber(text, { min: 0, max: Infinity, decimals: Infinity });
-export const readPercent = (text) =>
-  typedNumber(text, { min: 0, max: 100, decimals: Infinity });
+// "0,150" is 0.15 with a comma, and never 150.
+const FROM_ZERO = /^0+\d*,/;
+const read = (text, min, max) =>
+  FROM_ZERO.test(text.trim())
+    ? null
+    : typedNumber(text, { min, max, decimals: Infinity });
+export const readNumber = (text) => read(text, 0, Infinity);
+export const readPercent = (text) => read(text, 0, 100);
 const readAs = (what, text) => {
   const { min = 0, max = Infinity, isWhole } = GUESSES[what];
-  return typedNumber(text, { min, max, decimals: isWhole ? 0 : Infinity });
+  const number = read(text, min, max);
+  return isWhole && !Number.isInteger(number) ? null : number;
 };
 
 const NOTHING = { low: '', likely: '', high: '', from: '' };
@@ -70,6 +75,8 @@ export function wrongIn(item, what) {
 // Which of two is higher than the next one: 'low', 'likely' or null.
 export function highIn(item, what) {
   const { low, likely, high } = numbersOf(item, what);
+  // Without a likely number, nothing is higher yet.
+  if (likely === null) return null;
   if (low > likely) return 'low';
   return likely > high ? 'likely' : null;
 }

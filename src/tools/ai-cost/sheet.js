@@ -36,10 +36,8 @@ const FIELDS = {
   day: text('on', 10),
   keep: text('why the price is fine', 200),
   hour: amount('cost of an hour'),
-  checked: text('answers that are checked', 5, {
-    isNumber: true,
-    start: '100',
-  }),
+  // A new estimate starts with 100, see newEstimate. An empty one in a file stays empty.
+  checked: text('answers that are checked', 5, { isNumber: true }),
 };
 const NUMBERS = [
   'priceIn',
@@ -86,8 +84,8 @@ function settle(item) {
   };
 }
 
-const COMMA = /^\d+,\d+$/;
-const GROUPS = /^\d{1,3}(,\d{3})+$/;
+const COMMA = /^\d[\d.]*,\d+$/;
+const GROUPS = /^[1-9]\d{0,2}(,\d{3})+$/;
 export const hasDecimalComma = (typed) =>
   COMMA.test(typed.trim()) && !GROUPS.test(typed.trim());
 // The numbers with a comma where a point should be, for the preview of an import.
@@ -125,8 +123,18 @@ export const shape = {
       item: 'guess',
       items: 'guesses',
       // For the preview of an import: those that the visitor filled in.
-      isCounted: ({ what, likely }) =>
-        isFilled(likely) && likely !== GUESSES[what].starts?.likely,
+      isCounted: ({ what, low, likely, high, from }) => {
+        const { starts } = GUESSES[what];
+        return (
+          isFilled(likely) &&
+          !(
+            starts?.low === low &&
+            starts.likely === likely &&
+            starts.high === high &&
+            !isFilled(from)
+          )
+        );
+      },
       limit: WHATS.length,
       parts: {
         what: {

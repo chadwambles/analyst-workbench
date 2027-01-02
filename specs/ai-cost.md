@@ -103,14 +103,14 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Fill in the guesses | How many people will use it? A guess is fine. | Go to "People" |
 | Check low and high | For "People", low is higher than likely. | Go to "People" |
 | Type the prices | What does a million tokens that go in cost? Look at the price page of the maker. | Go to "Going in" |
-| Say where the price is from | Where did you find this price, and when? | Go to "Found at" |
+| Say where the price is from | Where did you find this price, and when? | Go to "Found at", or to "On" when only the day is missing |
 | Look the price up again | This price is from 2 January, 104 days ago. Is it still the same? | Go to "Found at" |
 | Count the time to check | How many minutes does somebody need to check one answer? If nobody does, type 0. | Go to "Minutes to check one answer" |
 |  | What does an hour of the person who checks cost? | Go to "Cost of an hour" |
 
 ### R4. Counts
 
-The bottom bar shows, for the open estimate: the likely cost in a month with its currency with the time to check ("USD 412 a month, likely, with the time to check"), and the range ("USD 137 to 2,472"). Before everything is there, it says how many numbers are missing ("3 to fill in").
+The bottom bar shows, for the open estimate: the likely cost in a month with its currency with the time to check ("USD 412 a month, likely, with the time to check", or "and nobody checks" when that is 0), and the range ("USD 137 to 2,472"). From a billion on it is short: "USD 1.235 trillion". Before everything is there, it says how many numbers are missing ("3 to fill in").
 
 ### R5. Deleting
 
@@ -132,15 +132,15 @@ Each has "Low", "Likely" and "High", and "Where it comes from", which can be emp
 | Guess | Unit | Counts when |
 | --- | --- | --- |
 | People | in a month | Always |
-| Uses | for each person in a month | You pay for tokens, or the minutes to check are over 0 |
-| Goes in | words or tokens for each step: the question and the material | You pay for tokens |
-| Comes out | words or tokens for each step, with what the model thinks | You pay for tokens |
+| Uses | for each person in a month: 30 a day for 20 days is 600 | You pay for tokens, or the minutes to check are over 0 |
+| Goes in | words or tokens for each use: the question and the material. With steps: the first question and the material, which go along with every step | You pay for tokens |
+| Comes out | words or tokens for each use, or each step, with what the model thinks | You pay for tokens |
 | Instructions | words or tokens that are sent each time, with the descriptions of tools | You pay for tokens |
 | Tokens for 100 words | a new estimate has 130, 150 and 200 | You pay for tokens, and "Words" is chosen |
 | From the cache | percent of everything that goes in, in all steps together | You pay for tokens |
 | Tried again | percent of the uses that are done once more | You pay for tokens |
 | Steps | for each use | You pay for tokens, and one use has several steps |
-| Added with each step | words or tokens: what a tool gives back, or the next question | You pay for tokens, and one use has several steps |
+| Added with each step | words or tokens: each next question, or what a tool gives back | You pay for tokens, and one use has several steps |
 | Minutes to check one answer | of somebody's time | Always |
 
 - "Does one use have several steps?" has "No, one question and one answer" and "Yes, a conversation or an agent".
@@ -149,13 +149,13 @@ Each has "Low", "Likely" and "High", and "Where it comes from", which can be emp
 - Under "Tokens for 100 words": "A token is a piece of a word. This is a guess for plain English. Other languages take more, often half as much again, and some many times more. For Chinese, Japanese or Thai, or for code and tables, choose "Tokens" and use the counter of the supplier."
 - Under "From the cache": "The share that the supplier reads from its cache. Don't know? Type 0. Short texts aren't kept, and what is kept is often gone after some minutes. The bill or the usage page shows the real share."
 - Under "Steps": "For a conversation: how many questions one person asks in a row. If a few uses take many more steps, put that in "High"."
-- "Answers that somebody checks", in percent, and "Cost of an hour" stand under the table, and have no low and high. A new estimate has 100 percent.
+- "Answers that somebody checks", in percent, and "Cost of an hour" stand under the table, and have no low and high. A new estimate has 100 percent. An import without it leaves it empty, and it is asked for.
 
 ### R8. The prices
 
 "How do you pay?" has "For what goes in and out" and "For each person and month".
 
-- **For tokens:** going in, coming out, read from a cache and written to a cache, each for a million tokens. The two for a cache show when "From the cache" is over 0. An empty price for writing to the cache means that it costs the same as going in.
+- **For tokens:** going in, coming out, read from a cache and written to a cache, each for a million tokens. The two for a cache show when "From the cache" is over 0. An empty price for writing to the cache means that it costs the same as going in. The page says that everything that isn't read from the cache counts at this price, so the cost can come out too high.
 - Under the prices: "Can it wait a day? Many suppliers have a lower price for that. Type that price here."
 - **For each person:** the price for one person in a month. Under it: "Count everybody who has an account, also those who don't use it. Some plans have a smallest number of accounts, or bill the use on top. For that, make a second estimate."
 - "Currency" is a code of three letters, such as USD. "Found at" is an address or the name of a contract, shown as text. "On" is the day.
@@ -192,7 +192,8 @@ Nothing is shown while something of the first four lines of R1 is missing, or th
 
 - **The cost** for low, likely and high: one use, a month, a month with the time to check, and a year as 12 months.
 - **"How this was worked out"** is a folded part with each sum and its numbers, so it can be done again with a calculator.
-- **Which guess matters most:** each guess goes from its low to its high while the others stay at likely. They are listed from the largest difference down: "Steps: between USD 90 and USD 1,450 a month." Under it: "Find out more about the first one. Guesses without a low and a high aren't in this list: Steps.", with their names.
+- **Which guess matters most:** each guess goes from its low to its high while the others stay at likely. They are listed from the largest difference down: "Steps: between USD 90 and USD 1,450 a month." Under it: "Find out more about the first one. These aren't in this list, because their low and high are the same or make no difference: Steps.", with their names.
+- **Few ranges:** when fewer than half of the guesses that aren't 0 have a low and a high: "Only 1 of your 9 guesses has a low and a high. The others count as exact, so the real cost can be much further from likely than this shows."
 - **Twice as many people:** the cost of a month with double the people, with the same uses.
 - A line under the range says: "Low has every guess at its cheapest, and high every guess at its dearest. A month can still fall outside, when a guess is wrong."
 - Always: "These are written rules, not AI. Nothing here is sent anywhere. It is an estimate, and not an offer. Set a limit at your supplier, and check that it stops the use and doesn't only send a message."
@@ -262,10 +263,10 @@ The guide says that this gives one amount for the business case, which compares 
 - **Counted in:** Tokens
 - **Several steps:** No
 - **Currency:** USD
-- **Price in:** 2.00
-- **Price out:** 8.00
-- **Price from the cache:** 0.20
-- **Price to write to the cache:** 2.50
+- **Price in:** 3.10
+- **Price out:** 12.40
+- **Price from the cache:** 0.31
+- **Price to write to the cache:** 3.90
 - **Found at:** The price page of our supplier
 - **On:** 2027-01-02
 - **Cost of an hour:** 40
@@ -282,9 +283,12 @@ The guide says that this gives one amount for the business case, which compares 
 | Tried again | 0 | 0 | 0 | |
 | Minutes to check one answer | 4 | 4 | 4 | |
 
-Cost of the AI in a month, likely: USD 12.00
+Cost of the AI in a month, likely: USD 18.60
 Time to check, likely: USD 400.00
-Together: USD 412.00
+Together: USD 418.60
+A month, from low to high: USD 139.53 to USD 2,511.60
+A year, likely: USD 5,023.20
+A year, from low to high: USD 1,674.40 to USD 30,139.20
 ```
 
 The results are in the Markdown and the CSV, and import leaves them out, because the tool works them out. An unfinished estimate exports too.

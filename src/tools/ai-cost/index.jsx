@@ -88,7 +88,7 @@ const VIEW = {
     priceOut: price('priceOut', 'Coming out', isForTokens),
     priceCached: price('priceCached', 'Read from a cache', isCacheUsed),
     priceWrite: price('priceWrite', 'Written to a cache', isCacheUsed, {
-      hint: 'Empty means the same as going in.',
+      hint: "Empty means the same as going in. Everything that isn't read from the cache counts at this price, so the cost can come out too high.",
     }),
     pricePerson: price(
       'pricePerson',
@@ -115,7 +115,7 @@ const VIEW = {
   layout: [
     {
       heading: 'What it is',
-      rows: [['what'], ['pay', 'unit'], ['several']],
+      rows: [['what'], ['pay'], ['several', 'unit']],
     },
     { Show: Guesses },
     { heading: 'The time to check', rows: [['checked', 'hour']] },

@@ -2,7 +2,7 @@
 
 Somebody asks: "What does it cost if we let an AI answer these?" You look up the price, and it's less than a cent. So everybody says yes.
 
-Then the bill comes, and two things are on it that nobody counted: the steps, and your own time.
+Then the first month is over, and two things cost more than anybody counted: the steps, and your own time.
 
 ## Look the price up yourself
 
@@ -19,6 +19,8 @@ In a conversation, the AI gets everything again at each step: your instructions,
 An example. The instructions are 800 tokens, a question is 400, an answer is 300, and 600 come along after each step. One question sends 1,200 tokens. Ten steps send 52,500, and not 12,000.
 
 An agent does the same. Each time it looks something up, what it found goes along with every step after that.
+
+Some models don't send their earlier thinking again. Then the tool counts a little too much.
 
 ## You also pay for what you don't see
 

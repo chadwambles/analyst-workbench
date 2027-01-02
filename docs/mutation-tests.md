@@ -611,3 +611,19 @@ The rest of what is left hasn't been gone through one by one.
 - risks.js, withRisk, a new row without an answer: the page asks for the answer first.
 - sheet.js, asTopics and settle, and topics.js, nameOfTopic, no trim: the text was trimmed when it was read, or is trimmed where it is shown.
 - sheet.js, settle of pasted text, the reason of a risk with "No": withOneText puts the words in the same place. A reason that is too long is refused before that, by the limit of its column.
+
+## AI cost estimator
+
+- cost.js, whatMatters, whether a guess counts and has a range: the filter after it takes out every guess that changes nothing.
+- cost.js, tokensOf, the text that is sent again with one step: it is sent 0 times, so the sum is the same.
+- cost.js, work, 0 minutes, and workedOut, a time to check over 0: 0 minutes give 0 in the sum too, and a time over 0 always has minutes.
+- cost.js, stepsFactor, the word for no steps, and a single use that costs nothing: any other word does the same, and 0 divided by 0 is never 1.1 or more.
+- cost.js, plainAmount, exactly 0.01: both ways of writing it give 0.01.
+- cost.js and says.js, a trim of the currency, and sheet.js, a trim of a number in the preview: only a space that somebody typed.
+- days.js, the start and the end of the pattern: the day that is made from it has to be the same text.
+- guesses.js, isCounted, "Uses" before it is said how you pay: the status is "Say how you pay" in both cases.
+- logic.js, counts, the ids, and exactly 100: the ids are only keys on the page, and the spec doesn't say how 100 is written.
+- says.js, aboutCost, exactly 1.1 times, more than three digits after the point, and 0 people: the line for twice as many people says nothing new for 0.
+- says.js, matterLines, the words when no guess has a low and a high: only text.
+- sheet.js, settle, numbers that count down: the ids only have to differ.
+- sheet.js, nothing, what is in the guesses: the words are only there for an estimate without any.

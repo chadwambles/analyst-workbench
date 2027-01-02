@@ -26,6 +26,9 @@ export const priceOfNew = (item) =>
 export function cacheAbove(item) {
   if (!isCacheUsed(item)) return null;
   const cached = readNumber(item.priceCached);
+  // While one of them isn't a number, there is nothing to compare.
+  if (readNumber(item.priceIn) === null || priceOfNew(item) === null)
+    return null;
   if (cached > readNumber(item.priceIn)) return 'priceIn';
   return cached > priceOfNew(item) ? 'priceWrite' : null;
 }

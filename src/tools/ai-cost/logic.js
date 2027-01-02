@@ -2,7 +2,13 @@
 // works it out. src/lib/sheet/ holds, saves, exports and imports the estimates.
 import { fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
-import { costOf, missingIn, plainAmount, showAmount } from './cost.js';
+import {
+  isChecked,
+  costOf,
+  missingIn,
+  plainAmount,
+  showAmount,
+} from './cost.js';
 import { dayInWords, dayOfToday, daysBetween, isDay, TOO_OLD } from './days.js';
 import {
   COLUMNS,
@@ -34,6 +40,7 @@ export const STATUS = {
 
 export const newEstimate = (item, newId) => ({
   ...item,
+  checked: '100',
   amounts: newAmounts(newId),
 });
 
@@ -46,7 +53,7 @@ export const isOld = ({ day }, today) =>
 
 const noNumber = (typed) =>
   hasDecimalComma(typed)
-    ? `"${typed.trim()}" has a comma where a point should be. Write ${typed.trim().replace(',', '.')}.`
+    ? `"${typed.trim()}" has a comma where a point should be. Write ${typed.trim().replaceAll('.', '').replace(',', '.')}.`
     : `"${typed.trim()}" is no number. Write it like 1,500 or 1.5.`;
 export function problemOf(typed, { isPercent, isWhole } = {}) {
   if (!isFilled(typed)) return '';
@@ -192,7 +199,10 @@ function missingSource(item) {
     return { ask: problemOfDay(item), ...goToField('day', 'On') };
   return isFilled(item.source) && isFilled(item.day)
     ? null
-    : { ask: 'Where did you find this price, and when?', ...FOUND };
+    : {
+        ask: 'Where did you find this price, and when?',
+        ...(isFilled(item.source) ? goToField('day', 'On') : FOUND),
+      };
 }
 function oldPrice(item) {
   const today = dayOfToday();
@@ -248,10 +258,20 @@ const rules = fromGaps(
 export const { nextStep } = rules;
 
 // R4. From 100 on, the digits after the point only make it harder to read.
-const inBar = (number) =>
-  Math.round(number) >= 100
-    ? Math.round(number).toLocaleString('en-US')
-    : plainAmount(number);
+// From a billion on, it has no room there.
+const BILLION = 1e9;
+const inBar = (number) => {
+  const whole = Math.round(number);
+  if (whole < 100) return plainAmount(number);
+  if (whole >= 1e6 * BILLION) return 'more than a million billion';
+  return whole >= BILLION
+    ? whole.toLocaleString('en-US', {
+        notation: 'compact',
+        compactDisplay: 'long',
+        maximumSignificantDigits: 4,
+      })
+    : whole.toLocaleString('en-US');
+};
 export function counts(item) {
   const cost = costOf(item);
   if (!cost)
@@ -263,7 +283,7 @@ export function counts(item) {
     {
       id: 'likely',
       count: `${currency} ${inBar(cost.likely.month)}`,
-      words: 'a month, likely, with the time to check',
+      words: `a month, likely, ${isChecked(item) ? 'with the time to check' : 'and nobody checks'}`,
     },
     {
       id: 'range',
@@ -279,6 +299,12 @@ const shownOf = (get) => (item) => {
   const number = get(cost.likely);
   return number === null ? '' : showAmount(number, item.currency);
 };
+const rangeOf = (get) => (item) => {
+  const cost = costOf(item);
+  return cost
+    ? `${showAmount(get(cost.low), item.currency)} to ${showAmount(get(cost.high), item.currency)}`
+    : '';
+};
 const costs = {
   'cost of one use': shownOf(({ use }) => use),
   'cost of the AI in a month': shownOf(({ ai }) => ai),
@@ -290,6 +316,9 @@ const results = {
   'Cost of the AI in a month, likely': shownOf(({ ai }) => ai),
   'Time to check, likely': shownOf(({ checking }) => checking),
   Together: shownOf(({ month }) => month),
+  'A month, from low to high': rangeOf(({ month }) => month),
+  'A year, likely': shownOf(({ year }) => year),
+  'A year, from low to high': rangeOf(({ year }) => year),
 };
 
 export const sheet = {

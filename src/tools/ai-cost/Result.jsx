@@ -36,6 +36,7 @@ export default function Result({ item, copy }) {
       >
         <ResultTable
           name={COST}
+          isTight
           columns={[item.currency.trim(), ...COST_COLUMNS]}
           rows={costRows(item).map(named)}
         />

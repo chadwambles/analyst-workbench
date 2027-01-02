@@ -2,15 +2,16 @@
 import { toMarkdownTable } from '../../lib/sheet/out.js';
 import {
   costOf,
+  isChecked,
   mostFromCache,
   plainAmount,
+  rangesOf,
   showAmount,
   stepsFactor,
   twiceAsMany,
   whatMatters,
-  withoutRange,
 } from './cost.js';
-import { COLUMNS, GUESSES, numbersOf } from './guesses.js';
+import { COLUMNS, GUESSES, isCounted, numbersOf, WHATS } from './guesses.js';
 
 export const COST_COLUMNS = ['Low', 'Likely', 'High'];
 const ROWS = [
@@ -37,6 +38,11 @@ const count = (number) =>
 // The sentences under the table, each when it applies.
 export function aboutCost(item) {
   const said = [];
+  const { ranged, all } = rangesOf(item);
+  if (ranged * 2 < all)
+    said.push(
+      `${ranged === 0 ? 'None' : `Only ${ranged}`} of your ${all} guesses ${ranged > 1 ? 'have' : 'has'} a low and a high. ${ranged === 0 ? 'They' : 'The others'} count as exact, so the real cost can be much further from likely than this shows.`,
+    );
   const factor = stepsFactor(item);
   if (factor !== null && factor >= 1.1) {
     const steps = count(numbersOf(item, 'steps').likely);
@@ -55,7 +61,7 @@ export function aboutCost(item) {
   const people = numbersOf(item, 'people').likely;
   if (people > 0)
     said.push(
-      `With twice as many people, ${count(people * 2)}, a month costs ${showAmount(twiceAsMany(item), item.currency)}, likely, with the time to check.`,
+      `With twice as many people, ${count(people * 2)}, a month costs ${showAmount(twiceAsMany(item), item.currency)}, likely${isChecked(item) ? ', with the time to check' : ''}.`,
     );
   return said;
 }
@@ -63,10 +69,12 @@ export function aboutCost(item) {
 // { lines, under }
 export function matterLines(item) {
   const rows = whatMatters(item);
-  const none = withoutRange(item);
+  const none = WHATS.filter(
+    (what) => isCounted(item, what) && !rows.some((row) => row.what === what),
+  ).map((what) => GUESSES[what].name);
   const names =
     none.length > 0
-      ? `Guesses without a low and a high aren't in this list: ${none.join(', ')}.`
+      ? `These aren't in this list, because their low and high are the same or make no difference: ${none.join(', ')}.`
       : '';
   return {
     lines: rows.map(({ what, low, high }) => {
