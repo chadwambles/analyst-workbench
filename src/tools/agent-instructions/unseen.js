@@ -1,7 +1,7 @@
 // Signs that nobody sees, and that can hide a key from the rules or hold text for an agent.
 // The ones that join letters and pictures stay.
 const UNSEEN =
-  /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\ufff9-\uffff\u{e0000}-\u{e007f}]/gu;
+  /\u034f|[\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\uffff\u{e0000}-\u{e0fff}]/gu;
 export const seen = (text) => text.replace(UNSEEN, '').replace(/\p{Cs}/gu, '');
 
 const inAll = (value) => {

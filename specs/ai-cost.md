@@ -131,7 +131,7 @@ Each has "Low", "Likely" and "High", and "Where it comes from", which can be emp
 
 | Guess | Unit | Counts when |
 | --- | --- | --- |
-| People | in a month | Always |
+| People | who use the AI, in a month. When you pay for each person: who have an account | Always |
 | Uses | for each person in a month: 30 a day for 20 days is 600 | You pay for tokens, or the minutes to check are over 0 |
 | Goes in | words or tokens for each use: the question and the material. With steps: the first question and the material, which go along with every step | You pay for tokens |
 | Comes out | words or tokens for each use, or each step, with what the model thinks | You pay for tokens |

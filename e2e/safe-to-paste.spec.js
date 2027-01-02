@@ -332,6 +332,26 @@ test('AC-16: nothing calls a text safe, and the line to read it is there', async
   expect(said).not.toMatch(/\b(?:safe|clean|anonymous|ready to share)\b/i);
 });
 
+test('the heading says so when real values are left in the text', async ({
+  page,
+}) => {
+  await start(page);
+  const heading = (name) => toCopy(page).getByRole('heading', { name });
+  await press(page, 'Leave these 3 as they are');
+  await expect(heading('With real values still in it')).toBeVisible();
+  await expect(heading('With made-up words')).toHaveCount(0);
+});
+
+test('without one that is left in, the heading names the made-up words', async ({
+  page,
+}) => {
+  await start(page);
+  await press(page, 'Replace all 3 suggestions');
+  await expect(
+    toCopy(page).getByRole('heading', { name: 'With made-up words' }),
+  ).toBeVisible();
+});
+
 test('a key gets its own advice', async ({ page }) => {
   await start(page, { text: 'password: harbor-Lamp-42' });
   await expect(toCopy(page)).toContainText(
@@ -594,6 +614,14 @@ test('the bar names what is next, and goes there', async ({ page }) => {
     'Maria Lopez',
   ]);
   await press(page, 'Replace all 3 suggestions');
+  await expect(callout(page)).toContainText(
+    'Some names may be one person. Look at them first, or copy the text.',
+  );
+  await press(page, 'Go to "Lopez"');
+  await expect(
+    lines(page, 'Replaced and left').filter({ hasText: /^Lopez/ }),
+  ).toBeFocused();
+  await pick(page, 'Leave it: "Lopez"');
   await press(page, 'Go to the text to copy');
   await copied(page, 'Copy the text');
   await expect(callout(page)).toContainText('When the AI has answered');

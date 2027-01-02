@@ -83,7 +83,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 
 ### R4. Counts
 
-The bottom bar shows, for the open page: how many things are replaced ("8 replaced"), how many are left ("2 left") and how many have no choice yet ("3 to choose"). Before a text is pasted it shows the number of words in the list. Once a text is there, the bar asks for the next thing in place of the callout: "Choose what to do with "Lopez"", then "Copy the text".
+The bottom bar shows, for the open page: how many things are replaced ("8 replaced"), how many are left ("2 left") and how many have no choice yet ("3 to choose"). Before a text is pasted it shows the number of words in the list. Once a text is there, the bar asks for the next thing in place of the callout: "Choose what to do with "Lopez"", then "Copy the text". When names that get different words may be one person (R10), it first says: "Some names may be one person. Look at them first, or copy the text.", with a button to the first of them.
 
 ### R5. Deleting
 
@@ -178,6 +178,7 @@ The same value always gets the same word: `[Person 1]`, `[Email 1]`, `[Phone 1]`
 Under the text with the made-up words:
 
 - What was replaced, as counts: "Replaced: 2 email addresses, 1 card number and 3 names. Left: 1 phone number."
+- Above the text: "With made-up words". When a value was left in, it is "With real values still in it".
 - Always: "Read it once yourself. This can miss a name, and it doesn't know what is secret at your work."
 - Always: "The rest of the story can still show who it is."
 - When a key or a password was found: "Was this key or password ever in an email, a chat, a log or an AI? Then make a new one and switch the old one off. Taking it out of this text is not enough."

@@ -161,8 +161,16 @@ export function isSearch(typed) {
   );
 }
 
-// The tools that fit, the best one first.
+// The tools that fit, the best one first, and one that isn't ready after the others.
 export function find(index, typed) {
+  const query = wordsIn(typed).join(' ');
+  const waits = ({ name, available }) =>
+    Number(available === false && plain(name) !== query);
+  // Only the order changes, so what is coming soon can still be found.
+  return bestOf(index, typed).sort((a, b) => waits(a) - waits(b));
+}
+
+function bestOf(index, typed) {
   const { entries, rarity } = index;
   const all = wordsIn(typed);
   if (all.length === 0) return [];

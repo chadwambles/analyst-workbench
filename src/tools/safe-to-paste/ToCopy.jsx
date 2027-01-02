@@ -24,6 +24,7 @@ export default function ToCopy({ item, copy }) {
   const secrets = valuesOf(session).filter(({ kind }) =>
     ['key', 'privatekey', 'password', 'link'].includes(kind),
   );
+  const hasReal = valuesOf(session).some(({ choice }) => choice === 'leave');
   const hasSecret = secrets.length > 0;
 
   async function handleCopy() {
@@ -69,7 +70,9 @@ export default function ToCopy({ item, copy }) {
           )}
           <div onCopy={handleTaken} onDragStart={handleTaken}>
             <CodeBox
-              heading="With made-up words"
+              heading={
+                hasReal ? 'With real values still in it' : 'With made-up words'
+              }
               text={copyText(session).text}
               wraps
               isWords

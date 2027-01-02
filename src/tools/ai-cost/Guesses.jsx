@@ -12,7 +12,7 @@ const HEADING = 'Your guesses';
 
 // R7. each: what one of it is, with the unit that was chosen.
 const UNITS = {
-  people: 'in a month',
+  people: 'who use the AI, in a month',
   uses: 'for each person in a month: 30 a day for 20 days is 600',
   in: '{words} for each use: the question and the material',
   out: '{words} for each use, with what the model thinks',
@@ -30,11 +30,12 @@ const WITH_STEPS = {
   in: '{words}: the first question and the material, which go along with every step',
   out: '{words} for each step, with what the model thinks',
 };
-const unitOf = ({ several, unit }, what) =>
-  ((several === 'yes' && WITH_STEPS[what]) || UNITS[what]).replace(
-    '{words}',
-    unit,
-  );
+const unitOf = ({ pay, several, unit }, what) =>
+  (
+    (what === 'people' && pay === 'person' && 'who have an account') ||
+    (several === 'yes' && WITH_STEPS[what]) ||
+    UNITS[what]
+  ).replace('{words}', unit);
 const SAYS = {
   out: 'Many models think before they answer. You pay for that as what comes out, also when you don\'t see it, and it can be many times longer than the answer. Don\'t know if yours does? Type the length of the answer, and ask the supplier. With the count of a real try, choose "Tokens" under "Counted in".',
   per100:

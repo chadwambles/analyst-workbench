@@ -5,7 +5,9 @@ import { toCsv } from '../../lib/export.js';
 import { fromCsv, fromText } from '../../lib/sheet/in.js';
 import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { findAll } from './find.js';
+import { createItem, emptyOf } from '../../lib/sheet/work.js';
 import { NOT_KEPT, savedOf, sheet } from './logic.js';
+import saved from './saved.js';
 import {
   chooseOpen,
   copyText,
@@ -277,4 +279,45 @@ describe('a word list', () => {
     expect(leftOut).toBe(false);
     expect(sheet.leftOut(kept)).toBe('');
   });
+});
+
+test('a backup of everything brings no words in that are not kept', () => {
+  const list = (id, keep) => ({
+    ...createItem(sheet, id, '2027-01-02T10:00:00.000Z'),
+    keep,
+    words: [{ id: `${id}-1`, word: 'Quokkafen', kind: 'project' }],
+  });
+  const all = {
+    ...emptyOf(sheet),
+    [sheet.key]: [list('a', ''), list('b', 'yes')],
+  };
+  const read = saved.complete(all)[sheet.key];
+  expect(read.map(({ words }) => words.length)).toEqual([0, 1]);
+});
+
+describe('a long dash', () => {
+  test.each([
+    ['phone', '202-555-0100', '202-555-0199'],
+    ['ssn', '123-45-6789', '123-45-6780'],
+    ['ip', '192.0.2.1', '192.0.2.9'],
+  ])('between two numbers, %s, leaves two', (kind, one, other) => {
+    expect(seen(`Call ${one}\u2014${other} now`)).toEqual([
+      [kind, one],
+      [kind, other],
+    ]);
+  });
+  test('inside one number hides nothing', () => {
+    const card = '4111\u20141111\u20141111\u20141111';
+    expect(seen(`Card ${card} on file`)).toEqual([['card', card]]);
+  });
+  test('inside a word of my own makes no difference', () => {
+    expect(seen('Ask X\u20147 today', own('X-7'))).toEqual([
+      ['own', 'X\u20147'],
+    ]);
+  });
+});
+
+test('a company with an accent as a sign of its own keeps its first word', () => {
+  const text = 'We met Cafe\u0301 Nord GmbH today';
+  expect(companiesIn(text)).toEqual(['Cafe\u0301 Nord']);
 });

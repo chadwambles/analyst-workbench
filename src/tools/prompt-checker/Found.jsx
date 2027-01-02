@@ -268,10 +268,17 @@ export default function Found({
           <p>You kept all that was found.</p>
         )}
         {findings.length === 0 && !isUnanswered && isEnglishPrompt && (
-          <p>
-            The rules found nothing. That doesn&apos;t mean it&apos;s a good
-            prompt. Try it, and look at the answer.
-          </p>
+          <>
+            <p>
+              The rules found nothing. That doesn&apos;t mean it&apos;s a good
+              prompt. Try it, and look at the answer.
+            </p>
+            <p>
+              This looks for a few private things only. Names, addresses and
+              phone numbers can still be in it. The tool Safe to paste looks for
+              more.
+            </p>
+          </>
         )}
       </ResultBox>
       {kept.length > 0 && (

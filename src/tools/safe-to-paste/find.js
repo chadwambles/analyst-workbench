@@ -8,7 +8,7 @@ import { namesIn } from './names.js';
 
 const ENDS =
   '(?:Inc|Incorporated|Ltd|Limited|LLC|LLP|GmbH|AG|KG|B\\.?V|N\\.?V|S\\.?A|S\\.?L|S\\.?r\\.?l|S\\.?p\\.?A|SAS|SARL|Corp|Corporation|PLC|plc|Pty|Oy|AB|A\\/S|ApS)';
-const IN_WORD = "[\\p{L}\\p{N}'\\u2019&-]";
+const IN_WORD = "[\\p{L}\\p{M}\\p{N}'\\u2019&-]";
 // A period only inside a word or after a short one, so that it never goes on in the next
 // sentence. "Inc" ends the name.
 const WORD = `(?!${ENDS}(?![\\p{L}\\p{N}]))\\p{Lu}(?:${IN_WORD}{0,2}\\.(?= )|${IN_WORD}*(?:\\.${IN_WORD}+)*)`;
@@ -73,6 +73,7 @@ const LETTER = '[\\p{L}\\p{N}\\p{M}]';
 const IS_LETTER = new RegExp(LETTER, 'u');
 // As whole words, in any letter case. Spaces in it can be any, and so can the kind of
 // apostrophe and dash.
+const ANY_DASH = /[-\u05be\u2010-\u2015\u2212\ufe58]/g;
 export const wholeWord = (word) => {
   const own = word.trim();
   const signs = own
@@ -80,7 +81,7 @@ export const wholeWord = (word) => {
     .map(escaped)
     .join('\\s+')
     .replace(/['`\u2018\u2019\u02bc]/g, "['`\u2018\u2019\u02bc]")
-    .replace(/[-\u2010-\u2013\u2212]/g, '[-\u2010-\u2013\u2212]');
+    .replace(ANY_DASH, ANY_DASH.source);
   const start = IS_LETTER.test(own[0] ?? '') ? `(?<!${LETTER})` : '';
   const end = IS_LETTER.test(own.at(-1) ?? '') ? `(?!${LETTER})` : '';
   return new RegExp(`${start}${signs}${end}`, 'giu');

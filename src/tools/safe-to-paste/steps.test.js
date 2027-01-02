@@ -7,6 +7,7 @@ import {
   choose,
   chooseOpen,
   copyText,
+  join,
   newSession,
   valuesOf,
   withText,
@@ -42,6 +43,28 @@ describe('the next step', () => {
     expect(
       nextStep(unfinished, chooseOpen(session, 'replace'), 'An answer'),
     ).toEqual({ message: 'Copy the text. Read it once first.', ...toCopy });
+  });
+
+  test('names that may be one person come before the copy', () => {
+    const two = start('Dear Maria Lopez, ask Lopez. Regards,\nHelena');
+    const all = chooseOpen(two, 'replace');
+    const [maria, lopez] = valuesOf(all);
+    expect([maria.text, lopez.text]).toEqual(['Maria Lopez', 'Lopez']);
+    expect(nextStep(ready, all, '')).toEqual({
+      message:
+        'Some names may be one person. Look at them first, or copy the text.',
+      action: 'Go to "Lopez"',
+      goTo: { place: lopez.key, marks: [lopez.places[0]] },
+    });
+    // Put together, left in the text, or copied as they are.
+    const after = (own) => nextStep(ready, own, '').message;
+    const copyIt = 'Copy the text. Read it once first.';
+    expect(after(join(all, lopez.key, maria.key))).toBe(copyIt);
+    expect(after(choose(all, lopez.key, 'leave'))).toBe(copyIt);
+    expect(after(choose(all, maria.key, 'leave'))).toBe(copyIt);
+    expect(after(copyText(all).session)).toBe(
+      'When the AI has answered, put the real values back here.',
+    );
   });
 
   test('copying it again after a change', () => {

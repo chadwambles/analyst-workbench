@@ -105,7 +105,7 @@ It is reached with "Your work" in the first line of the home page, next to Guide
 - It works from written rules, not AI, and the visitor's words are not saved or sent. The page never says that it understands.
 - Each tool has a list of needs in `src/tools/needs.js`: the words people use for it, such as "two versions", "what changed" and "difference" for the file comparer. Common words such as "I", "need" and "how" don't count. Endings don't matter, so "comparing" finds "compare". One wrong or missing letter in a word of five letters or more still finds it.
 - A tool is better when more of the words fit it, and when they are words that few tools have. The name of a tool always comes first: typing "risk log" gives the risk log on top.
-- It shows at most 5 tools, the best one first, each with its line of description. It never says that one is right.
+- It shows at most 5 tools, the best one first, each with its line of description. It never says that one is right. Of those 5, the ones that are ready come before one that is "Coming soon", unless its exact name was typed.
 - When nothing fits: "No tool fits those words. Try others, or look through the list.", then "Tell me what's missing".
 - The sidebar's "Find a tool" uses the same rules.
 - A tool that is "Coming soon" can be found, says so, and doesn't open, as in the list.

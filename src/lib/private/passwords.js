@@ -70,7 +70,14 @@ const cutEnd = (value) =>
 // { from, value, isQuoted }, or null.
 function quotedAt(line) {
   const close = QUOTES[line[0]];
-  const end = close ? line.indexOf(close, 1) : -1;
+  let end = close ? line.indexOf(close, 1) : -1;
+  // One with a backslash in front is a part of it, when another one follows.
+  // Two backslashes are one sign of it.
+  while (end > 0 && /(?<!\\)(?:\\\\)*\\$/.test(line.slice(0, end))) {
+    const next = line.indexOf(close, end + 1);
+    if (next === -1) break;
+    end = next;
+  }
   return end > 1 ? { at: 1, value: line.slice(1, end) } : null;
 }
 

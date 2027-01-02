@@ -158,13 +158,15 @@ const HEADINGS = {
   result: 'The result',
   example: 'An example',
 };
-function exampleText(example) {
+function exampleText(typed) {
+  // First without what nobody sees, because that can stand between three marks.
+  const example = seen(typed).replace(/\r\n?/g, '\n');
   const longest = Math.max(
     2,
     ...(example.match(/`{3,}/g) ?? []).map((marks) => marks.length),
   );
   const fence = '`'.repeat(longest + 1);
-  return `${fence}\n${seen(example).replace(/\r\n?/g, '\n')}\n${fence}`;
+  return `${fence}\n${example}\n${fence}`;
 }
 const quoted = (text) => `"${text.replace(/(["\\])/g, '\\$1')}"`;
 

@@ -110,7 +110,7 @@ const PATH =
   /(?<![\p{L}\p{N}.\\/])(?:[A-Z]:)?[\\/]+(?:Users|home)[\\/]+([^\s\\/"':<>|;,]+)/giu;
 const NO_PERSON =
   /^(?:public|shared|default|all users|user|home|admin|root|ubuntu|runner|app)$/i;
-const ADDRESS = /([\p{L}\p{N}._-]{2,64})(?:\+[^@\s]*)?@(?=[\p{L}\p{N}])/gu;
+const ADDRESS = /([\p{L}\p{M}\p{N}._-]{2,64})(?:\+[^@\s]*)?@(?=[\p{L}\p{N}])/gu;
 
 // [{ from, to }], and they can overlap.
 export function namesIn(text) {

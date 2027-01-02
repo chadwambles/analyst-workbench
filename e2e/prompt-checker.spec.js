@@ -237,10 +237,12 @@ test('AC-17: nothing found never means a good prompt', async ({ page }) => {
   await expect(found(page)).toContainText(
     "The rules found nothing. That doesn't mean it's a good prompt. Try it, and look at the answer.",
   );
-  const says = (await page.getByRole('main').innerText()).replace(
-    "That doesn't mean it's a good prompt.",
-    '',
+  await expect(found(page)).toContainText(
+    'This looks for a few private things only. Names, addresses and phone numbers can still be in it. The tool Safe to paste looks for more.',
   );
+  const says = (await page.getByRole('main').innerText())
+    .replace("That doesn't mean it's a good prompt.", '')
+    .replace('The tool Safe to paste looks for more.', '');
   expect(says).not.toMatch(/\b(?:good|ready|safe|correct|perfect|score)\b/i);
 });
 

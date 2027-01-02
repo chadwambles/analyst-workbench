@@ -129,6 +129,8 @@ function Paste({ onUse, sayFailed }) {
               className={styles.text}
               rows={5}
               spellCheck={false}
+              // Without it, Chrome and Edge write what is in here to a file of their own.
+              autoComplete="off"
               ref={boxRef}
               onPaste={handlePaste}
             />

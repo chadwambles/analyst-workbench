@@ -69,6 +69,8 @@ export default function QueryBox({
       value={value}
       placeholder={example}
       spellCheck={false}
+      // Without it, Chrome and Edge write what is in here to a file of their own.
+      autoComplete="off"
       autoCapitalize="off"
       autoCorrect="off"
       wrap="off"

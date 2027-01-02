@@ -44,6 +44,8 @@ export default function AddSeveral({
         className={styles.text}
         rows={5}
         spellCheck={isPrivate ? false : undefined}
+        // Without it, Chrome and Edge write what is in here to a file of their own.
+        autoComplete="off"
         data-paste
         autoFocus={takeFocus}
         value={text}

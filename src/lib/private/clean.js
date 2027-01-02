@@ -2,21 +2,24 @@
 // with many signs, and hide signs that nobody sees. The place of every sign is kept, so what
 // is found can be shown in the real text.
 
-const INVISIBLE =
-  /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
-const DIGIT_ZEROS = [0x0660, 0x06f0, 0x0966];
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\ufff9-\ufffb]/gu;
+// In every script the ten digits stand in a row, and no two rows touch.
+const IS_DIGIT = /\p{Nd}/u;
+function digitOf(sign) {
+  const code = sign.charCodeAt(0);
+  let digit = 0;
+  while (IS_DIGIT.test(String.fromCharCode(code - digit - 1))) digit += 1;
+  return String(digit % 10);
+}
 const asOne = (text) =>
   text
-    .replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ')
+    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, ' ')
     .replace(/[\u2010-\u2013\u2212\ufe63]/g, '-')
     // Wide signs, as in Japanese text.
     .replace(/[\uff01-\uff5e]/g, (sign) =>
       String.fromCharCode(sign.charCodeAt(0) - 0xfee0),
     )
-    .replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]/g, (sign) => {
-      const code = sign.charCodeAt(0);
-      return String(code - DIGIT_ZEROS.findLast((zero) => zero <= code));
-    });
+    .replace(/(?![\d\u{10000}-\u{10ffff}])\p{Nd}/gu, digitOf);
 
 // gone: what is taken out of the text, or what comes in its place, by its first sign.
 function without(text, gone, instead = () => '') {
@@ -49,6 +52,13 @@ export const clean = (text) => {
   const own = without(text, INVISIBLE);
   return { ...own, text: asOne(own.text) };
 };
+
+// The same with a long dash as an ordinary one. It can be a pause between two numbers, so
+// this is looked at next to the text as it is.
+export const withLongDashes = (own) => ({
+  ...own,
+  text: own.text.replace(/[\u05be\u2014\u2015\ufe58]/g, '-'),
+});
 
 // The same without the marks of Markdown, with a coded "@", and with Chinese, Japanese and
 // Korean letters as spaces, because those stand right beside a number. Only for what is

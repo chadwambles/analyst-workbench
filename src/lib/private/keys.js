@@ -21,7 +21,7 @@ const CLOSES = `(?:["'\`*_\\]]|</?[a-z]{1,10}>){0,4}`;
 const SIGN = '(?::=|={1,3}>?|:|->)';
 const OPENS = `(?:[*_|>]{1,3}[ \\t]+)?["'\`\\u201c]?(?:Bearer |Basic )?`;
 const AFTER_WORDS = new RegExp(
-  `(?:(?<![A-Za-z]|page[_-]?|cursor[_-]?)(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))${CLOSES} ?${SIGN}${CLOSES} ?${OPENS}([^\\s"'\`,;\\u201d]+)`,
+  `(?:(?<![A-Za-z]|page[_-]?|cursor[_-]?)(?:api[ _-]?key|secret|token)|(?<=[a-z])(?:Secret|Token|ApiKey))${CLOSES} ?${SIGN}${CLOSES} ?${OPENS}((?:\\\\["']|[^\\s"'\`,;\\u201d])+)`,
   'gi',
 );
 // Other names for a key, which are also used for other things. So what comes after one has
@@ -29,7 +29,7 @@ const AFTER_WORDS = new RegExp(
 const OTHER_NAMES =
   '(?:(?<![A-Za-z])(?:[A-Za-z]{1,20}[ _-]){0,4}(?:key|secret|token|session[ _-]?id|credentials?)(?:_base|_value)?|(?<=[a-z])(?:Key|Secret|Token))';
 const LOOSE = new RegExp(
-  `${OTHER_NAMES}${CLOSES}[ \\t]*(?:${SIGN}${CLOSES}|(?:is|was):?(?=[ \\t])|(?=[ \\t]))(?:[ \\t]*\\r?\\n)?[ \\t]*${OPENS}([^\\s"'\`,;<>\\u201d]{16,})`,
+  `${OTHER_NAMES}${CLOSES}[ \\t]*(?:${SIGN}${CLOSES}|(?:is|was):?(?=[ \\t])|(?=[ \\t]))(?:[ \\t]*\\r?\\n)?[ \\t]*${OPENS}((?:\\\\["']|[^\\s"'\`,;<>\\u201d]){16,})`,
   'gi',
 );
 const looksLikeKey = (value) =>

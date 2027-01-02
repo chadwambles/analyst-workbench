@@ -133,6 +133,23 @@ test('the exact name comes first, then the ones with it in their name', () => {
   expect(from('den')).toEqual([]);
 });
 
+test('a tool that is ready comes before one that is not, but not before its exact name', () => {
+  const some = [
+    { id: 'a', name: 'Garden', description: 'Draw beds', available: false },
+    { id: 'b', name: 'Map', description: 'Draw a garden', available: true },
+    { id: 'c', name: 'Plan', description: 'Garden beds', available: true },
+  ];
+  const index = makeIndex(some, {
+    a: 'hedges, garden beds',
+    b: 'hedges, garden',
+    c: 'garden',
+  });
+  const ids = (typed) => find(index, typed).map(({ id }) => id);
+  expect(ids('garden')).toEqual(['a', 'b', 'c']);
+  expect(ids('garden beds')).toEqual(['c', 'a']);
+  expect(ids('hedges')).toEqual(['b', 'a']);
+});
+
 test('its own words count for more than the description', () => {
   expect(from('draw')[0]).toBe('a');
   expect(from('draw', { c: 'draw' })[0]).toBe('c');

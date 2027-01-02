@@ -177,7 +177,7 @@ Each finding has the words it is about, marked in the prompt and with a button "
 - **Findings 2, 8, 10 and 12 have nothing to add.** They say what to change or take out.
 - "Copy" copies the words. "Add to the prompt" puts them on a line of their own after the last instruction. When that one is the line that names the material, they go before it. They never go inside material, an example, a code block or a list. When the tool can't tell where the instructions end, there is only "Copy". Undo is there for 8 seconds, and nothing is ever changed without that press.
 - "That's fine, because" keeps a finding, with a reason of up to 200 characters. A reason belongs to the finding and its words, so it stays when something else changes.
-- When nothing is found: "The rules found nothing. That doesn't mean it's a good prompt. Try it, and look at the answer."
+- When nothing is found: "The rules found nothing. That doesn't mean it's a good prompt. Try it, and look at the answer." Under it: "This looks for a few private things only. Names, addresses and phone numbers can still be in it. The tool Safe to paste looks for more."
 - Always under the list: "These are written rules, not AI. Nothing here is sent anywhere. Try the prompt a few times: the same prompt can give another answer."
 
 ### R12. Copy what was found
@@ -299,7 +299,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your prompts" wit
 - **AC-14 (refuses)** Given each pair of R10, then both places are named. Given the same two about different parts, denied, in a condition, with "each" or about the material, then nothing is.
 - **AC-15 (allows)** Given words about what to do without an answer, in ten wordings of which four have no "if", then finding 7 isn't there.
 - **AC-16 (allows)** Given a prompt with its task in an instructions tag, between lines of dashes, after "Task:" or after the material, then it has a clear task.
-- **AC-17 (refuses)** Given no findings, then the page never says good, ready, safe, correct or perfect about the prompt, and shows no score.
+- **AC-17 (refuses)** Given no findings, then the page says that something private can still be in it, and apart from the name of another tool it never says good, ready, safe, correct or perfect about the prompt, and shows no score.
 
 ### What to add (step 81.5)
 

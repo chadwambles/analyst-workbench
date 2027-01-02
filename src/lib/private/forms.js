@@ -1,7 +1,7 @@
 // What is private and has a fixed form: an address, a card, an IBAN, a key or a password.
 // Rule R8 in specs/safe-to-paste.md. The forms of keys and the lengths of IBANs can change,
 // so they are in starts.js and countries.js, with the day and where they come from.
-import { clean, withoutMarks } from './clean.js';
+import { clean, withLongDashes, withoutMarks } from './clean.js';
 import { IBAN_LENGTHS } from './countries.js';
 import { findKeys } from './keys.js';
 import { findLinks, findPrivateKeys } from './links.js';
@@ -16,8 +16,10 @@ const SPELLED = new Set(
 
 // An address is looked for from its @ to both sides. A pattern that starts at the name
 // would try every letter of a long text again and again.
-const NAME_SIGN = /[\p{L}\p{N}._%+'\u2019-]/u;
-const DOMAIN = /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})\.)+\p{L}{2,24}/uy;
+// An accent can be a sign of its own, \p{M}.
+const NAME_SIGN = /[\p{L}\p{M}\p{N}._%+'\u2019-]/u;
+const DOMAIN =
+  /(?:[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,62})\.)+\p{L}[\p{L}\p{M}]{1,23}/uy;
 function findEmails(text) {
   const found = [];
   for (let at = text.indexOf('@'); at !== -1; at = text.indexOf('@', at + 1)) {
@@ -44,7 +46,7 @@ function findEmails(text) {
   return found;
 }
 const SPOKEN =
-  /(?<![\p{L}\p{N}._+@-])([\p{L}\p{N}][\p{L}\p{N}._+-]{0,63}) ?(?: at |\[at\]|\(at\)|@ | @) ?(?:[\p{L}\p{N}-]{1,63}(?:\.| dot | ?\[dot\] ?| ?\(dot\) ?)){1,4}(\p{L}{2,24})(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{M}\p{N}._+@-])([\p{L}\p{N}][\p{L}\p{M}\p{N}._+-]{0,63}) ?(?: at |\[at\]|\(at\)|@ | @) ?(?:[\p{L}\p{M}\p{N}-]{1,63}(?:\.| dot | ?\[dot\] ?| ?\(dot\) ?)){1,4}(\p{L}{2,24})(?![\p{L}\p{N}])/giu;
 const NO_NAME =
   /^(?:look|looks|looked|work|works|worked|working|docs?|documentation|error|errors|fail|failed|fails|line|stop|stops|stopped|start|starts|see|read|find|found|available|hosted|is|are|was|were|be|us|me|them|it|live|here|there|page|site|website|team|stay|booked|ordered|bought|shop|visit|up|down|more|point|points|aim|arrive|sign|signup|login|register|start|online|published|served|runs|running|crash|crashed)$/i;
 const FILES =
@@ -211,6 +213,14 @@ const FINDERS = {
   ip: findIps,
 };
 const ORDER = Object.keys(FINDERS);
+const WITH_DIGITS = [
+  findIbans,
+  findCards,
+  findSocials,
+  findAccounts,
+  findPhones,
+  findIps,
+];
 
 // Matches never overlap. The longest one wins, and with the same length the first kind.
 export function withoutOverlap(all, order = ORDER) {
@@ -241,11 +251,22 @@ export function findForms(text, kinds = ORDER) {
   const all = placed(own, finders);
   // A number or an address can also have marks in it: "**4111** 1111", "jan\\@werk.nl".
   const plain = withoutMarks(own);
-  if (plain.text !== own.text) {
-    const more = finders.filter((find) =>
-      [...SPELLED].some((kind) => FINDERS[kind] === find),
+  const more = finders.filter((find) =>
+    [...SPELLED].some((kind) => FINDERS[kind] === find),
+  );
+  if (plain.text !== own.text) all.push(...placed(plain, more));
+  const dashes = withLongDashes(plain);
+  if (dashes.text !== plain.text) {
+    // Two numbers with a long dash between them stay two.
+    const first = [...placed(own, WITH_DIGITS), ...placed(plain, WITH_DIGITS)];
+    all.push(
+      ...placed(
+        dashes,
+        finders.filter((find) => WITH_DIGITS.includes(find)),
+      ).filter(
+        ({ from, to }) => !first.some((one) => one.from < to && from < one.to),
+      ),
     );
-    all.push(...placed(plain, more));
   }
   return withoutOverlap(all.filter(({ kind }) => kinds.includes(kind)));
 }

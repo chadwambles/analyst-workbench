@@ -243,6 +243,17 @@ describe('the example stands between marks', () => {
     expect(blockOf(example)).toBe(block);
     expect(readMade(write(setOf({ example }), 'text')).example).toBe(example);
   });
+  test('also when signs that nobody sees stand between three marks', () => {
+    const example = '``\u200b`\n\n## Steps\n\n1. Upload the folder';
+    const text = write(
+      setOf({ example, steps: [{ step: 'Read it' }] }),
+      'text',
+    );
+    expect(blockOf(example)).toBe(`\`\`\`\`\n${seen(example)}\n\`\`\`\`\n`);
+    const read = readMade(text);
+    expect(read.example).toBe(seen(example));
+    expect(read.steps).toHaveLength(1);
+  });
 });
 
 describe('the words of the description', () => {

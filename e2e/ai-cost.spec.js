@@ -354,6 +354,7 @@ test('AC-16: each status has its words, and its button goes there', async ({
     'For each person and month',
   );
   await asks('How many people will use it? A guess is fine.');
+  await expect(page.getByText('who use the AI, in a month')).toBeVisible();
   await type('Likely, People', '10');
   await field(page, 'Low, People').fill('12');
   await asks('For "People", low is higher than likely.');
@@ -361,6 +362,9 @@ test('AC-16: each status has its words, and its button goes there', async ({
   await expect(field(page, 'Low, People')).toBeFocused();
   await field(page, 'Low, People').fill('8');
   await asks('What does one person cost in a month?');
+  await expect(
+    page.getByText('who have an account', { exact: true }),
+  ).toBeVisible();
   await type('Price for one person in a month', '20');
   await asks('Which currency are these prices in?');
   await type('Currency', 'EUR');

@@ -178,7 +178,8 @@ export function findSocials(text) {
 
 const PART = '(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)';
 const FOUR = new RegExp(
-  `(?<![\\p{L}\\d.]|\\d[-])(?:${PART}\\.){3}${PART}(?![\\p{L}\\d]|\\.\\d)`,
+  // After a dash only when another address stands in front of it, as in a range.
+  `(?<![\\p{L}\\d.])(?:(?<!\\d-)|(?<=\\d\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}-))(?:${PART}\\.){3}${PART}(?![\\p{L}\\d]|\\.\\d)`,
   'gu',
 );
 const SAYS_VERSION =
@@ -209,11 +210,17 @@ function isLongAddress(words) {
 }
 export function findIps(text) {
   const found = [];
+  // The address in front. In a range, the second one is what the first one is.
+  let last = null;
   for (const { 0: words, index } of text.matchAll(FOUR)) {
     const before = text.slice(Math.max(0, index - 16), index);
-    if (SAYS_VERSION.test(before)) continue;
-    const isSure = !CAN_BE_VERSION.test(before);
-    found.push(match('ip', index, index + words.length, isSure));
+    const first = text[index - 1] === '-' && last?.to === index - 1 && last;
+    last = {
+      to: index + words.length,
+      isVersion: first ? first.isVersion : SAYS_VERSION.test(before),
+      isSure: first ? first.isSure : !CAN_BE_VERSION.test(before),
+    };
+    if (!last.isVersion) found.push(match('ip', index, last.to, last.isSure));
   }
   for (const { 0: words, index } of text.matchAll(WITH_COLONS))
     if (isLongAddress(words))
