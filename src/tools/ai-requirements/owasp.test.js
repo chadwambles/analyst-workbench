@@ -25,7 +25,7 @@ const RISKS = [
   [
     'LLM04:2026',
     'Supply Chain',
-    'Who makes the model and the other parts, and how do you hear that one has changed or has a problem?',
+    'Who makes the model and the other parts, why do you trust them, and how do you hear that one has changed or has a problem?',
     '',
   ],
   [
@@ -49,13 +49,13 @@ const RISKS = [
   [
     'LLM08:2026',
     'Hidden Context Exposure',
-    'If everybody could read its hidden instructions tomorrow, what would go wrong?',
+    'If everybody could read its hidden instructions tomorrow, and everything else that it is given, what would go wrong?',
     '',
   ],
   [
     'LLM09:2026',
     'Vector and Embedding Weaknesses',
-    'When it searches your documents, can somebody get an answer from one that they may not open?',
+    'When it searches your documents, can somebody get an answer from one that they may not open, or change what it finds by adding one?',
     '',
   ],
   [

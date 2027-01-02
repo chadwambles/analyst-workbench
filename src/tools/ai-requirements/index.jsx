@@ -1,7 +1,7 @@
 import SheetTool from '../../components/SheetTool.jsx';
 import { hasShare } from './findings.js';
 import Found from './Found.jsx';
-import { counts, findingsOf, nextStep, riskOf, sheet } from './logic.js';
+import { canBeKept, counts, nextStep, riskOf, sheet } from './logic.js';
 import { OWASP } from './owasp.js';
 import { requirementsText } from './requirements.js';
 import Requirements from './Requirements.jsx';
@@ -14,8 +14,6 @@ import { GoThrough, UnderTopics } from './UnderTopics.jsx';
 const { parts } = sheet.tables.topics;
 const isNo = ({ needed }) => needed === 'no';
 const isAsked = (row) => !isNo(row);
-const canBeKept = (row, item) =>
-  row.topic !== 'person' && findingsOf(item).some((one) => one.row === row.id);
 
 const TOPICS_TABLE = {
   table: 'topics',
@@ -52,7 +50,7 @@ const TOPICS_TABLE = {
       // Every feature needs somebody who can step in.
       only: (value, { topic }) => value === 'yes' || topic !== 'person',
     },
-    what: { label: 'What should happen?', applies: isAsked },
+    what: { label: 'What should happen?', applies: isAsked, inShort: true },
     measure: {
       label: 'How do you measure it?',
       prompt: 'such as: a test each month',
@@ -76,7 +74,7 @@ const TOPICS_TABLE = {
       label: 'Why',
       prompt: 'such as: only eight people use it',
       waits: true,
-      applies: (row, item) => isNo(row) || canBeKept(row, item),
+      applies: (row, item) => isNo(row) || canBeKept(item, row),
     },
   },
   question: (row) => {

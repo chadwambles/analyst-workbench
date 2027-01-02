@@ -56,12 +56,12 @@
           "id": "sample-returns-t5",
           "topic": "old",
           "name": "",
-          "needed": "no",
-          "what": "",
+          "needed": "yes",
+          "what": "The policy changes once a year, and its date stands under each answer",
           "measure": "",
           "test": "",
           "who": "",
-          "why": "The policy changes once a year, and the page shows its date"
+          "why": ""
         },
         {
           "id": "sample-returns-t6",
@@ -79,7 +79,7 @@
           "topic": "trick",
           "name": "",
           "needed": "yes",
-          "what": "It can only read the policy. It can't see orders or change one, so a trick gets no more than a strange answer",
+          "what": "It can only read the policy, and can't see or change an order. A trick can still make it promise something wrong, so under each answer stands that only the policy counts",
           "measure": "",
           "test": "",
           "who": "",
@@ -112,7 +112,7 @@
           "topic": "kept",
           "name": "",
           "needed": "yes",
-          "what": "The question goes to the AI service, without a name or an order number. We keep questions and answers for 30 days, and only support can read them",
+          "what": "Order numbers and email addresses are taken out before the question goes to the AI service. A name can still be in it, so we keep questions and answers for 30 days, and only support can read them",
           "measure": "",
           "test": "",
           "who": "",
@@ -145,7 +145,7 @@
           "topic": "after",
           "name": "",
           "needed": "yes",
-          "what": "Somebody reads 20 answers a week. Below 18 good ones it is switched off. Each new model goes through the test set first",
+          "what": "Somebody reads 20 answers a week. Below 16 good ones it is switched off. Each new model goes through the test set first",
           "measure": "A line in the weekly report",
           "test": "",
           "who": "Team lead of support",
@@ -175,15 +175,15 @@
           "id": "sample-returns-r2",
           "risk": "LLM02:2026",
           "applies": "yes",
-          "what": "It has no orders, names or addresses, and the log is without names",
+          "what": "It can't get at orders or addresses. Only support can read the log, and it is gone after 30 days",
           "why": ""
         },
         {
           "id": "sample-returns-r3",
           "risk": "LLM03:2026",
-          "applies": "no",
-          "what": "",
-          "why": "It only answers. It can't change or send anything"
+          "applies": "yes",
+          "what": "It can only read and answer. Nobody gives it a way to change or send something",
+          "why": ""
         },
         {
           "id": "sample-returns-r4",
@@ -195,9 +195,9 @@
         {
           "id": "sample-returns-r5",
           "risk": "LLM05:2026",
-          "applies": "no",
-          "what": "",
-          "why": "It only reads the policy, and only the legal team can change that"
+          "applies": "yes",
+          "what": "It only reads the policy, and only the legal team can change that",
+          "why": ""
         },
         {
           "id": "sample-returns-r6",
@@ -216,16 +216,16 @@
         {
           "id": "sample-returns-r8",
           "risk": "LLM08:2026",
-          "applies": "no",
-          "what": "",
-          "why": "There is nothing secret in its instructions"
+          "applies": "yes",
+          "what": "Its instructions and its material never have anything secret in them",
+          "why": ""
         },
         {
           "id": "sample-returns-r9",
           "risk": "LLM09:2026",
           "applies": "no",
           "what": "",
-          "why": "Its one document is public"
+          "why": "It searches nothing. Its one document is public, and is given to it whole"
         },
         {
           "id": "sample-returns-r10",
@@ -349,7 +349,7 @@
           "topic": "kept",
           "name": "",
           "needed": "yes",
-          "what": "The whole email goes to the AI service, which keeps nothing. We keep the chosen team for a year",
+          "what": "The whole email goes to the AI service, which keeps it for at most 30 days, as in our contract. We keep the chosen team for a year",
           "measure": "",
           "test": "",
           "who": "",
@@ -781,12 +781,12 @@
           "id": "sample-price-t7",
           "topic": "trick",
           "name": "",
-          "needed": "no",
-          "what": "",
+          "needed": "yes",
+          "what": "Words in the photo can change the price, and nothing else. A seller sees every price before the customer does",
           "measure": "",
           "test": "",
           "who": "",
-          "why": "It reads only our own list"
+          "why": ""
         },
         {
           "id": "sample-price-t8",
@@ -953,7 +953,7 @@
           "topic": "unsure",
           "name": "",
           "needed": "yes",
-          "what": "It shows no price, and says which detail is missing",
+          "what": "It writes only what is in the sheet, and lists what is missing",
           "measure": "",
           "test": "",
           "who": "",
@@ -975,7 +975,7 @@
           "topic": "down",
           "name": "",
           "needed": "yes",
-          "what": "The seller uses the price list",
+          "what": "The web team writes the text, as before",
           "measure": "",
           "test": "",
           "who": "",
@@ -986,7 +986,7 @@
           "topic": "old",
           "name": "",
           "needed": "yes",
-          "what": "Above the price is the day of the price list. After 90 days it gives none",
+          "what": "Above the text is the day of the sheet of the maker",
           "measure": "",
           "test": "",
           "who": "",
@@ -1001,18 +1001,18 @@
           "measure": "",
           "test": "",
           "who": "",
-          "why": "It has one button and no text box"
+          "why": "It has one button, and nobody asks it something"
         },
         {
           "id": "sample-web-t7",
           "topic": "trick",
           "name": "",
-          "needed": "no",
-          "what": "",
+          "needed": "yes",
+          "what": "A line hidden in the sheet can change the text, and nothing else. An editor reads it first",
           "measure": "",
           "test": "",
           "who": "",
-          "why": "It reads only our own list"
+          "why": ""
         },
         {
           "id": "sample-web-t8",
@@ -1030,7 +1030,7 @@
           "topic": "says",
           "name": "",
           "needed": "yes",
-          "what": "\"Suggested by AI\" is beside the price",
+          "what": "On the page of the product stands \"Written with AI, read by an editor\"",
           "measure": "",
           "test": "",
           "who": "",
@@ -1041,7 +1041,7 @@
           "topic": "kept",
           "name": "",
           "needed": "yes",
-          "what": "Nothing is kept, and no name of a customer is sent",
+          "what": "Only the sheet of the maker is sent, and no customer is in it",
           "measure": "",
           "test": "",
           "who": "",
@@ -1074,10 +1074,10 @@
           "topic": "after",
           "name": "",
           "needed": "yes",
-          "what": "The manager looks at ten prices each month",
+          "what": "The web editor reads ten texts that are on the site each month",
           "measure": "",
           "test": "",
-          "who": "Sales manager",
+          "who": "Web editor",
           "why": ""
         }
       ],
@@ -1179,7 +1179,7 @@
           "topic": "unsure",
           "name": "",
           "needed": "yes",
-          "what": "It shows no price, and says which detail is missing",
+          "what": "It says that it found no page, and names the person at HR to ask",
           "measure": "",
           "test": "",
           "who": "",
@@ -1190,7 +1190,7 @@
           "topic": "slow",
           "name": "",
           "needed": "yes",
-          "what": "After 5 seconds the seller can go on without it",
+          "what": "After 4 seconds the list of chapters shows, to look by hand",
           "measure": "",
           "test": "",
           "who": "",
@@ -1222,23 +1222,23 @@
           "id": "sample-handbook-t6",
           "topic": "other",
           "name": "",
-          "needed": "no",
-          "what": "",
+          "needed": "yes",
+          "what": "It says that it only knows the handbook",
           "measure": "",
           "test": "",
           "who": "",
-          "why": "It has one button and no text box"
+          "why": ""
         },
         {
           "id": "sample-handbook-t7",
           "topic": "trick",
           "name": "",
-          "needed": "no",
-          "what": "",
+          "needed": "yes",
+          "what": "It can only show pages that everybody here may read, whatever somebody types",
           "measure": "",
           "test": "",
           "who": "",
-          "why": "It reads only our own list"
+          "why": ""
         },
         {
           "id": "sample-handbook-t8",
@@ -1256,7 +1256,7 @@
           "topic": "says",
           "name": "",
           "needed": "yes",
-          "what": "\"Suggested by AI\" is beside the price",
+          "what": "Above the answer stands \"Found by AI. The page below is what counts\"",
           "measure": "",
           "test": "",
           "who": "",
@@ -1267,7 +1267,7 @@
           "topic": "kept",
           "name": "",
           "needed": "yes",
-          "what": "Nothing is kept, and no name of a customer is sent",
+          "what": "The question goes to the AI service without the name of the one who asks. We keep it for 30 days",
           "measure": "",
           "test": "",
           "who": "",
@@ -1289,9 +1289,9 @@
           "topic": "good",
           "name": "",
           "needed": "yes",
-          "what": "Within 5 euro of what the manager would ask, in 45 of 50 cases",
+          "what": "The right page is among the first three for 45 of 50 questions",
           "measure": "",
-          "test": "50 old orders, judged by the manager",
+          "test": "50 questions that HR got last year, judged by two people from HR",
           "who": "",
           "why": ""
         },
@@ -1300,10 +1300,10 @@
           "topic": "after",
           "name": "",
           "needed": "yes",
-          "what": "The manager looks at ten prices each month",
+          "what": "HR looks each month at the questions without a page",
           "measure": "",
           "test": "",
-          "who": "Sales manager",
+          "who": "HR",
           "why": ""
         }
       ],

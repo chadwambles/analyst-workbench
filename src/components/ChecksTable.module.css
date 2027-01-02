@@ -107,6 +107,11 @@
   grid-column: 1 / -1;
 }
 
+/* One that stays is under the words that it is about. */
+.stacked .stays {
+  grid-column: 2 / -1;
+}
+
 /* The answers are beside each other, under it. */
 .stacked .ask {
   width: 100%;

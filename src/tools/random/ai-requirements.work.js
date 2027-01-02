@@ -1,6 +1,7 @@
 import { randomWork } from '../../lib/sheet/random.js';
 import { nextStep, sheet } from '../ai-requirements/logic.js';
 import { OLDER, OWASP } from '../ai-requirements/owasp.js';
+import { withOneText } from '../ai-requirements/risks.js';
 
 const CODES = [...OWASP.risks, ...OLDER].map(({ code }) => code);
 
@@ -17,20 +18,14 @@ const withRealRows = (item) => {
         ? { ...row, topic: 'own', name: row.name.trim() || `Mine ${index}` }
         : { ...row, name: '' };
     }),
-    risks: item.risks.map((row, index) => ({
-      ...row,
-      risk: CODES[(index * 7 + item.topics.length) % CODES.length],
-    })),
+    risks: item.risks.map((row, index) =>
+      withOneText({
+        ...row,
+        risk: CODES[(index * 7 + item.topics.length) % CODES.length],
+      }),
+    ),
   };
 };
-// The Markdown has one column for what you do and for why not.
-const inOneColumn = (item) => ({
-  ...item,
-  risks: item.risks.map((row) =>
-    row.applies === 'no' ? { ...row, what: '' } : { ...row, why: '' },
-  ),
-});
-
 const work = randomWork(sheet, nextStep, withRealRows);
 export const {
   columns,
@@ -40,9 +35,9 @@ export const {
   isSavedWork,
   item,
   keptInCsv,
+  keptInText,
   key,
   status,
   toMarkdown,
 } = work;
-export const keptInText = (own) => inOneColumn(work.keptInText(own));
 export { nextStep };

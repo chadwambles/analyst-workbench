@@ -10,7 +10,7 @@ import { topicOf } from './topics.js';
 const { parts } = sheet.tables.risks;
 const LIST = `${OWASP.name} ${OWASP.year}`;
 
-function Risk({ row: { id } }) {
+function Risk({ row: { id, isFromTopic, what, why } }) {
   const question = riskWith(id)?.question;
   return (
     <span className={styles.risk}>
@@ -18,6 +18,13 @@ function Risk({ row: { id } }) {
         {id} {nameOf(id)}
       </span>
       {question && <span className={styles.asks}>{question}</span>}
+      {isFromTopic && (
+        <span className={styles.from}>
+          You answered this under {inQuotes(topicOf(riskWith(id).topic).name)}.
+          {`${what}${why}`.trim() !== '' &&
+            ' That answer counts, not this one.'}
+        </span>
+      )}
     </span>
   );
 }
@@ -63,16 +70,6 @@ const COLUMNS = [
     },
   },
 ];
-const question = ({ id, isFromTopic }) =>
-  isFromTopic
-    ? [
-        {
-          part: 'applies',
-          ask: `You answered this under ${inQuotes(topicOf(riskWith(id).topic).name)}.`,
-        },
-      ]
-    : [];
-
 const Link = ({ to, children }) => (
   <a href={to} target="_blank" rel="noreferrer">
     {children}
@@ -109,7 +106,6 @@ export default function Risks({ item, change }) {
       checks={codes.map(checkOf)}
       columns={COLUMNS}
       fixed={FIXED}
-      question={question}
       onChange={(code, part, value) => {
         const id = newId();
         change((own) => withRisk(own, code, part, value, id));

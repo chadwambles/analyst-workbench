@@ -1,7 +1,8 @@
 // What a feature holds, on the page and in files. logic.js adds what is asked about it.
 import { addSeveral } from '../../lib/sheet/in.js';
-import { isSameText } from '../../lib/sheet/work.js';
+import { isFilled, isSameText } from '../../lib/sheet/work.js';
 import { fullName, nameOf } from './owasp.js';
+import { withOneText } from './risks.js';
 import { nameOfTopic, TOPICS } from './topics.js';
 
 const text = (name, limit, more) => ({ name, limit, ...more });
@@ -37,7 +38,8 @@ const RISK_PARTS = {
     choices: IF_APPLIES,
   },
   what: text('what we do', 500, { column: 'what should happen' }),
-  why: text('why', 200),
+  // As long as the one above, because another answer moves the text.
+  why: text('why', 500),
 };
 
 // In files a topic has its name, and a risk its code and name.
@@ -91,7 +93,11 @@ function settle(item) {
       };
     if (risks.some(({ risk }) => risk === code))
       return { problem: `${code} is in it more than once.` };
-    risks.push({ ...row, risk: code });
+    if (isFilled(row.what) && isFilled(row.why))
+      return {
+        problem: `${code} has a text under "What should happen" and under "Why". Put it in one of them.`,
+      };
+    risks.push(withOneText({ ...row, risk: code }));
   }
   return { ...item, topics: asTopics(item.topics), risks };
 }

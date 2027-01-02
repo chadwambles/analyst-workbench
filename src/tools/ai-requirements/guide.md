@@ -21,7 +21,7 @@ One topic can't be "No": **a person takes over**. Somebody has to be able to cor
 | It must be accurate | Right on 95% of our 200 test questions |
 | It is fast | After 3 seconds it says that it is looking. After 15, the form shows |
 | People will notice a mistake | Under each answer is a link to the line it came from |
-| It never makes mistakes | "This is wrong" sends the answer to support |
+| It never makes mistakes | It may be wrong in 5 of 100 answers. "This is wrong" sends one to support |
 | It can give refunds | Refunds up to 20 euro, at most ten a day. Above that it asks a colleague |
 
 "People will notice" is the sneaky one. An answer that sounds sure is easy to believe, also when it is wrong. So say what the feature does to help them see it.
@@ -39,6 +39,8 @@ The AI test set builder can help you with the questions.
 OWASP is an open group of people who work on safe software. It keeps a list of ten risks of applications with a language model. Under "Known risks" is the list of 2026, with a plain question for each.
 
 Choose "Yes" and say what you do about it, "No" and say why not, or "I don't know". The last one is a real answer. It goes in your list as an open question, so somebody can look.
+
+Is your reason for "No" something that has to stay true, such as "it can't send anything"? Then choose "Yes", and write it as a rule. Only what is under "Yes" goes in the list for whoever builds it.
 
 Three of the risks ask the same as a topic. If you wrote something there, you don't have to do it twice.
 

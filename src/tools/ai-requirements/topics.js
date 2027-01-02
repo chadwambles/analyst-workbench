@@ -5,7 +5,7 @@ export const TOPICS = [
   {
     id: 'wrong',
     name: 'It is wrong',
-    asks: 'What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right?',
+    asks: 'What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right? What if another system acts on it?',
     about: 'What should happen when the AI is wrong?',
     front: 'When it is wrong',
   },
@@ -73,7 +73,7 @@ export const TOPICS = [
   {
     id: 'alone',
     name: 'What it may do without asking',
-    asks: 'Which actions, up to which amount or number?',
+    asks: "Which actions, up to which amount or number? And what could it do that it doesn't need?",
     about: 'What may it do without asking?',
   },
   {

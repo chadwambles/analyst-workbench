@@ -3,9 +3,18 @@
 import { toCsv } from '../../lib/export.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { tidy } from '../../lib/words.js';
-import { fullName, riskWith } from './owasp.js';
+import { namesNobody } from './findings.js';
+import { fullName, OWASP, riskWith } from './owasp.js';
 import { riskOf } from './risks.js';
-import { frontOf } from './topics.js';
+import { frontOf, nameOfTopic, topicOf } from './topics.js';
+
+// In the order of the page, with those of an older list behind them.
+const placeOf = ({ risk }) => {
+  const at = OWASP.risks.findIndex(({ code }) => code === risk);
+  return at === -1 ? OWASP.risks.length : at;
+};
+const risksOf = ({ risks }) =>
+  risks.toSorted((one, two) => placeOf(one) - placeOf(two));
 
 // "A test each month" to "Measured by: a test each month."
 const ended = (text) =>
@@ -24,7 +33,7 @@ export function requirementsOf(item) {
         text: `${front === '' ? '' : `${front}: `}${ended(tidy(row.what))}${said('Measured by', row.measure)}${said('How the number is tested', row.test)}${said('Who', row.who)}`,
       };
     });
-  const risks = item.risks.flatMap((row) => {
+  const risks = risksOf(item).flatMap((row) => {
     const { applies, what, isFromTopic } = riskOf(item, row);
     return applies === 'yes' && !isFromTopic && isFilled(what)
       ? [
@@ -41,8 +50,22 @@ export function requirementsOf(item) {
   }));
 }
 
-export const openQuestionsOf = (item) =>
-  item.risks.flatMap((row) => {
+// A topic without an answer, or with nobody to take over.
+const openTopicsOf = ({ topics }) =>
+  topics.flatMap((row) => {
+    const { topic, needed, what, who } = row;
+    if (needed === 'no') return [];
+    const name = tidy(nameOfTopic(row)) || 'A topic without a name';
+    if (!isFilled(what)) {
+      const asks = topicOf(topic)?.asks;
+      return [`${name}: nothing is written down yet.${asks ? ` ${asks}` : ''}`];
+    }
+    return topic === 'person' && namesNobody(who)
+      ? [`${name}: nobody is named yet. Which team or role?`]
+      : [];
+  });
+const openRisksOf = (item) =>
+  risksOf(item).flatMap((row) => {
     const { applies, what, isFromTopic } = riskOf(item, row);
     if (isFromTopic) return [];
     if (applies === 'yes' && !isFilled(what))
@@ -55,6 +78,11 @@ export const openQuestionsOf = (item) =>
       `${fullName(row.risk)}: nobody knows yet if it applies.${question ? ` ${question}` : ''}`,
     ];
   });
+
+export const openQuestionsOf = (item) => [
+  ...openTopicsOf(item),
+  ...openRisksOf(item),
+];
 
 export function requirementsText(item) {
   const open = openQuestionsOf(item);

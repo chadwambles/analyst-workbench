@@ -27,6 +27,11 @@ export const STATUS = {
 
 // The page asks for the same ones many times at each key.
 const known = new WeakMap();
+// R8. Somebody always has to take over, so no reason closes that one.
+export const canBeKept = (item, { id, topic }) =>
+  findingsOf(item).some(
+    ({ row, nr }) => row === id && !(nr === 4 && topic === 'person'),
+  );
 export function findingsOf(item) {
   if (!known.has(item.topics)) known.set(item.topics, findingsIn(item));
   return known.get(item.topics);
@@ -49,6 +54,10 @@ export function addTopics(item, newId) {
     risks.map(({ code }) => newRow(shape, 'risks', newId(), { risk: code })),
   );
 }
+
+// Whether all that are missing fit in.
+export const hasRoom = (item) =>
+  item.topics.length + missingTopics(item).length <= shape.tables.topics.limit;
 
 // R1 and R3
 const NOT_HERE = 'If it doesn\'t matter here, choose "No" and say why.';
@@ -151,9 +160,16 @@ const rules = fromGaps(
     {
       status: STATUS.name,
       when: ({ topics }) => !topics.some(isAlways),
-      ask: 'Who can step in when it goes wrong? Every feature needs the topic "A person takes over".',
-      action: (item) => addWords(missingTopics(item)),
-      goTo: (item) => ({ press: addWords(missingTopics(item)) }),
+      ask: (item) =>
+        hasRoom(item)
+          ? 'Who can step in when it goes wrong? Every feature needs the topic "A person takes over".'
+          : `Every feature needs the topic "A person takes over", and there is no room for it. Delete a few topics first.`,
+      action: (item) =>
+        hasRoom(item) ? addWords(missingTopics(item)) : 'Go to the last topic',
+      goTo: (item) =>
+        hasRoom(item)
+          ? { press: addWords(missingTopics(item)) }
+          : { row: item.topics.at(-1).id, part: 'name' },
     },
     inTopic(
       STATUS.name,
@@ -208,7 +224,8 @@ export const counts = (item) => [
   ),
 ];
 
-const numberOf = (item, row) =>
+// A file has the words of a topic and a risk where the rules need their ids.
+const numberOf = (_, row, item) =>
   requirementsOf(item).find(({ source }) => source === row.id)?.number ?? '';
 export const sheet = {
   ...shape,
@@ -219,7 +236,7 @@ export const sheet = {
       rows: {
         topics: {
           number: numberOf,
-          found: (item, { id }) =>
+          found: (_, { id }, item) =>
             findingsOf(item)
               .filter(({ row, isKept }) => row === id && !isKept)
               .map(({ words }) => words)

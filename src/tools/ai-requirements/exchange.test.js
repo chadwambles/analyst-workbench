@@ -128,11 +128,11 @@ describe('risks in a file', () => {
     );
   });
   test('a reason that is too long is refused, and not cut', () => {
-    expect(read(`LLM02:2026 | No | ${'a'.repeat(201)}`).problem).toContain(
-      'The limit is 200.',
+    expect(read(`LLM02:2026 | No | ${'a'.repeat(501)}`).problem).toContain(
+      'The limit is 500.',
     );
     expect(
-      read(`LLM02:2026 | No | ${'a'.repeat(200)}`).problem,
+      read(`LLM02:2026 | No | ${'a'.repeat(500)}`).problem,
     ).toBeUndefined();
   });
 });

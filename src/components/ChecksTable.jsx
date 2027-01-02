@@ -357,7 +357,10 @@ const Row = memo(function Row({
         column={shownIn(column, check)}
         check={check}
         name={name}
-        isNew={isNew && shownIn(column, check).part === focusPart}
+        isNew={
+          isNew &&
+          [column.part, shownIn(column, check).part].includes(focusPart)
+        }
         on={on}
       />
     );
@@ -387,11 +390,11 @@ const Row = memo(function Row({
   // Or under the first field, which has the words that they are about.
   const isInside = isStacked && isOpen && !isUnder && !isSingle;
   const asks = questions.map(
-    ({ part, ask, answers = [], isWrong, isStrong }) => (
+    ({ part, ask, answers = [], isWrong, isStrong, stays }) => (
       <div
         key={`${part}-${ask}`}
         role={isUnder || isInside ? undefined : 'cell'}
-        className={styles.question}
+        className={`${styles.question} ${stays ? styles.stays : ''}`}
         onClick={(event) => event.stopPropagation()}
       >
         <span
@@ -449,9 +452,12 @@ const Row = memo(function Row({
         setTyped(target.dataset.fieldId.slice(check.id.length + 1));
       }}
       onBlur={({ target, relatedTarget }) => {
-        if (!target.dataset.fieldId) return;
         // With Tab, the next field has the focus only after this.
         const isStaying = rowRef.current.contains(relatedTarget);
+        if (!target.dataset.fieldId) {
+          if (!isStaying) setIsAsking(false);
+          return;
+        }
         afterPress(() => {
           if (document.activeElement === target) return;
           setHeld(null);
@@ -580,7 +586,7 @@ const Row = memo(function Row({
               .flatMap((column, at) => [
                 <div
                   key={column.part}
-                  className={`${styles.field} ${column.options || column.narrow ? styles.half : ''}`}
+                  className={`${styles.field} ${shownIn(column, check).options || column.narrow ? styles.half : ''}`}
                 >
                   <span className={styles.label} aria-hidden="true">
                     {column.label}

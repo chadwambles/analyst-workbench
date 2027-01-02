@@ -53,7 +53,7 @@ Saved under the key `aw:ai-requirements:v1`.
           "risk": "string, up to 20 characters",
           "applies": "empty, yes, no or unknown",
           "what": "string, up to 500 characters",
-          "why": "string, up to 200 characters"
+          "why": "string, up to 500 characters"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -79,10 +79,10 @@ Worked out in this order. The first rule that matches wins.
 | --- | --- | --- |
 | 1 | "What it does" or "For whom" is empty | "Describe the feature" |
 | 2 | There are no topics | "Add the topics" |
-| 3 | A topic has no choice under "Is it needed?" | "Look at every topic" |
+| 3 | A topic has no choice under "Is it needed?", or one of your own has no name | "Look at every topic" |
 | 4 | A topic isn't needed and has no reason | "Say why it isn't needed" |
 | 5 | A needed topic has nothing under "What should happen?" | "Say what should happen" |
-| 6 | "A person takes over" names nobody (R8, 4) | "Name who takes over" |
+| 6 | "A person takes over" isn't there, or names nobody (R8, 4) | "Name who takes over" |
 | 7 | Another finding has no reason | "Look at what was found" |
 | 8 | A risk of the list has no answer, is "Yes" without what you do, or "No" without a reason | "Go through the risks" |
 | 9 | Otherwise | "Ready to discuss" |
@@ -110,6 +110,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Look at what was found | "The AI must be accurate" has no number. How often, and how do you measure it? | Go to that topic |
 | Go through the risks | Can a text that the AI reads tell it what to do? Look at each risk of the list. | Go to "Known risks" |
 |  | You said that this risk applies. What do you do about it? | Go to that risk |
+|  | Why doesn't this risk apply? | Go to that risk |
 
 ### R4. Counts
 
@@ -134,7 +135,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 | # | Topic | What it asks |
 | --- | --- | --- |
-| 1 | It is wrong | What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right? |
+| 1 | It is wrong | What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right? What if another system acts on it? |
 | 2 | It doesn't know | What does it say when the answer isn't in its material? |
 | 3 | It is slow | After how many seconds does what show? |
 | 4 | It is down | How does the work go on without it? |
@@ -144,7 +145,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | 8 | A person takes over | Who can correct it, overrule it or switch it off? And when people use it directly, how do they reach a person? |
 | 9 | People see that it is AI | Where does it say so, and in which words? Under it: "In some places a law asks for this." |
 | 10 | What is kept | What is sent to the AI service, which questions and answers are kept, for how long, and who can read them? |
-| 11 | What it may do without asking | Which actions, up to which amount or number? |
+| 11 | What it may do without asking | Which actions, up to which amount or number? And what could it do that it doesn't need? |
 | 12 | How good it must be | How often must it be right, on which questions, and what is the worst mistake? Does it work as well for everybody, such as in another language? |
 | 13 | After the launch | Who looks at answers, how often, and when is it switched off? Who tests it again when the model changes? |
 
@@ -155,12 +156,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 | # | Finding | When | Words |
 | --- | --- | --- | --- |
-| 1 | No number | The answer promises it: accurate, correct, reliable, good, high quality or fast comes after "must be", "has to be", "should be", "will be" or "is", or stands before answer or result. There is no number in it or under "How do you measure it?". Not for the verb "to correct", a sentence with "not" or "no", or a part that starts with if, when or unless | "How often, and how do you measure it?" For fast: "Within how many seconds?" |
-| 2 | The user will notice | A user, customer, visitor or "people" will notice, will see it, will report it, will tell us or can check. Not when the same answer says what the feature or a colleague does, such as a source, a link, a button, a mark, "before it is sent" or a named role | "People often trust an answer that sounds sure, also when it is wrong. What does the feature do to help them see it?" |
-| 3 | A promise that it is never wrong | always right, always correct, never wrong, never makes mistakes, 100% or 100 percent accurate, error-free or guaranteed to be right, in a sentence about the answers or the AI, without "not", "never say" or "don't promise" in front | "Every AI is wrong sometimes. Say how often it may be, and what happens then." |
-| 4 | Nobody is named | "A person takes over" or "After the launch" has nothing under "Who", or the whole field is someone, somebody, anyone, team, TBD, to be decided, AI, the system, nobody or n/a. "The AI team" is fine | "Which team or role?" |
-| 5 | An action without a limit | Topic 11 has a word for a change: refund, pay, order, book, cancel, delete, send, change, update, publish or approve. And none of: a number, only, own, one, ask, approval, confirm, not, never or nothing. Reading, searching, showing and looking up are no action here | "Up to which amount, and how many a day? Or must it ask somebody first?" |
-| 6 | A number without a test | Topic 12 has a share or a count of right or wrong answers, such as "95%", "19 of 20" or "1 in 50", and "How is the number tested?" is empty | "How will you find out if it gets there? Say on which questions, and who judges them. The AI test set builder can help." |
+| 1 | No number | The answer promises it: accurate, correct, reliable, good, high quality or fast comes after "must be", "has to be", "needs to be", "should be" or "will be", or after "is" in a sentence about the AI or its answers, or stands before answer or result. Or "accuracy must be high" and "responds quickly". There is no share, no "9 of 10" and no time in it or under "How do you measure it?". A year or the number of testers doesn't count. Not for the verb "to correct", "the correct answer", "good enough", a sentence with "not" or "no", or a part that starts with if, when, unless, whether, which or as long as | "How often, and how do you measure it?" For fast: "Within how many seconds?" |
+| 2 | The user will notice | In "It is wrong", "How good it must be" or a topic of your own: a user, customer, visitor, employee, colleague, staff or "people" will notice, will spot, will see it, will report it, will tell us or can check. Not when the same answer says what the feature or a colleague does, such as a source, a link, a button, a form, a flag, a mark, "before it is sent" or a named role | "People often trust an answer that sounds sure, also when it is wrong. What does the feature do to help them see it?" |
+| 3 | A promise that it is never wrong | always right, always correct, always gives the right answer, never wrong, never makes mistakes, doesn't make mistakes, no errors allowed, 100% or 100 percent accurate, error-free or guaranteed to be right, in a sentence about the answers or the AI. Under "How good it must be" every sentence is about those. Without "not", "never say" or "don't promise" in front | "Every AI is wrong sometimes. Say how often it may be, and what happens then." |
+| 4 | Nobody is named | "A person takes over" or "After the launch" has nothing under "Who", or the whole field is someone, somebody, anyone, everyone, us, team, TBD, to be decided, to be confirmed, AI, the system, the chatbot, the user, nobody or n/a. "The AI team" is fine | "Which team or role?" |
+| 5 | An action without a limit | Topic 11 has something that the AI does: refund, pay, order, book, cancel, delete, remove, send, change, update, publish, approve, transfer, block, close or create. And none of: an amount with "up to", "at most" or a currency, a number for each day or week, "only" right beside it, the AI asks first, or somebody decides, approves, clicks or saves. A "not" counts only for what comes behind it in the same part of the sentence. Reading, searching, showing, looking up and making a draft are no action here, and "the order of the list" is no order | "Up to which amount, and how many a day? Or must it ask somebody first?" |
+| 6 | A number without a test | Topic 12 has a count such as "19 of 20" or "1 in 50", or a share in a sentence about right, wrong, good, errors, mistakes or answers. And "How is the number tested?" is empty or says only "later" or "we will see", and the topic doesn't say "judged by", "test questions" or "test set" anywhere. Not next to finding 3 | "How will you find out if it gets there? Say on which questions, and who judges them. The AI test set builder can help." |
 
 - Each can be kept with a reason, apart from finding 4 on "A person takes over".
 - When nothing is found: "These rules found nothing. Go through it with somebody who has to support it."
@@ -175,12 +176,12 @@ The ten risks of the newest OWASP list for applications with large language mode
 | LLM01:2026 Prompt Injection | Which texts does it read that somebody else wrote, and what is the most that an order hidden in one could make it do? | 7, Somebody tries to trick it |
 | LLM02:2026 Sensitive Information Disclosure | Which private or secret things can it get at, and who could see them in an answer or in a log? |  |
 | LLM03:2026 Excessive Agency | What can it change, send or delete by itself, and which of those doesn't it need? | 11, What it may do without asking |
-| LLM04:2026 Supply Chain | Who makes the model and the other parts, and how do you hear that one has changed or has a problem? |  |
+| LLM04:2026 Supply Chain | Who makes the model and the other parts, why do you trust them, and how do you hear that one has changed or has a problem? |  |
 | LLM05:2026 Data and Model Poisoning | Who can add to or change what it learns from or looks things up in, and who would notice something planted there? |  |
 | LLM06:2026 Unbounded Consumption | What stops one person, or a loop, from using so much that it gets very expensive or stops for everybody? |  |
 | LLM07:2026 Misinformation | What happens when a wrong answer sounds right and somebody, or another system, acts on it? | 1, It is wrong |
-| LLM08:2026 Hidden Context Exposure | If everybody could read its hidden instructions tomorrow, what would go wrong? |  |
-| LLM09:2026 Vector and Embedding Weaknesses | When it searches your documents, can somebody get an answer from one that they may not open? |  |
+| LLM08:2026 Hidden Context Exposure | If everybody could read its hidden instructions tomorrow, and everything else that it is given, what would go wrong? |  |
+| LLM09:2026 Vector and Embedding Weaknesses | When it searches your documents, can somebody get an answer from one that they may not open, or change what it finds by adding one? |  |
 | LLM10:2026 Improper Output Handling | Where does its answer go next, and what checks it before a page, a database or a program uses it? |  |
 
 - The page names the list and its year: "From the OWASP Top 10 for LLM Applications 2026." A code is always shown with its year, because the same number means another risk in another year.
@@ -188,6 +189,7 @@ The ten risks of the newest OWASP list for applications with large language mode
 - **Credit,** under the list: "Codes and names from the OWASP Top 10 for LLM Applications 2026, by the OWASP GenAI Security Project, CC BY-SA 4.0. The questions are ours. OWASP has not checked or approved this tool." With links to the list and the license, and without a logo.
 - `owasp.js` also has the codes and names of the 2025 list, only to show them. New features never get them.
 - A risk takes over the answer of its topic only when that topic is needed and has words: "You answered this under "Somebody tries to trick it"". Otherwise it asks its own question. No other risk and topic ask the same.
+- A risk has one text. When the answer goes from "Yes" to "No" or back, the text goes with it, so nothing is saved that the page doesn't show.
 - A risk with "Yes" and words becomes a requirement. "I don't know" is an answer, and is in the list as an open question.
 - When "What it may do without asking" is needed, one line shows: "This feature does things by itself. OWASP has a second list for that, the Top 10 for Agentic Applications 2026. Go through it with whoever builds this."
 
@@ -199,7 +201,8 @@ Each needed topic with words, and each risk with "Yes" and words, becomes one re
 - **Download for the requirement checker** gives a CSV with the columns "list", "requirement" and "reference", which the requirement checker imports. It gets one requirement in each row.
 - **Download for the traceability matrix** gives a CSV with "matrix", "kind", "reference" and "text".
 - Each file keeps the limits of the tool that takes it: 500 characters for the requirement checker, and 240 for the traceability matrix. A longer requirement is cut between words into as many parts as it needs, with the same number and a letter: AI-3a, AI-3b, AI-3c.
-- A risk with "Yes" and no words is in the list as an open question: "LLM02:2026 Sensitive Information Disclosure applies, and nothing is written down yet."
+- A topic that is needed or has no choice yet, and has no words, is in the list as an open question with what it asks. So is "A person takes over" when nobody is named.
+- A risk with "Yes" and no words is one too: "LLM02:2026 Sensitive Information Disclosure applies, and nothing is written down yet."
 - The visitor carries the file over. Nothing is passed on by itself.
 - The numbers follow the order, so they can change when a topic is taken out. The page says: "Copy the list when the numbers can stay."
 

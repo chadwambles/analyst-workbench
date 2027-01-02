@@ -3,7 +3,7 @@ import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { newId } from '../../lib/ids.js';
 import styles from './AiRequirements.module.css';
-import { addTopics, sheet } from './logic.js';
+import { addTopics, hasRoom, sheet } from './logic.js';
 import { addWords, missingTopics, topicOf } from './topics.js';
 
 const { limit } = sheet.tables.topics;
@@ -12,7 +12,7 @@ const { limit } = sheet.tables.topics;
 function AddMissing({ item, changeAll, goTo }) {
   const missing = missingTopics(item);
   if (missing.length === 0) return null;
-  if (item.topics.length + missing.length > limit)
+  if (!hasRoom(item))
     return (
       <p className={styles.hint}>
         There&apos;s no room for the {missing.length} topics that are missing. A
@@ -31,7 +31,7 @@ function AddMissing({ item, changeAll, goTo }) {
     goTo({ row: id, part: 'needed' });
   }
   return (
-    <div>
+    <div className={styles.button}>
       <Button variant="quiet" once onClick={add}>
         {addWords(missing)}
       </Button>

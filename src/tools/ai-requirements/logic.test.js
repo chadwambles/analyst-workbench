@@ -20,7 +20,7 @@ const ALL_TOPICS = [
   [
     'wrong',
     'It is wrong',
-    'What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right?',
+    'What does somebody see and do when the answer is wrong? How do they tell you, and who puts it right? What if another system acts on it?',
   ],
   [
     'unsure',
@@ -62,7 +62,7 @@ const ALL_TOPICS = [
   [
     'alone',
     'What it may do without asking',
-    'Which actions, up to which amount or number?',
+    "Which actions, up to which amount or number? And what could it do that it doesn't need?",
   ],
   [
     'good',
@@ -172,7 +172,7 @@ describe('the sheet', () => {
     ['topics', 'who', 120],
     ['topics', 'why', 200],
     ['risks', 'what', 500],
-    ['risks', 'why', 200],
+    ['risks', 'why', 500],
   ])('of a %s, "%s" has up to %d characters', (table, part, limit) => {
     const { parts } = sheet.tables[table] ?? { parts: sheet.fields };
     expect(parts[part].limit).toBe(limit);

@@ -13,6 +13,11 @@
   min-width: 0;
 }
 
+/* Its words line up with the text. */
+.button {
+  margin-left: -10px;
+}
+
 .topics {
   display: grid;
   gap: var(--space-3);
@@ -48,8 +53,16 @@
 }
 
 .title {
+  margin-top: var(--space-4);
   font-size: var(--text-body);
   line-height: var(--text-body-line);
+}
+
+/* Not a second question, so it isn't quiet. */
+.from {
+  color: var(--ink);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .read {

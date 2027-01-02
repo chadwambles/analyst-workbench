@@ -3,7 +3,7 @@
 //
 // worked: {
 //   fields: { [name]: (item) => text }           in the CSV and in Markdown
-//   rows: { [table]: { [name]: (item, row) => text } }
+//   rows: { [table]: { [name]: (item, row, saved) => text } }  saved: as it is without forFiles
 //   isOnlyInCsv: the fields are not in Markdown
 //   steps: (item) => [text]                      a numbered list, only in Markdown
 //   isUnder: those steps come under the tables, and not above them
@@ -152,7 +152,7 @@ const rowsFor = (sheet, data) =>
         ...Object.fromEntries(
           workedRows(sheet, table).map(([name, work]) => [
             name,
-            work(item, row),
+            work(item, row, saved),
           ]),
         ),
       })),
