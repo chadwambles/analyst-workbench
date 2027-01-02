@@ -71,5 +71,6 @@
   "formula": 88,
   "private": 86,
   "answer-checker": 90,
-  "agent-instructions": 90
+  "agent-instructions": 90,
+  "ai-fit": 86
 }
