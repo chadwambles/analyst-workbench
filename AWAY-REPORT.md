@@ -2,7 +2,7 @@
 
 All eight tools are built, each on its own branch, one on top of the other. They are "Coming soon", none of the branches is merged, and the live site shows nothing of the group.
 
-**One thing is still running:** the mutation tests of all tools on the last branch. At the time of writing 40 tools were done, all above their floor. Only then can the full run end. It will say "not passed" until you approve the 32 new pictures.
+**The mutation tests of all tools found one thing too low:** the engine that the newer tools share had 91.6, and its floor is 93. The new tools tested its new parts, but it had too few tests of its own. 38 new tests bring it to 93.5. No rule and no floor changed. All other tools and shared parts were above their floor. New tests in the engine make every tool be tried again, and that is still running. Only then can the full run end. It will say "not passed" until you approve the 32 new pictures.
 
 |     | Tool                      | Logic tests passed | Failed | Mutation score                     | Lowest it may be |
 | --- | ------------------------- | ------------------ | ------ | ---------------------------------- | ---------------- |
@@ -13,7 +13,7 @@ All eight tools are built, each on its own branch, one on top of the other. They
 | 85  | AI fit check              | 37,886             | 0      | 88.6                               | 86               |
 | 86  | AI test set builder       | 38,373             | 0      | 96.9                               | 93               |
 | 87  | AI feature requirements   | 38,814            | 0      | 96.4                               | 93               |
-| 88  | AI cost estimator         | 39,338             | 0      | 96.2                               | 93               |
+| 88  | AI cost estimator         | 39,376             | 0      | 96.2                               | 93               |
 
 The logic tests are those of the whole site on that branch. A mutation score says how many of 100 small, deliberate mistakes in the code a test notices. The scores of 83, 86, 87 and 88 were measured just before their last small repairs.
 
