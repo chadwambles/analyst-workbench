@@ -58,9 +58,9 @@
           "name": "",
           "needed": "yes",
           "what": "The policy changes once a year, and its date stands under each answer",
-          "measure": "",
+          "measure": "The date under ten answers, after each change of the policy",
           "test": "",
-          "who": "",
+          "who": "Team lead of support",
           "why": ""
         },
         {

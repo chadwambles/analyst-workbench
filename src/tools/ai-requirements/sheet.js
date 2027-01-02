@@ -128,11 +128,27 @@ export const shape = {
     },
     risks: { item: 'risk', items: 'risks', limit: 20, parts: RISK_PARTS },
   },
-  about: ({ risks }) => {
+  about: ({ topics, risks }) => {
     const old = risks.filter(({ risk }) => OLD.test(risk)).length;
-    return old === 0
-      ? ''
-      : `${old} ${old === 1 ? 'risk is' : 'risks are'} from the OWASP list of 2025.`;
+    const twice = topics.filter(
+      (row) =>
+        row.topic === 'own' &&
+        topics.some(
+          (one) => isSameText(nameOfTopic(one), row.name) && one !== row,
+        ),
+    );
+    return [
+      ...new Set(
+        twice.map(
+          ({ name }) =>
+            `"${name}" is there more than once. The one after the first becomes a topic of your own.`,
+        ),
+      ),
+      old > 0 &&
+        `${old} ${old === 1 ? 'risk is' : 'risks are'} from the OWASP list of 2025.`,
+    ]
+      .filter(Boolean)
+      .join(' ');
   },
   text: {
     tables: tablesFor({

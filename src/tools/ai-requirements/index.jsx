@@ -30,9 +30,10 @@ const TOPICS_TABLE = {
     topic: {
       label: 'Topic',
       size: 'longer',
-      // A listed topic is there once.
+      // A listed topic is there once. One never becomes one of your own, because there is no
+      // way back from that.
       only: (value, row, { topics }) =>
-        value === 'own' || topics.every(({ topic }) => topic !== value),
+        value !== 'own' && topics.every(({ topic }) => topic !== value),
       instead: {
         when: ({ topic }) => topic === 'own',
         column: {

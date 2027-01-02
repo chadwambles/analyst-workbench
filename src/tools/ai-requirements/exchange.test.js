@@ -106,6 +106,16 @@ describe('a topic that is there twice', () => {
   });
 });
 
+test('the preview says it when a topic is there twice', () => {
+  const { found } = fromText(
+    sheet,
+    '## Mine\n\n| Topic | Is it needed? | What should happen? |\n| --- | --- | --- |\n| It is slow | Yes | One |\n| It is slow | Yes | Two |\n',
+  );
+  expect(found[0].detail).toContain(
+    '"It is slow" is there more than once. The one after the first becomes a topic of your own.',
+  );
+});
+
 describe('risks in a file', () => {
   const table = (rows) =>
     `## Mine\n\n| Risk | Does it apply? | What we do, or why not |\n| --- | --- | --- |\n${rows.map((cells) => `| ${cells} |\n`).join('')}`;

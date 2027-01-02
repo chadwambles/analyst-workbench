@@ -964,12 +964,19 @@ export default function ChecksTable({
     if (key !== 'Enter' || nativeEvent.isComposing) return;
     if (!target.matches('textarea')) return;
     const row = target.closest('[data-row]');
-    const next = row?.nextElementSibling;
-    if (!next || next.querySelector('textarea')) return;
+    let next = row?.nextElementSibling;
+    // A row that can't be opened may have no text yet, as with a question that waits for
+    // its answer.
+    while (next && !next.querySelector('textarea, [data-number]'))
+      next = next.nextElementSibling;
+    if (!next || next === row) return;
+    const isNext = next === row.nextElementSibling;
+    if (isNext && next.querySelector('textarea')) return;
     if ([...row.querySelectorAll('textarea')].at(-1) !== target) return;
     event.preventDefault();
     event.stopPropagation();
-    next.querySelector('[data-number]').click();
+    if (!next.querySelector('textarea'))
+      next.querySelector('[data-number]').click();
     next.querySelector('textarea')?.focus();
   }, []);
 

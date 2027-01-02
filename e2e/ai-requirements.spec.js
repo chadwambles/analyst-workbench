@@ -42,7 +42,7 @@ const typedFirst = {
   },
 };
 const NUMBERS = TOPICS.map((_, index) => index + 1);
-const isNo = (number) => [5, 11].includes(number);
+const isNo = (number) => number === 11;
 const RISKS = OWASP.risks.map(({ code, name }) => `${code} ${name}`);
 
 const tool = toolFor(typedFirst, {
@@ -207,7 +207,8 @@ test('a topic that is there is no choice for another one', async ({ page }) => {
       .allTextContents()
   ).filter((one) => one !== 'Choose');
   expect(words).toContain('It is slow');
-  expect(words).toContain('A topic of your own');
+  // There is no way back from that, so one arrow key too many must not do it.
+  expect(words).not.toContain('A topic of your own');
   expect(words).not.toContain('It is down');
   const needed = await choice(page, 'Is it needed?, topic 3')
     .getByRole('option', { includeHidden: true })
@@ -325,6 +326,60 @@ test('a topic answers the risk that asks the same', async ({ page }) => {
   await expect(part(page, 'Known risks')).toContainText('1 of 10 answered');
   await field(page, 'What should happen?, topic 2').fill('');
   await expect(part(page, 'Known risks')).toContainText('0 of 10 answered');
+});
+
+test('another answer to a risk takes its text along', async ({ page }) => {
+  await mine(page, [PERSON]);
+  await openRisks(page);
+  const applies = choice(page, `Does it apply?, ${RISKS[1]}`);
+  // On a phone its row opens first.
+  if (!(await applies.isVisible()))
+    await riskRow(page, 2).getByRole('button').first().click();
+  await applies.selectOption('Yes');
+  await field(page, `What we do, or why not, ${RISKS[1]}`).fill('No names');
+  await applies.selectOption('No');
+  await expect(field(page, `Why not, ${RISKS[1]}`)).toHaveValue('No names');
+  await applies.selectOption('Yes');
+  await expect(field(page, `What we do, or why not, ${RISKS[1]}`)).toHaveValue(
+    'No names',
+  );
+});
+
+test('Enter in the text of a risk goes on to the next text, or stays', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name.startsWith('phone'), 'there a row opens first');
+  await mine(page, [PERSON], {
+    risks: allRisks({ 3: { applies: '', why: '' } }).slice(0, 4),
+  });
+  await openRisks(page);
+  await field(page, `Why not, ${RISKS[1]}`).click();
+  await page.keyboard.press('Enter');
+  await expect(field(page, `Why not, ${RISKS[3]}`)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(field(page, `Why not, ${RISKS[3]}`)).toBeFocused();
+});
+
+test('Undo of a deleted topic of my own goes back to its name', async ({
+  page,
+}) => {
+  await mine(page, [PERSON, row('own', { name: 'Smell' })]);
+  const number = page.getByRole('button', { name: /^Topic 2\b/ });
+  if ((await number.getAttribute('aria-expanded')) === 'false')
+    await number.click();
+  await page.getByRole('button', { name: 'Delete topic 2' }).click();
+  await undo(page).click();
+  await expect(field(page, 'Topic, topic 2')).toBeFocused();
+});
+
+test('the list of a menu stays in the window on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mine(page, [PERSON]);
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  const list = page.getByRole('list', { name: 'Download' });
+  const { x, width } = await list.boundingBox();
+  expect(x).toBeGreaterThanOrEqual(15);
+  expect(x + width).toBeLessThanOrEqual(375);
 });
 
 test('AC-11: a risk of 2025 opens and exports as it was', async ({ page }) => {

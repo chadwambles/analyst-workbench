@@ -149,7 +149,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | 12 | How good it must be | How often must it be right, on which questions, and what is the worst mistake? Does it work as well for everybody, such as in another language? |
 | 13 | After the launch | Who looks at answers, how often, and when is it switched off? Who tests it again when the model changes? |
 
-- "Add a topic of your own" makes an empty one with a name.
+- "Add a topic of your own" makes an empty one with a name. A topic of the 13 never becomes one of your own, because there is no way back from that.
 - A line under the table says: "Speed, safety and access of any system are in the quality requirements. This only asks what is special about AI."
 
 ### R8. What was found
