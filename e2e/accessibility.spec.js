@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { itemsIn, openItem, showTools, toolList } from './frame.js';
+import { itemsIn, openItem, samplesOf, showTools, toolList } from './frame.js';
 import { expect, test } from './test.js';
 import { pageMeta } from '../src/app/meta.js';
 import { textFor } from '../scripts/variants.js';
@@ -85,7 +85,7 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     const all = itemsIn(page);
     await expect(all.first()).toBeAttached();
     const count = await all.count();
-    expect(count).toBeGreaterThan(9);
+    expect(count).toBe(samplesOf(id));
     for (let at = 0; at < count; at += 1) {
       await openItem(page, at);
       // On a phone the editor covers the list.

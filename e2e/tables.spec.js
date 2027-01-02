@@ -1,4 +1,4 @@
-import { itemsIn } from './frame.js';
+import { itemsIn, samplesOf } from './frame.js';
 import { expect, test } from './test.js';
 import { withPages } from '../src/tools/registry.js';
 
@@ -40,6 +40,7 @@ const hidden = (page) =>
 // These have no table.
 const WITHOUT = [
   'kpi-cards',
+  'prompt-checker',
   'query-checker',
   'formula-explainer',
   'formula-error',
@@ -54,7 +55,7 @@ for (const { id, name } of withPages.filter(
     }) => {
       await open(page, id, width);
       const count = await items(page).count();
-      expect(count).toBeGreaterThan(9);
+      expect(count).toBe(samplesOf(id));
       let seen = 0;
       for (let at = 0; at < count; at += 1) {
         await items(page).nth(at).click();

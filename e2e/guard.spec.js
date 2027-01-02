@@ -1,6 +1,6 @@
 import { pageMeta } from '../src/app/meta.js';
 import { tools } from '../src/tools/registry.js';
-import { itemsIn, openItem } from './frame.js';
+import { itemsIn, openItem, samplesOf } from './frame.js';
 import { expect, test } from './test.js';
 
 // Holds for every page of the site, so a new tool is covered without new code.
@@ -61,7 +61,7 @@ for (const path of paths) {
     if (path.endsWith('/sample')) {
       await itemsIn(page).first().waitFor({ state: 'attached' });
       const count = await itemsIn(page).count();
-      expect(count).toBeGreaterThan(9);
+      expect(count).toBe(samplesOf(path.split('/').at(-2)));
       for (let at = 0; at < count; at += 1) {
         await openItem(page, at);
         expect(await problems(page), `sample ${at + 1}`).toEqual([]);
