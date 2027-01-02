@@ -128,6 +128,11 @@ const mine = (page, rows, more) =>
   start(page, [{ title: 'Mine', text: ANSWER, rows, ...more }]);
 // Opens the row of a claim, when it is closed.
 async function openRow(page, number) {
+  // Right after the page opens, it isn't drawn yet.
+  await page
+    .locator('[data-row]')
+    .nth(number - 1)
+    .waitFor();
   const line = page
     .locator('[data-row]')
     .nth(number - 1)
