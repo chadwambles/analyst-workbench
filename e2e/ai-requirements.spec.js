@@ -257,13 +257,13 @@ test('AC-7: what was found stands with its topic, and can be kept', async ({
   await expect(rows.nth(0)).toContainText(
     'What does the feature do to help them see it?',
   );
-  await rows.nth(1).getByRole('button', { name: 'Go to 2' }).click();
+  await rows.nth(1).getByRole('button', { name: 'Go to it: 2' }).click();
   await expect(field(page, 'What should happen?, topic 2')).toBeFocused();
   await field(page, 'What should happen?, topic 2').fill(
     'Right on 95% of the questions',
   );
   await expect(rows.nth(1)).toContainText('How will you find out');
-  await rows.nth(1).getByRole('button', { name: 'Go to 2' }).click();
+  await rows.nth(1).getByRole('button', { name: 'Go to it: 2' }).click();
   await expect(field(page, 'How is the number tested?, topic 2')).toBeFocused();
   await page.keyboard.type('200 questions');
   await expect(rows).toHaveCount(1);

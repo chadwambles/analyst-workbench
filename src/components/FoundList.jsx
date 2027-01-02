@@ -50,7 +50,7 @@ export default function FoundList({ name, rows, kept = 'Kept', onGoTo }) {
                 <div className={styles.goTo}>
                   <Button
                     variant="small"
-                    aria-label={`Go to ${number}`}
+                    aria-label={`Go to it: ${number}`}
                     onClick={() => onGoTo(id)}
                   >
                     Go to it

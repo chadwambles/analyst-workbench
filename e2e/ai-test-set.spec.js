@@ -194,7 +194,7 @@ test('AC-6: what was found stands with its question, and can be kept', async ({
   await expect(rows.nth(2)).toContainText(
     'Question 2 has an email address in it, under "What goes in".',
   );
-  await rows.nth(2).getByRole('button', { name: 'Go to 2' }).click();
+  await rows.nth(2).getByRole('button', { name: 'Go to it: 2' }).click();
   await expect(field(page, 'What goes in, question 2')).toBeFocused();
   await rows
     .nth(0)

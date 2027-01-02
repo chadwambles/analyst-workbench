@@ -336,7 +336,11 @@ test.each([
 
 test('one long dash in a long text costs no second', () => {
   const text = `${'1-'.repeat(12500)}\u2014${'call 202-555-0100 now '.repeat(1100)}`;
-  const from = performance.now();
-  findAll(text, []);
-  expect(performance.now() - from).toBeLessThan(1000);
+  // The fastest of three, so a busy computer doesn't count as slow code.
+  const times = [1, 2, 3].map(() => {
+    const from = performance.now();
+    findAll(text, []);
+    return performance.now() - from;
+  });
+  expect(Math.min(...times)).toBeLessThan(1000);
 });

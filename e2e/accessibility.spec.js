@@ -59,11 +59,12 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     expect(await problemsOn(page), 'a problem').toEqual([]);
 
     // The example in the tool's skill, and the same with a title that is too long.
+    // An example with a fence in it has a longer one around it.
     const skill = textFor(
       readFileSync(`src/tools/${id}/SKILL.md`, 'utf8'),
       false,
     );
-    const [, example] = skill.match(/```\w*\r?\n(## [^]*?)```/);
+    const [, , example] = skill.match(/(`{3,})\w*\r?\n(## [^]*?)\1/);
     await page
       .getByLabel('Or paste text')
       .fill(`${example.replace(/^## .*/, `## ${'x'.repeat(81)}`)}\n${example}`);
